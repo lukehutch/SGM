@@ -1,0 +1,1015 @@
+\documentclass[aps,prd,onecolumn,tightenlines,nofootinbib,notitlepage,10pt,floatfix]{revtex4-2}
+\usepackage[margin=0.41in]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{relsize}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{graphicx,lmodern,microtype,xcolor}
+\usepackage[T1]{fontenc}
+\definecolor{linkblue}{RGB}{22,64,128}
+% revtex4-2 redefines \label, so nameref warns while loading and restores the
+% kernel \label. Mute nameref's warnings during the load only.
+\makeatletter
+\let\SGM@PackageWarning\PackageWarning
+\def\SGM@nameref{nameref}
+\def\PackageWarning#1#2{\def\SGM@pkg{#1}%
+  \ifx\SGM@pkg\SGM@nameref\else\SGM@PackageWarning{#1}{#2}\fi}
+\usepackage[colorlinks=true, urlcolor=linkblue, linkcolor=linkblue, citecolor=linkblue, bookmarks, psdextra, pdftitle={Planck to Hubble: holographic horizons, Gauss's law, and the radiative boundary}]{hyperref}
+\let\PackageWarning\SGM@PackageWarning
+\makeatother
+
+\hyphenation{Zeit-schrift Ray-chau-dhu-ri Be-ken-stein Mar-go-lus Le-vi-tin Schwa-rz-schild}
+\setlength{\emergencystretch}{2em}
+\tolerance=1000
+\def\bibpreamble{\raggedright\sloppy}
+\def\bibfont{\fontsize{6.0}{6.6}\selectfont}
+\setlength{\bibsep}{0pt}
+\linespread{0.798}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.02}
+\setlist{itemsep=0.3pt,topsep=1pt,parsep=0pt}
+
+\makeatletter
+\g@addto@macro\@arrayparboxrestore{\raggedright\let\\\tabularnewline}
+\def\frontmatter@title@format{\Large\bfseries\centering\linespread{1.15}\selectfont\parskip\z@skip}
+\def\frontmatter@abstractheading{\begingroup\centering\small\bfseries Abstract\par\vspace{2pt}\endgroup}
+\def\frontmatter@abstractfont{\footnotesize\linespread{1.00}\selectfont\leftskip=0.03\textwidth\rightskip=\leftskip}
+\def\prep@absbox{\vspace{-4pt}\noindent\hspace{0.03\textwidth}\textcolor{black!25}{\rule{0.94\textwidth}{0.5pt}}\par\vspace{3pt}}
+\def\post@absbox{\vspace{2pt}\noindent\hspace{0.03\textwidth}\textcolor{black!25}{\rule{0.94\textwidth}{0.5pt}}\par\vspace{3pt}\noindent\hspace{0.03\textwidth}\parbox{0.94\textwidth}{\footnotesize\textbf{Keywords:} holographic principle, Gauss's law, cell-relay uniqueness, causal-diamond entanglement equilibrium, Hubble sphere, Weyl-frame cosmology, radiative entropy export}\par\vspace{2pt}}
+\def\section{\@startsection{section}{1}{\z@}{0.24cm \@plus 0.3ex \@minus 0.1ex}{0.11cm}{\normalfont\small\bfseries\centering}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{0.18cm \@plus 0.2ex \@minus 0.1ex}{0.09cm}{\normalfont\small\bfseries\centering}}
+\makeatother
+
+\newtheoremstyle{indentedtheorem}%
+  {3.5pt}{3.5pt}{\itshape}{\parindent}{\bfseries}{:}{.5em}{}
+\theoremstyle{indentedtheorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{axiom}{Axiom}
+\newtheorem{hypothesis}{Hypothesis}
+\newtheorem{postulate}{Postulate}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\artanh}{artanh}
+
+\AtBeginDocument{\abovedisplayskip=2.4pt plus 1pt minus 1pt \belowdisplayskip=2.4pt plus 1pt minus 1pt \abovedisplayshortskip=1.8pt \belowdisplayshortskip=1.8pt}
+\begin{document}
+
+\title{Planck to Hubble: holographic horizons,\texorpdfstring{\\}{ }%
+Gauss's law, and the radiative boundary}
+\newif\ifanonymous \anonymousfalse % \anonymoustrue restores double-anonymous review
+\ifanonymous\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={Luke Hutchison}}\fi
+\newcommand{\companionauthor}{\ifanonymous Anonymous\else L.~Hutchison\fi}\ifanonymous\else\author{Luke Hutchison}
+\email{luke.hutch@alum.mit.edu}\noaffiliation\fi
+\date{\today}
+
+\begin{abstract}
+Paper~III closed the Planck-to-particle gravitational sector from vacuum holographic bandwidth conservation with invariant proper Planck aperture and canonical minimal kugelblitz floor $R_{s,\min}=\sqrt{2}\,\ell_P$ ($A_{\min}=8\pi\ell_P^2$, $S_{\min}=2\pi k_B$). Here we close the adjacent particle-to-Hubble sector in SI units and $(-,+,+,+)$ signature. First, four-way boundary-flux unification equates $\ell_P^2/\lambdabar_C(M)=r_g$, $\Phi_\text{grav}=4\pi r_g$, $D(r)=r_g/r^2$, and $u(r)=I_\text{Bek}/C_\text{holo}=R_s/r=1-\alpha^2$, saturating $S_\text{Bek}\to S_\text{BH}$ without quantized gravitons, fixing weak-gravity accessibility floors ($\alpha_\text{int}\ge\alpha_G,2\alpha_G$), and separating Birkhoff invariance, perturbative Arnowitt--Deser--Misner (ADM) boundary completeness, and ultraviolet (UV) area counting. On static spheres, Bekenstein saturation fixes $A_\text{cell}=4\ell_P^2$ ($G=c^3 A_\text{cell}/(4\hbar)$); Komar--Gauss conservation uniquely selects $\alpha=\sqrt{1-R_s/r}$ ($\beta_\text{PPN}=1$) and stretched horizon $r_\text{sat}$ ($\ell_\text{prop}\to 2\ell_P$, $T_\text{Tol}=(T_P/(4\pi))\,\bar{r}_\text{sat}^2$), while separating canonical uncertainty invariance from mixed-frame $\Delta r\cdot\Delta p_\text{loc}\ge(\hbar/2)\alpha$. Second, future-horizon Fubini control ($\sin^2(b\lambda_0)$) and fixed-volume $S^3$ geodesic-ball variation ($\delta A|_V=-\tfrac{2\pi}{15}\ell^4\delta({}^{(3)}\mathcal{R})$) close Einstein's equations locally. Third, seven parameter-free identities link $R_{s,\min}$ to $R_H=c/H$ ($T_\text{GH}S_{\min}=\hbar H$, $P_H=L_P/2$, $\chi_\text{cosmo}=3/4$, Ng--Margolus--Levitin $\pi^2$, average-vs-marginal $dE_H/dN_\text{BH}=\tfrac{1}{2}k_B T_\text{GH}\ln 2$, $t_\perp=(\pi^2/\ln 2)H^{-1}$); H\"older subadditivity reconciles Cohen--Kaplan--Nelson (CKN) bounds with $14\,\mathrm{TeV}$ colliders; and conditional Hypothesis~H1 ($\mathring{r}_e^3=\ell_P^2 R_H^*$, $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, four QCI partitions of $\hbar G=H_0^* c^2\mathring{r}_e^3$, $\omega_Z/H_0^*=2k_\text{holo}\alpha_\text{fs}N_\text{holo}$, non-circular $\alpha_\text{fs}=k_\text{holo}^{-1}(\ell_P/\lambdabar_{C,e})^{2/3}(R_H^*/\lambdabar_{C,e})^{1/3}$, and $N_\text{holo}^k$ ladder covering $R_K\approx 664\,\mathrm{km}$, $10^{40}/10^{80}$, and $u_P/(\rho_c^* c^2)=\tfrac{8\pi}{3}N_\text{holo}^3$) is audited against conventions and $z>0$ data. Fourth, all-orders Weyl-frame flat-space cosmology ($d\tilde{s}^2=\tau'^2(-c_0^2 dt^2+d\mathbf{x}^2)$, $P_\text{obs}=(1+z)P$, $\Delta z/(1+z)=\Delta v/c$, $dc/dr=-H$, Big Bang $\to\tau'=0$) reproduces FLRW kinematics without tired light. Fifth, the radiative boundary separates closed unitarity from merged-bijection and partial-trace surjective-but-not-injective (SBNI) contractivity (Reeb--Wolf, content-independent $Q(x)\to k_B T\ln m_y$, $\dot{S}_\gamma\equiv 0$), derives Stefan--Boltzmann export ceilings ($(3/4)^{1/4}N_\text{CKN}$, lensing $\le(27/4)^{1/4}$, reversibility $O(g_*^{1/4}\tilde{R}^{-1/2})$), exact GR back-pressure ceilings (Israel $\tfrac{1}{2}$, photon-sphere $\tfrac{2}{3\sqrt{3}}$, Buchdahl $I_\alpha<1$, $N_\text{ops}^\text{ML,Haw}=480(R/\ell_P)^4$), graviton mode counting, and Huygens/BMV lifting alongside an open-problem audit and six falsifiable tests.
+\end{abstract}
+
+\maketitle
+
+%===============================================================================
+\section{Introduction}
+\label{sec:intro}
+%===============================================================================
+
+The first three companion papers construct a unified dynamical hierarchy from wave-function frequencies up to nonlinear field equations~\citep{HutchisonSGM2026,HutchisonWavefn2026,HutchisonFields2026}. Paper~I~\citep{HutchisonSGM2026} derives mechanical, electromagnetic, inertial, and static gravitational forces from $\mathbf{F}=-\hbar\nabla\omega|_{\mathbf{p}}$ alongside unitary Bose--Marletto--Vedral (BMV) entanglement and exclusions of mean-field gravity. Paper~II~\citep{HutchisonWavefn2026} derives $\hat{\omega}(\mathbf{x},\hat{\mathbf{p}})$ from a curved-spacetime quaternionic Dirac equation over $\mathbb{H}$, compresses Maxwell theory into one biquaternion equation, and locates the Tolman--Unruh floor $\alpha_\text{gap}$. Paper~III~\citep{HutchisonFields2026} closes the Planck-to-particle field sector from three vacuum holographic bandwidth axioms (Axioms~B1--B3: $\eta=c/(4\Phi_\text{vac})=1/(4\ell_P^2)$, lossless local null-horizon balance $\delta I_\text{mat}=\eta\,\delta\mathcal{A}$, and $\nabla^\mu T_{\mu\nu}=0$), deriving $G_{\mu\nu}+\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$, decoupling constant Lorentz-invariant quantum-field-theory (QFT) vacuum energy from null horizons and transverse-traceless (TT) waves, proving flat-coordinate Pleba\'nski duality, operational Bohr contraction ($a_{0,\text{coord}}=a_0/W$), and Local Position Invariance of the proper Planck aperture ($W_{\text{Planck,prop}}\equiv 1$) with canonical minimal kugelblitz floor ($M_{\min}=m_P/\sqrt{2}$, $R_{s,\min}=\sqrt{2}\,\ell_P$, $A_{\min}=8\pi\ell_P^2$, $S_{\min}=2\pi k_B$), and classifying radiative $h_{ij}^\text{TT}$ via a quantum-classical trichotomy. Paper~V~\citep{HutchisonParticle2026} develops the internal octonionic Standard Model, three sterile Majorana neutrinos, and the chiral-phase QCD axion.
+
+Five structural bridges across the adjacent particle-to-Hubble sector remain open after Paper~III: (1)~unifying classical Gauss's law, perturbative quantum-gravity boundary completeness~\citep{Marolf2009,Laddha2021,Raju2022}, Bekenstein-to-Bekenstein--Hawking saturation without quantized gravitons~\citep{Bekenstein1981Universal,Casini2008Relative}, discrete static cell-relay selection of $\beta_\text{PPN}=1$~\citep{Will2014Confrontation}, and stretched horizons~\citep{SusskindThorlaciusUglum1993}; (2)~closing finite-patch Raychaudhuri error control and a self-contained fixed-volume $S^3$ geodesic-ball proof of causal-diamond entanglement equilibrium~\citep{Jacobson2016Entanglement}; (3)~deriving exact Hubble-sphere and kugelblitz-to-Hubble identities, proving multi-scale collider consistency of Cohen--Kaplan--Nelson (CKN) bounds~\citep{Cohen1999Effective,BanksDraper2020Remarks,BlinovDraper2021}, and auditing the conditional electromagnetic holographic-bridge closure~\citep{Zeldovich1968,Nottale1993Fractal,Beck2009Axiomatic,Moresco2022Unveiling,DESI2025DR2}; (4)~extending flat-coordinate ruler contraction to spatially flat Friedmann--Lema\^itre--Robertson--Walker (FLRW) cosmology~\citep{Wetterich2014Eternal,Etherington1933}; and (5)~closing the thermodynamic, information-flux, mode-counting, and multi-particle radiative boundary~\citep{Landauer1961Irreversibility,Bennett1973Logical,ReebWolf2014Improved,Fixsen1996Spectrum,Pendry1983,Bekenstein1984,BekensteinMayo2001,Wald1993Black,SusskindUglum1994,Kabat1995Black,Fine1982,JozsaLinden2003}. Every result in this paper is verified independently from first principles, separating unconditional theorems from declared conditional hypotheses while preserving Paper~III's covariant horizon thermality and Paper~V's sterile-neutrino and QCD-axion dark-matter sectors.
+
+Section~\ref{sec:gauss_holography} locks conventions and establishes Gauss--Komar unification, scope tiers, and discrete cell-relay uniqueness. Section~\ref{sec:finite_patch_mveh} closes finite-patch Raychaudhuri control and fixed-volume causal-diamond equilibrium. Section~\ref{sec:hubble_thermodynamics} proves seven Hubble-sphere identities, dual UV-IR H\"older subadditivity, and the conditional electromagnetic bridge audit. Section~\ref{sec:weyl_cosmology} proves all-orders Weyl-frame flat-space cosmology. Section~\ref{sec:radiative_boundary} closes the thermodynamic, information-flux, and multi-particle radiative boundary. Section~\ref{sec:problems_tests} audits open problems and states six falsifiable tests; Section~\ref{sec:conclusion} concludes.
+
+%===============================================================================
+\section{Holographic Gauss's law, scope boundaries, and discrete cell-relay uniqueness}
+\label{sec:gauss_holography}
+%===============================================================================
+
+%-------------------------------------------------------------------------------
+\subsection{Conventions and interface with Papers~I--III}
+\label{sec:conventions}
+%-------------------------------------------------------------------------------
+
+All conventions match Papers~I--III~\citep{HutchisonSGM2026,HutchisonWavefn2026,HutchisonFields2026} verbatim: SI units ($\hbar$, $c$, $G$, $k_B$, $\varepsilon_0$, $\mu_0=1/(\varepsilon_0 c^2)$), spacetime coordinates $x^\mu=(ct,\mathbf{x})$ of dimension $[x^\mu]=\mathrm{m}$, four-volume $d^4x=c\,dt\,d^3x$, and Lorentzian metric signature $(-,+,+,+)$. The fundamental Planck scales and vacuum throughput constants carried forward from Paper~III are
+\begin{equation}
+\begin{gathered}
+    \ell_P \equiv \sqrt{\frac{\hbar G}{c^3}} \approx 1.616255\times 10^{-35}\,\mathrm{m}, \quad
+    t_P \equiv \frac{\ell_P}{c} \approx 5.391246\times 10^{-44}\,\mathrm{s}, \quad
+    m_P \equiv \sqrt{\frac{\hbar c}{G}} \approx 2.176434\times 10^{-8}\,\mathrm{kg}, \\
+    E_P \equiv m_P c^2, \quad T_P \equiv \frac{E_P}{k_B} \approx 1.416784\times 10^{32}\,\mathrm{K}, \quad
+    L_P \equiv \frac{c^5}{G} \approx 3.628255\times 10^{52}\,\mathrm{W}, \\
+    \Phi_\text{vac} \equiv \ell_P^2 c = \frac{\hbar G}{c^2}, \qquad
+    \eta \equiv \frac{c}{4\Phi_\text{vac}} = \frac{1}{4\ell_P^2} = \frac{c^3}{4\hbar G} \approx 9.5702\times 10^{68}\,\mathrm{m}^{-2},
+\end{gathered}
+    \label{eq:planck_scales_recap}
+\end{equation}
+evaluated with CODATA~2022 constants~\citep{CODATA2022Constants} (where $\hbar$, $c$, $k_B$, and elementary charge $e$ are exact SI definitions, $\delta G/G=2.25\times 10^{-5}$, $\delta m_e/m_e=3.1\times 10^{-10}$, and $\delta\alpha_\text{fs}/\alpha_\text{fs}=1.5\times 10^{-10}$ for the fine-structure constant $\alpha_\text{fs}\equiv e^2/(4\pi\varepsilon_0\hbar c)\approx 7.2973525643\times 10^{-3}$). Here $\Phi_\text{vac}$ is the volumetric vacuum throughput per Planck aperture ($[\Phi_\text{vac}]=\mathrm{m^3\,s^{-1}}$), $\eta$ is the covariant holographic channel capacity per unit proper area ($[\eta]=\mathrm{m}^{-2}$, in nats per square meter), and $L_P$ is the Planck luminosity ($[L_P]=\mathrm{W}$). From Paper~III's proper Planck-aperture Local Position Invariance theorem ($W_{\text{Planck,prop}}\equiv 1$), any gravitationally collapsed configuration satisfies the observer-independent canonical minimal kugelblitz horizon floor
+\begin{equation}
+\begin{gathered}
+    M_{\min} = \frac{m_P}{\sqrt{2}} \approx 1.53897\times 10^{-8}\,\mathrm{kg}, \qquad
+    R_{s,\min} = \frac{2 G M_{\min}}{c^2} = \sqrt{2}\,\ell_P \approx 2.28573\times 10^{-35}\,\mathrm{m}, \\
+    A_{\min} = 4\pi R_{s,\min}^2 = 8\pi\ell_P^2, \qquad
+    C_{\text{holo},\min} = \eta A_{\min} = 2\pi\;\text{nats}, \qquad
+    S_{\min} \equiv k_B C_{\text{holo},\min} = 2\pi k_B,
+\end{gathered}
+    \label{eq:kugelblitz_recap}
+\end{equation}
+where $R_s(M)\equiv 2GM/c^2=2r_g(M)$ denotes the Schwarzschild radius, $r_g(M)\equiv GM/c^2$ the gravitational radius, $A(r)=4\pi r^2$ the proper area of a coordinate two-sphere of areal radius $r$, and $C_\text{holo}(r)\equiv\eta A(r)=\pi r^2/\ell_P^2$ its holographic channel capacity in nats. Throughout, $\alpha(r)\equiv\sqrt{-g_{00}}$ denotes the gravitational time-dilation (static-clock) factor, distinct from the fine-structure constant $\alpha_\text{fs}$.
+
+%-------------------------------------------------------------------------------
+\subsection{Four-way Gauss--Komar--Bekenstein unification and weak-gravity accessibility}
+\label{sec:holo_gauss_unification}
+%-------------------------------------------------------------------------------
+
+Gauss's law in electrostatics determines enclosed charge from a two-dimensional surface integral independently of how that charge is distributed inside. Static gravity and holographic entropy bounds obey the same boundary-area structure, unified in the following theorem.
+
+\begin{theorem}[Four-way holographic Gauss--Komar unification and weak-gravity accessibility]
+\label{thm:holo_gauss_unification}
+Consider a static, spherically symmetric, asymptotically flat vacuum exterior outside a localized source of total Arnowitt--Deser--Misner (ADM) mass $M>0$ (energy $E=Mc^2$, reduced Compton length $\lambdabar_C(M)=\hbar/(Mc)$) and Schwarzschild metric $ds^2=-\alpha(r)^2 c^2 dt^2+\alpha(r)^{-2}dr^2+r^2 d\Omega^2$ with $\alpha(r)=\sqrt{1-R_s/r}$ ($r>R_s=2GM/c^2=2r_g$), enclosed by any concentric two-sphere $S^2(r)$ of proper area $A(r)=4\pi r^2$, Planck-pixel count $N_\text{pix}(r)\equiv A(r)/\ell_P^2$, holographic capacity $C_\text{holo}(r)=\eta A(r)=\pi r^2/\ell_P^2$, and Bekenstein entropy bound $I_\text{Bek}(r)\equiv S_\text{Bek}(r)/k_B=2\pi r E/(\hbar c)$ for any localized matter state of total energy $E=Mc^2$ supported within areal radius $r$~\citep{Bekenstein1981Universal,Casini2008Relative}. Then:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Four-way boundary-flux identity.} The single-particle Compton aperture load $\ell_P^2/\lambdabar_C(M)$, the exterior Komar--Gauss surface integral of the proper radial lapse gradient $\nabla_\text{prop}\alpha\equiv\alpha\,\partial_r\alpha\,\hat{\mathbf{r}}$, the area-normalized gravitational flux density $D(r)\equiv\Phi_\text{grav}/A(r)$, and the Bekenstein-to-holographic capacity utilization $u(r)\equiv I_\text{Bek}(r)/C_\text{holo}(r)$ satisfy the exact $\hbar$-free chain
+\begin{equation}
+\begin{gathered}
+    \frac{\ell_P^2}{\lambdabar_C(M)} = r_g \;\;[\mathrm{m}], \quad
+    \Phi_\text{grav} \equiv \oint_{S^2(r)} (\nabla_\text{prop}\alpha)\cdot d\boldsymbol{\mathcal{S}} = 4\pi r_g \;\;[\mathrm{m}], \quad
+    D(r) \equiv \frac{\Phi_\text{grav}}{A(r)} = \frac{GM}{c^2 r^2} = \frac{d\alpha}{dr_\text{prop}} \;\;[\mathrm{m}^{-1}], \\
+    u(r) \equiv \frac{I_\text{Bek}(r)}{C_\text{holo}(r)} = \frac{4\,I_\text{Bek}(r)}{N_\text{pix}(r)} = \frac{R_s}{r} = 1 - \alpha(r)^2,
+\end{gathered}
+    \label{eq:four_way_gauss}
+\end{equation}
+together with the exact Bekenstein-to-Bekenstein--Hawking saturation identity (requiring only quantum matter $\hbar$ and classical gravitational collapse $G$, with no quantized spin-$2$ gravitons)
+\begin{equation}
+    \frac{S_\text{Bek}(r)}{k_B}
+    = \frac{2\pi r\,Mc^2}{\hbar c}
+    = \frac{A(r)}{4\ell_P^2}\,\frac{R_s}{r}
+    = \frac{A(r)}{4\ell_P^2}\bigl(1 - \alpha(r)^2\bigr)
+    \;\xrightarrow{\;r\to R_s^+\;}\;
+    \frac{A(R_s)}{4\ell_P^2} = \frac{S_\text{BH}(R_s)}{k_B}.
+    \label{eq:bek_to_bh_sat}
+\end{equation}
+Here $\Phi_\text{grav}$ is independent of the enclosing radius $r$ and of the spherically symmetric interior mass profile, paralleling electromagnetic Gauss's law $\oint_{S^2(r)}\mathbf{E}\cdot d\boldsymbol{\mathcal{S}}=Q/\varepsilon_0$~\citep{Jackson1999Classical} via the cumulative exterior potential $\chi(r)\equiv\int_r^\infty D(r')\,dr'=GM/(c^2 r)$, which reduces in the Newtonian weak-field limit ($R_\text{body}\gg R_s$, $p\ll\rho_m c^2$, continuing $\chi=-\Phi_N/c^2$ smoothly inside the source of mass density $\rho_m$, $[\rho_m]=\mathrm{kg\,m^{-3}}$) to Poisson's equation $\nabla^2\chi=-(4\pi G/c^2)\rho_m$, while in strong fields exterior $\Phi_\text{grav}=4\pi GM/c^2$ reflects the Tolman--ADM hydrostatic mass.
+\item \emph{Stored interior capacity versus transient causal throughput.} Equations~\eqref{eq:four_way_gauss}--\eqref{eq:bek_to_bh_sat} distinguish static interior microstate capacity $C_\text{holo}(r)=A(r)/(4\ell_P^2)$ (dimensionless nats) from transient cross-surface causal throughput: at one nat per four Planck areas per Planck time $t_P=\ell_P/c$, the maximum surface information flux density is $\dot{i}_{\max}\equiv\eta c=c/(4\ell_P^2)=c^2/(4\Phi_\text{vac})$ ($[\dot{i}_{\max}]=\mathrm{m^{-2}\,s^{-1}}$), giving total causal aperture throughput $\dot{C}_{\max}(r)=\dot{i}_{\max}A(r)=\pi c r^2/\ell_P^2$ ($[\dot{C}_{\max}]=\mathrm{s}^{-1}$).
+\item \emph{Holographic weak-gravity accessibility bounds.} For an elementary particle of mass $m>0$, gravitational coupling $\alpha_G(m)\equiv Gm^2/(\hbar c)=(m/m_P)^2$, and dimensionless interaction coupling $\alpha_\text{int}>0$ with characteristic classical interaction radius $r_{\text{int}}\equiv\alpha_\text{int}\lambdabar_C(m)=\alpha_\text{int}\hbar/(mc)$ (reducing to the classical electron radius $r_e=\alpha_\text{fs}\lambdabar_{C,e}$ for electromagnetism), keeping $r_\text{int}$ outside the particle's extremal Reissner--Nordstr\"om horizon radius $r_g(m)=Gm/c^2$ (respectively outside its uncharged Schwarzschild radius $R_s(m)=2Gm/c^2$) enforces the exact dimensionless coupling floors
+\begin{equation}
+    r_\text{int} \ge r_g(m) \;\Longleftrightarrow\; \alpha_\text{int} \ge \left(\frac{m}{m_P}\right)^2 = \alpha_G(m), \qquad
+    r_\text{int} \ge R_s(m) \;\Longleftrightarrow\; \alpha_\text{int} \ge 2\left(\frac{m}{m_P}\right)^2 = 2\alpha_G(m),
+    \label{eq:wgc_accessibility}
+\end{equation}
+which differ by the exact geometric factor of $2$ between $r_g$ and $R_s$. The extremal bound $\alpha_\text{int}\ge\alpha_G(m)$ coincides identically with the superextremal charge-to-mass Weak Gravity Conjecture condition $q/(m\sqrt{4\pi\varepsilon_0 G})\ge 1$~\citep{ArkaniHamed2007String} for $q=e$ ($\alpha_\text{fs}/\alpha_G(m_e)\approx 4.166\times 10^{42}$), whereas violating $r_\text{int}\ge R_s(m)$ places the particle's interaction scale inside its own bandwidth-saturation horizon.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substituting $\ell_P^2=\hbar G/c^3$ and $\lambdabar_C=\hbar/(Mc)$ gives $\ell_P^2/\lambdabar_C=r_g$; $dr_\text{prop}=\alpha^{-1}dr$ yields $d\alpha/dr_\text{prop}=\tfrac{1}{2}d(\alpha^2)/dr=r_g/r^2$, integrating over $4\pi r^2$ to $\Phi_\text{grav}=4\pi r_g$, while $I_\text{Bek}/C_\text{holo}=R_s/r=1-\alpha^2$ cancels $\pi,\hbar$ and proves Eqs.~\eqref{eq:four_way_gauss}--\eqref{eq:bek_to_bh_sat}. Applying the divergence theorem to $\chi=GM/(c^2 r)$ yields Poisson's equation~\citep{Jackson1999Classical}. Part~(ii) multiplies $\eta$ by $c A(r)$, and part~(iii) divides $r_\text{int}=\alpha_\text{int}\hbar/(mc)$ by $r_g$ and $R_s=2r_g$~\citep{ArkaniHamed2007String}.
+\end{proof}
+
+Equation~\eqref{eq:four_way_gauss} establishes the shared geometric law uniting Gauss's law and holographic capacity, yet treating the two principles as literally identical overlooks an essential quantum-gravitational distinction. The following proposition isolates three strictly nested layers.
+
+\begin{proposition}[Three-tier scope boundary separating Gauss's law from holographic microstate counting]
+\label{prop:gauss_holo_scope}
+Across classical, perturbative quantum, and nonperturbative holographic gravity in $3+1$ dimensions, boundary determination of interior physics splits into three inequivalent tiers:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Tier~1 (Classical Gauss--Komar flux invariance; no interior microstate counting).} By Birkhoff's theorem~\citep{Birkhoff1923Relativity,Wald1984General}, every spherically symmetric interior mass distribution of identical ADM mass $M$ produces the identical exterior Schwarzschild metric and Komar--Gauss flux $\Phi_\text{grav}=4\pi GM/c^2$ (Eq.~\eqref{eq:four_way_gauss}). Classical Gauss's law fixes exterior conserved global charges ($M$, $\mathbf{J}$, $Q$) on any enclosing two-sphere, yet cannot distinguish or count spherically symmetric interior microstates.
+\item \emph{Tier~2 (Perturbative quantum-gravity ADM Gauss constraint: boundary completeness without area counting).} In perturbative quantum gravity around asymptotically flat or anti-de~Sitter backgrounds, the Hamiltonian constraint expresses the total bulk energy as an ADM surface integral at infinity, yielding boundary completeness (holography of information: all bulk excitations are encoded in correlation functions of boundary observables on an arbitrarily small neighborhood of spatial or past null infinity)~\citep{Marolf2009,Laddha2021,Raju2022}. As shown by \citet{Marolf2009}, however, boundary completeness from the gravitational Gauss constraint holds even for free or non-holographic bulk field theories and does not by itself derive the finite area microstate count $\exp(A/(4\ell_P^2))$.
+\item \emph{Tier~3 (Covariant holographic area capacity and Bekenstein saturation).} Bounding the finite dimension of the interior Hilbert space by $\ln\dim\mathcal{H}_\text{int}\le A/(4\ell_P^2)$ requires either ultraviolet quantum-gravity microstate counting / covariant light-sheet bounds~\citep{tHooft1993Holography,Susskind1995World,Bousso1999Covariant,Bousso2002,FlanaganMarolfWald2000Proof,BoussoCasiniFisherMaldacena2014Proof} or combining the QFT Bekenstein bound~\citep{Bekenstein1981Universal,Casini2008Relative} with the classical Schwarzschild collapse threshold via Eq.~\eqref{eq:bek_to_bh_sat}, which saturates identically to $S_\text{BH}/k_B=A/(4\ell_P^2)$ without quantizing gravitons.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Claim~(i) follows directly from Birkhoff's uniqueness theorem~\citep{Birkhoff1923Relativity,Wald1984General}; Claim~(ii) follows from the perturbative ADM Hamiltonian-constraint boundary completeness theorems~\citep{Marolf2009,Laddha2021,Raju2022} and Marolf's counter-observation on free bulk theories; Claim~(iii) follows from Eq.~\eqref{eq:bek_to_bh_sat} paired with covariant light-sheet bounds~\citep{FlanaganMarolfWald2000Proof,BoussoCasiniFisherMaldacena2014Proof}.
+\end{proof}
+
+
+%-------------------------------------------------------------------------------
+\subsection{Discrete static cell-relay uniqueness, PPN \texorpdfstring{$\beta=1$}{beta=1} selection, and the stretched horizon}
+\label{sec:cell_relay}
+%-------------------------------------------------------------------------------
+
+Theorem~\ref{thm:holo_gauss_unification} verified Komar--Gauss flux on a prescribed Schwarzschild metric. A discrete static boundary relay model on concentric two-spheres reproduces $\alpha(r)=\sqrt{1-R_s/r}$, fixes the invariant cell area $A_\text{cell}=4\ell_P^2$ independently of normalization conventions, isolates Komar--Gauss flux conservation as the unique rule passing Mercury's perihelion test ($\beta_\text{PPN}=1$), and locates the exact saturation shell strictly outside $R_s$.
+
+\begin{definition}[Static spherical cell-relay model]
+\label{def:cell_relay}
+Around a static spherical source of mass $M>0$ and rest frequency $\omega_M\equiv Mc^2/\hbar$, tile each concentric coordinate two-sphere of areal radius $r$ by cells of proper area $A_\text{cell}=\kappa_c\ell_c^2$ ($\kappa_c>0$ dimensionless cell-shape factor, $\ell_c>0$ radial shell spacing), giving $r^2/A_\text{cell}$ cells per steradian. Each cell advances one unit of state per local proper tick $\Delta\tau>0$, supplying $\alpha(r)/\Delta\tau$ units per unit coordinate time at static clock rate $\alpha(r)$. The source demands $\mathcal{D}\equiv s\,\omega_M\Delta\tau$ ($s>0$ dimensionless directional share) units per steradian per coordinate interval $\Delta\tau$, yielding the dimensionless per-cell relay utilization
+\begin{equation}
+    \mathcal{U}(r)
+    \equiv \frac{\mathcal{D}/\Delta\tau}{(r^2/A_\text{cell})(\alpha(r)/\Delta\tau)}
+    = \frac{\mathcal{D}\,A_\text{cell}}{r^2\,\alpha(r)} .
+    \label{eq:relay_utilization}
+\end{equation}
+\end{definition}
+
+Note that the proper tick $\Delta\tau$ cancels algebraically from the numerator and denominator of Eq.~\eqref{eq:relay_utilization}, leaving one inverse factor of $\alpha(r)$ because source demand is measured per unit asymptotic coordinate time while cell supply is throttled by local proper time.
+
+\begin{theorem}[Discrete cell-relay saturation, Komar--Gauss uniqueness of $\beta_\text{PPN}=1$, and stretched-horizon shell]
+\label{thm:cell_relay_uniqueness}
+Under Definition~\ref{def:cell_relay} with radial stepping rule $d\alpha/dr=\mathcal{U}(r)/\ell_c$ and boundary condition $\alpha(\infty)=1$:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Exact Schwarzschild profile and convention-independent fixing of $A_\text{cell}=4\ell_P^2$.} Integrating $\alpha\,d\alpha/dr=\mathcal{D}A_\text{cell}/(\ell_c r^2)$ from $r$ to $\infty$ yields
+\begin{equation}
+    \alpha(r)^2 = 1 - \frac{r_\star}{r}, \qquad
+    r_\star \equiv \frac{2\mathcal{D}A_\text{cell}}{\ell_c} = \frac{2s\,Mc^2\Delta\tau\,A_\text{cell}}{\hbar\ell_c} \qquad [\mathrm{m}].
+    \label{eq:relay_profile}
+\end{equation}
+Assigning one nat of information per cell gives $4\pi r^2/A_\text{cell}$ nats on the sphere of radius $r$, which crosses the Bekenstein bound $I_\text{Bek}(r)=2\pi Mcr/\hbar$ at the crossing radius $r_B=Mc A_\text{cell}/(2\hbar)$. Requiring relay failure to coincide with Bekenstein saturation ($r_\star=r_B$) eliminates $M$ identically and fixes the tick and gravitational coupling independently of both the directional share $s$ and the cell-shape factor $\kappa_c$:
+\begin{equation}
+    \Delta\tau = \frac{\ell_c}{4 s c} \qquad [\mathrm{s}], \qquad
+    G = \frac{c^3 A_\text{cell}}{4\hbar} \;\Longleftrightarrow\; A_\text{cell} = 4\ell_P^2 \qquad [\mathrm{m}^2].
+    \label{eq:relay_G_cell}
+\end{equation}
+With Eq.~\eqref{eq:relay_G_cell}, $r_\star=r_B=2GM/c^2=R_s$, $\alpha(r)=\sqrt{1-R_s/r}$ exactly, and for canonical square cells ($\kappa_c=1$, $s=1$), $\ell_c=2\ell_P$, $\Delta\tau=t_P/2$, and $\mathcal{U}(r)=R_s\ell_P/(r^2\alpha(r))$.
+\item \emph{Four-rule Komar--Gauss uniqueness and experimental selection of $\beta_\text{PPN}=1$.} Equip the static exterior with the spatial metric $g_{rr}=\alpha(r)^{-2}$ (fixing $\gamma_\text{PPN}=1$ at first order in the dimensionless areal potential $w\equiv r_g/r=GM/(c^2 r)=\tfrac{1}{2}u(r)$, so isotropic radius $r_\text{iso}$ obeys $w=U-U^2+O(U^3)$ with $U\equiv r_g/r_\text{iso}$). Any profile expanding as $\alpha(r)=1-w+b_2 w^2+O(w^3)$ satisfies $\alpha^2=1-2U+(3+2b_2)U^2+O(U^3)$, giving the exact PPN nonlinearity parameter and Mercury perihelion ratio
+\begin{equation}
+    \beta_\text{PPN} = b_2 + \frac{3}{2}, \qquad
+    \frac{\Delta\varpi}{\Delta\varpi_\text{GR}} = \frac{2 + 2\gamma_\text{PPN} - \beta_\text{PPN}}{3} = \frac{5 - 2b_2}{6} .
+    \label{eq:ppn_beta_b2}
+\end{equation}
+Comparing all four natural relay update rules (all normalized to the identical weak-field slope $\alpha=1-w+O(w^2)$) yields Table~\ref{tab:relay_uniqueness}: the areal-radius, coordinate-time additive rule ($\alpha\,d\alpha/dr=r_g/r^2$) is the unique rule that conserves the relativistic Komar--Gauss flux $r^2\,d\alpha/dr_\text{prop}=r_g$ identically at all $r>R_s$ and achieves $\beta_\text{PPN}=1$. The three alternatives (proper-distance stepping $\alpha^2 d\alpha/dr=r_g/r^2$, proper-time demand $d\alpha/dr=r_g/r^2$, and areal multiplicative clock rule $\alpha^{-1}d\alpha/dr=r_g/r^2$) violate Komar--Gauss flux conservation by factors $(\alpha^{-1},\alpha,\alpha^2)$, yield $\beta_\text{PPN}\in\{\tfrac{1}{2},\tfrac{3}{2},2\}$ and perihelion ratios $\{\tfrac{7}{6},\tfrac{5}{6},\tfrac{2}{3}\}$, and are excluded by planetary ranging bounds $|\beta_\text{PPN}-1|<8\times 10^{-5}$~\citep{Will2014Confrontation} at $>6\times 10^3\sigma$. (The areal multiplicative profile $\alpha(r)=e^{-r_g/r}$ with $\beta_\text{PPN}=2$ is distinct from isotropic exponential metrics $\alpha(r_\text{iso})=e^{-r_g/r_\text{iso}}$, which have $\beta_\text{PPN}=1$ and are separated from GR at 2PN and photon-ring scales as proved in Paper~III~\citep{HutchisonFields2026,Puthoff2002Polarizable,Boonserm2018Exponential}.)
+\item \emph{Exact stretched-horizon saturation shell.} Setting $\mathcal{U}(r_\text{sat})=1$ for square Planck-nat cells ($\kappa_c=1$, $\ell_c=2\ell_P$) yields the quartic equation in $\bar{r}\equiv r/R_s$ and $\bar{\ell}_P\equiv\ell_P/R_s=m_P/(2M)>0$:
+\begin{equation}
+    \bar{r}^3(\bar{r} - 1) = \bar{\ell}_P^2 .
+    \label{eq:stretched_quartic}
+\end{equation}
+Because $f(\bar{r})\equiv\bar{r}^3(\bar{r}-1)$ is strictly increasing on $[1,\infty)$ with $f(1)=0$ and $\lim_{\bar{r}\to\infty}f(\bar{r})=+\infty$, Eq.~\eqref{eq:stretched_quartic} possesses a unique root $\bar{r}_\text{sat}>1$ for every $M>0$, enclosed strictly by
+\begin{equation}
+    1 + \frac{\bar{\ell}_P^2}{(1 + \bar{\ell}_P^2)^3} \;<\; \bar{r}_\text{sat} \;<\; 1 + \bar{\ell}_P^2, \qquad
+    r_\text{sat} = R_s\!\left[1 + \left(\frac{m_P}{2M}\right)^2 + O\!\left(\frac{m_P^4}{M^4}\right)\right] .
+    \label{eq:stretched_enclosure}
+\end{equation}
+For every macroscopic black hole ($M\gg m_P$), the exact proper radial clearance $\ell_\text{prop}(\alpha)=R_s[\alpha/(1-\alpha^2)+\artanh\alpha]$ and local Hartle--Hawking Tolman temperature $T_\text{Tol}(\alpha)=T_\text{Haw}/\alpha$ ($T_\text{Haw}=\hbar c/(4\pi k_B R_s)$) at $r_\text{sat}$ converge universally to one cell width and a mass-independent Planck-scale temperature (matching the stretched horizon of \citet{SusskindThorlaciusUglum1993}):
+\begin{equation}
+    \ell_\text{prop}(r_\text{sat}) = 2\ell_P\bigl(1 + O(\bar{\ell}_P^2)\bigr) = \ell_c\bigl(1 + O(\bar{\ell}_P^2)\bigr), \qquad
+    T_\text{Tol}(r_\text{sat}) = \frac{T_P}{4\pi}\,\bar{r}_\text{sat}^2 = \frac{T_P}{4\pi}\bigl(1 + O(\bar{\ell}_P^2)\bigr) .
+    \label{eq:stretched_clearance_tolman}
+\end{equation}
+For a solar-mass black hole ($M_\odot$, $\bar{\ell}_P^2\approx 2.995\times 10^{-77}$), we obtain $\ell_\text{prop}(r_\text{sat})/\ell_P = 2.00000000$ and $T_\text{Tol}(r_\text{sat})/(T_P/(4\pi)) = 1.00000000$; at Paper~III's minimal kugelblitz floor $M_{\min}=m_P/\sqrt{2}$ ($\bar{\ell}_P^2=1/2$), the exact root lies strictly outside the horizon at $\bar{r}_\text{sat}=1.253725$, giving $\ell_\text{prop}=1.48285\,\ell_P$ and $T_\text{Tol}=1.57183\,T_P/(4\pi)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), integrating $d(\alpha^2)/dr=2\mathcal{D}A_\text{cell}/(\ell_c r^2)$ with $\alpha(\infty)=1$ yields Eq.~\eqref{eq:relay_profile}; equating $r_\star=r_B=McA_\text{cell}/(2\hbar)=2GM/c^2$ eliminates $(M,s,\kappa_c)$ to prove Eq.~\eqref{eq:relay_G_cell}. For~(ii), $dr_\text{iso}/r_\text{iso}=dr/(r\alpha)$ gives $w=U-U^2+O(U^3)$ and $\alpha^2=1-2U+(3+2b_2)U^2+O(U^3)$, fixing $\beta_\text{PPN}=b_2+\tfrac{3}{2}$ (Eq.~\eqref{eq:ppn_beta_b2})~\citep{Will2014Confrontation}; differentiating the four rules yields Table~\ref{tab:relay_uniqueness}. For~(iii), squaring $\bar{r}^2\sqrt{1-1/\bar{r}}=\bar{\ell}_P$ gives Eq.~\eqref{eq:stretched_quartic}, strictly increasing on $[1,\infty)$ ($f'(\bar{r})=\bar{r}^2(4\bar{r}-3)\ge 1$) with $f(1+\bar{\ell}_P^2)>\bar{\ell}_P^2$, enclosing $\bar{r}_\text{sat}$ by Eq.~\eqref{eq:stretched_enclosure}; substituting $\alpha_\text{sat}=\bar{\ell}_P/\bar{r}_\text{sat}^2$ into $\ell_\text{prop}(\alpha)$ and $T_\text{Haw}/\alpha$ proves Eq.~\eqref{eq:stretched_clearance_tolman}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Uniqueness of the discrete static cell-relay rule (Theorem~\ref{thm:cell_relay_uniqueness}(ii), $w\equiv r_g/r$, $\gamma_\text{PPN}=1$). Only the areal-radius, coordinate-time additive rule conserves Komar--Gauss flux identically and satisfies planetary ranging bounds $|\beta_\text{PPN}-1|<8\times 10^{-5}$~\citep{Will2014Confrontation}.}
+\label{tab:relay_uniqueness}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\textbf{Discrete relay rule} & \textbf{ODE} & \textbf{Profile $\alpha(r)$} & \textbf{Komar--Gauss flux} & $\beta_\text{PPN}$ & $\Delta\varpi/\Delta\varpi_\text{GR}$ \\
+\midrule
+Areal, coord.-time, additive & $\alpha\,d\alpha/dr=r_g/r^2$ & $\sqrt{1-2w}$ & $r_g$ (constant) & $1$ & $1$ (GR) \\
+Proper-distance stepping & $\alpha^2 d\alpha/dr=r_g/r^2$ & $(1-3w)^{1/3}$ & $r_g/\alpha$ & $1/2$ & $7/6$ (excluded) \\
+Proper-time demand & $d\alpha/dr=r_g/r^2$ & $1-w$ & $r_g\,\alpha$ & $3/2$ & $5/6$ (excluded) \\
+Areal multiplicative clock & $\alpha^{-1}d\alpha/dr=r_g/r^2$ & $e^{-w}$ & $r_g\,\alpha^2$ & $2$ & $2/3$ (excluded) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Lorentz-invariance scope of the static cell relay]
+\label{rem:cell_relay_scope}
+The concentric spheres of Definition~\ref{def:cell_relay} single out the rest frame of the static source mass. As established by \citet{Collins2004Lorentz}, a fixed preferred-frame Planck discretization transmits $O(1)$ Lorentz violations into low-energy loop corrections unless a covariant symmetry or continuum mechanism protects it. Accordingly, Theorem~\ref{thm:cell_relay_uniqueness} functions as a static spherical realization illustrating why Komar--Gauss flux conservation selects $\beta_\text{PPN}=1$ and $A_\text{cell}=4\ell_P^2$, whereas the covariant four-dimensional field equations rest on Paper~III's Lorentz-invariant local causal-horizon balance (Axioms~B1--B3), whose finite-patch and fixed-volume proofs follow next.
+\end{remark}
+
+\begin{proposition}[Canonical uncertainty invariance versus mixed-frame gravitational redshift bound]
+\label{prop:mixed_frame_uncertainty}
+For a narrow wavepacket in exterior Schwarzschild spacetime ($r>R_s$, constant local lapse $\alpha(r)=\sqrt{1-R_s/r}$ across its support) with local spreads $(\Delta x_\text{loc},\Delta p_\text{loc},\Delta\tau,\Delta E_\text{loc})$, areal spread $\Delta r=\alpha\,\Delta x_\text{loc}$, canonical radial momentum $p_r=\alpha^{-1}p_\text{loc}$ ($p_r\,dr=p_\text{loc}\,dx_\text{loc}$), coordinate time $\Delta t=\alpha^{-1}\Delta\tau$, and Killing energy $\Delta E_\infty=\alpha\,\Delta E_\text{loc}$: (i)~same-chart canonical pairs cancel $\alpha$ identically~\citep{Robertson1929Uncertainty,Sakurai2020Modern}, $\Delta r\cdot\Delta p_r=\Delta x_\text{loc}\cdot\Delta p_\text{loc}\ge\hbar/2$ and $\Delta t\cdot\Delta E_\infty=\Delta\tau\cdot\Delta E_\text{loc}\ge\hbar/2$; (ii)~mixed-frame pairing introduces one exact lapse factor,
+\begin{equation}
+    \Delta r\cdot\Delta p_\text{loc} \ge \frac{\hbar}{2}\,\alpha(r), \qquad
+    \Delta\tau\cdot\Delta E_\infty \ge \frac{\hbar}{2}\,\alpha(r), \qquad
+    \Delta x_\text{loc}\cdot\Delta p_\infty \ge \frac{\hbar}{2}\,\alpha(r) ,
+    \label{eq:mixed_frame_uncertainty}
+\end{equation}
+where $p_\infty\equiv E_\infty/c=\alpha\,p_\text{loc}$ for escaping null quanta (weak-field linearization $\tfrac{\hbar}{2}(1-GM/(c^2 r))$ stays within $1\%$ for $GM/(c^2 r)<0.12$ but overshoots at $r\to R_s^+$).
+\end{proposition}
+\begin{proof}
+Multiplying local $[\hat{x}_\text{loc},\hat{p}_\text{loc}]=i\hbar$ bounds ($\ge\hbar/2$) by $\alpha^{-1}\alpha=1$ proves~(i); multiplying by $\alpha>0$ with $\Delta r=\alpha\Delta x_\text{loc}$, $\Delta E_\infty=\alpha\Delta E_\text{loc}$, and $p_\infty=\alpha p_\text{loc}$ proves Eq.~\eqref{eq:mixed_frame_uncertainty}.
+\end{proof}
+
+%===============================================================================
+\section{Finite-patch Raychaudhuri control and fixed-volume causal-diamond equilibrium}
+\label{sec:finite_patch_mveh}
+%===============================================================================
+
+Paper~III's Lemma~3 and Theorem~4~\citep{HutchisonFields2026} derived $G_{\mu\nu}+\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$ from leading-order local past Rindler horizons while citing fixed-volume causal-diamond entanglement equilibrium~\citep{Jacobson2016Entanglement} qualitatively. Two technical gaps remain to be closed explicitly on the page: quantifying the finite-patch optical remainder across the continuum scale window $\ell_P\ll\lambda_0\ll L_\text{curv}$ (pinned against an exact closed-form Raychaudhuri solution), and proving the fixed-volume $S^3$ geodesic-ball area deficit $\delta A|_V=-\tfrac{2\pi}{15}\ell^4\delta({}^{(3)}\mathcal{R})$ self-containedly so the 1995 shear-free congruence prescription is eliminated without external black boxes.
+
+%-------------------------------------------------------------------------------
+\subsection{Finite-patch future-horizon Fubini expansion and exact constant-Ricci benchmark}
+\label{sec:finite_patch_clausius}
+%-------------------------------------------------------------------------------
+
+Let $(\mathcal{M},g_{\mu\nu})$ be a smooth, torsion-free $3+1$ Lorentzian manifold with local curvature length $L_\text{curv}\equiv|R_{\mu\nu\rho\sigma}|^{-1/2}$. At an event $p\in\mathcal{M}$, construct local Riemann normal coordinates (RNC) with boost vector field $\chi^\mu=\tfrac{a}{c^2}(x^1,x^0,0,0)$ ($a>0$ proper acceleration along the fiducial Rindler hyperbola $\xi=c^2/a$, Unruh temperature $T_U=\hbar a/(2\pi k_B c)$~\citep{Unruh1976Notes}) and a local future Rindler horizon $\mathcal{H}_\text{fut}$ launched from a small spacelike $2$-surface patch $\mathcal{P}\ni p$ of area $A_\mathcal{P}$ and diameter $\diam(\mathcal{P})=O(\lambda_0)$ along affinely parameterized null geodesics $k^\mu=dx^\mu/d\lambda$ ($\lambda\in[0,\lambda_0]$, $[\lambda]=\mathrm{m}$, vanishing twist $\omega_{\mu\nu}\equiv 0$) settling to instantaneous terminal equilibrium $\theta(\lambda_0)=0$ and $\sigma_{\mu\nu}(\lambda_0)=0$ across the window $\ell_P\ll\lambda_0\ll L_\text{curv}$. Along the central generator through $p$, $x^\mu(\lambda)=(\lambda,\lambda,0,0)$ and $\chi^\mu=\tfrac{a}{c^2}\lambda k^\mu$ hold identically, while off-axis RNC curvature and focusing tilt break the exact Killing equation and $\chi^\mu=\tfrac{a}{c^2}\lambda k^\mu$ only at $O((\lambda_0+\diam(\mathcal{P}))^2 L_\text{curv}^{-2})$.
+
+\begin{theorem}[Finite-patch Fubini area-change bound, Clausius mismatch identity, and constant-Ricci limit]
+\label{thm:finite_patch_clausius}
+Under the local future-horizon construction of Section~\ref{sec:finite_patch_clausius} with Paper~III's Axiom~B1 ($\eta=1/(4\ell_P^2)=c^3/(4\hbar G)$) and Axiom~B3 ($\nabla^\mu T_{\mu\nu}=0$):
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Asymptotic Fubini area-change expansion.} Integrating the null Raychaudhuri equation $d\theta/d\lambda=-\tfrac{1}{2}\theta^2-\sigma_{\mu\nu}\sigma^{\mu\nu}-R_{\mu\nu}k^\mu k^\nu$ backward from $\theta(\lambda_0)=0$, $\sigma_{\mu\nu}(\lambda_0)=0$ and interchanging integration order on $0\le\lambda\le s\le\lambda_0$ gives
+\begin{equation}
+    \delta\mathcal{A} \equiv \mathcal{A}(\lambda_0) - \mathcal{A}(0)
+    = \int_{\mathcal{P}} d\mathcal{A}\int_0^{\lambda_0} \lambda\,R_{\mu\nu}(\lambda)\,k^\mu k^\nu\,d\lambda
+    + O\!\left(\lambda_0^4 L_\text{curv}^{-4} A_\mathcal{P}\right) \qquad [\mathrm{m}^2],
+    \label{eq:fubini_area_change}
+\end{equation}
+matching the affine weight $\lambda$ in the inward boost-energy flux $\delta Q_\text{in}=\tfrac{a}{c^2}\int_{\mathcal{P}} d\mathcal{A}\allowbreak\int_0^{\lambda_0}\lambda\,T_{\mu\nu}(\lambda)\,k^\mu k^\nu\,d\lambda$ for arbitrary smooth profiles $T_{\mu\nu}(\lambda)$ along $\mathcal{H}_\text{fut}$.
+\item \emph{Exact solvable constant-Ricci benchmark.} When $R_{\mu\nu}k^\mu k^\nu\equiv 2b^2>0$ is constant along $\mathcal{H}_\text{fut}$ with $\sigma_{\mu\nu}=\omega_{\mu\nu}=0$ and $0<b\lambda_0<\pi/2$, the nonlinear null Raychaudhuri equation admits the exact closed-form solution
+\begin{equation}
+\begin{gathered}
+    \theta(\lambda) = 2b\tan\!\bigl(b(\lambda_0 - \lambda)\bigr), \qquad
+    \mathcal{A}(\lambda) = \mathcal{A}(\lambda_0)\cos^2\!\bigl(b(\lambda_0 - \lambda)\bigr), \\
+    \frac{\mathcal{A}(\lambda_0) - \mathcal{A}(0)}{\mathcal{A}(\lambda_0)} = \sin^2(b\lambda_0) = b^2\lambda_0^2 - \frac{1}{3}b^4\lambda_0^4 + O(b^6\lambda_0^6), \qquad
+    \frac{\mathcal{A}(\lambda_0) - \mathcal{A}(0)}{\mathcal{A}(0)} = \tan^2(b\lambda_0) = b^2\lambda_0^2 + \frac{2}{3}b^4\lambda_0^4 + O(b^6\lambda_0^6),
+\end{gathered}
+    \label{eq:raychaudhuri_exact_benchmark}
+\end{equation}
+independently confirming both the exact leading Fubini integral $\int_0^{\lambda_0}\lambda(2b^2)\,d\lambda=b^2\lambda_0^2$ and the quartic $O(\lambda_0^4 L_\text{curv}^{-4})$ nonlinear optical remainder of Eq.~\eqref{eq:fubini_area_change}.
+\item \emph{Normalized finite-patch Clausius mismatch identity.} Setting $S_{\mu\nu}\equiv R_{\mu\nu}-\tfrac{8\pi G}{c^4}T_{\mu\nu}$ ($[S_{\mu\nu}]=\mathrm{m}^{-2}$) and defining the normalized finite-patch mismatch $M(\lambda_0,\mathcal{P})\equiv(T_U\delta S-\delta Q_\text{in})/(\tfrac{a c^2}{16\pi G}\lambda_0^2 A_\mathcal{P})$ (with $\delta S=k_B\eta\,\delta\mathcal{A}$, where $T_U\delta S=\tfrac{ac^2}{8\pi G}\delta\mathcal{A}$ cancels $\hbar$ and $k_B$ identically), the affine-weighted patch average obeys
+\begin{equation}
+\begin{aligned}
+    \overline{S_{kk}} &\equiv \frac{2}{\lambda_0^2 A_\mathcal{P}}\int_{\mathcal{P}} d\mathcal{A}\int_0^{\lambda_0} \lambda\,S_{\mu\nu}k^\mu k^\nu\,d\lambda \\
+    &= M(\lambda_0,\mathcal{P}) + O\!\left(\bigl(\lambda_0^2 + \diam(\mathcal{P})^2\bigr)\sup|\mathrm{Rm}|\!\left(\sup|\mathrm{Rm}|+\frac{8\pi G}{c^4}\sup|T_{\mu\nu}|\right)\right) \; [\mathrm{m}^{-2}] ,
+\end{aligned}
+    \label{eq:finite_patch_mismatch}
+\end{equation}
+where $\sup|\mathrm{Rm}|=O(L_\text{curv}^{-2})$ is the local Riemann-curvature bound and $\sup|T_{\mu\nu}|$ is the stress-energy bound on $\mathcal{H}_\text{fut}$. Sending $\lambda_0,\diam(\mathcal{P})\to 0$ with $M(\lambda_0,\mathcal{P})\to 0$ annihilates both error terms and forces $S_{\mu\nu}k^\mu k^\nu=0$ for every null $k^\mu$, uniquely recovering $G_{\mu\nu}+\Lambda g_{\mu\nu}=(8\pi G/c^4)T_{\mu\nu}$ (whereas finite $\lambda_0,\diam(\mathcal{P})>0$ with $|M(\lambda_0,\mathcal{P})|=O((\lambda_0^2+\diam(\mathcal{P})^2)L_\text{curv}^{-4})$ yields an explicit quadratic remainder bound on $\overline{S_{kk}}$, plus $O((\lambda_0+\diam(\mathcal{P}))L_\text{curv}^{-3})$ pointwise variation at $p$ under $|\nabla S_{kk}|=O(L_\text{curv}^{-3})$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), Riccati comparison on the Sachs system ($y\equiv|\theta|+|\sigma|$ bounded by $Y(s)=\sqrt{4K/3}\tan(\sqrt{3K}\,s)=O(\lambda_0 L_\text{curv}^{-2})$) gives $\theta(\lambda)=\int_\lambda^{\lambda_0} R_{kk}(s)\,ds+O(\lambda_0^3 L_\text{curv}^{-4})$; Fubini interchange $\int_0^{\lambda_0}\int_\lambda^{\lambda_0} R_{kk}(s)\,ds\,d\lambda=\int_0^{\lambda_0} s\,R_{kk}(s)\,ds$ yields Eq.~\eqref{eq:fubini_area_change} alongside boost flux $\delta Q_\text{in}$ up to $O((\lambda_0+\diam(\mathcal{P}))^2 L_\text{curv}^{-2})$ off-axis corrections. For~(ii), differentiating $\theta=2b\tan(b(\lambda_0-\lambda))$ and $\mathcal{A}=\mathcal{A}(\lambda_0)\cos^2(b(\lambda_0-\lambda))$ confirms $d\theta/d\lambda=-2b^2-\tfrac{1}{2}\theta^2$ and Eq.~\eqref{eq:raychaudhuri_exact_benchmark}. For~(iii), substituting $T_U\delta S=\tfrac{a c^2}{8\pi G}\delta\mathcal{A}$ gives Eq.~\eqref{eq:finite_patch_mismatch}; sending $\lambda_0,\diam(\mathcal{P}),M\to 0$ yields $S_{kk}=0\implies G_{\mu\nu}+\Lambda g_{\mu\nu}=\tfrac{8\pi G}{c^4}T_{\mu\nu}$ via Paper~III's null-cone lemma and Bianchi identity~\citep{Jacobson1995Thermodynamics,HutchisonFields2026}.
+\end{proof}
+
+%-------------------------------------------------------------------------------
+\subsection{Self-contained fixed-volume causal-diamond proof (MVEH)}
+\label{sec:mveh_ball}
+%-------------------------------------------------------------------------------
+
+Jacobson's entanglement-equilibrium reformulation~\citep{Jacobson2016Entanglement} removes the shear-free null-congruence prescription altogether by replacing local Rindler horizons with small geodesic $3$-balls at fixed spatial volume. The following theorem gives the complete, self-contained geometric and modular proof and establishes the exact boundary between conformal and non-conformal matter.
+
+\begin{theorem}[Fixed-volume geodesic-ball area deficit and causal-diamond Einstein closure]
+\label{thm:mveh_causal_diamond}
+Let $p\in\mathcal{M}$ lie on a momentarily static spacelike hypersurface $\Sigma$ (extrinsic curvature $K_{ij}|_p=0$, spatial Ricci scalar ${}^{(3)}\mathcal{R}$) orthogonal to an arbitrary unit timelike vector $u^\mu$ ($u_\mu u^\mu=-1$). Let $B_\ell\subset\Sigma$ be the geodesic $3$-ball of geodesic radius $\ell$ centered at $p$ inside $\ell_P\ll\ell\ll L_\text{curv}$, compared against a maximally symmetric reference ball with Einstein tensor $G^\text{MS}_{\mu\nu}=-\lambda_\text{MS} g^\text{MS}_{\mu\nu}$ (so $G^\text{MS}_{\mu\nu}u^\mu u^\nu=\lambda_\text{MS}$ is manifestly independent of $u^\mu$).
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Exact fixed-volume area deficit.} Expanding the boundary area $A(\ell)$ and volume $V(\ell)$ of $B_\ell$ to $O(\ell^4)$ around Euclidean space,
+\begin{equation}
+    A(\ell) = 4\pi\ell^2\!\left(1 - \frac{{}^{(3)}\mathcal{R}}{18}\,\ell^2 + O(\ell^4)\right), \qquad
+    V(\ell) = \frac{4\pi}{3}\ell^3\!\left(1 - \frac{{}^{(3)}\mathcal{R}}{30}\,\ell^2 + O(\ell^4)\right),
+    \label{eq:geodesic_ball_AV}
+\end{equation}
+and enforcing fixed volume $\delta V=0$ shifts the geodesic radius by $\delta\ell=\tfrac{\ell^3}{90}\delta({}^{(3)}\mathcal{R})+O(\ell^5)$ and produces the exact fixed-volume boundary area deficit
+\begin{equation}
+    \delta A\big|_V = -\frac{2\pi}{15}\,\ell^4\,\delta({}^{(3)}\mathcal{R})
+    = -\frac{4\pi}{15}\,\ell^4\bigl(G_{\mu\nu}u^\mu u^\nu - \lambda_\text{MS}\bigr) \qquad [\mathrm{m}^2].
+    \label{eq:mveh_area_deficit}
+\end{equation}
+\item \emph{Exact quadruple cancellation and Einstein equations for conformal matter.} Assume maximal vacuum entanglement stationarity $\delta S_\text{UV}+\delta S_\text{IR}=0$ at fixed volume~\citep{Jacobson2016Entanglement}, with universal UV area-entropy variation $\delta S_\text{UV}=k_B\eta\,\delta A|_V=\tfrac{k_B}{4\ell_P^2}\delta A|_V$ (Axiom~B1) and the exact conformal-field-theory (CFT) ball modular-Hamiltonian entropy variation $\delta S_\text{IR}=k_B\,\delta\langle K_\text{mod}\rangle$~\citep{CasiniHuertaMyers2011}:
+\begin{equation}
+    \delta S_\text{IR}
+    = \frac{2\pi k_B}{\hbar c}\!\left(\int_0^\ell \frac{\ell^2 - r^2}{2\ell}\,4\pi r^2\,dr\right)\delta\langle T_{\mu\nu}\rangle u^\mu u^\nu
+    = \frac{2\pi k_B}{\hbar c}\,\frac{4\pi}{15}\ell^4\,\delta\langle T_{\mu\nu}\rangle u^\mu u^\nu \qquad [\mathrm{J\,K^{-1}}].
+    \label{eq:cft_modular_ball}
+\end{equation}
+Imposing $\delta S_\text{UV}+\delta S_\text{IR}=0$ cancels $k_B$, $\hbar$, $\ell^4$, and $\tfrac{4\pi}{15}$ identically, yielding
+\begin{equation}
+    \left(G_{\mu\nu} + \lambda_\text{MS} g_{\mu\nu} - \frac{8\pi G}{c^4}\,\delta\langle T_{\mu\nu}\rangle\right)u^\mu u^\nu = 0
+    \qquad \forall\text{ unit timelike } u^\mu,
+    \label{eq:mveh_timelike_einstein}
+\end{equation}
+which (together with $\nabla^\mu G_{\mu\nu}\equiv 0$ and $\nabla^\mu\delta\langle T_{\mu\nu}\rangle=0$) forces $G_{\mu\nu}+\Lambda g_{\mu\nu}=\tfrac{8\pi G}{c^4}\delta\langle T_{\mu\nu}\rangle$ with constant $\Lambda$~\citep{Jacobson2016Entanglement,AlonsoSerranoLiska2020Unimodular}.
+\item \emph{Non-conformal and higher-curvature scope boundaries.} For non-conformal massive matter fields, Eq.~\eqref{eq:cft_modular_ball} acquires an additional local scalar shift $\delta S_\text{IR}=\tfrac{8\pi^2 k_B\ell^4}{15\hbar c}(\delta\langle T_{\mu\nu}\rangle u^\mu u^\nu - \delta X(x))$~\citep{Jacobson2016Entanglement}; permitting a position- and state-dependent local reference curvature $\lambda_\text{MS}(x)$ yields $\lambda_\text{MS}(x)-\tfrac{8\pi G}{c^4}\delta X(x)=\Lambda$, still fixed to a spacetime constant $\Lambda$ by Bianchi plus stress-energy conservation (unimodular structure). Extending small-ball equilibrium to linearized higher-derivative gravity fixes a generalized volume, while fully nonlinear higher-curvature equations do not follow from small-ball equilibrium alone~\citep{BuenoMinSperanzaVisser2017}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), expanding $A(\ell)=4\pi R_0^2\sin^2(\ell/R_0)$ (${}^{(3)}\mathcal{R}=6/R_0^2$) and $V(\ell)=\int_0^\ell A(s)\,ds$ (and averaging $\sqrt{h}=1-\tfrac{1}{6}{}^{(3)}R_{ij}x^i x^j+\cdots$ over $S^2$) gives Eq.~\eqref{eq:geodesic_ball_AV}. Fixing $\delta V=0$ yields $\delta\ell=\tfrac{\ell^3}{90}\delta({}^{(3)}\mathcal{R})$, so $\delta A|_V=(\tfrac{8\pi}{90}-\tfrac{4\pi}{18})\ell^4\delta({}^{(3)}\mathcal{R})=-\tfrac{2\pi}{15}\ell^4\delta({}^{(3)}\mathcal{R})$, and Gauss--Codazzi (${}^{(3)}\mathcal{R}=2G_{\mu\nu}u^\mu u^\nu$) yields Eq.~\eqref{eq:mveh_area_deficit}. For~(ii), $\int_0^\ell\tfrac{\ell^2-r^2}{2\ell}4\pi r^2\,dr=\tfrac{4\pi}{15}\ell^4$ proves Eq.~\eqref{eq:cft_modular_ball}; substituting into $\tfrac{k_B}{4\ell_P^2}\delta A|_V+\delta S_\text{IR}=0$ cancels $(k_B,\hbar,\ell^4,\tfrac{4\pi}{15})$ to give Eq.~\eqref{eq:mveh_timelike_einstein}. Evaluating on $u=(1,0,0,0)$, $(\sqrt{2},\pm\hat{\mathbf{e}}_j)$, and $(\sqrt{3},\hat{\mathbf{e}}_i+\hat{\mathbf{e}}_j)$ forces $M_{\mu\nu}=0$, and Bianchi plus $\nabla^\mu\delta\langle T_{\mu\nu}\rangle=0$ fixes $\lambda_\text{MS}=\Lambda$ constant. Part~(iii) follows from~\citet{Jacobson2016Entanglement,BuenoMinSperanzaVisser2017}.
+\end{proof}
+
+%===============================================================================
+\section{Hubble-sphere horizon thermodynamics and the kugelblitz-to-Hubble bridge}
+\label{sec:hubble_thermodynamics}
+%===============================================================================
+
+Paper~III proved that Local Position Invariance of the proper Planck aperture ($W_{\text{Planck,prop}}\equiv 1$) enforces an observer-independent canonical minimal horizon floor $R_{s,\min}=\sqrt{2}\,\ell_P$ ($A_{\min}=8\pi\ell_P^2$, $S_{\min}=2\pi k_B$, Eq.~\eqref{eq:kugelblitz_recap}), and related the Bianchi integration constant $\Lambda$ to the asymptotic de~Sitter horizon capacity via $\Lambda\ell_P^2=3\pi/(S_\text{dS}/k_B)$. This section establishes the exact parameter-free thermodynamic, luminosity, potential-census, and refresh-rate identities connecting $R_{s,\min}$ directly to the apparent Hubble sphere $R_H=c/H$, derives the dual holographic UV-IR scaling laws with multi-scale H\"older subadditivity reconciling global CKN bounds with collider physics, and separates these unconditional theorems cleanly from the conditional electromagnetic holographic-bridge closure for $H_0^*$ and $\Lambda_\text{dS}^*$.
+
+%-------------------------------------------------------------------------------
+\subsection{Seven parameter-free Hubble-sphere and kugelblitz-to-Hubble identities}
+\label{sec:hubble_identities}
+%-------------------------------------------------------------------------------
+
+On any spatially flat ($k=0$) FLRW slice with instantaneous Hubble rate $H>0$, define the apparent Hubble radius $R_H\equiv c/H$, Hubble volume $V_H\equiv\tfrac{4\pi}{3}R_H^3$, horizon area $A_H\equiv 4\pi R_H^2$, Friedmann critical mass density $\rho_c\equiv 3H^2/(8\pi G)$ ($[\rho_c]=\mathrm{kg\,m^{-3}}$, energy density $u_c\equiv\rho_c c^2$), Hubble mass $M_H\equiv\rho_c V_H$, Bekenstein--Hawking horizon entropy $S_\text{BH}(R_H)\equiv k_B\eta A_H=\pi k_B R_H^2/\ell_P^2$ ($N_\text{BH}(R_H)\equiv S_\text{BH}(R_H)/(k_B\ln 2)$ bits), and Gibbons--Hawking horizon temperature $T_\text{GH}\equiv\hbar H/(2\pi k_B)$~\citep{Gibbons1977Cosmological,EastherLowe1999}.
+
+\begin{theorem}[Seven parameter-free Hubble-sphere and kugelblitz-to-Hubble identities]
+\label{thm:hubble_horizon_identities}
+For every Hubble rate $H>0$ on a spatially flat critical-density slice, with zero adjustable parameters and without assuming vacuum domination ($\Omega_\Lambda=1$) or constant $H$:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Exact dual Schwarzschild and Bekenstein saturation of the Hubble sphere.} The enclosed Hubble mass $M_H=\rho_c V_H=c^3/(2GH)$ equals the Schwarzschild mass of radius $R_H$, saturating Paper~III's bandwidth utilization and equating the Bekenstein energy bound to the Bekenstein--Hawking area entropy:
+\begin{equation}
+    M_H = \frac{c^3}{2 G H} \qquad [\mathrm{kg}], \qquad
+    R_s(M_H) = \frac{2 G M_H}{c^2} = \frac{c}{H} = R_H, \qquad
+    u(R_H) = \frac{I_\text{Bek}(R_H)}{C_\text{holo}(R_H)} = 1 .
+    \label{eq:hubble_dual_sat}
+\end{equation}
+\item \emph{Exact minimal-kugelblitz-to-Hubble Landauer identity.} Pairing Paper~III's minimal kugelblitz horizon entropy $S_{\min}=2\pi k_B$ (Eq.~\eqref{eq:kugelblitz_recap}, $A_{\min}=8\pi\ell_P^2$) with the cosmic Gibbons--Hawking temperature $T_\text{GH}=\hbar H/(2\pi k_B)$ cancels $2\pi k_B$ identically, yielding one cosmic horizon quantum $\hbar H$ per minimal kugelblitz cell, while the exact number of minimal kugelblitz patches tiling $A_H$ equals the Hubble rest energy in units of $\hbar H$:
+\begin{equation}
+\begin{gathered}
+    E_{\min,\text{cell}} \equiv T_\text{GH}\,S_{\min} = \hbar H \qquad [\mathrm{J}], \qquad
+    P_{\min,\text{cell}} \equiv E_{\min,\text{cell}}\,H = \hbar H^2 \qquad [\mathrm{W}], \\
+    N_\text{cells}(R_H) \equiv \frac{A_H}{A_{\min}} = \frac{S_\text{BH}(R_H)}{S_{\min}} = \frac{1}{2}\!\left(\frac{R_H}{\ell_P}\right)^2 = \frac{M_H c^2}{\hbar H} .
+\end{gathered}
+    \label{eq:kugelblitz_hubble_bridge}
+\end{equation}
+\item \emph{Exact Dyson--Gibbons / Planck-luminosity cosmic horizon power identity.} Multiplying the horizon first-law identity $M_H c^2=S_\text{BH}(R_H)\,T_\text{GH}$ by $H$ cancels $H$, $\hbar$, $k_B$, and $\pi$ identically into half the Planck luminosity $L_P=c^5/G$ (matching the maximum gravitational luminosity limit~\citep{Gibbons2002Maximum}):
+\begin{equation}
+    P_H \equiv M_H c^2 H = N_\text{cells}(R_H)\,(\hbar H^2) = S_\text{BH}(R_H)\,T_\text{GH}\,H = \frac{c^5}{2 G} = \frac{L_P}{2} \approx 1.8141\times 10^{52}\,\mathrm{W} .
+    \label{eq:hubble_planck_power}
+\end{equation}
+\item \emph{Epoch-independent cosmic gravitational potential census at constant $G$.} Integrating the dimensionless Newtonian potential $G\,dM/(c^2 r)$ of uniform density $\rho_c$ across concentric shells from $0$ to $R_H$ cancels $G$ and $H$ identically, while at constant $G$ ($\dot{G}=0$) the enclosed Hubble mass $M_H(t)=c^3/(2GH(t))$ grows in exact proportion to $R_H(t)=c/H(t)$:
+\begin{equation}
+    \chi_\text{cosmo} \equiv \frac{G}{c^2}\int_0^{R_H} \frac{4\pi\rho_c r^2}{r}\,dr = \frac{2\pi G\rho_c R_H^2}{c^2} = \frac{3}{4} , \qquad
+    \frac{R_H(t)}{2 M_H(t)} = \frac{G}{c^2} \quad (\text{constant at }\dot{G}=0) ,
+    \label{eq:cosmic_potential_census}
+\end{equation}
+realizing Sciama's $O(1)$ cosmic potential relation~\citep{Sciama1953Origin} at every epoch without Dirac's time-varying $\dot{G}/G\sim -H_0$~\citep{Dirac1937Cosmological,Dicke1961Cosmology}, consistent with lunar-laser-ranging limits $|\dot{G}/G|\lesssim 10^{-13}\,\mathrm{yr}^{-1}$~\citep{Will2014Confrontation,Uzan2011Varying}.
+\item \emph{Scale-invariant Ng--Margolus--Levitin horizon refresh laws.} For any Bekenstein-saturating horizon of radius $R\in\{R_s,R_H\}$ and Schwarzschild mass-energy $E_\text{BH}(R)=Rc^4/(2G)$, combining the Margolus--Levitin orthogonal-transition rate $\tilde{\nu}_{\max}(R)\equiv 2E_\text{BH}(R)/(\pi\hbar)=R/(\pi\ell_P t_P)$~\citep{Margolus1998Maximum,Lloyd2000Ultimate}, one-crossing operation count $N_\text{ops}^\text{ML}(R,R/c)\equiv\tilde{\nu}_{\max}(R)(R/c)=R^2/(\pi\ell_P^2)$, and horizon capacity $N_\text{BH}(R)=\pi R^2/(\ell_P^2\ln 2)$ cancels $R$ identically~\citep{Ng2001,NgVanDam2005}:
+\begin{equation}
+    \frac{\tilde{\nu}_{\max}(R)^2}{N_\text{BH}(R)} = \frac{\ln 2}{\pi^3}\,t_P^{-2} \approx 0.022355\,t_P^{-2}, \qquad
+    \frac{S_\text{BH}(R)/k_B}{N_\text{ops}^\text{ML}(R, R/c)} = \pi^2, \qquad
+    \frac{k_B T_\text{GH}}{\hbar} = \frac{H}{2\pi} .
+    \label{eq:ng_ml_horizon_refresh}
+\end{equation}
+Hence every Bekenstein-saturating horizon (black hole or Hubble sphere) refreshes its complete holographic memory once per $\pi^2$ light-crossing times.
+\item \emph{Per-nat horizon mass and horizon great-circle thermal wavelength.} Defining the thermal energy per nat $k_B T_\text{GH}$ and per-nat mass $m_\text{nat}\equiv k_B T_\text{GH}/c^2$ yields an exact match between the reduced Compton wavelength of $m_\text{nat}$ and the horizon great-circle circumference $2\pi R_H$, while the full horizon entropy weights the Hubble mass identically:
+\begin{equation}
+    m_\text{nat} \equiv \frac{k_B T_\text{GH}}{c^2} = \frac{\hbar}{2\pi R_H c} \;\;[\mathrm{kg}], \qquad
+    \lambdabar_C(m_\text{nat}) = \frac{\hbar c}{k_B T_\text{GH}} = 2\pi R_H \;\;[\mathrm{m}], \qquad
+    \left(\frac{S_\text{BH}(R_H)}{k_B}\right) m_\text{nat} = M_H .
+    \label{eq:per_nat_great_circle}
+\end{equation}
+\item \emph{Exact horizon-entropy energy-density ratio.} With Planck energy density $u_P\equiv E_P/\ell_P^3=c^7/(\hbar G^2)$,
+\begin{equation}
+    \frac{u_P}{\rho_c c^2} = \frac{8\pi}{3}\!\left(\frac{R_H}{\ell_P}\right)^2 = \frac{8}{3}\,\frac{S_\text{BH}(R_H)}{k_B}
+    = \frac{16\pi}{3}\,N_\text{cells}(R_H) ,
+    \label{eq:uP_rho_c_cells}
+\end{equation}
+connecting the cosmological energy-density hierarchy directly to the minimal-kugelblitz cell count $N_\text{cells}(R_H)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct substitution gives (i)~$M_H=\rho_c V_H=c^3/(2GH)\implies R_s(M_H)=R_H, u(R_H)=1$; (ii)~$T_\text{GH}S_{\min}=\hbar H$, $A_H/A_{\min}=\tfrac{1}{2}(R_H/\ell_P)^2=M_H c^2/(\hbar H)$; (iii)~$M_H c^2 H=S_\text{BH}T_\text{GH}H=c^5/(2G)=L_P/2$; (iv)~$\chi_\text{cosmo}=2\pi G\rho_c R_H^2/c^2=\tfrac{3}{4}$ and $R_H/(2M_H)=G/c^2$; (v)~$\tilde{\nu}_{\max}=R/(\pi\ell_P t_P)\implies\tilde{\nu}_{\max}^2/N_\text{BH}=\tfrac{\ln 2}{\pi^3}t_P^{-2}$ and $(S_\text{BH}/k_B)/N_\text{ops}^\text{ML}=\pi^2$; (vi)~$m_\text{nat}=\hbar/(2\pi R_H c)\implies\lambdabar_C(m_\text{nat})=2\pi R_H$ and $(S_\text{BH}/k_B)m_\text{nat}=M_H$; and (vii)~$u_P/(\rho_c c^2)=\tfrac{8}{3}S_\text{BH}/k_B=\tfrac{16\pi}{3}N_\text{cells}$~\citep{HutchisonFields2026}.
+\end{proof}
+
+Equation~\eqref{eq:kugelblitz_hubble_bridge} and Eq.~\eqref{eq:hubble_planck_power} unify the smallest and largest causal horizons permitted by Paper~III's proper Planck-aperture invariance: each minimal kugelblitz patch ($A_{\min}=8\pi\ell_P^2$, $2\pi$ nats) carries one cosmic horizon quantum $\hbar H=T_\text{GH}S_{\min}$, summing to $L_P/2=c^5/(2G)$. Moreover, because $E_H\equiv M_H c^2\propto H^{-1}$ and $S_\text{BH}\propto H^{-2}$ obey $E_H\propto S_\text{BH}^{1/2}$, the fixed-epoch average energy per bit $E_H/N_\text{BH}=k_B T_\text{GH}\ln 2$ is exactly twice the marginal varying-$H$ derivative $dE_H/dN_\text{BH}=\tfrac{1}{2}k_B T_\text{GH}\ln 2$ (resolving the factor-of-two ``cosmological information paradox'' of~\citet{Trivedi2024Landauer}) and half the Padmanabhan--Verlinde Komar equipartition energy $E_\text{eq}=\tfrac{1}{2}(A_H/\ell_P^2)k_B T_\text{GH}=2 S_\text{BH}T_\text{GH}=2E_H$~\citep{Padmanabhan2010Thermodynamics,Verlinde2011Origin}, while one $T_\text{GH}$-bit sets the Margolus--Levitin orthogonalization period $t_\perp\equiv\pi\hbar/(2k_B T_\text{GH}\ln 2)=(\pi^2/\ln 2)H^{-1}\approx 14.2388\,H^{-1}$ ($202.5\,\mathrm{Gyr}$ at $H_0^*$, versus $\tfrac{\pi}{2}H^{-1}\approx 22.34\,\mathrm{Gyr}$ for $\hbar H$).
+
+%-------------------------------------------------------------------------------
+\subsection{Dual holographic UV-IR scaling, H\"older subadditivity, and the cosmic entropy ladder}
+\label{sec:dual_uv_ir}
+%-------------------------------------------------------------------------------
+
+A frequent objection to holographic ultraviolet-infrared (UV-IR) bounds~\citep{Cohen1999Effective} asks how a Hubble-scale thermal cutoff near $a_E^{(\text{sph})}(R_H)\sim 80\,\mu\mathrm{m}$ ($\sim 2.5\,\mathrm{meV}$) can coexist with local high-energy collider scattering at $14\,\mathrm{TeV}$. The following theorem resolves this scale hierarchy unconditionally using exact H\"older subadditivity and distinguishes the two UV-IR exponents ($1/3$ versus $1/2$).
+
+\begin{theorem}[Dual holographic UV-IR scaling, Wigner--Salecker floor, H\"older subadditivity, and cosmic entropy ladder]
+\label{thm:dual_uv_ir_holder}
+Let $\mathcal{B}_R\subset\mathbb{R}^3$ be any gravitationally stable spherical region of radius $R>\ell_P$, volume $V(R)=\tfrac{4\pi}{3}R^3$, boundary area $A(R)=4\pi R^2$, Schwarzschild energy ceiling $E_\text{BH}(R)=Rc^4/(2G)=\hbar c R/(2\ell_P^2)$, and Bekenstein--Hawking entropy $S_\text{BH}(R)/k_B=\pi(R/\ell_P)^2$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Entropy-saturation cube-root bridge ($1/3$ exponent) and Wigner--Salecker operational floor.} Partitioning $V(R)$ into isotropic microstate cells of volume $\ell_\text{vox}^3$ carrying $s_0>0$ bits per cell without exceeding $N_\text{BH}(R)=\pi R^2/(\ell_P^2\ln 2)$ cancels $\pi$ identically and enforces
+\begin{equation}
+    \ell_\text{vox}(R) \ge a_S(R;s_0) \equiv \left(\frac{4 s_0\ln 2}{3}\,\ell_P^2 R\right)^{1/3}, \qquad
+    \ell_\text{br}(R) \equiv (\ell_P^2 R)^{1/3} \qquad [\mathrm{m}],
+    \label{eq:holo_bridge_cube_root}
+\end{equation}
+where the bare holographic bridge length $\ell_\text{br}(R)$ is the unique scale equating the $2$D surface pixel count $\ell_\text{br}^2/\ell_P^2$ to the $1$D linear span $R/\ell_\text{br}=(R/\ell_P)^{2/3}$, and defines the bridge frequency $\omega_S(R)\equiv c/\ell_\text{br}(R)$ and bridge mass $m_S(R)\equiv\hbar/(c\ell_\text{br}(R))$ obeying exact scale-independent cubic laws ($H_R\equiv c/R$, $\omega_P\equiv c/\ell_P$):
+\begin{equation}
+    \omega_S(R)^3 = \omega_P^2 H_R, \qquad
+    m_S(R)^3 = \frac{\hbar^2 H_R}{G c} .
+    \label{eq:bridge_freq_mass_cubic}
+\end{equation}
+Independently of the area law, combining Salecker--Wigner quantum clock wave-packet spreading $\delta R_\text{QM}^2\ge 2\hbar R/(mc)$~\citep{SaleckerWigner1958} with Schwarzschild no-collapse $\delta R_\text{GR}\ge 2Gm/c^2$ eliminates the clock mass $m$ identically and enforces the operational distance-resolution floor $\delta R\ge(4\ell_P^2 R)^{1/3}$~\citep{Ng2001,NgVanDam2005}.
+\item \emph{CKN energy-saturation square-root cutoff ($1/2$ exponent) and $\pi$-free thermal entropy ceiling.} Exciting all $(R/\ell_\text{br})^3=(R/\ell_P)^2$ modes to energy $\hbar c/\ell_\text{br}$ produces Schwarzschild radius $R_s=2R(R/\ell_P)^{2/3}\gg R$~\citep{Cohen1999Effective}. Enforcing non-collapse on a bare single-mode energy density $\hbar c/(a_E^{(\text{sph})})^4\le E_\text{BH}(R)/V(R)$ defines the spherical CKN cutoff $a_E^{(\text{sph})}(R)\equiv(\tfrac{8\pi}{3})^{1/4}(\ell_P R)^{1/2}$, whereas enforcing $V(R)\,u_\text{rad}(T)\le E_\text{BH}(R)$ on a relativistic thermal gas of $g_*$ effective bosonic polarizations ($u_\text{rad}=\tfrac{\pi^2}{30}g_*(k_B T)^4/(\hbar c)^3$, $s_\text{rad}=\tfrac{2\pi^2}{45}g_* k_B(k_B T/(\hbar c))^3$) yields the thermal cutoff $a_E^{(\text{rad})}(R;g_*)\equiv\hbar c/(k_B T_{\max})=(\tfrac{4\pi^3 g_*}{45})^{1/4}(\ell_P R)^{1/2}$ (with ratio $a_E^{(\text{rad})}/\ell_\text{br}=\Theta((R/\ell_P)^{1/6})$, evaluating at $g_*=2$, $H_0=67.36$ to $72.19\,\mu\mathrm{m}$ / $2.73\,\mathrm{meV}$) and the exact $\pi$-free non-collapsed QFT entropy ceiling
+\begin{equation}
+    \frac{S_\text{rad}^{\max}(R;g_*)}{k_B}
+    = \frac{2}{3}\!\left(\frac{4\pi^3 g_*}{45}\right)^{1/4}\!\left(\frac{R}{\ell_P}\right)^{3/2}
+    = \frac{2}{3}\!\left(\frac{4 g_*}{45}\right)^{1/4}\!\left(\frac{S_\text{BH}(R)}{k_B}\right)^{3/4} .
+    \label{eq:ckn_pi_free_ceiling}
+\end{equation}
+\item \emph{Multi-scale H\"older subadditivity and LHC collider consistency.} Let $\{B(x_j,r_j)\}_{j=1}^K\subset\mathcal{B}_R$ be any finite family of disjoint localized sub-balls ($\sum_{j=1}^K V_j\le V(R)$) with positive energies $E_j>0$ obeying global non-collapse $\sum_{j=1}^K E_j\le E_\text{BH}(R)$ (and sub-black-hole masses $M_j$ obeying $\sum_{j=1}^K M_j\le E_\text{BH}(R)/c^2$). Although each localized sub-ball admits a much finer local CKN cutoff $\hbar c/\sqrt{\ell_P r_j}$ (evaluating to $1.552\times 10^9\,\mathrm{GeV}\gg 14\,\mathrm{TeV}$ at femtometer scale $r_j=10^{-15}\,\mathrm{m}$, reconciling global holographic caps with collider scattering via scale-dependent depletion~\citep{BanksDraper2020Remarks,BlinovDraper2021}), H\"older's inequality ($p=4$, $q=4/3$) on $S_\text{rad}(V,E)=C_0 V^{1/4}E^{3/4}$ ($C_0\equiv\tfrac{4}{3}(\tfrac{\pi^2 g_*}{30})^{1/4}k_B(\hbar c)^{-3/4}$) and $\ell_2\le\ell_1$ enforce globally
+\begin{equation}
+    \sum_{j=1}^K S_\text{rad}(V_j, E_j) \le S_\text{rad}^{\max}(R;g_*), \qquad
+    \sum_{j=1}^K S_\text{BH}(M_j) \le S_\text{BH}(R),
+    \label{eq:holder_subadditivity}
+\end{equation}
+with equality in the first inequality if and only if $E_j/V_j$ is uniform across all $j$, $\sum V_j=V(R)$, and $\sum E_j=E_\text{BH}(R)$.
+\item \emph{Exact Hubble-sphere SI census and non-saturation by baryons.} Across the observational Hubble bracket $H_0\in[67.36,73.04]\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$~\citep{Planck2020Cosmology,Riess2022Comprehensiv} (Table~\ref{tab:hubble_census}), $\ell_\text{br}(R_H)\in[3.210,3.298]\times 10^{-15}\,\mathrm{m}$ ($\hbar c/\ell_\text{br}\in[59.83,61.47]\,\mathrm{MeV}$, matching Weinberg's scale $m_S(R_H)=(\hbar^2 H_0/(Gc))^{1/3}$~\citep{Weinberg1972Gravitation} and linked to Paper~III's $\Lambda_S=(\pi E_P^2\hbar H_0)^{1/3}\approx 87.64\,\mathrm{MeV}$ at $H_0=67.4$ by $\pi^{1/3}\approx 1.4646$), whereas $a_E^{(\text{sph})}(R_H)=(\tfrac{8\pi}{3})^{1/4}\sqrt{\ell_P R_H}\in[76.97,80.15]\,\mu\mathrm{m}$ ($\hbar c/a_E^{(\text{sph})}\in[2.46,2.56]\,\mathrm{meV}$, linked to Paper~III's $\Lambda_E=\sqrt{E_P\hbar H_0}\approx 4.19\,\mathrm{meV}$ by $(8\pi/3)^{1/4}\approx 1.7013$ and matching $\rho_\Lambda^{1/4}\approx 2.24\,\mathrm{meV}$~\citep{Cohen1999Effective,Thomas2002,HutchisonFields2026}). Baryons ($\Omega_b=0.0493$, $N_b(R_H)\approx 2.73\times 10^{78}$ at $H_0=67.36$) fall $1.20\times 10^{44}$ below $N_\text{BH}(R_H)\approx 3.27\times 10^{122}$; evaluating Egan and Lineweaver's comoving entropy densities~\citep{EganLineweaver2010} consistently inside the Hubble volume $V_H=\tfrac{4\pi}{3}R_H^3\approx 1.085\times 10^{79}\,\mathrm{m}^3$ yields the strict five-rung ladder
+\begin{equation}
+\begin{aligned}
+    N_b(R_H) &\ll S_{\text{CMB}+\nu}(R_H)/k_B \approx 3.1\times 10^{88} \ll S_\text{rad}^{\max}(R_H)/k_B \approx 2.53\times 10^{91} \\
+             &\ll S_\text{SMBH}(R_H)/k_B \approx 9.1\times 10^{102} \ll S_\text{BH}(R_H)/k_B \approx 2.27\times 10^{122},
+\end{aligned}
+    \label{eq:cosmic_entropy_ladder}
+\end{equation}
+with supermassive black holes inside $V_H$ (versus $3.1\times 10^{104}\,k_B$ across the larger particle-horizon volume $V_\text{obs}$) already exceeding the non-collapsed local-QFT thermal ceiling $S_\text{rad}^{\max}$ while remaining $19$ orders of magnitude below $S_\text{BH}(R_H)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $s_0(\tfrac{4\pi}{3}R^3)/\ell_\text{vox}^3\le\pi R^2/(\ell_P^2\ln 2)$ cancels $\pi$ to give Eqs.~\eqref{eq:holo_bridge_cube_root}--\eqref{eq:bridge_freq_mass_cubic}, while $\delta R_\text{QM}^2\delta R_\text{GR}\ge 4\ell_P^2 R$ eliminates $m$~\citep{SaleckerWigner1958,NgVanDam2005}. For~(ii), $V u_\text{rad}=E_\text{BH}$ yields $(a_E^{(\text{rad})})^4=\tfrac{4\pi^3 g_*}{45}\ell_P^2 R^2$ and Eq.~\eqref{eq:ckn_pi_free_ceiling}. For~(iii), $S_\text{rad}=C_0 V^{1/4}E^{3/4}$ obeys Young's inequality $\sum(V_j/V_\text{tot})^{1/4}(E_j/E_\text{tot})^{3/4}\le 1$, and $\sum M_j^2\le(\sum M_j)^2$, proving Eq.~\eqref{eq:holder_subadditivity}. Part~(iv) evaluates Eqs.~\eqref{eq:holo_bridge_cube_root}--\eqref{eq:ckn_pi_free_ceiling} at $g_*=2$~\citep{CODATA2022Constants,Planck2020Cosmology,Riess2022Comprehensiv,EganLineweaver2010}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{CODATA~2022 evaluation of dual holographic UV-IR scales and cosmic census at $R_H=c/H_0$ across Planck~2018~\citep{Planck2020Cosmology}, the conditional electromagnetic-bridge value $H_0^*$, and SH$_0$ES~\citep{Riess2022Comprehensiv} ($g_*=2$ for $S_\text{rad}^{\max}$, $\Omega_b=0.0493$).}
+\label{tab:hubble_census}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Quantity} & \textbf{Exact formula} & $H_0=67.36$ & $H_0^*=68.7505$ & $H_0=73.04$ \\
+\midrule
+Hubble radius $R_H$ [m] & $c/H_0$ & $1.3733\times 10^{26}$ & $1.3455\times 10^{26}$ & $1.2665\times 10^{26}$ \\
+Horizon entropy $S_\text{BH}/k_B$ & $\pi(R_H/\ell_P)^2$ & $2.268\times 10^{122}$ & $2.177\times 10^{122}$ & $1.929\times 10^{122}$ \\
+Kugelblitz cells $N_\text{cells}(R_H)$ & $\tfrac{1}{2}(R_H/\ell_P)^2$ & $3.610\times 10^{121}$ & $3.465\times 10^{121}$ & $3.070\times 10^{121}$ \\
+Bare bridge $\ell_\text{br}(R_H)$ [fm] & $(\ell_P^2 R_H)^{1/3}$ & $3.298$ ($59.83\,\mathrm{MeV}$) & $3.276$ ($60.24\,\mathrm{MeV}$) & $3.210$ ($61.47\,\mathrm{MeV}$) \\
+Sph.\ CKN $a_E^{(\text{sph})}$ [$\mu$m] & $(\tfrac{8\pi}{3})^{1/4}\sqrt{\ell_P R_H}$ & $80.15$ ($2.46\,\mathrm{meV}$) & $79.34$ ($2.49\,\mathrm{meV}$) & $76.97$ ($2.56\,\mathrm{meV}$) \\
+CKN thermal cap $S_\text{rad}^{\max}/k_B$ & $\tfrac{2}{3}(\tfrac{8}{45})^{1/4}(S_\text{BH}/k_B)^{3/4}$ & $2.530\times 10^{91}$ & $2.454\times 10^{91}$ & $2.241\times 10^{91}$ \\
+Baryon count $N_b(R_H)$ & $\Omega_b c^3/(2 G H_0 m_p)$ & $2.725\times 10^{78}$ & $2.670\times 10^{78}$ & $2.513\times 10^{78}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------------------------
+\subsection{Conditional global closure: electromagnetic holographic bridge and anti-numerology audit}
+\label{sec:conditional_em_bridge}
+%-------------------------------------------------------------------------------
+
+Paper~III proved that Axioms~B1--B3 decouple constant Lorentz-invariant QFT vacuum energy identically yet leave the numerical boundary value of $\Lambda$ (or $S_\text{dS}/k_B$) as an open external input~\citep{HutchisonFields2026}. The unconditional bridge scale $\ell_\text{br}(R_H)\approx 3.28\times 10^{-15}\,\mathrm{m}$ lies within $16\%$ of the classical electron radius $r_e\equiv\alpha_\text{fs}\hbar/(m_e c)\approx 2.817940\times 10^{-15}\,\mathrm{m}$, a proximity long noted in the Zel'dovich--Nottale--Beck scaling $\Lambda\propto G^2 m_e^6/(\alpha_\text{fs}^6\hbar^4)$~\citep{Zeldovich1968,Nottale1993Fractal,Beck2009Axiomatic}. To test whether this proximity can fix the $O(1)$ prefactor without numerology, we isolate the exact auxiliary global hypothesis required and audit its convention sensitivity and observational tensions transparently.
+
+\begin{hypothesis}[Present-epoch electromagnetic holographic-bridge saturation (H1)]
+\label{hyp:em_bridge}
+Logically independent of Paper~III's local Axioms~B1--B3, assume: (H1a) on the present-epoch apparent Hubble ball of radius $R_H^*$, the real-space electromagnetic mode count of $n_\text{pol}=2$ transverse photon polarizations in same-shape spherical cells of Thomson cutoff radius $r_e=\alpha_\text{fs}\hbar/(m_e c)$, namely $N_\text{EM}=n_\text{pol}\tfrac{(4\pi/3)(R_H^*)^3}{(4\pi/3)r_e^3}=2(R_H^*/r_e)^3$, saturates the Bekenstein--Hawking horizon entropy $S_\text{BH}(R_H^*)/k_B=\pi(R_H^*/\ell_P)^2$ (with linearized gravitons excluded from double-counting the gravitational boundary entropy~\citep{Gibbons1977Cosmological,Wald1993Black,SusskindUglum1994,Kabat1995Black}); and (H1b) for converting $H_0^*$ into a cosmological constant, evaluate at the idealized vacuum-dominated ($\Omega_\Lambda=1$, $\dot{H}=0$, $w=-1$) de~Sitter fixed point $\Lambda_\text{dS}^*=3(H_0^*)^2/c^2$.
+\end{hypothesis}
+
+\begin{proposition}[Conditional global closure of $H_0^*$, $\Lambda_\text{dS}^*$, and the gravity-electromagnetism hierarchy]
+\label{prop:conditional_em_bridge}
+Under Hypothesis~\ref{hyp:em_bridge} with CODATA~2022 laboratory constants~\citep{CODATA2022Constants}, defining the geometric factor $k_\text{holo}\equiv(\pi/n_\text{pol})^{1/3}=(\pi/2)^{1/3}\approx 1.162447$, effective length $\mathring{r}_e\equiv k_\text{holo}r_e\approx 3.275707\times 10^{-15}\,\mathrm{m}$, and holographic number $N_\text{holo}\equiv\mathring{r}_e^2/\ell_P^2=R_H^*/\mathring{r}_e\approx 4.10762\times 10^{40}$:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Zero-free-parameter algebraic closure.} Equating $2(R_H^*/r_e)^3=\pi(R_H^*/\ell_P)^2$ is algebraically equivalent to the coefficient-free bridge $\mathring{r}_e^3=\ell_P^2 R_H^*$ and quantum-cosmological identity $\hbar G=H_0^* c^2\mathring{r}_e^3$, fixing
+\begin{equation}
+\begin{aligned}
+    R_H^* &= \frac{\mathring{r}_e^3}{\ell_P^2} = \frac{\pi}{2}\,\frac{r_e^3}{\ell_P^2} \approx 1.34554\times 10^{26}\,\mathrm{m}, \\
+    H_0^* &= \frac{c}{R_H^*} = \frac{\Phi_\text{vac}}{\mathring{r}_e^3} = \frac{2 G m_e^3 c}{\pi\alpha_\text{fs}^3\hbar^2} = 68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}, \\
+    \Lambda_\text{dS}^* &= \frac{3(H_0^*)^2}{c^2} = \frac{12}{\pi^2}\,\frac{\ell_P^4}{r_e^6} = \frac{12}{\pi^2}\,\frac{G^2 m_e^6}{\alpha_\text{fs}^6\hbar^4} \approx 1.65703\times 10^{-52}\,\mathrm{m}^{-2} ,
+\end{aligned}
+    \label{eq:conditional_H0_Lambda}
+\end{equation}
+where the relative uncertainty $\delta H_0^*/H_0^*=\sqrt{(\delta G/G)^2+(3\delta m_e/m_e)^2+(3\delta\alpha_\text{fs}/\alpha_\text{fs})^2}=2.25\times 10^{-5}$ is dominated by $\delta G/G$. Fixing the prefactor to $12/\pi^2\approx 1.2159$ separates Eq.~\eqref{eq:conditional_H0_Lambda} from Beck's convention-chosen prefactor $1$~\citep{Beck2009Axiomatic}, which gives $\Lambda=1.3629\times 10^{-52}\,\mathrm{m}^{-2}$ and $H_0=62.35\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (excluded by $>9\sigma$ against Planck~2018 and $>20\sigma$ against DESI~DR2+CMB).
+\item \emph{Single-number hierarchy and two-factor density ratio.} Rearranging $\mathring{r}_e^3=\ell_P^2 R_H^*$ expresses the electron's gravitational coupling $\alpha_G(m_e)=(m_e/m_P)^2$, the Compton-to-Hubble ratio $\epsilon_H\equiv\lambdabar_{C,e}/R_H^*$, and the Planck-to-critical density ratio in terms of $N_\text{holo}$:
+\begin{equation}
+    \alpha_G(m_e) = \frac{(k_\text{holo}\alpha_\text{fs})^2}{N_\text{holo}} = (k_\text{holo}\alpha_\text{fs})^3\epsilon_H, \qquad
+    \frac{u_P}{\rho_c c^2} = \frac{8\pi}{3}\,N_\text{holo}^3 = \frac{8\pi}{3}\!\left(\frac{R_H^*}{\ell_P}\right)\!\left(\frac{\mathring{r}_e}{\ell_P}\right)^3 \approx 5.806\times 10^{122},
+    \label{eq:N_hierarchy}
+\end{equation}
+where the two factors $R_H^*/\ell_P$ (volume-to-area holographic overcount) and $(\mathring{r}_e/\ell_P)^3$ (Planck-to-bridge cutoff overcount) are equal to $N_\text{holo}^{3/2}$ identically. Under vacuum domination, constant $H_0^*$ bypasses Hsu's evolving-$H$ dust-like ($w=0$) CKN objection~\citep{Hsu2004Entropy} at the fixed point itself.
+\item \emph{Mandatory convention-sensitivity and $z>0$ observational scope boundaries.} Three sharp caveats restrict Hypothesis~\ref{hyp:em_bridge} and keep it logically separated from Axioms~B1--B3:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Counting-convention sensitivity:} Same-shape ball-in-ball real-space counting cancels $4\pi/3$ and yields $k^3=\pi/2$ ($H_0^*=68.75\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), whereas plausible alternative discretizations or momentum-space measures span a total factor of $248$ in $H_0$ (Table~\ref{tab:bridge_conventions}: from $4.86$ to $1206.29\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, with individual alternatives offset from $H_0^*$ by factors of $2.1\text{--}18\times$).
+\item \emph{Present-epoch $H_0$ comparison:} $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ lies within $-0.03\sigma$ of the CCHP JWST TRGB measurement $68.81\pm 2.22\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$~\citep{Freedman2025Status}, while lying $+2.6\sigma$ above flat-$\Lambda$CDM Planck~2018 ($67.36\pm 0.54$~\citep{Planck2020Cosmology}), $+2.1\sigma$ above DESI~DR2+CMB ($68.17\pm 0.28$~\citep{DESI2025DR2}), and $-4.1\sigma$ below SH$_0$ES Cepheids ($73.04\pm 1.04$~\citep{Riess2022Comprehensiv}).
+\item \emph{Exclusion of eternal pure de~Sitter at $z>0$:} Under $\Lambda$CDM ($\Omega_\Lambda\approx 0.6847$), $\Lambda_\text{dS}^*/\Lambda_{\Lambda\text{CDM}}^\text{P18}=1.521$ and $H_0^*$ matches the \emph{present-epoch} rate $H_0$ rather than the future de~Sitter asymptote $H_\infty=\sqrt{\Omega_\Lambda}H_0\approx 55.74\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$. Extending $\dot{H}=0$ backward to $z>0$ is excluded directly by model-independent cosmic chronometers ($H(z\approx 1.43)=177\pm 18\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, $\chi^2\approx 123\text{--}200$~\citep{Moresco2022Unveiling}), DESI~DR2 Alcock--Paczy\'nski ratios $D_M/D_H$ ($6\text{--}23\sigma$ across $0.51\le z\le 2.33$~\citep{DESI2025DR2}), CMB acoustic peaks, and big-bang nucleosynthesis. Reconciling present-epoch saturation at $H_0^*$ with past $H(z)$ evolution remains an open problem.
+\end{enumerate}
+\item \emph{Extracted holographic bridge across $3$-, $2$-, and $1$-dimensional measures.} Extracting the coefficient-free geometric core from Eq.~\eqref{eq:conditional_H0_Lambda} isolates the \emph{holographic bridge},
+\begin{equation}
+    \boxed{\mathring{r}_e^3 = \ell_P^2\,R_H^*} \qquad [\mathrm{m}^3],
+    \label{eq:holographic_bridge_extracted}
+\end{equation}
+where $\mathring{r}_e, R_H^*$ (Eq.~\eqref{eq:conditional_H0_Lambda}) and $\ell_P$ (Eq.~\eqref{eq:planck_scales_recap}) lock three distinct geometric dimensions into one identity: the $3$-dimensional holographic electron volume measure $\mathring{r}_e^3$, the $2$-dimensional Planck area measure $\ell_P^2$, and the $1$-dimensional Hubble radius $R_H^*$ (equivalently $\mathring{r}_e^2/\ell_P^2=R_H^*/\mathring{r}_e=N_\text{holo}$ and $\ln\mathring{r}_e=\tfrac{2}{3}\ln\ell_P+\tfrac{1}{3}\ln R_H^*$, the $2:1$ weighted geometric mean).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), dividing $2(R_H^*/r_e)^3=\pi(R_H^*/\ell_P)^2$ by $2(R_H^*)^2$ gives $R_H^*=\tfrac{\pi}{2}r_e^3/\ell_P^2=\mathring{r}_e^3/\ell_P^2$. Setting $H_0^*=c/R_H^*$ and substituting $\ell_P^2=\hbar G/c^3$ and $r_e=\alpha_\text{fs}\hbar/(m_e c)$ yields $H_0^*=\ell_P^2 c/\mathring{r}_e^3=\Phi_\text{vac}/\mathring{r}_e^3=\tfrac{2\hbar G}{\pi c^2 r_e^3}=\tfrac{2 G m_e^3 c}{\pi\alpha_\text{fs}^3\hbar^2}$, and squaring into $\Lambda_\text{dS}^*=3(H_0^*)^2/c^2=3\ell_P^4/\mathring{r}_e^6=\tfrac{12}{\pi^2}\ell_P^4/r_e^6=\tfrac{12}{\pi^2}G^2 m_e^6/(\alpha_\text{fs}^6\hbar^4)$ proves Eq.~\eqref{eq:conditional_H0_Lambda}. Propagating uncorrelated CODATA~2022 relative uncertainties gives $\delta H_0^*/H_0^*=2.25\times 10^{-5}$. For~(ii), $\alpha_G(m_e)=\ell_P^2/\lambdabar_{C,e}^2=(\ell_P^2/\mathring{r}_e^2)(\mathring{r}_e/\lambdabar_{C,e})^2=(k_\text{holo}\alpha_\text{fs})^2/N_\text{holo}$, while $\epsilon_H=\lambdabar_{C,e}/R_H^*=\lambdabar_{C,e}/(N_\text{holo}\mathring{r}_e)=1/(k_\text{holo}\alpha_\text{fs}N_\text{holo})$, giving $\alpha_G=(k_\text{holo}\alpha_\text{fs})^3\epsilon_H$; substituting $R_H^*/\ell_P=N_\text{holo}^{3/2}=(\mathring{r}_e/\ell_P)^3$ into Eq.~\eqref{eq:uP_rho_c_cells} proves Eq.~\eqref{eq:N_hierarchy}. Part~(iii) evaluates the seven alternative counting conventions in Table~\ref{tab:bridge_conventions} ($H_0=(\pi/(2k^3))H_0^*$) and compares directly against the cited measurements~\citep{Freedman2025Status,Planck2020Cosmology,DESI2025DR2,Riess2022Comprehensiv,Moresco2022Unveiling}. Part~(iv) multiplies the first equality of Eq.~\eqref{eq:conditional_H0_Lambda} by $\ell_P^2$ and divides by $\mathring{r}_e\ell_P^2$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Convention-sensitivity audit for Hypothesis~\ref{hyp:em_bridge} (Proposition~\ref{prop:conditional_em_bridge}(iii)(a)). Replacing same-shape ball-in-ball counting by alternative cell shapes or momentum-space measures shifts the effective volume coefficient $k^3\equiv R_H\ell_P^2/r_e^3$ and the implied rate $H_0=(\pi/(2k^3))H_0^*$ by factors of $2.1\text{--}18\times$ from $H_0^*$ (total span $248\times$).}
+\label{tab:bridge_conventions}
+\begin{tabular}{@{}p{0.42\linewidth} c c l@{}}
+\toprule
+\textbf{Bulk-to-boundary counting convention} & $k^3$ & \textbf{$H_0$ [$\mathrm{km\,s^{-1}\,Mpc^{-1}}$]} & \textbf{Status} \\
+\midrule
+Ball region, ball cell ($n_\text{pol}=2$, Hypothesis~\ref{hyp:em_bridge}) & $\pi/2\approx 1.5708$ & $68.75$ & $-0.03\sigma$ JWST TRGB \\
+Ball region, cubic cell of side $r_e$ & $3/8 = 0.3750$ & $287.98$ & Excluded ($>100\sigma$) \\
+Cubic region of side $L=R_H$, ball cell $r_e$ (spherical $S_\text{BH}$ of radius $L$) & $2\pi^2/3\approx 6.5797$ & $16.41$ & Excluded \\
+Cubic region of side $L=R_H$, cubic cell of side $r_e$, $6$-face area $6L^2/(4\ell_P^2)$ & $3/4 = 0.7500$ & $143.99$ & Excluded \\
+Momentum-space $\int d^3k/(2\pi)^3$, $\Lambda_\text{UV}=1/r_e$ & $9\pi^2/4\approx 22.2066$ & $4.86$ & Excluded \\
+Momentum-space $\int d^3k/(2\pi)^3$, $\Lambda_\text{UV}=\pi/r_e$ & $9/(4\pi)\approx 0.7162$ & $150.79$ & Excluded \\
+Momentum-space $\int d^3k/(2\pi)^3$, $\Lambda_\text{UV}=2\pi/r_e$ & $9/(32\pi)\approx 0.0895$ & $1206.29$ & Excluded \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Quantum-cosmological identity and closed-form geometric reformulation of $\alpha_\text{fs}$]
+\label{prop:qci_alpha_bridge}
+Under Hypothesis~\ref{hyp:em_bridge} alone ($\mathring{\lambdabar}_{C,e}\equiv k_\text{holo}\lambdabar_{C,e}\approx 4.48890\times 10^{-13}\,\mathrm{m}$):
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Quantum-cosmological identity (QCI), four partitions, and Zitterbewegung bridge.} Substituting $\ell_P^2=\hbar G/c^3$ and $R_H^*=c/H_0^*$ into Eq.~\eqref{eq:holographic_bridge_extracted} yields four dimensional partitions ($t_H^*\equiv 1/H_0^*$) and the Paper~II Zitterbewegung relation ($\omega_Z\equiv 2m_e c^2/\hbar\approx 1.5527\times 10^{21}\,\mathrm{rad\,s^{-1}}$~\citep{HutchisonWavefn2026}):
+\begin{equation}
+    \boxed{\hbar G = H_0^*\,c^2\,\mathring{r}_e^3}, \quad
+    c^2 H_0^* = \frac{L_P}{2M_H^*}, \quad
+    c^2\mathring{r}_e^3 = \hbar G\,t_H^*, \quad
+    H_0^*\mathring{r}_e^3 = \Phi_\text{vac}, \quad
+    \frac{\omega_Z}{H_0^*} = 2 k_\text{holo}\alpha_\text{fs}N_\text{holo} \approx 6.9688\times 10^{38},
+    \label{eq:qci_fundamental}
+\end{equation}
+giving $c^2 H_0^*\approx 0.20025\,\mathrm{W\,kg^{-1}}$, $c^2\mathring{r}_e^3\approx 3.1591\times 10^{-27}\,\mathrm{m^5\,s^{-2}}$, and $c H_0^*\approx 6.6795\times 10^{-10}\,\mathrm{m\,s^{-2}}$.
+\item \emph{Closed-form geometric fine-structure relation.} From $\alpha_\text{fs}=\mathring{r}_e/\mathring{\lambdabar}_{C,e}$ and $\mathring{r}_e=\ell_P^{2/3}(R_H^*)^{1/3}$,
+\begin{equation}
+    \alpha_\text{fs}
+    = \left(\frac{\ell_P}{\mathring{\lambdabar}_{C,e}}\right)^{2/3}\!\left(\frac{R_H^*}{\mathring{\lambdabar}_{C,e}}\right)^{1/3}
+    = \frac{1}{k_\text{holo}}\!\left(\frac{\ell_P}{\lambdabar_{C,e}}\right)^{2/3}\!\left(\frac{R_H^*}{\lambdabar_{C,e}}\right)^{1/3}
+    = \left(\frac{2 G m_e^3 c}{\pi \hbar^2 H_0^*}\right)^{1/3}
+    = \frac{1}{k_\text{holo}}\,\frac{m_e}{m_S(R_H^*)} ,
+    \label{eq:alpha_from_bridge}
+\end{equation}
+interpreting $\alpha_\text{fs}\approx 1/137.036$ as the $(2/3,1/3)$-weighted geometric mean of $\ell_P/\mathring{\lambdabar}_{C,e}\approx 3.6006\times 10^{-23}$ (raw $\ell_P/\lambdabar_{C,e}\approx 4.1855\times 10^{-23}$) and $R_H^*/\mathring{\lambdabar}_{C,e}\approx 2.9975\times 10^{38}$ (raw $R_H^*/\lambdabar_{C,e}\approx 3.4844\times 10^{38}$), where $m_S(R_H^*)=(\hbar^2 H_0^*/(Gc))^{1/3}\approx 60.24\,\mathrm{MeV}/c^2$ (Eq.~\eqref{eq:bridge_freq_mass_cubic}).
+\item \emph{Strict non-circularity.} Equations~\eqref{eq:holographic_bridge_extracted}, \eqref{eq:qci_fundamental}, and~\eqref{eq:alpha_from_bridge} are algebraically equivalent forms of the single relation under Hypothesis~\ref{hyp:em_bridge} and cannot prove one another circularly. Evaluated on independent measurements $H_0^\text{obs}$, Eq.~\eqref{eq:alpha_from_bridge} gives $\alpha_\text{fs}^{-1}=137.08\pm 1.47$ ($+0.03\sigma$, JWST TRGB~\citep{Freedman2025Status}), $136.65\pm 0.19$ ($-2.07\sigma$, DESI~DR2+CMB~\citep{DESI2025DR2}), and $136.11\pm 0.36$ ($-2.56\sigma$, Planck~2018~\citep{Planck2020Cosmology}), representing the identical single empirical test ($H_0^\text{obs}/H_0^*$) while giving $\alpha_\text{fs}$ a grounded geometric-mean origin across the Planck, Compton, and Hubble scales.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Substituting $\ell_P^2=\hbar G/c^3$ and $R_H^*=c/H_0^*$ into Eq.~\eqref{eq:holographic_bridge_extracted} yields Eq.~\eqref{eq:qci_fundamental}; dividing $\mathring{r}_e=\ell_P^{2/3}(R_H^*)^{1/3}$ by $\mathring{\lambdabar}_{C,e}=k_\text{holo}\lambdabar_{C,e}$ and invoking Eq.~\eqref{eq:bridge_freq_mass_cubic} yields Eq.~\eqref{eq:alpha_from_bridge}; part~(iii) propagates $(\alpha_\text{fs}(H_0^\text{obs})/\alpha_\text{fs})^{-1}=(H_0^\text{obs}/H_0^*)^{1/3}$ directly.
+\end{proof}
+
+\begin{remark}[Dimensional origin of $(2/3,1/3)$, Feynman's mystery, and $H_0^*$ determination]
+\label{rem:alpha_feynman_interpretation}
+In $3$D space, equating bulk volume ($\propto R^3/\mathring{r}_e^3$) to $2$D boundary area ($\propto R^2/\ell_P^2$) leaves $3-2=1$ radial factor of $R_H^*$; taking the cube root assigns exponent $2/3$ to the $2$ transverse Planck-area dimensions ($\ell_P^2$) and $1/3$ to the single radial Hubble dimension ($R_H^*$). Across the $60.92$-decade Planck-to-Hubble span, $(\ell_P/\lambdabar_{C,e})^{2/3}\approx 1.2055\times 10^{-15}$ ($-14.919$ decades) and $(R_H^*/\lambdabar_{C,e})^{1/3}\approx 7.0368\times 10^{12}$ ($+12.847$ decades) cancel to $-2.071$ decades ($8.4828\times 10^{-3}$), which times $k_\text{holo}^{-1}=(2/\pi)^{1/3}$ yields $\alpha_\text{fs}\approx 1/137.036$ ($-2.137$ decades), placing $\mathring{\lambdabar}_{C,e}$ at normalized log-coordinate $\tfrac{1}{3}+\ln(\alpha_\text{fs}^{-1})/\ln(R_H^*/\ell_P)\approx 0.3684$ just above the exact $1/3$ pivot $\mathring{r}_e$. Feynman~\citep{Feynman1985QED} (p.~129) called $\alpha_\text{fs}$ ``one of the greatest damn mysteries of physics: a magic number that comes to us with no understanding by man''; under Hypothesis~\ref{hyp:em_bridge}, Eq.~\eqref{eq:alpha_from_bridge} grounds $\alpha_\text{fs}$ across all three primary scales ($\ell_P\to\lambdabar_{C,e}\to R_H^*$). Compared with Dirac's $\sim 10^{40}$ coincidences~\citep{Dirac1937Cosmological}, Weinberg's empirical pion-scale mass $m_S\approx 60\,\mathrm{MeV}/c^2$~\citep{Weinberg1972Gravitation} (here identified identically with $k_\text{holo}^{-1}m_e/\alpha_\text{fs}=60.24\,\mathrm{MeV}/c^2$), and Beck's unit-prefactor $\Lambda$~\citep{Beck2009Axiomatic} (which replaces $2/\pi$ by $1/\sqrt{3}$, giving $H_0=62.35\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), the closed form $\alpha_\text{fs}=(2Gm_e^3 c/(\pi\hbar^2 H_0^*))^{1/3}$ fixes the parameter-free prefactor $2/\pi$ from $n_\text{pol}=2$ saturation; because $\hbar,c$ are exact in SI units and $\alpha_\text{fs},m_e,G$ are tightly measured by CODATA~2022, Eq.~\eqref{eq:alpha_from_bridge} fixes $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($R_H^*=(1.34554\pm 0.00003)\times 10^{26}\,\mathrm{m}$) uniquely under Hypothesis~\ref{hyp:em_bridge} without circularity.
+\end{remark}
+
+\begin{proposition}[Weyl--Eddington--Dirac $10^{40}$ power ladder and the $N_\text{holo}^3$ vacuum-catastrophe identity]
+\label{prop:large_numbers_vacuum_catastrophe}
+With $\rho_c^*\equiv 3(H_0^*)^2/(8\pi G)$, $m_p\approx 1.6726219\times 10^{-27}\,\mathrm{kg}$, $\Omega_b=0.0493$, $N_\text{holo}\equiv\mathring{r}_e^2/\ell_P^2=R_H^*/\mathring{r}_e\approx 4.10762\times 10^{40}$, and $m_S(R_H^*)=\hbar/(c\mathring{r}_e)=k_\text{holo}^{-1}m_e/\alpha_\text{fs}\approx 60.24\,\mathrm{MeV}/c^2$ under Hypothesis~\ref{hyp:em_bridge}:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Origin of the $10^{40}$/$10^{80}$ power commonality.} Eliminating one scale across the Planck--electron--Hubble triad via $\mathring{r}_e^3=\ell_P^2 R_H^*$ collapses scale, force, mass, particle-census, and entropy ratios onto rational powers of $N_\text{holo}$:
+\begin{equation}
+\begin{gathered}
+    \frac{\mathring{r}_e}{\ell_P} = N_\text{holo}^{1/2}, \quad
+    \frac{R_H^*}{\mathring{r}_e} = \frac{\mathring{r}_e^2}{\ell_P^2} = \frac{R_K}{\ell_P} = N_\text{holo}, \quad
+    \frac{\alpha_\text{fs}}{\alpha_G(m_e)} = \frac{N_\text{holo}}{k_\text{holo}^2\alpha_\text{fs}}, \quad
+    \frac{R_H^*}{\ell_P} = \frac{2 M_H^*}{m_P} = N_\text{holo}^{3/2}, \\
+    \frac{(R_H^*)^2}{\mathring{r}_e^2} = \frac{2 M_H^*}{m_S(R_H^*)} = N_\text{holo}^2, \quad
+    \frac{M_H^*}{m_p} = \frac{m_S(R_H^*)}{2 m_p}\,N_\text{holo}^2, \quad
+    N_b(R_H^*) = \frac{\Omega_b m_S(R_H^*)}{2 m_p}\,N_\text{holo}^2 .
+\end{gathered}
+    \label{eq:N_power_ladder_identities}
+\end{equation}
+Three equal half-power steps of $N_\text{holo}^{1/2}\approx 2.027\times 10^{20}$ traverse four physical length rungs from $\ell_P$ to $R_H^*$: Planck $\ell_P$, electron/Compton $\mathring{r}_e=\ell_P N_\text{holo}^{1/2}\approx 3.276\,\mathrm{fm}$ ($\lambdabar_{C,e}\approx 386.2\,\mathrm{fm}$, $m_e/m_P=k_\text{holo}\alpha_\text{fs}N_\text{holo}^{-1/2}$), the \emph{Kepler scale} $R_K\equiv\sqrt{\mathring{r}_e R_H^*}=\ell_P N_\text{holo}\approx 663.9\,\mathrm{km}$, and Hubble $R_H^*$. The Kepler scale sits in the planetoid hydrostatic-equilibrium (``potato-to-sphere'') rounding regime ($\sim 200\text{--}300\,\mathrm{km}$ icy bodies, $\sim 400\text{--}1000\,\mathrm{km}$ rocky bodies~\citep{LineweaverNorman2010Potato}), scaling parametrically as $R_\text{sph}\propto a_0\alpha_G(m_p)^{-1/2}\propto\ell_P N_\text{holo}=R_K$ (with bare atomic pressure-ionization scale $(\alpha_\text{fs}^2 m_e c^2 a_0^3/(Gm_p^2))^{1/2}\approx 88.6\,R_K$ reduced by silicate yield-to-modulus ratios to $R_\text{sph}\approx 282\text{--}630\,\mathrm{km}$). The $\sim 10^{40}$ coincidences of Weyl~\citep{Weyl1919Erweiterung} (p.~129), Dirac~\citep{Dirac1937Cosmological}, Dicke~\citep{Dicke1961Cosmology}, and Carr and Rees~\citep{CarrRees1979Anthropic} all scale as $N_\text{holo}^1$: $R_H^*/r_e=k_\text{holo}N_\text{holo}\approx 4.775\times 10^{40}$, $r_e/r_g(m_e)=\alpha_\text{fs}/\alpha_G(m_e)\approx 4.166\times 10^{42}$, and $e^2/(4\pi\varepsilon_0 G m_e m_p)\approx 2.269\times 10^{39}$; unsigned mass accumulates globally ($\chi_\text{cosmo}=3/4$, giving $\alpha_G(m_e)=(m_e/M_H^*)(R_H^*/(2\lambdabar_{C,e}))\propto N_\text{holo}^{-1}$ at $\dot{G}=0$, avoiding Dirac's excluded $\dot{G}/G\sim -H_0$~\citep{Will2014Confrontation,Kramer2021DoublePulsar}), whereas signed charge cancels globally ($\alpha_\text{fs}\propto N_\text{holo}^0$). The $\sim 10^{80}$ particle count~\citep{Eddington1931Preliminary,Dirac1937Cosmological,Dicke1961Cosmology} tracks $N_\text{holo}^2\approx 1.687\times 10^{81}$ via $M_H^*/m_S(R_H^*)=\tfrac{1}{2}N_\text{holo}^2\approx 8.436\times 10^{80}$, giving $M_H^*/m_p\approx 5.416\times 10^{79}$ and $N_b(R_H^*)\approx 2.670\times 10^{78}$ inside $V(R_H^*)$ ($\approx 8.6\times 10^{79}\sim 10^{80}$ inside the $\Lambda$CDM particle horizon $V_\text{obs}\approx 32.1\,V(R_H^*)$), while the CKN thermal cap scales as $S_\text{rad}^{\max}/k_B=\tfrac{2}{3}(\tfrac{4\pi^3 g_*}{45})^{1/4}N_\text{holo}^{9/4}\approx 2.454\times 10^{91}$ ($g_*=2$).
+\item \emph{The $10^{122}$ vacuum catastrophe as the Hubble-to-Planck area ratio $(R_H/\ell_P)^2=N_\text{holo}^3$.} Unconditionally, Eq.~\eqref{eq:uP_rho_c_cells} gives $u_P/(\rho_c c^2)=\tfrac{8\pi}{3}(R_H/\ell_P)^2=\tfrac{8}{3}S_\text{BH}(R_H)/k_B$, while Paper~III's null-horizon decoupling ($T_{\mu\nu}^\text{vac}k^\mu k^\nu\equiv 0\implies\delta Q_\text{vac}\equiv 0$~\citep{HutchisonFields2026}) prevents spacetime-constant Lorentz-invariant zero-point energy from gravitating on null horizons~\citep{Weinberg1989Cosmological,Adler1995Vacuum}. Under Hypothesis~\ref{hyp:em_bridge},
+\begin{equation}
+\begin{gathered}
+    \frac{S_\text{BH}(R_H^*)}{k_B} = \pi\!\left(\frac{R_H^*}{\ell_P}\right)^2 = \pi N_\text{holo}^3, \quad
+    N_\text{ops}^\text{ML} = \frac{N_\text{holo}^3}{\pi}, \quad
+    \Lambda_\text{dS}^*\ell_P^2 = 3\!\left(\frac{\ell_P}{R_H^*}\right)^2 = 3 N_\text{holo}^{-3}, \\
+    \frac{u_P}{\rho_c^* c^2} = \left(\frac{V_H(R_H^*)/\ell_P^3}{N_\text{cells}(R_H^*)}\right)\!\left(\frac{E_P}{\hbar H_0^*}\right) = \frac{8\pi}{3}\!\left(\frac{R_H^*}{\ell_P}\right)^2 = \frac{8}{3}\,\frac{S_\text{BH}(R_H^*)}{k_B} = \frac{8\pi}{3}\,N_\text{holo}^3 = \frac{8\pi}{3}\!\left(\frac{R_H^*}{\ell_P}\right)\!\left(\frac{\mathring{r}_e}{\ell_P}\right)^3, \\
+    \left(\frac{\ell_P}{\mathring{r}_e}\right)^4 = N_\text{holo}^{-2}, \quad
+    \left(\frac{\ell_P}{\sqrt{\ell_P R_H^*}}\right)^4 = N_\text{holo}^{-3} .
+\end{gathered}
+    \label{eq:vacuum_catastrophe_N3}
+\end{equation}
+Thus the linear Hubble-to-Planck length ratio $R_H^*/\ell_P=N_\text{holo}^{3/2}\approx 8.325\times 10^{60}$ ($60.92$ decades) is the \emph{square root} (up to $\sqrt{8\pi/3}$) of the vacuum-catastrophe density ratio, whereas $u_P/(\rho_c^* c^2)\approx 5.806\times 10^{122}$ and $(\Lambda_\text{dS}^*\ell_P^2)^{-1}=\tfrac{1}{3}(R_H^*/\ell_P)^2$ (Paper~III's action scale $S_\Lambda\equiv c^3/(G\Lambda)=\tfrac{1}{3}N_\text{holo}^3\hbar\approx 2.310\times 10^{121}\hbar$ at $\Lambda_\text{dS}^*$, vs.\ $3.51\times 10^{121}\hbar$ at Planck~2018~\citep{HutchisonFields2026}) equal the Hubble-to-Planck \emph{area} ratio $(R_H^*/\ell_P)^2=A_H^*/(4\pi\ell_P^2)=N_\text{holo}^3$ (equivalently $S_\text{BH}/(\pi k_B)$), where the exact factor $3$ in $\Lambda_\text{dS}=3/R_H^2$ and $\rho_c c^2=\tfrac{3c^4}{8\pi G R_H^2}=3k_B\eta T_\text{GH}/R_H$ follows directly from the bandwidth-derived Einstein equations (Axioms~B1--B3, Paper~III~\citep{HutchisonFields2026}, Theorem~\ref{thm:mveh_causal_diamond}): $G_{00}=\binom{3}{2}R_H^{-2}=3/R_H^2$ across $3$ spatial $2$-planes, matching $R_H A_H/V_H=3$ uniquely in $d=3$. Unconditionally for any flat Hubble sphere, naive $3$D QFT puts $E_\text{QFT}=(V_H/\ell_P^3)E_P\propto R_H^3$ inside $V_H$, whereas horizon saturation bounds $M_H c^2=N_\text{cells}(\hbar H)=\tfrac{1}{2}E_P(R_H/\ell_P)\propto R_H^1$, splitting $E_\text{QFT}/(M_H c^2)$ into two equal $R_H/\ell_P=N_\text{holo}^{3/2}$ errors: $3$D-bulk vs.\ $2$D-area counting ($(V_H/\ell_P^3)/N_\text{cells}=\tfrac{8\pi}{3}(R_H/\ell_P)$) and UV Planck vs.\ IR Gibbons--Hawking energy per cell ($E_P/(\hbar H)=R_H/\ell_P$, matching $(\omega_P/\omega_S)^3=(\mathring{r}_e/\ell_P)^3$ under Hypothesis~\ref{hyp:em_bridge}). Inverted as $\rho_c c^2/u_P=\tfrac{3}{8}(S_\text{BH}/k_B)^{-1}$, the $10^{-122}$ ratio reflects a macroscopic horizon holding $S_\text{BH}/k_B\sim 10^{122}$ nats rather than $O(1)$ nat at $R_H\sim\ell_P$, while null-horizon decoupling removes spacetime-constant bare vacuum loops (leaving dynamical phase-transition shifts $\Delta\rho_\text{EW},\Delta\rho_\text{QCD}$ and $H(z)$ open, Table~\ref{tab:open_problems_audit}). In $3$D zero-point integrals ($\propto\hbar c/\ell_\text{UV}^4$), $\mathring{r}_e$ suppresses $u_P$ by $N_\text{holo}^{-2}$ ($81.2$ decades), whereas the CKN cutoff $\sqrt{\ell_P R_H^*}$ (ratio $N_\text{holo}^{1/4}\approx 1.424\times 10^{10}$) suppresses $u_P$ by $N_\text{holo}^{-3}$ ($121.8$ decades).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+From $N_\text{holo}=\mathring{r}_e^2/\ell_P^2=R_H^*/\mathring{r}_e$, $\mathring{r}_e/\ell_P=N_\text{holo}^{1/2}$, $R_K/\ell_P=\sqrt{\mathring{r}_e R_H^*}/\ell_P=N_\text{holo}$, and $R_H^*/\ell_P=N_\text{holo}^{3/2}$; substituting $M_H^*=c^2 R_H^*/(2G)$, $m_P=\hbar/(c\ell_P)$, $m_S(R_H^*)=\hbar/(c\mathring{r}_e)$, and Eq.~\eqref{eq:N_hierarchy} yields Eq.~\eqref{eq:N_power_ladder_identities}. Unconditionally, $(V_H/\ell_P^3)/N_\text{cells}=\tfrac{8\pi}{3}(R_H/\ell_P)$ and $E_P/(\hbar H)=R_H/\ell_P$ multiply to $\tfrac{8\pi}{3}(R_H/\ell_P)^2=u_P/(\rho_c c^2)$; substituting $R_H^*/\ell_P=N_\text{holo}^{3/2}$ into Eqs.~\eqref{eq:ng_ml_horizon_refresh}, \eqref{eq:uP_rho_c_cells}, \eqref{eq:ckn_pi_free_ceiling}, and $\Lambda_\text{dS}^*=3/(R_H^*)^2$ yields Eq.~\eqref{eq:vacuum_catastrophe_N3} and $N_\text{holo}^{9/4}$.
+\end{proof}
+
+\begin{remark}[Non-circularity, literature $10^{120}$--$10^{123}$ conventions, and $R_{H,\text{obs}}$ versus $R_\Lambda^\text{obs}$]
+\label{rem:vac_catastrophe_conventions}
+Inverting a textbook vacuum-catastrophe ratio $u_\text{QFT}/(\rho_\Lambda^\text{obs}c^2)$ cannot independently estimate $R_H^*$ because $\rho_\Lambda^\text{obs}c^2=\Omega_\Lambda\tfrac{3c^4}{8\pi G R_{H,\text{obs}}^2}=5.245\times 10^{-10}\,\mathrm{J\,m^{-3}}$ ($2.515\times 10^{-47}\,\mathrm{GeV}^4$ at Planck~2018~\citep{Planck2020Cosmology}) is measured from $(H_0,\Omega_\Lambda)$. Moreover, QFT numerator conventions span $16\pi^2\approx 158$ to $1024\pi^4\approx 10^5$: raw $u_P=c^7/(\hbar G^2)$ gives $u_P/(\rho_c^\text{obs}c^2)=6.048\times 10^{122}$ and $u_P/(\rho_\Lambda^\text{obs}c^2)=8.834\times 10^{122}$ ($\approx 10^{123}$), whereas $1$-mode ZPE ($u_P/(16\pi^2)$) gives $5.594\times 10^{120}$ and reduced Planck mass $m_P/\sqrt{8\pi}$ ($u_P/(8\pi)^2$) yields $1.399\times 10^{120}$ (the iconic ``$10^{120}$''~\citep{Weinberg1989Cosmological}; combined, $8.86\times 10^{117}$), leaving a $\sim 10\text{--}30\times$ ambiguity on rounded quotes without a fixed prefactor. Even with exact prefactors, $R_H^*=1.3455\times 10^{26}\,\mathrm{m}$ matches present critical-density $R_{H,\text{obs}}$ within $0.1\text{--}2.1\%$ ($R_{H,\text{TRGB}}=0.999\,R_H^*$, $R_{H,\text{Planck}}=1.021\,R_H^*$), whereas the asymptotic de~Sitter horizon $R_\Lambda^\text{obs}\equiv\sqrt{3/\Lambda_\text{obs}}=R_{H,\text{Planck}}/\sqrt{\Omega_\Lambda}=1.660\times 10^{26}\,\mathrm{m}$ ($\Lambda_\text{obs}=1.089\times 10^{-52}\,\mathrm{m}^{-2}$, $H_\infty=55.74\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) is $1.233\,R_H^*$ ($\Lambda_\text{dS}^*/\Lambda_\text{obs}=1.521$), reflecting the open $\Omega_m\neq 0$ / $H(z)$ boundary (Table~\ref{tab:open_problems_audit}).
+\end{remark}
+
+%===============================================================================
+\section{All-orders Weyl-frame flat-space cosmology and uniform clock scaling}
+\label{sec:weyl_cosmology}
+%===============================================================================
+
+Paper~III proved that on static Schwarzschild spacetime, apparent spatial curvature is an operational ruler-contraction ($a_{0,\text{coord}}=a_0/W$) and geodesic refraction effect in the flat-coordinate representation with invariant proper Planck aperture ($W_{\text{Planck,prop}}\equiv 1$). The following theorem extends that flat-coordinate optical duality to spatially flat FLRW cosmology, separating exact kinematic equivalence from open dynamical questions cleanly.
+
+\begin{theorem}[All-orders Weyl-frame cosmological equivalence, propagation deceleration, and clock universality]
+\label{thm:weyl_flat_cosmology}
+Let $\tau'(t)>0$ be a smooth, strictly positive cosmic clock-rate factor on static flat Minkowski coordinate spacetime $ds_0^2=-c_0^2 dt^2+d\mathbf{x}^2$ (where $t$ coincides with FLRW conformal time, present-epoch normalization $\tau'(t_o)=1$, and $c_0\equiv c$ is the constant coordinate light speed). Suppose all microscopic particle masses and atomic/nuclear energy scales referred to coordinate units scale uniformly by $\tau'(t)$ (equivalently, atomic proper time obeys $d\tau=\tau'(t)\,dt$ and operational Bohr/nuclear rulers contract in coordinate units as $a_{0,\text{coord}}(t)=a_0/\tau'(t)$). Then:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Exact all-orders kinematic equivalence to spatially flat FLRW cosmology.} The operational metric measured by atomic clocks and rulers is the exact Weyl-rescaled spatially flat FLRW metric with scale factor $a(\tau)\equiv\tau'(t(\tau))$~\citep{Wetterich2014Eternal}:
+\begin{equation}
+    d\tilde{s}^2 = \tau'(t)^2\bigl(-c_0^2 dt^2 + d\mathbf{x}^2\bigr) = -c_0^2 d\tau^2 + a(\tau)^2 d\mathbf{x}^2 .
+    \label{eq:weyl_flrw_metric}
+\end{equation}
+Every kinematic cosmological observable coincides identically at all orders in redshift $z$ between the expanding-space frame ($d\tilde{s}^2$) and the accelerating-clock static-flat-space frame ($\tau'(t)$ on $ds_0^2$):
+\begin{equation}
+\begin{gathered}
+    1 + z = \frac{\tau'(t_o)}{\tau'(t_e)} = \frac{a(\tau_o)}{a(\tau_e)}, \qquad
+    D_C = c_0(t_o - t_e), \qquad
+    D_A = \frac{D_C}{1+z}, \qquad
+    D_L = (1+z)\,D_C = (1+z)^2 D_A, \\
+    H(\tau) \equiv \frac{1}{a}\frac{da}{d\tau} = \frac{\tau''(t)}{\tau'(t)^2} \;\;[\mathrm{s}^{-1}], \quad
+    q(\tau) = 1 - \frac{\tau'''(t)\,\tau'(t)}{\tau''(t)^2}, \quad
+    P_\text{obs} = (1+z)\,P, \quad
+    \frac{\Delta z}{1+z} = \frac{\Delta v}{c} \;\;(\Delta v\ll c) ,
+\end{gathered}
+    \label{eq:weyl_observables}
+\end{equation}
+preserving Etherington's distance-duality law $D_L=(1+z)^2 D_A$~\citep{Etherington1933}, Tolman $(1+z)^{-4}$, Alcock--Paczy\'nski $F_\text{AP}=D_C H/c_0$~\citep{Alcock1979Evolution}, achromatic GW/EM propagation~\citep{Abbott2017Multimessenger}, $(1+z)$ source transient/periodic dilation $P_\text{obs}=(1+z)P$ (matching SN~Ia light curves~\citep{Goldhaber2001Timescale}, spectral aging~\citep{Blondin2008Time}, and $z\approx 4$ quasars~\citep{Lewis2023Detection}, separating Weyl flat space from excluded tired light and ensuring non-circularity of the Cepheid--SN distance ladder since $P=P_\text{obs}/(1+z)$ uses redshift alone), and disk velocity skew $\Delta z/(1+z)=\Delta v/c$. In particular, de~Sitter expansion ($\tau'(t)=-1/(H_0 t)$) gives $q\equiv -1$ and coasting expansion ($\tau'(t)=e^{H_0 t}$) gives $q\equiv 0$, while an atomic-frame curvature singularity at $a\to 0$ maps onto a clock-rate zero $\tau'(t)\to 0$ on regular flat coordinate space $ds_0^2$~\citep{Wetterich2014Eternal}.
+\item \emph{Exact free-particle momentum redshift.} A free particle of rest mass $m$ evolving on $ds_0^2$ with coordinate-frame rest energy $m\tau'(t)c_0^2$ obeys the action $S=-\int m\tau'(t)c_0^2\sqrt{1-v^2/c_0^2}\,dt$, conserving canonical momentum $\mathbf{p}=m\tau'\gamma\mathbf{v}=\text{const}$ while leaving coordinate energy $m\tau'\gamma c_0^2$ time-dependent. Referred to atomic momentum units $m_e c_0\propto\tau'$, the physical momentum and nonrelativistic kinetic temperature redshift identically to FLRW geodesics:
+\begin{equation}
+    \gamma\mathbf{v} \propto \frac{1}{\tau'(t)} = \frac{1}{a(\tau)}, \qquad
+    T_\text{matter} \propto \frac{1}{\tau'(t)^2} = (1+z)^2 .
+    \label{eq:weyl_momentum_redshift}
+\end{equation}
+\item \emph{Propagation-deceleration gauge and Unruh--Davies recovery of $T_\text{GH}$.} Changing units from fixed coordinate speed $c_0$ to atomic proper time $d\tau=\tau' dt$ at fixed coordinate spatial separation ($dr=c_0 dt=c(\tau)\,d\tau$) gives $c(\tau)=c_0/\tau'(t(\tau))$ ($c(\tau)\tau'=c_0$) and exact achromatic deceleration per unit coordinate distance
+\begin{equation}
+    \frac{dc}{d\tau} = -c(\tau)\,H(\tau) \qquad [\mathrm{m\,s^{-2}}], \qquad
+    \frac{dc}{dr} = \frac{1}{c(\tau)}\frac{dc}{d\tau} = -H(\tau) \qquad [\mathrm{s}^{-1}] .
+    \label{eq:propagation_deceleration}
+\end{equation}
+At the present epoch ($\tau'(t_o)=1$), the magnitude $a_\text{eff}\equiv |dc/d\tau|_o=c_0 H_0$ matches the de~Sitter surface gravity, yielding the Unruh--Davies temperature $\hbar a_\text{eff}/(2\pi k_B c_0)=\hbar H_0/(2\pi k_B)=T_\text{GH}$~\citep{Unruh1976Notes,Gibbons1977Cosmological}.
+\item \emph{Mandatory clock universality and dynamical scope boundary.} Maintaining constant dimensionless ratios ($m_e/m_p$, $\alpha_\text{fs}$, gravitational-to-atomic clock ratios) requires uniform scaling $\tau'(t)$ across electromagnetic, strong-nuclear, and gravitational sectors; any differential atomic-clock drift $|\Delta(\dot{\nu}/\nu)|\sim H_0$ is excluded by $>10^6\times$ in optical-clock comparisons~\citep{Uzan2011Varying,Brewer2019Clock}, while holding coordinate $G$ fixed as $m\propto\tau'$ induces an effective $|\dot{G}/G|=2H_0\approx 1.38\times 10^{-10}\,\mathrm{yr}^{-1}$ (at Planck~2018 $H_0=67.36\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), excluded by $153\text{--}861\times$ ($153\text{--}934\times$ across $H_0\in[67.36,73.04]\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) against lunar laser ranging ($|\dot{G}/G|<9\times 10^{-13}\,\mathrm{yr}^{-1}$) and Mars ranging ($1.6\times 10^{-13}\,\mathrm{yr}^{-1}$)~\citep{Will2014Confrontation}. Because Eq.~\eqref{eq:weyl_flrw_metric} is a Weyl unit/frame transformation (leaving coordinate energy $m\tau'\gamma c_0^2$ explicitly time-dependent in part~(ii)), kinematic equivalence alone does not dynamically select one frame over the other and does not derive the coordinate-frame field equation governing the observed matter-radiation-$\Lambda$ history $\tau'(t)$, which remains open.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $d\tau=\tau'dt$ and $a=\tau'$ give Eq.~\eqref{eq:weyl_flrw_metric}, conserved $\delta t_o=\delta t_e$ gives $1+z=\tau'(t_o)/\tau'(t_e)$ and $P_\text{obs}=(1+z)P$, $\Delta v/c$ Doppler shifts divide identically by $1+z$ to give $\Delta z=(1+z)\Delta v/c$, ruler contraction fixes $D_A=D_C/(1+z)$ and $D_L=(1+z)^2 D_A$~\citep{Etherington1933}, and $d/d\tau=(\tau')^{-1}d/dt$ gives $H=\tau''/\tau'^2$ and $q=1-\tau'''\tau'/(\tau'')^2$ (Eq.~\eqref{eq:weyl_observables}). For~(ii), $\mathbf{x}$-independence of $\mathcal{L}=-m\tau' c_0^2\sqrt{1-v^2/c_0^2}$ conserves $m\tau'\gamma\mathbf{v}$, proving Eq.~\eqref{eq:weyl_momentum_redshift}. For~(iii), differentiating $c(\tau)=c_0/\tau'$ gives Eq.~\eqref{eq:propagation_deceleration} and $T_U(c_0 H_0)=T_\text{GH}$. Part~(iv) applies the bounds of~\citet{Uzan2011Varying,Will2014Confrontation,Brewer2019Clock}.
+\end{proof}
+
+%===============================================================================
+\section{Thermodynamic, information-flux, and multi-particle radiative boundary}
+\label{sec:radiative_boundary}
+%===============================================================================
+
+Paper~III's Section~6 classified the quantum-classical status of transverse-traceless gravitational radiation $h_{ij}^\text{TT}$ via causality-complementarity and an exhaustive three-branch trichotomy (excluding nonlinear mean fields and separating emergent collective EFT quanta from postquantum classical-quantum gravity). Here we close the complementary thermodynamic, information-flux, mode-counting, and multi-particle facets of the radiative boundary.
+
+%-------------------------------------------------------------------------------
+\subsection{Closed global unitarity, SBNI partial trace, contractive channels, and isentropic redshift}
+\label{sec:unitarity_sbni}
+%-------------------------------------------------------------------------------
+
+Distinguishing closed global evolution from bounded open subsystems resolves the apparent conflict between microscopic unitarity and the macroscopic second law across radiative and cosmological boundaries.
+
+\begin{theorem}[Global unitarity, SBNI partial trace, Reeb--Wolf erasure, and strict isentropicity of cosmological redshift]
+\label{thm:unitarity_sbni_redshift}
+Let a bounded physical system $A$ (such as a laboratory cavity or the observable Hubble patch) interact unitarily via $U_{AB}$ on $\mathcal{H}_A\otimes\mathcal{H}_B$ ($\dim\mathcal{H}_B\ge 2$) with an environment $B$ (escaped electromagnetic or gravitational radiation at future null infinity $\mathcal{I}^+$, or trans-horizon modes crossing a black-hole or cosmological horizon) from an initially uncorrelated product state $\rho_{AB}^{(i)}=\rho_A^{(i)}\otimes\rho_B^{(i)}$ with Gibbs bath $\rho_B^{(i)}=e^{-\beta\hat{H}_B}/Z_B$ ($\beta\equiv(k_B T)^{-1}>0$). Then:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Zero global Landauer cost versus SBNI partial trace and contractive subsystem channels.} On the closed composite space $\mathcal{H}_A\otimes\mathcal{H}_B$, unitary evolution $\rho_{AB}^{(f)}=U_{AB}\rho_{AB}^{(i)}U_{AB}^\dagger$ is an intrinsically bijective entropy-preserving map ($S(\rho_{AB}^{(f)})=S(\rho_{AB}^{(i)})$), requiring no auxiliary history tape and incurring identically zero global Landauer dissipation ($W_\text{comp,global}=0$, matching Bennett's $m=1$ logical-reversibility criterion~\citep{Bennett1973Logical}). Because the composite-to-subsystem partial trace $\Tr_B:\mathcal{D}(\mathcal{H}_A\otimes\mathcal{H}_B)\twoheadrightarrow\mathcal{D}(\mathcal{H}_A)$ is surjective-but-not-injective (SBNI) whenever $\dim\mathcal{H}_B\ge 2$, tracing out escaped radiation or trans-horizon modes generically induces a non-unitary reduced completely positive trace-preserving (CPTP) channel $\Phi(\rho_A^{(i)})\equiv\Tr_B[U_{AB}(\rho_A^{(i)}\otimes\rho_B^{(i)})U_{AB}^\dagger]$~\citep{Lindblad1976Generators} (trace-distance contractive with proper image $\Phi(\mathcal{D}(\mathcal{H}_A))\subsetneq\mathcal{D}(\mathcal{H}_A)$, and many-to-one for state-reset maps) obeying subadditivity~\citep{ArakiLieb1970} together with the exact Reeb--Wolf finite-size Landauer equality~\citep{Landauer1961Irreversibility,ReebWolf2014Improved}:
+\begin{equation}
+\begin{gathered}
+    \Delta S_A + \Delta S_B = I(A':B') \ge 0, \\
+    \beta\,\Delta Q_B = -\Delta S_A + I(A':B') + D\bigl(\rho_B^{(f)}\,\|\,\rho_B^{(i)}\bigr) \ge -\Delta S_A ,
+\end{gathered}
+    \label{eq:reeb_wolf_boundary}
+\end{equation}
+where $\Delta S_X\equiv S(\rho_X^{(f)})-S(\rho_X^{(i)})$ (in dimensionless nats), $\Delta Q_B\equiv\Tr[\hat{H}_B(\rho_B^{(f)}-\rho_B^{(i)})]$ ($[\Delta Q_B]=\mathrm{J}$) is the heat entering $B$, $I(A':B')\ge 0$ is final mutual information, and $D(\sigma\|\tau)\equiv\Tr[\sigma(\ln\sigma-\ln\tau)]\ge 0$ is quantum relative entropy.
+\item \emph{Sharp separation of radiative decoherence from active Landauer erasure.} Equation~\eqref{eq:reeb_wolf_boundary} separates two opposite regimes of open-subsystem radiation:
+\begin{itemize}
+\item \emph{Radiative and horizon decoherence ($\Delta S_A>0$):} Spontaneous entanglement with emitted soft gravitons or Killing-horizon modes (as in Paper~III's Belenchia--Wald / Danielson--Satishchandran--Wald causality-complementarity bound~\citep{BelenchiaWald2018Quantum,DanielsonSatishchandranWald2022,DanielsonSatishchandranWald2023Killing}) increases subsystem entropy $\Delta S_A>0$, permitting $\Delta Q_B=0$ while saturating $\Delta S_A+\Delta S_B=I(A':B')>0$.
+\item \emph{Active erasure or state compression ($\Delta S_A=-N_\text{er}\ln 2<0$):} Resetting $N_\text{er}>0$ bits inside $A$ forces strictly positive heat export $\Delta Q_B\ge k_B T\ln 2\,N_\text{er}>0$ into the radiative or horizon reservoir $B$.
+\end{itemize}
+\item \emph{Strict isentropicity of free-streaming cosmological redshift and COBE/FIRAS distortion ceiling.} For a free-streaming blackbody photon gas of conserved photon number $N_\gamma$ in comoving atomic-frame volume $V(\tau)=V_0\,a(\tau)^3=V_0\tau'^3$ (radiation constant $a_\text{rad}=\pi^2 k_B^4/(15\hbar^3 c^3)$) redshifting as $T(\tau)=T_0/a(\tau)=T_0/\tau'$, thermodynamic entropy is identically conserved:
+\begin{equation}
+    S_\gamma = \frac{4}{3}\,a_\text{rad}\,T(\tau)^3 V(\tau) = \frac{4}{3}\,a_\text{rad}\,T_0^3 V_0 = \frac{2\pi^4}{45\,\zeta(3)}\,k_B N_\gamma, \qquad
+    \dot{S}_{\gamma,\text{redshift}} \equiv 0 .
+    \label{eq:isentropic_redshift}
+\end{equation}
+Cosmological redshift removes photon \emph{energy} ($dU_\gamma/d\tau=-H U_\gamma$) without removing photon \emph{entropy}; only one-way causal export of degrees of freedom across a horizon reduces bulk entropy. Consequently, any post-recombination ($z\lesssim 1100$) non-equilibrium photon injection at fractional energy level $\Delta u_\gamma/u_\gamma$ generates spectral distortions bounded by COBE/FIRAS~\citep{Fixsen1996Spectrum} ($|\mu|<9\times 10^{-5}$, $|y|<1.5\times 10^{-5}$, $\Delta u_\gamma/u_\gamma\approx 4y<6\times 10^{-5}$ at $95\%$ CL), excluding direct CMB thermalization of any bulk-erasure bath exceeding $6\times 10^{-5}$ of the CMB energy density (equivalent blackbody temperature above $2.7255\,\mathrm{K}\times(6\times 10^{-5})^{1/4}\approx 0.24\,\mathrm{K}$) unless $T_\text{GH}$-priced waste couples directly to horizon modes or actual bulk erasure operates far below the Margolus--Levitin ceiling.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), unitary invariance of von~Neumann entropy gives $S(\rho_{AB}^{(f)})=S(\rho_{AB}^{(i)})=S(\rho_A^{(i)})+S(\rho_B^{(i)})$, whence $\Delta S_A+\Delta S_B=S(\rho_A^{(f)})+S(\rho_B^{(f)})-S(\rho_{AB}^{(f)})=I(A':B')\ge 0$ by Araki--Lieb subadditivity~\citep{ArakiLieb1970}. Expanding $D(\rho_B^{(f)}\|\rho_B^{(i)})=\Tr[\rho_B^{(f)}\ln\rho_B^{(f)}]-\Tr[\rho_B^{(f)}(-\beta\hat{H}_B-\ln Z_B)]=-S(\rho_B^{(f)})+\beta\Tr[\hat{H}_B\rho_B^{(f)}]+\ln Z_B$, while $S(\rho_B^{(i)})=\beta\Tr[\hat{H}_B\rho_B^{(i)}]+\ln Z_B$, subtracting yields $D(\rho_B^{(f)}\|\rho_B^{(i)})=\beta\Delta Q_B-\Delta S_B$. Substituting $\Delta S_B=I(A':B')-\Delta S_A$ gives $\beta\Delta Q_B=-\Delta S_A+I(A':B')+D(\rho_B^{(f)}\|\rho_B^{(i)})$, proving Eq.~\eqref{eq:reeb_wolf_boundary} identically~\citep{ReebWolf2014Improved}. Part~(ii) reads off the sign of $-\Delta S_A$ in Eq.~\eqref{eq:reeb_wolf_boundary} directly using $I\ge 0$ and $D\ge 0$. For~(iii), substituting $T(\tau)=T_0/\tau'$ and $V(\tau)=V_0\tau'^3$ into $S_\gamma=\tfrac{4}{3}a_\text{rad}T^3 V$ cancels $(\tau')^3$ identically, giving $\dot{S}_{\gamma,\text{redshift}}=0$ (Eq.~\eqref{eq:isentropic_redshift}); comparing fractional energy injection $\Delta u_\gamma/u_\gamma$ against COBE/FIRAS $4|y|<6\times 10^{-5}$~\citep{Fixsen1996Spectrum} establishes the distortion ceiling.
+\end{proof}
+
+\begin{proposition}[Merged-bijection SBNI coproduct and content-independent irreversibility at the Landauer optimum]
+\label{prop:coproduct_content_independence}
+(i)~For disjoint bijections $f_1:X_1\to Y$, $f_2:X_2\to Y$ ($X_1\cap X_2=\emptyset$, $|Y|\ge 1$), the coproduct $h=[f_1,f_2]:X_1\sqcup X_2\to Y$ is SBNI once orthogonal environmental records $E_1\cap E_2=\emptyset$ are traced out. (ii)~For an exact fixed-unitary SBNI map $f:X\to Y$ on degenerate uniform inputs ($m_y=|f^{-1}(y)|=q_y|X|$, large-bath limit~\citep{ReebWolf2014Improved}), $Q(x)=k_B T\,D(\rho_B^{(f)}(x)\|\rho_B^{(i)})$ obeys
+\begin{equation}
+    \frac{\bar{Q}}{k_B T} = -\Delta S_A + \chi_\text{fib} + D\bigl(\bar{\rho}_B^{(f)}\,\|\,\rho_B^{(i)}\bigr) ,
+    \label{eq:landauer_content_indep}
+\end{equation}
+and as $\bar{Q}\to k_B T(-\Delta S_A)$, monotonicity of $D$ under $\{\Pi_x,\mathbf{1}-\Pi_x\}$~\citep{Lindblad1975Completely} ($Q(x)/(k_B T)\ge\ln(1/w_x)$, $\sum_{x\in f^{-1}(y)}w_x\le 1$) and the AM--GM pinch force $w_x\to 1/m_y$ and $Q(x)\to k_B T\ln m_{f(x)}$, leaving zero mutual information between macroscopic $(f(x),T,Q)$ and the erased preimage $x$.
+\end{proposition}
+\begin{proof}
+Surjectivity of $f_1$ and disjointness of $f_i^{-1}(y)$ prove~(i). Applying $\sum p_j D(\rho_j\|\sigma)=\chi+D(\bar{\rho}\|\sigma)$ within fibers ($\chi=\ln m_y$) and across outputs proves Eq.~\eqref{eq:landauer_content_indep}; $\bar{Q}\to k_B T(-\Delta S_A)$ forces $D(\bar{\rho}_y\|\rho_B^{(i)})\to 0$, and strict convexity of $-\ln$ pinches $Q(x)/(k_B T)\ge\ln(1/w_x)$ to $\ln m_y$.
+\end{proof}
+
+%-------------------------------------------------------------------------------
+\subsection{Continuum radiative entropy-export bottleneck and mandatory asymptotic reversibility}
+\label{sec:radiative_export}
+%-------------------------------------------------------------------------------
+
+When an open bounded physical system inside a sphere $B(0,R)$ executes $N_\text{er}$ net irreversible bit erasures over physical duration $\mathcal{T}$ (Eq.~\eqref{eq:reeb_wolf_boundary}), any erased bits exceeding its internal storage cap $N_\text{store}^{\max}(R)\le N_\text{BH}(R)$ must be exported across the radiative boundary $\partial B(0,R)$ into massless relativistic radiation escaping to an empty exterior ($T_\text{env}=0$). The following theorem derives two exact, spacing-free continuum radiative entropy-export ceilings and proves that high-throughput bounded dynamics must become asymptotically reversible.
+
+\begin{theorem}[Continuum radiative entropy-export bottleneck and mandatory asymptotic reversibility]
+\label{thm:radiative_export_bottleneck}
+Consider any $3+1$ physical system inside a sphere $B(0,R)$ ($R>\ell_P$, flat/weak-field boundary area $A=4\pi R^2$, dimensionless Planck radius $\tilde{R}\equiv R/\ell_P$, physical duration $\mathcal{T}>0$ with dimensionless duration $\tilde{\mathcal{T}}\equiv\mathcal{T}/t_P$) performing $N_\text{er}\ge 0$ net bit erasures and exporting excess entropy $N_\text{er}^\text{out}\equiv\max(0,N_\text{er}-N_\text{store}^{\max}(R))$ (in bits) across $\partial B(0,R)$ into $g_*$ effective massless bosonic radiation polarizations escaping into zero-temperature exterior space ($g_*=2$ for photons alone; $g_*=4$ for photons plus $h_{ij}^\text{TT}$ gravitons).
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Two spacing-free radiative entropy-export ceilings and exact $(3/4)^{1/4}$ CKN ratio.} By canonical maximum-entropy uniqueness of outgoing hemispherical Planck radiation summed over $g_*$ massless bosonic polarizations ($P_\text{out}=\tfrac{\pi^2 g_* A}{120\hbar^3 c^2}(k_B T_\text{surf})^4$, $\dot{S}_\text{out}/k_B=\tfrac{4}{3}(\tfrac{\pi^2 g_* A}{120\hbar^3 c^2})^{1/4}P_\text{out}^{3/4}$, generalizing~\citet{Pendry1983,Bekenstein1984} and the single-polarization $3$D surface formula of~\citet{BekensteinMayo2001}) and Jensen concavity of $P\mapsto P^{3/4}$:
+\begin{equation}
+\begin{aligned}
+    N_\text{er}^\text{out} &\le \frac{4}{3\ln 2}\!\left(\frac{\pi^3 g_*}{240}\right)^{1/4}\!\tilde{R}^{5/4}\,\tilde{\mathcal{T}}^{1/4}
+    && \bigl(\text{cumulative energy } E_\text{rad}\le E_\text{BH}(R)\bigr), \\
+    N_\text{er}^\text{out} &\le \frac{4}{3\ln 2}\!\left(\frac{\pi^3 g_*}{30}\right)^{1/4}\!\alpha_\text{lum}^{3/4}\,\tilde{R}^{1/2}\,\tilde{\mathcal{T}}
+    && \bigl(\text{luminosity } P_\text{out}\le\alpha_\text{lum}\tfrac{c^5}{G},\;\alpha_\text{lum}\le\tfrac{1}{2}\bigr) .
+\end{aligned}
+    \label{eq:rad_export_bounds}
+\end{equation}
+At the light-crossing horizon $\tilde{\mathcal{T}}=\tilde{R}$ (with Dyson--Gibbons horizon luminosity $\alpha_\text{lum}=\tfrac{1}{2}$, matching Eq.~\eqref{eq:hubble_planck_power}'s $L_P/2$), both ceilings coincide identically and stand in the exact parameter-free ratio $(3/4)^{1/4}\approx 0.930605$ to the CKN non-collapsed thermal bit cap $N_\text{CKN}(R;g_*)\equiv S_\text{rad}^{\max}(R;g_*)/(k_B\ln 2)$ (Eq.~\eqref{eq:ckn_pi_free_ceiling}):
+\begin{equation}
+    \frac{N_\text{er}^\text{out,max}(\tilde{\mathcal{T}}=\tilde{R})}{N_\text{CKN}(R;g_*)} = \left(\frac{3}{4}\right)^{1/4} \approx 0.930605 .
+    \label{eq:rad_ckn_ratio}
+\end{equation}
+In curved exterior Schwarzschild spacetime ($R>R_s$, with $\mathcal{T}$ and $P_\text{out}$ denoting asymptotic coordinate duration $\mathcal{T}_\infty$ and luminosity $P_\infty$ at $\mathcal{I}^+$), gravitational lensing enhances the geometrical-optics effective radiating area at infinity piecewise across all exterior radii: $A_{\text{eff},\infty}(R)/(4\pi R^2)=(1-R_s/R)^{-1}\in(1,3]$ for $R\ge\tfrac{3}{2}R_s$, and photon-sphere capture ($b\le b_\text{crit}=\tfrac{3\sqrt{3}}{2}R_s$, capture cross section $\sigma_\text{geom}=\pi b_\text{crit}^2=\tfrac{27}{4}\pi R_s^2$~\citep{Page1976}) fixes $A_{\text{eff},\infty}(R)/(4\pi R^2)=4\sigma_\text{geom}/(4\pi R^2)=\tfrac{27}{4}(R_s/R)^2\in[3,27/4)$ for $R_s<R\le\tfrac{3}{2}R_s$. Across every $R>R_s$, $[A_{\text{eff},\infty}(R)/(4\pi R^2)]^{1/4}$ multiplies Eq.~\eqref{eq:rad_export_bounds} by strictly more than $1$ and at most $(27/4)^{1/4}\approx 1.61185$ with unchanged exponents. (By contrast, transmitting $n$ bits over a $1$D waveguide channel with transmitted energy $E_\text{tx}$ obeys $E_\text{tx}\mathcal{T}/\hbar=\Omega(n^2)$~\citep{Pendry1983,BekensteinMayo2001}, and interactive $3+1$ continuum radiative communication across equatorial area $\pi R^2$ at $P(t)\le c^5/(4G)$ enforces $\tilde{R}^{1/2}\tilde{\mathcal{T}}=\Omega(n/g_*^{1/4})$.)
+\item \emph{Mandatory asymptotic logical reversibility.} Any bounded radiatively cooled system operating at fraction $f_\text{ML}\in(0,1]$ of the Margolus--Levitin ceiling $\tilde{\nu}_{\max}(R)$ (so $N_\text{ops}=\tfrac{f_\text{ML}}{\pi}\tilde{R}\tilde{\mathcal{T}}$ orthogonal transitions in duration $\mathcal{T}$) obeys the exact erasure-per-operation ceiling
+\begin{equation}
+    \bar{\eta}_\text{er} \equiv \frac{N_\text{er}}{N_\text{ops}}
+    \le \frac{\pi^2}{f_\text{ML}\ln 2}\,\frac{\tilde{R}}{\tilde{\mathcal{T}}}
+    + \frac{4\pi}{3\ln 2\,f_\text{ML}}\!\left(\frac{\pi^3 g_*}{30}\right)^{1/4}\!\alpha_\text{lum}^{3/4}\,\tilde{R}^{-1/2} .
+    \label{eq:mandatory_asymptotic_rev}
+\end{equation}
+In the long-time steady state ($\tilde{\mathcal{T}}\to\infty$), the first (storage) term vanishes and $\limsup_{\tilde{\mathcal{T}}\to\infty}\bar{\eta}_\text{er}=O(g_*^{1/4}\tilde{R}^{-1/2})\to 0$ as $\tilde{R}\to\infty$: at $R=1\,\mathrm{m}$, $\alpha_\text{lum}=1/2$, and $f_\text{ML}=1$, radiative cooling forces $\bar{\eta}_\text{er}\le 1.73215\times 10^{-17}\,\text{bits/op}$ for photons alone ($g_*=2$) and $\bar{\eta}_\text{er}\le 2.05988\times 10^{-17}\,\text{bits/op}$ for photons plus $h_{ij}^\text{TT}$ gravitons ($g_*=4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), eliminating $k_B T_\text{surf}$ between hemispherical $P_\text{out}=\tfrac{\pi^2 g_* A}{120\hbar^3 c^2}(k_B T_\text{surf})^4$ and $\dot{S}_\text{out}=\tfrac{4}{3}P_\text{out}/T_\text{surf}$~\citep{Pendry1983,BekensteinMayo2001} yields $\dot{S}_\text{out}/k_B=\tfrac{4}{3}(\tfrac{\pi^2 g_* A}{120\hbar^3 c^2})^{1/4}P_\text{out}^{3/4}$, integrating at $P_\text{out}\le\alpha_\text{lum}\hbar/t_P^2$ and via Jensen concavity ($\int P^{3/4}dt\le\mathcal{T}^{1/4}E_\text{BH}^{3/4}$) to Eq.~\eqref{eq:rad_export_bounds}, whose ratio to $N_\text{CKN}$ at $\tilde{\mathcal{T}}=\tilde{R}$ is $(3/4)^{1/4}$ (Eq.~\eqref{eq:rad_ckn_ratio}). Liouville invariance maps exterior Schwarzschild rays to $A_{\text{eff},\infty}\le\tfrac{27}{4}(4\pi R^2)$~\citep{Page1976}, whose fourth root is $(27/4)^{1/4}\approx 1.61185$. For~(ii), dividing $N_\text{BH}+N_\text{er}^\text{out}$ by $N_\text{ops}=\tfrac{f_\text{ML}}{\pi}\tilde{R}\tilde{\mathcal{T}}$ yields Eq.~\eqref{eq:mandatory_asymptotic_rev}.
+\end{proof}
+
+\begin{proposition}[Exact GR gravitational back-pressure ceilings and Hawking-lifetime Margolus--Levitin budget]
+\label{prop:grav_backpressure_hawking}
+For static spherical devices of radius $R>\ell_P$, compactness $x\equiv R_s/R\in[0,1)$, $\alpha(R)=\sqrt{1-x}$, and $\tilde{\nu}_{\max}(R)=c^2 R/(\pi\Phi_\text{vac})$: (i)~gravitational redshift self-regulates negative binding energy strictly below $\nu_\text{ML}^\text{ADM}=x\,\tilde{\nu}_{\max}<\tilde{\nu}_{\max}$:
+\begin{equation}
+\begin{gathered}
+    \nu_\text{coord}^\text{shell}(x)=2\sqrt{1-x}\bigl(1-\sqrt{1-x}\bigr)\tilde{\nu}_{\max} \le \frac{1}{2}\tilde{\nu}_{\max}\;\;(x_*=\tfrac{3}{4},\;w_\text{shell}=\tfrac{1}{4}), \qquad
+    \nu_\text{coord}^\text{test}(x)=x\sqrt{1-x}\,\tilde{\nu}_{\max} \le \frac{2}{3\sqrt{3}}\tilde{\nu}_{\max}\;\;(x_*=\tfrac{2}{3}), \\
+    I_\alpha(x)=\frac{3}{2}\sqrt{1-x}\,\gamma_V(x)-\frac{1}{2}<1, \qquad
+    N_\text{ops}^\text{ML,Haw}(R)=\int_0^{t_\text{Haw}^\text{BB}}\frac{2M(t)c^2}{\pi\hbar}\,dt = \frac{3}{4}\tilde{\nu}_{\max}t_\text{Haw}^\text{BB} = 480\!\left(\frac{R}{\ell_P}\right)^4 \approx 23.3664\,N_\text{BH}^2 ,
+\end{gathered}
+    \label{eq:grav_backpressure_hawking}
+\end{equation}
+covering the Israel thin shell~\citep{Israel1966} ($E_\text{prop}^\text{shell}=2E_\text{BH}(1-\sqrt{1-x})$, $w_\text{shell}=(1-\sqrt{1-x})/(4\sqrt{1-x})$), photon-sphere surface clock ($\approx 0.384900\,\tilde{\nu}_{\max}$), and Buchdahl constant-density fluid ($0\le x<8/9$, $\gamma_V=\tfrac{3}{2x^{3/2}}(\arcsin\sqrt{x}-\sqrt{x(1-x)})$~\citep{Buchdahl1959}, peaking at $0.436608$ [$x_*^\text{prop}\approx 0.671323$], $0.334633$ [$x_*^\text{avg}\approx 0.594224$], and exact central root $x_*^\text{ctr}=\tfrac{52-4\sqrt{7}}{81}\approx 0.511321$ [$0.280502$], ordered $\nu_\text{coord}^\text{fluid,ctr}<\nu_\text{coord}^\text{fluid,avg}<\nu_\text{coord}^\text{fluid,prop}<\nu_\text{coord}^\text{shell}<\nu_\text{ML}^\text{ADM}<\tilde{\nu}_{\max}$); and (ii)~integrating along blackbody Hawking evaporation $M(t)=M_0(1-t/t_\text{Haw}^\text{BB})^{1/3}$ ($t_\text{Haw}^\text{BB}=640\pi R^3/(c\ell_P^2)$~\citep{Hawking1975Particle,Page1976}) introduces $\int_0^1(1-u)^{1/3}du=3/4$, fixing $N_\text{ops}^\text{ML,Haw}$ above.
+\end{proposition}
+\begin{proof}
+Extrinsic curvature jump $[K^\theta_\theta]=(\sqrt{1-x}-1)/R$ fixes $E_\text{prop}^\text{shell}$ and $w_\text{shell}$, peaking $2\alpha(1-\alpha)$ at $\alpha_*=1/2$; $x\sqrt{1-x}$ peaks at $x_*=2/3$; Buchdahl $g_{rr}=(1-xr^2/R^2)^{-1}$ and Komar--Tolman $\int\alpha_\text{int}(\rho_0 c^2+3P)dV_\text{prop}=E_\text{ADM}$ fix $I_\alpha<1$ and $81x^2-104x+32=0\implies x_*^\text{ctr}$; integrating $2M(t)c^2/(\pi\hbar)$ yields $\tfrac{3}{4}\cdot 640(R/\ell_P)^4=480(R/\ell_P)^4$.
+\end{proof}
+
+%-------------------------------------------------------------------------------
+\subsection{Gravitational-sector exclusion in horizon mode counting versus radiative flux}
+\label{sec:graviton_exclusion}
+%-------------------------------------------------------------------------------
+
+Theorem~\ref{thm:radiative_export_bottleneck} includes $h_{ij}^\text{TT}$ gravitons in $g_*$ for \emph{outgoing radiative flux} across $\partial B(0,R)$ (increasing the prefactor by $2^{1/4}\approx 1.189$ when combined with photons), whereas Hypothesis~\ref{hyp:em_bridge} counted only $n_\text{pol}=2$ electromagnetic polarizations in the \emph{bulk-to-horizon entropy census}. The following proposition explains why both treatments are mutually consistent rather than contradictory.
+
+\begin{proposition}[Gravitational-sector exclusion in bulk-to-horizon entropy censuses]
+\label{prop:graviton_mode_exclusion}
+In semiclassical gravity coupled to quantum matter fields:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Boundary horizon entropy already counts the gravitational sector.} Three independent semiclassical derivations of $S_\text{BH}=k_B A/(4\ell_P^2)$ (the Gibbons--Hawking--York Euclidean gravitational boundary action~\citep{Gibbons1977Cosmological}, Wald's diffeomorphism Noether charge $S_\text{Wald}=-\tfrac{2\pi k_B}{\hbar}\int_{\mathcal{B}}(\partial\mathcal{L}/\partial R_{\mu\nu\rho\sigma})\hat{\epsilon}_{\mu\nu}\hat{\epsilon}_{\rho\sigma}\,d\mathcal{A}$~\citep{Wald1993Black,IyerWald1994Properties}, and one-loop replica entanglement renormalization of Newton's constant $G$, matching Paper~III's Dirac spectral induction~\citep{SusskindUglum1994,Kabat1995Black}) account for the horizon entropy of the gravitational field itself inside $A/(4\ell_P^2)$. Counting linearized bulk gravitons a second time as an independent matter-like bulk reservoir saturating $S_\text{BH}$ double-counts gravitational degrees of freedom.
+\item \emph{Radiative flux versus static microstate census.} Separating transient radiative throughput from stored microstate capacity (Theorem~\ref{thm:holo_gauss_unification}(ii)) resolves the distinction cleanly: propagating $h_{ij}^\text{TT}$ wave packets carry physical energy and entropy flux across $\partial B(0,R)$ ($g_*=2$ gravitational polarizations alongside $g_*=2$ photon polarizations in Eq.~\eqref{eq:rad_export_bounds}, consistent with Paper~III's Branch~I collective radiative EFT modes), while the static bulk-to-boundary microstate census behind $S_\text{BH}$ excludes graviton double-counting.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) combines the Euclidean boundary-action, Wald Noether-charge, and one-loop entanglement renormalization derivations~\citep{Gibbons1977Cosmological,Wald1993Black,IyerWald1994Properties,SusskindUglum1994,Kabat1995Black} with Paper~III's spectral induction~\citep{HutchisonFields2026}; part~(ii) separates transient outgoing flux channels (Theorem~\ref{thm:radiative_export_bottleneck}(i)) from interior microstate capacity (Theorem~\ref{thm:holo_gauss_unification}(ii)).
+\end{proof}
+
+
+%-------------------------------------------------------------------------------
+\subsection{Retarded Huygens light-cone carrier and the multi-particle lifting dichotomy}
+\label{sec:huygens_lifting}
+%-------------------------------------------------------------------------------
+
+Paper~III's two-scale hierarchy~\citep{HutchisonFields2026} and Paper~V's localization analysis~\citep{HutchisonParticle2026} separate a particle's Compton-localized Born-rule position support from its outward $c$-propagated causal reach out to $R_H$. The following theorem makes this radiative carrier explicit and proves why reproducing gravitational entanglement (Paper~I's $H_\text{grav,pair}$) requires lifting beyond separable local $3$D fields.
+
+\begin{theorem}[Huygens light-cone carrier versus massive wake and multi-particle lifting dichotomy]
+\label{thm:retarded_and_lifting_dichotomy}
+In $3+1$-dimensional flat background coordinates (matching Paper~III's flat-coordinate optical representation on $\mathbb{R}^3$):
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Exact Huygens spherical-shell conservation versus massive timelike wake.} For any spherically symmetric exterior massless carrier $\Psi(r,t)$ obeying $(c^{-2}\partial_t^2-\nabla^2)\Psi=0$ for $r>r_0>0$ with outgoing Sommerfeld radiation condition and boundary history $\Psi(r_0,t)=\chi(t-r_0/c)$, setting $\psi_\text{rad}(r,t)\equiv r\Psi(r,t)$ reduces the PDE to $(c^{-2}\partial_t^2-\partial_r^2)\psi_\text{rad}=0$ and yields the unique retarded Huygens light-cone solution (obtained equivalently by time convolution $\int dt'\,G_\text{ret}^{(0)}(\mathbf{r},t-t')\,4\pi r_0\chi(t')$ with $G_\text{ret}^{(0)}(\mathbf{r},\tau)=\tfrac{\Theta(\tau)}{4\pi r}\delta(\tau-r/c)$, $[G_\text{ret}^{(0)}]=\mathrm{m^{-1}\,s^{-1}}$~\citep{Jackson1999Classical}):
+\begin{equation}
+    \Psi(r,t) = \frac{r_0}{r}\,\chi\!\left(t - \frac{r}{c}\right) \qquad (r \ge r_0), \qquad
+    4\pi r^2|\Psi(r,t)|^2 = 4\pi r_0^2\left|\chi\!\left(t - \frac{r}{c}\right)\right|^2 = \text{const} ,
+    \label{eq:huygens_shell_conservation}
+\end{equation}
+conserving spherical-shell flux across every enclosing sphere out to the Hubble radius $R_H$. By contrast, a massive Klein--Gordon field (or free Dirac spinor component, $m>0$, $\kappa=mc/\hbar$) with retarded Green's function solving $(c^{-2}\partial_\tau^2-\nabla^2+\kappa^2)G_\text{ret}^{(\kappa)}(\mathbf{r},\tau)=\delta^{(3)}(\mathbf{r})\delta(\tau)$ retains the identical speed-$c$ light-cone leading edge while adding an interior timelike Bessel wake $-\tfrac{c\,\kappa\,\Theta(c\tau-r)}{4\pi\sqrt{c^2\tau^2-r^2}}J_1(\kappa\sqrt{c^2\tau^2-r^2})$ ($[\mathrm{m^{-1}\,s^{-1}}]$) strictly inside $r<c\tau$.
+\item \emph{Local separable $3$D field ceiling versus shared-phase configuration-space lift.} Consider $N$ particles evolving on Paper~III's flat-coordinate $3$D representation ($N_\text{cells}$ spatial sites per particle).
+\begin{enumerate}[label=(\alph*)]
+\item Any local separable $3$D multi-field model evolving in the direct sum $\bigoplus_{a=1}^N\mathcal{V}_1$ (dimension linear in $N$) with hidden-variable locality and measurement independence ($P(\lambda|x,y)=P(\lambda)$ for spacelike settings $x,y$) satisfies the Bell--Clauser--Horne--Shimony--Holt (CHSH) ceiling~\citep{Bell1964EPR,Clauser1969Proposed,Fine1982}
+\begin{equation}
+    |S_\text{CHSH}| \equiv |E(x_0,y_0) + E(x_0,y_1) + E(x_1,y_0) - E(x_1,y_1)| \le 2 < 2\sqrt{2} ,
+    \label{eq:bell_chsh_local_ceiling}
+\end{equation}
+and every uniform polynomial-time, polynomial-radius sparse real-orthogonal evolution on $\bigoplus_{a=1}^N\mathcal{V}_1$ is classically simulable in polynomial time ($\mathsf{P}$, consistent with Jozsa--Linden classical simulability of pure-state separable or $p$-blocked circuits~\citep{JozsaLinden2003}).
+\item Reproducing Tsirelson's quantum correlation ceiling $S_\text{CHSH}=2\sqrt{2}$~\citep{Tsirelson1980Quantum} and Paper~I's unitary BMV gravitational entanglement phase $\Delta\theta_\text{grav}=\tfrac{G m_1 m_2\Delta t}{\hbar d}$ ($\tr(\hat{\rho}_1^2)=1-\tfrac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)$~\citep{Bose2017Spin,Marletto2017Gravitationally,HutchisonSGM2026}) without violating no-signaling or measurement independence requires lifting from the direct sum $\bigoplus_{a=1}^N\mathcal{V}_1$ to the shared-phase tensor configuration space $\mathcal{H}_\text{mat}^{(N)}=\bigotimes_{a=1}^N{}_{\mathbb{C}_{e_3}}\mathcal{H}_a$ (Paper~V's Axiom~P4~\citep{HutchisonParticle2026}), where the pairwise gravitational phase gate $U_{12}^\text{grav}(\Delta t)=\exp(-\tfrac{i}{\hbar}\hat{H}_\text{grav,pair}\Delta t)$ generates maximal Bell entanglement at $\Delta\theta_\text{grav}=\pi$ and attains $S_\text{CHSH}=2\sqrt{2}$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $\nabla^2\Psi=r^{-1}\partial_r^2(r\Psi)$ with outgoing Sommerfeld radiation yields Eq.~\eqref{eq:huygens_shell_conservation}, while Fourier inversion of $(k^2-(\omega+i0^+)^2/c^2+\kappa^2)^{-1}$ gives the Bessel wake~\citep{Jackson1999Classical}. For~(ii)(a), $A_0(B_0+B_1)+A_1(B_0-B_1)\in\{\pm 2\}$ on $\{-1,+1\}^4$ averages to Eq.~\eqref{eq:bell_chsh_local_ceiling}~\citep{Bell1964EPR,Clauser1969Proposed,Fine1982}, and Schur's test gives linear error $O(\tilde{\mathcal{T}}s_\text{loc}^{3/2}2^{-b_\text{prec}})$ for orthogonal direct-sum updates ($\mathsf{P}$~\citep{JozsaLinden2003}). Part~(ii)(b) evaluates $U_{12}^\text{grav}(\Delta t)$ at $\Delta\theta_\text{grav}=\pi$ to prepare a Bell state attaining $S_\text{CHSH}=2\sqrt{2}$~\citep{Tsirelson1980Quantum,Bose2017Spin,Marletto2017Gravitationally}.
+\end{proof}
+
+%===============================================================================
+\section{Open physics problems addressed, ties to known physics, and falsifiable tests}
+\label{sec:problems_tests}
+%===============================================================================
+
+%-------------------------------------------------------------------------------
+\subsection{Audit of open physics problems resolved unconditionally, conditionally, and left open}
+\label{sec:open_problems_audit}
+%-------------------------------------------------------------------------------
+
+Combining Sections~\ref{sec:gauss_holography}--\ref{sec:radiative_boundary} with Papers~I--III and Paper~V clarifies exactly which long-standing foundational questions in gravitational, cosmological, and thermodynamic physics are closed unconditionally by the theorems of Sections~\ref{sec:gauss_holography}--\ref{sec:radiative_boundary}, which require a clearly named auxiliary global hypothesis, and which remain open frontiers (Table~\ref{tab:open_problems_audit}).
+
+\begin{table}[htbp]
+\centering
+\fontsize{6.2}{6.9}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\caption{Audit of open physics problems addressed across the particle-to-Hubble sector (Sections~\ref{sec:gauss_holography}--\ref{sec:radiative_boundary}), separating unconditional deductive closures from conditional closures and open frontiers, and maintaining full consistency with Papers~I--III and Paper~V~\citep{HutchisonSGM2026,HutchisonWavefn2026,HutchisonFields2026,HutchisonParticle2026}.}
+\label{tab:open_problems_audit}
+\begin{tabular}{@{}p{0.21\linewidth} p{0.13\linewidth} p{0.34\linewidth} p{0.26\linewidth}@{}}
+\toprule
+\textbf{Open physics problem} & \textbf{Status} & \textbf{Result established in this paper} & \textbf{Exact scope / remaining frontier} \\
+\midrule
+1. Origin of Gauss's law, inverse-square law, $\beta_\text{PPN}=1$, \& uncertainty & Unconditional (static sphere) & Thms.~\ref{thm:holo_gauss_unification}--\ref{thm:cell_relay_uniqueness}, Prop.~\ref{prop:mixed_frame_uncertainty}: $A_\text{cell}=4\ell_P^2$, $\alpha=\sqrt{1-R_s/r}$ ($\beta_\text{PPN}=1$), stretched $r_\text{sat}$ ($\ell_\text{prop}\to 2\ell_P$, $T_\text{Tol}\to T_P/(4\pi)$), canonical inv.\ vs.\ $\Delta r\Delta p_\text{loc}\ge(\hbar/2)\alpha$ & Static spherical realization picks source rest frame (Rem.~\ref{rem:cell_relay_scope}); full covariance uses Thms.~\ref{thm:finite_patch_clausius}--\ref{thm:mveh_causal_diamond} \\
+2. Gauss's law vs.\ holography \& graviton double-counting & Unconditional & Prop.~\ref{prop:gauss_holo_scope} \& Prop.~\ref{prop:graviton_mode_exclusion}: 3-tier split (Birkhoff $\neq$ ADM boundary completeness $\neq$ UV area count $S_\text{Bek}\to S_\text{BH}$ without quantized gravitons); separates static $S_\text{BH}$ graviton exclusion from radiative $g_*$ flux & Nonperturbative UV microstate counting of $e^{A/(4\ell_P^2)}$ remains open \\
+3. Shear-free loophole \& finite-patch error in thermodynamic gravity & Unconditional (conformal MVEH) & Thm.~\ref{thm:finite_patch_clausius} ($O(\lambda_0^4 L_\text{curv}^{-4} A_\mathcal{P})$ pinned to $\sin^2(b\lambda_0)$) \& Thm.~\ref{thm:mveh_causal_diamond} (self-contained $\delta A|_V=-\tfrac{2\pi}{15}\ell^4\delta({}^{(3)}\mathcal{R})$ canceling $k_B,\hbar,\ell^4,4\pi/15$) & Non-conformal massive matter needs Jacobson's $\delta X(x)$ scalar shift; nonlinear $f(R)$ not fixed by small balls alone \\
+4. Planck-to-Hubble bridge, bit-energy split, CKN vs.\ LHC, \& Sciama & Unconditional & Thm.~\ref{thm:hubble_horizon_identities} ($T_\text{GH}S_{\min}=\hbar H$, $P_H=L_P/2$, $\chi_\text{cosmo}=3/4$, avg.\ vs.\ marginal $dE_H/dN_\text{BH}=\tfrac{1}{2}k_B T_\text{GH}\ln 2$, $t_\perp=(\pi^2/\ln 2)H^{-1}$) \& Thm.~\ref{thm:dual_uv_ir_holder} (H\"older $1.55\times 10^9\,\mathrm{GeV}\gg 14\,\mathrm{TeV}$) & Fixes no numerical $H_0$ or $\Lambda$ without an extra global closure condition \\
+5. Numerical $H_0$, $\Lambda$, $\alpha_\text{fs}$ geometry, $10^{40}$/$10^{80}$ ladder, \& $10^{122}$ gap & Conditional (Hyp.~\ref{hyp:em_bridge}; $u_P/(\rho_c c^2)=\tfrac{8}{3}S_\text{BH}/k_B$ uncond.) & Props.~\ref{prop:conditional_em_bridge}--\ref{prop:large_numbers_vacuum_catastrophe}, Rem.~\ref{rem:alpha_feynman_interpretation}: $\mathring{r}_e^3=\ell_P^2 R_H^*$, 4 QCI partitions of $\hbar G=H_0^* c^2\mathring{r}_e^3$, $\omega_Z/H_0^*=2k_\text{holo}\alpha_\text{fs}N_\text{holo}$, $H_0^*=68.7505$, $\alpha_\text{fs}$, $N_\text{holo}^k$ ($R_K\approx 664\,\mathrm{km}$, $10^{40}/10^{80}/10^{122}$) & Convention-sensitive (Table~\ref{tab:bridge_conventions}); eternal $\dot{H}=0$ excluded at $z>0$ (DESI DR2, chronometers, CMB/BBN); reconciling $H(z)$ is open \\
+6. Flat-space cosmology, time dilation, \& Big-Bang singularity & Unconditional (kinematics) & Thm.~\ref{thm:weyl_flat_cosmology}: exact all-orders Weyl frame $d\tilde{s}^2=\tau'^2(-c_0^2 dt^2+d\mathbf{x}^2)$ gives $P_\text{obs}=(1+z)P$, $\Delta z/(1+z)=\Delta v/c$ (no tired light, non-circular ladder), maps $a\to 0$ to $\tau'\to 0$, $dc/dr=-H$ & Coordinate-frame dynamical equation determining $\tau'(t)$ (reproducing $\Omega_m,\Omega_r,\Omega_\Lambda$) remains open \\
+7. Global unitarity vs.\ Second Law, cooling, \& GR back-pressure & Unconditional & Thm.~\ref{thm:unitarity_sbni_redshift} \& Prop.~\ref{prop:coproduct_content_independence} (merged-bijection SBNI, $Q(x)\to k_B T\ln m_y$, $\dot{S}_\gamma\equiv 0$); Thm.~\ref{thm:radiative_export_bottleneck} ($\limsup\bar{\eta}_\text{er}=O(g_*^{1/4}\tilde{R}^{-1/2})$) \& Prop.~\ref{prop:grav_backpressure_hawking} (Israel $\tfrac{1}{2}$, photon-sphere $\tfrac{2}{3\sqrt{3}}$, Buchdahl $I_\alpha<1$, $N_\text{ops}^\text{ML,Haw}=480(R/\ell_P)^4$) & Direct CMB thermalization of bulk erasure excluded by COBE/FIRAS ($|y|<1.5\times 10^{-5}$); horizon coupling channel open \\
+8. Weak-gravity accessibility \& local-field vs.\ BMV entanglement boundary & Unconditional & Thm.~\ref{thm:holo_gauss_unification}(iii) ($\alpha_\text{int}\ge\alpha_G$ extremal, $\alpha_\text{int}\ge 2\alpha_G$ Schwarzschild) \& Thm.~\ref{thm:retarded_and_lifting_dichotomy} (Huygens $4\pi r^2|\Psi|^2=\text{const}$; separable $\bigoplus\mathcal{V}_1\implies |S_\text{CHSH}|\le 2$, $\mathsf{P}$ vs.\ shared-phase BMV $2\sqrt{2}$) & Matches Paper~I ($H_\text{grav,pair}$), Paper~III (Branch~I/II), and Paper~V (Axiom~P4, $N_1$ + $a_\text{PQ}$ dark matter intact) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Consistency across all five companion papers]
+\label{rem:five_paper_consistency}
+Table~\ref{tab:open_problems_audit} maintains strict series consistency: Paper~III's covariant horizon thermality ($T_U=\hbar\kappa/(2\pi k_B c)$) remains intact (relay saturation sits at $\ell_\text{prop}=2\ell_P$, $T_\text{Tol}\approx T_P/(4\pi)$ without reflective mirrors); Paper~V's $N_1$ warm and chiral-phase QCD-axion cold dark-matter sectors~\citep{HutchisonParticle2026} remain intact (no galactic modified inertia is introduced); and Paper~III's open input $\Lambda$ is respected because all unconditional theorems hold for arbitrary $H(t)>0$ and $\Lambda$, while Hypothesis~\ref{hyp:em_bridge} is isolated strictly as a falsifiable conditional closure.
+\end{remark}
+
+%-------------------------------------------------------------------------------
+\subsection{Six falsifiable observational and laboratory tests}
+\label{sec:falsifiable_tests}
+%-------------------------------------------------------------------------------
+
+Table~\ref{tab:paper4_tests} collects six quantitative, independently falsifiable observational and laboratory tests~\citep{Will2014Confrontation,Kramer2021DoublePulsar,Uzan2011Varying,Brewer2019Clock,Bothwell2022Resolving,Etherington1933,Abbott2017Multimessenger,Fixsen1996Spectrum,Bose2017Spin,Marletto2017Gravitationally}: Tests~1--4 and~6 probe unconditional theorems, while Test~5 isolates conditional Hypothesis~\ref{hyp:em_bridge} ($H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, uncertainty floor $\delta G/G=2.25\times 10^{-5}$, distinct from Beck's $62.35$ and Table~\ref{tab:bridge_conventions}).
+
+\begin{table}[htbp]
+\centering
+\fontsize{6.2}{6.9}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.86}
+\caption{Six falsifiable tests of the particle-to-Hubble sector. Tests~1--4 and~6 probe unconditional theorems; Test~5 probes conditional Hypothesis~\ref{hyp:em_bridge} alone.}
+\label{tab:paper4_tests}
+\begin{tabular}{@{}p{0.19\linewidth} p{0.27\linewidth} p{0.26\linewidth} p{0.22\linewidth}@{}}
+\toprule
+\textbf{Test} & \textbf{Paper~IV prediction} & \textbf{Falsifying observation} & \textbf{Scope} \\
+\midrule
+1. $\beta_\text{PPN}$ \& $|\dot{G}/G|$ & $\beta_\text{PPN}=1$, $\dot{G}=0$ ($\chi_\text{cosmo}=3/4$) & $|\beta_\text{PPN}-1|>8\times 10^{-5}$ or $|\dot{G}/G|\sim H_0$ & Unconditional (Thms.~\ref{thm:cell_relay_uniqueness}, \ref{thm:hubble_horizon_identities}) \\
+2. Secular clock universality & $\dot{\alpha}_\text{fs}/\alpha_\text{fs}=0$, $\partial_t(m_e/m_p)=0$ & Secular $^{229}\text{Th}$ vs.\ $^{87}\text{Sr}$ / $^{27}\text{Al}^+$ drift & Unconditional (Thm.~\ref{thm:weyl_flat_cosmology}) \\
+3. Distance duality \& GW speed & $D_L=(1+z)^2 D_A$; achromatic GW/EM $z$ & Confirmed $D_L\neq(1+z)^2 D_A$ or GW dispersion & Unconditional (Thm.~\ref{thm:weyl_flat_cosmology}) \\
+4. CMB spectral distortions & $\dot{S}_{\gamma,\text{redshift}}\equiv 0$; $\Delta u_\gamma/u_\gamma<6\times 10^{-5}$ & Post-recombination $y>1.5\times 10^{-5}$ from bulk erasure & Unconditional (Thm.~\ref{thm:unitarity_sbni_redshift}) \\
+5. Precision $H_0$ convergence & $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ & Sub-percent consensus excluding $H_0^*$ & Conditional (Hyp.~\ref{hyp:em_bridge} only) \\
+6. Screened BMV entanglement & Shared-phase lift: $S_\text{CHSH}\le 2\sqrt{2}$, purity drop & Coherent BMV null refutes $H_\text{grav,pair}$; $S>2$ refutes $\bigoplus\mathcal{V}_1$ & Unconditional (Thm.~\ref{thm:retarded_and_lifting_dichotomy}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%===============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%===============================================================================
+
+Positioned between Paper~III (Planck-to-particle field dynamics) and Paper~V (internal octonionic particle theory), this paper closes the particle-to-Hubble gravitational, thermodynamic, and radiative boundary sector. Four-way Gauss--Komar unification ($S_\text{Bek}\to S_\text{BH}$ without quantized gravitons), three scope tiers, weak-gravity floors ($\alpha_\text{int}\ge\alpha_G,2\alpha_G$), unique cell-relay selection ($A_\text{cell}=4\ell_P^2$, $\beta_\text{PPN}=1$, stretched horizon $\ell_\text{prop}\to 2\ell_P$, $T_\text{Tol}=(T_P/(4\pi))\,\bar{r}_\text{sat}^2$), mixed-frame uncertainty ($\Delta r\cdot\Delta p_\text{loc}\ge(\hbar/2)\alpha$ vs.\ canonical invariance), finite-patch Raychaudhuri control ($\sin^2(b\lambda_0)$), and fixed-volume $S^3$ geodesic-ball equilibrium ($\delta A|_V=-\tfrac{2\pi}{15}\ell^4\delta({}^{(3)}\mathcal{R})$) close the local horizon laws. Globally, seven kugelblitz-to-Hubble identities ($T_\text{GH}S_{\min}=\hbar H$, $P_H=L_P/2$, $\chi_\text{cosmo}=3/4$, Ng--ML $\pi^2$, average-vs-marginal $dE_H/dN_\text{BH}=\tfrac{1}{2}k_B T_\text{GH}\ln 2$, $t_\perp=(\pi^2/\ln 2)H^{-1}$) and H\"older subadditivity ($1.55\times 10^9\,\mathrm{GeV}\gg 14\,\mathrm{TeV}$) hold unconditionally, while conditional Hypothesis~\ref{hyp:em_bridge} (Propositions~\ref{prop:conditional_em_bridge}--\ref{prop:large_numbers_vacuum_catastrophe}, Remarks~\ref{rem:alpha_feynman_interpretation}--\ref{rem:vac_catastrophe_conventions}) isolates $\mathring{r}_e^3=\ell_P^2 R_H^*$, $H_0^*=68.7505\pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, four QCI partitions of $\hbar G=H_0^* c^2\mathring{r}_e^3$, $\omega_Z/H_0^*=2k_\text{holo}\alpha_\text{fs}N_\text{holo}$, non-circular $\alpha_\text{fs}=k_\text{holo}^{-1}(\ell_P/\lambdabar_{C,e})^{2/3}(R_H^*/\lambdabar_{C,e})^{1/3}$, and the $N_\text{holo}$-power unification ($R_K\approx 664\,\mathrm{km}$, $10^{40}$/$10^{80}$, $u_P/(\rho_c^* c^2)=\tfrac{8\pi}{3}N_\text{holo}^3$) alongside convention and $z>0$ audits. All-orders Weyl-frame flat-space cosmology ($P_\text{obs}=(1+z)P$, $\Delta z/(1+z)=\Delta v/c$, $dc/dr=-H$, Big Bang $\to\tau'=0$) and the radiative boundary (merged-bijection and partial-trace SBNI, content-independent $Q(x)\to k_B T\ln m_y$, $\dot{S}_\gamma\equiv 0$, Stefan--Boltzmann ceilings forcing $O(g_*^{1/4}\tilde{R}^{-1/2})$, GR back-pressure ceilings and $N_\text{ops}^\text{ML,Haw}=480(R/\ell_P)^4$, graviton separation, and Huygens/BMV lifting) close the sector while preserving Paper~III's horizon thermality and Paper~V's $N_1$/axion dark-matter predictions.
+
+%===============================================================================
+\section*{Data availability}
+%===============================================================================
+
+The complete manuscript source (including the full 64-equation reference paper and notation appendix), equation-by-equation SymPy/NumPy suite (\path{verification/sgm_horizons_check.py}, $503$ checks with negative controls across all $64$ full-paper equations), backward-DAG linter (\path{verification/dag_check.py}), and $57$ sorry-free, standard-axiom Lean~4 theorems and lemmas (\path{lean/SGM/Horizons/}) are archived at \ifanonymous [archived upon acceptance]\else\url{https://github.com/lukehutch/SGM}\fi. No new datasets were generated.
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references-sgm,references-sgm-fields,references-sgm-horizons}
+
+\end{document}

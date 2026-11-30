@@ -1,0 +1,697 @@
+\documentclass[aps,prd,onecolumn,tightenlines,nofootinbib,notitlepage,10pt,floatfix]{revtex4-2}
+\usepackage[margin=0.69in]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{relsize}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{graphicx,lmodern,microtype,xcolor}
+\usepackage[T1]{fontenc}
+\definecolor{linkblue}{RGB}{22,64,128}
+% revtex4-2 redefines \label, so nameref warns while loading and restores the
+% kernel \label. Mute nameref's warnings during the load only.
+\makeatletter
+\let\SGM@PackageWarning\PackageWarning
+\def\SGM@nameref{nameref}
+\def\PackageWarning#1#2{\def\SGM@pkg{#1}%
+  \ifx\SGM@pkg\SGM@nameref\else\SGM@PackageWarning{#1}{#2}\fi}
+\usepackage[colorlinks=true, urlcolor=linkblue, linkcolor=linkblue, citecolor=linkblue, bookmarks, psdextra, pdftitle={Quaternionic-octonionic particle theory: validation and completion of the Standard Model}]{hyperref}
+\let\PackageWarning\SGM@PackageWarning
+\makeatother
+
+\hyphenation{Zeit-schrift Mar-go-lus Le-vi-tin Ta-ka-ba-ya-si Zil-ber-stein Ple-ban-ski}
+\setlength{\emergencystretch}{2em}
+\tolerance=1000
+\def\bibpreamble{\raggedright\sloppy}
+\def\bibfont{\fontsize{7.5}{8.6}\selectfont}
+\setlength{\bibsep}{0pt}
+\linespread{1.0}
+
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlist{itemsep=1.5pt,topsep=3pt}
+
+\makeatletter
+\g@addto@macro\@arrayparboxrestore{\raggedright\let\\\tabularnewline}
+\def\frontmatter@title@format{\Large\bfseries\centering\linespread{1.15}\selectfont\parskip\z@skip}
+\def\frontmatter@abstractheading{\begingroup\centering\small\bfseries Abstract\par\vspace{2pt}\endgroup}
+\def\frontmatter@abstractfont{\footnotesize\linespread{1.03}\selectfont\leftskip=0.03\textwidth\rightskip=\leftskip}
+\def\prep@absbox{\vspace{-4pt}\noindent\hspace{0.03\textwidth}\textcolor{black!25}{\rule{0.94\textwidth}{0.5pt}}\par\vspace{3pt}}
+\def\post@absbox{\vspace{2pt}\noindent\hspace{0.03\textwidth}\textcolor{black!25}{\rule{0.94\textwidth}{0.5pt}}\par\vspace{4pt}\noindent\hspace{0.03\textwidth}\parbox{0.94\textwidth}{\footnotesize\textbf{Keywords:} quaternionic Dirac equation, octonions, exceptional Jordan algebra, charge quantization, Standard Model generations, bichiral rotor ontology, Majorana seesaw, QCD axion}\par\vspace{6pt}}
+\makeatother
+
+\newtheoremstyle{indentedtheorem}%
+  {4pt}{4pt}{\itshape}{\parindent}{\bfseries}{:}{.5em}{}
+\theoremstyle{indentedtheorem}
+\newtheorem{axiom}{Axiom}
+\renewcommand{\theaxiom}{P\arabic{axiom}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+
+\title{Quaternionic--octonionic particle theory:\texorpdfstring{\\}{ }%
+validation and completion of the Standard Model}
+
+\newif\ifanonymous \anonymousfalse % \anonymoustrue restores double-anonymous review
+\ifanonymous\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={Luke Hutchison}}\fi
+\newcommand{\companionauthor}{\ifanonymous Anonymous\else L.~Hutchison\fi}
+\ifanonymous\else\author{Luke Hutchison}
+\email{luke.hutch@alum.mit.edu}\noaffiliation\fi
+\date{\today}
+
+\begin{abstract}
+Connected to spectral gradient mechanics ($\mathbf{F}=-\hbar\nabla\omega|_{\mathbf{p}}$), its curved-spacetime quaternionic Dirac companion, Planck-scale vacuum holographic bandwidth gravity, and its particle-to-Hubble holographic horizon companion, this paper derives and mathematically validates the structural core of the Standard Model from four explicit axioms (P1--P4) coupling associative quaternions $\mathbb{H}$ ($3+1$D temporal spin) to atemporal $7$D octonions $\operatorname{Im}\mathbb{O}$ (internal classification) via $\mathbb{H}_\text{spin}\otimes_{\mathbb{C}}\mathcal{V}_\text{int}$. First, Axioms~P1--P3 account for all $17$ known Standard Model species and unify all four fundamental forces into three coupling classes and a four-spin tower ($s=0,\frac{1}{2},1,2$): proving the $d\in\{3,7\}$ temporal/atemporal dichotomy, $G_2\supset\mathrm{SU}(3)_c$ and the Hurwitz--Hopf ladder, the $16$-state one-generation $\mathrm{Cl}(6)$ module $S\oplus\overline{S}$, chiral $\mathrm{SU}(2)_L$ forcing the spin-$0$ Higgs doublet, quaternionic QCD Wong precession, Cornell confinement, and von Laue equivalence ($M_g=M_i$) of the $91\text{--}99\%$ proton trace-anomaly mass, exact charge quantization ($Q_p+Q_e=0$), and the unique $N_g=3$ bracket ($J_\text{CKM}$ vs.\ Albert's $J_3(\mathbb{O})$ ceiling). Resolving mirror-free three-generation packing ($48>27$ and real-$E_8$ obstructions proved), we factorize as $\mathbb{H}_L\otimes_{\mathbb{C}} S_{16}\otimes_{\mathbb{C}}\mathbb{C}^3_\text{gen}$ with $J_3(\mathbb{O})$ as flavor operator algebra, obtain $k_1=5/3$ and $\sin^2\theta_W^\text{UV}=3/8$ ($g_1=g_2$), and prove exact Koide Frobenius equipartition, renormalizable $F_4$ $2+1$ axial, and $54$D $\mathrm{U}(3)^6$ flavor obstructions audited against PDG~2024. Second, completing the symmetry and minimal Standard Model gaps yields two concrete new low-energy particle sectors with explicit properties and energy scales: (i) \emph{three sterile right-handed Majorana neutrinos} $(N_1,N_2,N_3)\in(\mathbf{1},\mathbf{1},0)$, unconditionally forced as the $16$th slot of each $\mathrm{Cl}(6)$ generation ($q=\mu_M=d_M=0$) whose Majorana lock ($Y_{\nu_R}=0$) enforces $Q_p+Q_e=0$, delivering Type-I seesaw masses (high-scale $0\nu\beta\beta$ IO band $[18.48,48.68]\,\text{meV}$, $3\sigma$ floor $14.4\,\text{meV}$), $B=\frac{28}{79}(B-L)$ leptogenesis below Vissani's $7.21\times 10^6\text{--}2.88\times 10^7\,\text{GeV}$ ceiling (favoring GeV $\nu$MSM or TeV resonant $(N_2,N_3)$), and keV-scale $N_1$ warm dark matter ($E_\gamma\in[1,25]\,\text{keV}$); and (ii) \emph{one neutral pseudoscalar boson, the chiral-phase QCD axion} $a$, whose Vafa--Witten torque dynamically untwists strong $CP$ ($\theta_\text{eff}\to 0$) below a UV KSVZ/DFSZ mediator scale $f_a\sim 10^9\text{--}10^{12}\,\text{GeV}$ with $m_a c^2=(75.5\,\text{MeV})^2/f_a\sim 6\,\mu\text{eV}\text{--}6\,\text{meV}$ ($\nu_a\approx 1.378\,\text{GHz}$ at $5.70\,\mu\text{eV}$, cold dark matter). Third, fermions are linearly superposable bichiral rotors with Compton-localized Born position (distinct from outward $c$-propagated $1/r$ causal reach), $g_s=2$, rest $d_e=0$, unitary Mott tracks, and an Eriksen Zitterbewegung cloud ($^{1}\text{H}$ $2S_{1/2}$ Darwin shift $21.863\,\text{GHz}\times h$), satisfying Pauli exclusion, $I_3\equiv 0$, and $|S_\text{CHSH}|\le 2\sqrt{2}$ while excluding five hypothetical classes (any $4$th chiral generation, static/$1$PN virtual gravitons, scalar GW breathing bosons, $3$D solitons, and dynamical $J_3(\mathbb{O})/E_{6(-26)}$ collapse, excluded $115\text{--}162\times$ by Bell no-signaling and by BGW + $J_4(\mathbb{O})$) and declaring remaining UV inputs open.
+\end{abstract}
+
+\maketitle
+
+%===============================================================================
+\section{Introduction}
+\label{sec:intro}
+%===============================================================================
+
+Precision measurements establish the Standard Model and general relativity across twenty orders of magnitude in energy~\citep{PDG2024Review,Touboul2022Final}, yet standard particle physics leaves core structural questions fragmented: fermions are pictured as zero-radius corpuscles despite relativistic localization theorems forbidding compact positive-energy support~\citep{Hegerfeldt1974Remark,Malament1996Defense,HalvorsonClifton2002NoPlace}; gravity, electromagnetism, chromodynamics, and the chiral electroweak--Higgs sector enter via disconnected postulates; and the minimal Standard Model fails quantitatively on neutrino masses, gravity, three generations, strong $CP$ conservation, electroweak naturalness, dark matter, baryogenesis, and vacuum-energy decoupling.
+
+Four companion papers in Spectral Gradient Mechanics (SGM) provide the dynamical substrate. Paper~I~\citep{HutchisonSGM2026} derives mechanical forces from the spatial frequency gradient $\mathbf{F}=-\hbar\nabla\omega|_{\mathbf{p}}$, showing that time dilation $\alpha(\mathbf{x})=d\tau/dt$ scales $\omega_0=mc^2/\hbar$ to $\omega(\mathbf{x})=\omega_0\alpha(\mathbf{x})$ and yields Newtonian gravity and d'Alembert inertia with exact $m_g=m_i$. Paper~II~\citep{HutchisonWavefn2026} derives the exact positive-frequency operator $\hat{\omega}$ from a curved-spacetime quaternionic Dirac equation~\citep{Dirac1928Quantum}, unifies electromagnetic, gravitomagnetic, Lorentz-scalar, spin, and fine-structure couplings via Riccati--Eriksen reduction~\citep{Foldy1950Dirac,Eriksen1958Foldy}, compresses flat-space Maxwell theory into one biquaternion equation~\citep{Silberstein1912Quaternionic}, and proves that associative non-commutativity selects $\mathbb{H}$ over $\mathbb{O}$ for $3+1$D spacetime spinors. Paper~III~\citep{HutchisonFields2026} closes the Planck-to-particle field equations via vacuum holographic bandwidth conservation and self-dual biquaternionic wave dynamics, and Paper~IV~\citep{HutchisonHorizons2026} extends this foundation across the adjacent particle-to-Hubble sector via holographic horizons, Gauss's law, Weyl cosmology, and the radiative boundary.
+
+Prior algebraic programs address complementary pieces statically: quaternionic quantum mechanics~\citep{Adler1995Quaternionic} does not embed curved-spacetime chiral rotors or Planck-bandwidth gravity, while division-algebra and exceptional Jordan-algebra programs on $\mathbb{C}\otimes_{\mathbb{R}}\mathbb{H}\otimes_{\mathbb{R}}\mathbb{O}$ and $J_3(\mathbb{O})$~\citep{JordanvonNeumannWigner1934,Albert1934Certain,Dixon1994Division,Furey2014Generations,DuboisViolette2016Exceptional,Furey2018Three,TodorovDrenska2018Octonions,FureyHughes2022Single,FureyHughes2025Triality,Boyle2026Standard} (alongside $\mathrm{SU}(5)$ and $\mathrm{Spin}(10)$ spinor algebras~\citep{BaezHuerta2010Algebra}) do not explain why $3+1$D dynamics is temporal while $7$D octonionic geometry is strictly atemporal, nor why non-Desarguesian $J_3(\mathbb{O})$ cannot host multi-particle dynamics~\citep{BarnumGraydonWilce2020Composites}. Standard relativistic quantum field theory (QFT) supplies radiative loops, confinement, chiral anomaly cancellation~\citep{Adler1969Axial,BellJackiw1969PCAC,Witten1982SU2}, and spin-statistics~\citep{Pauli1940Connection}, yet separates localization, force unification, and binding-energy gravitational equivalence. This paper unites these structures under four explicit axioms (P1--P4), separating deductive theorems from refuted dynamical hypotheses and open ultraviolet (UV) inputs.
+
+Section~\ref{sec:axioms} locks conventions and states Axioms~P1--P4. Section~\ref{sec:algebra_generations} proves the $3+1$D vs.\ $7$D dichotomy, spacetime--internal tensor factorization, the $G_2$ stabilizer chain and Hurwitz--Hopf ladder, the $16$-state $\mathrm{Cl}(6)$ generation $S\oplus\overline{S}$, Majorana neutrality, anomaly charge quantization, the $N_g=3$ bracket, mirror-free three-generation packing with $\sin^2\theta_W^\text{UV}=3/8$, and the $J_3(\mathbb{O})$ Koide, $F_4$-potential, and $\mathrm{U}(3)^6$ obstructions audited against PDG~2024. Section~\ref{sec:four_forces} derives Higgs necessity, electroweak bichiral dynamics and neutrino Compton beats, quaternionic QCD and trace-anomaly gravitational equivalence, biquaternion photons, composite virial equivalence, and the three-class / four-spin unification. Section~\ref{sec:single_particle} establishes localization duality, Compton-localized Born position versus Hubble-scale causal reach, Mott tracks, the bichiral rotor clock, quaternionic Gordon splitting, and the Eriksen Zitterbewegung cloud. Section~\ref{sec:manybody} builds shared-$\mathbb{C}_{e_3}$ configuration space, excludes $3$D solitons, and proves Hurwitz--Gleason probability, the octonionic Tsirelson wall, and dynamical $J_3(\mathbb{O})$ collapse obstructions. Section~\ref{sec:bsm_predictions} develops the beyond-minimal Standard Model completions, experimental benchmarks, seven falsifiable predictions, excluded classes, and open boundaries; Section~\ref{sec:conclusion} concludes.
+
+%===============================================================================
+\section{Four axioms and algebraic conventions}
+\label{sec:axioms}
+%===============================================================================
+
+Throughout, SI units ($\hbar, c, G, \varepsilon_0, \mu_0=1/(\varepsilon_0 c^2)$) and signature $(-,+,+,+)$ match Papers~I--IV~\citep{HutchisonSGM2026,HutchisonWavefn2026,HutchisonFields2026,HutchisonHorizons2026}. Stationary slices take ADM form $ds^2=-\alpha_n^2 c^2 dt^2 + h_{jk}(dx^j+A_g^j dt)(dx^k+A_g^k dt)$, reducing on conformally flat slices to $h_{jk}=W^2\delta_{jk}$ and static clock lapse $\alpha=\sqrt{\alpha_n^2-W^2|\mathbf{A}_g|^2/c^2}$. Real quaternions $\mathbb{H}=\operatorname{span}_{\mathbb{R}}\{1,e_1,e_2,e_3\}$ obey $e_j e_k=-\delta_{jk}+\epsilon_{jkl}e_l$, $\bar{q}=q_0-\mathbf{q}\cdot\mathbf{e}$, $\operatorname{Sc}(q)=q_0$, and $|q|^2=q\bar{q}$. Complex $2$-spinors $\psi=(\psi_1,\psi_2)^T\in\mathbb{C}^2$ map isomorphically onto $\mathbb{H}$ via Paper~II~\citep{HutchisonWavefn2026}:
+\begin{equation}
+    \psi \leftrightarrow \operatorname{Re}\psi_1 - (\operatorname{Im}\psi_2)\,e_1 + (\operatorname{Re}\psi_2)\,e_2 - (\operatorname{Im}\psi_1)\,e_3, \qquad
+    i\psi \leftrightarrow -\psi e_3, \qquad \sigma_k\psi \leftrightarrow -e_k\psi e_3, \qquad -i\sigma_k\psi \leftrightarrow e_k\psi ,
+    \label{eq:spinor_quat_map}
+\end{equation}
+yielding $\operatorname{Re}(\chi^\dagger\psi)=\operatorname{Sc}(\bar{p}q)$ and $\operatorname{Im}(\chi^\dagger\psi)=+\operatorname{Sc}(\bar{p}q e_3)$ for $p=q(\chi), q=q(\psi)$. For a Weyl-basis Dirac bispinor $\Psi=(\psi_L,\psi_R)^T$, setting $\varphi_R\equiv\psi_R$ and $\varphi_L\equiv-\psi_L$ casts the minimally coupled curved-spacetime Dirac equation into Paper~II's symmetric \emph{quaternionic Weyl pair}:
+\begin{equation}
+    (\mathsf{N}+\mathsf{X}_W)\,\varphi_R = \kappa\,\varphi_L, \qquad (\mathsf{N}-\mathsf{X}_W)\,\varphi_L = \kappa\,\varphi_R, \qquad \kappa \equiv \frac{mc}{\hbar} = \frac{1}{\lambdabar_C},
+    \label{eq:weyl_pair_recap}
+\end{equation}
+where $\mathsf{N}\psi\equiv(D_n\psi)e_3$ encodes $D_t\psi=\partial_t\psi-(V/\hbar)\psi e_3$ ($V=q\Phi$), lapse $\alpha_n$, and shift $\mathbf{A}_g$, and $\mathsf{X}_W\psi\equiv W^{-1/2}\mathbf{e}\cdot\mathbf{D}(W^{-1/2}\psi)$ with $D_k\psi=\partial_k\psi+(q/\hbar)A_k\psi e_3$ encodes spatial geometry and vector potential $\mathbf{A}$ (reducing in flat space to $\mathsf{N}\psi=c^{-1}(D_t\psi)e_3$, $\mathsf{X}\psi=\mathbf{e}\cdot\mathbf{D}\psi$, $D_\mu=\partial_\mu-i(q/\hbar)A_\mu$, $A_\mu=(-\Phi/c,\mathbf{A})$). In the Dirac basis, $u=(\varphi_R-\varphi_L)/\sqrt{2}$, $w=(\varphi_R+\varphi_L)/\sqrt{2}$, and $H_D=c\boldsymbol{\alpha}\cdot\hat{\mathbf{p}}+\beta mc^2$.
+
+\begin{definition}[Canonical Fano octonions and shared complex subalgebra]
+\label{def:fano_octonions}
+Let $\mathbb{O}=\operatorname{span}_{\mathbb{R}}\{1,e_1,\dots,e_7\}$ be the eight-dimensional real normed division algebra~\citep{Hurwitz1898Composition} fixed by Paper~II's oriented Fano triples $(1,2,3)$, $(1,4,5)$, $(1,7,6)$, $(2,4,6)$, $(2,5,7)$, $(3,4,7)$, and $(3,6,5)$~\citep{HutchisonWavefn2026} ($e_a^2=-1$, $e_a e_b=+e_c$ cyclically). Set $\mathbb{H}_0\equiv\operatorname{span}_{\mathbb{R}}\{1,e_1,e_2,e_3\}$, $\ell_0\equiv\operatorname{Im}\mathbb{H}_0$, $\mathbb{H}_0^\perp=\operatorname{span}_{\mathbb{R}}\{e_4,e_5,e_6,e_7\}$, and shared complex subalgebra $\mathbb{C}_{e_3}\equiv\operatorname{span}_{\mathbb{R}}\{1,e_3\}$ with complex structure $J(\varphi)\equiv-\varphi e_3$ ($J^2=-\mathbf{1}$).
+\end{definition}
+
+\begin{axiom}[Hurwitz division-algebra split]
+\label{ax:P1}
+Physical matter amplitudes take values in $\mathbb{C}\otimes_{\mathbb{R}}\mathbb{H}\otimes_{\mathbb{R}}\mathbb{O}$ (Definition~\ref{def:fano_octonions}). Associative $\mathbb{H}$ governs $3+1$D temporal spin dynamics, while atemporal $\operatorname{Im}\mathbb{O}$ and its associative endomorphisms organize internal gauge representations $\mathcal{V}_\text{int}$ through $\mathbb{H}_\text{spin}\otimes_{\mathbb{C}}\mathcal{V}_\text{int}$ over $\mathbb{C}_{e_3}$, and multi-generation Hermitian flavor observables are organized by formally real octonionic Hermitian matrices $J_{N_g}(\mathbb{O})$.
+\end{axiom}
+
+\begin{axiom}[Bichiral wave dynamics and spectral gradient force]
+\label{ax:P2}
+Elementary spin-$\frac{1}{2}$ fermions are linearly superposable chiral quaternionic rotors obeying Eq.~\eqref{eq:weyl_pair_recap}, Paper~I's force law $\mathbf{F}=-\hbar\nabla\omega|_{\mathbf{p}}$, and Paper~III's Planck-scale vacuum holographic bandwidth metric equations~\citep{HutchisonSGM2026,HutchisonWavefn2026,HutchisonFields2026}. In the unbroken chiral multiplet, all independent internal states reside in one left-handed Weyl factor $\mathbb{H}_L\otimes_{\mathbb{C}}\mathcal{V}_\text{int}$ ($2\dim_{\mathbb{C}}\mathcal{V}_\text{int}$ complex components, mirror-free); massive Dirac excitations assemble bichiral pairs $(\varphi_R,\varphi_L)$ anti-linearly via charge conjugation $\mathcal{C}$ pairing conjugate-representation Weyl states rather than doubling $\mathcal{V}_\text{int}$. Free massless spin-$1$ radiation obeys Paper~II's biquaternion Riemann--Silberstein Maxwell equation.
+\end{axiom}
+
+\begin{axiom}[Gauge covariance, anomaly freedom, and Majorana involution]
+\label{ax:P3}
+Local internal symmetries act on $\mathcal{V}_\text{int}$ via unitary right-$e_3$-complexified gauge connections in Eq.~\eqref{eq:weyl_pair_recap} canceling all local perturbative and global non-perturbative chiral anomalies~\citep{Adler1969Axial,BellJackiw1969PCAC,Witten1982SU2}. Every electrically and color-neutral chiral fermion admits Paper~II's involution $\mathcal{C}(\varphi_R,\varphi_L)=(\varphi_L e_2,-\varphi_R e_2)$ and its Majorana fixed-point condition $\varphi_L=\varphi_R u_\alpha$.
+\end{axiom}
+
+\begin{axiom}[Linear multi-particle configuration space and quadratic probability]
+\label{ax:P4}
+An $N$-particle system evolves linearly on $\mathcal{H}_\text{mat}^{(N)}=\bigotimes_{a=1}^N{}_{\mathbb{C}_{e_3}}\mathcal{H}_a$ over shared $\mathbb{C}_{e_3}$, restricted to exchange-antisymmetric states for half-integer spin, with event probabilities given by the unique Hurwitz--Gleason quadratic trace $p(P)=\operatorname{Tr}(\rho P)$.
+\end{axiom}
+
+\begin{remark}[Scope and external QFT inputs]
+\label{rem:premise_scope}
+Axioms~\ref{ax:P1}--\ref{ax:P4} isolate exact single-particle, constrained $N$-particle, and algebraic structures below pair-creation thresholds. Radiative QFT loop corrections ($a_e$, Lamb shift, running couplings), non-perturbative QCD confinement, Fock creation/annihilation ($W^\pm$ decays), and relativistic spin-statistics/CPT proofs enter as explicit QFT embeddings; empirical inputs not fixed by P1--P4 (Yukawa eigenvalues, CKM/PMNS angles and phases, Peccei--Quinn scale $f_a$, cosmological constant $\Lambda$, and single-shot outcome selection) are declared explicitly where they arise.
+\end{remark}
+
+%===============================================================================
+\section{Dimensionality, gauge groups, charge quantization, three generations, and flavor obstructions}
+\label{sec:algebra_generations}
+%===============================================================================
+
+\subsection{Temporal 3+1D quaternions versus atemporal 7D octonions and tensor factorization}
+\label{sec:cross_temporal}
+
+\begin{theorem}[$d\in\{3,7\}$ cross-product dichotomy and temporal $\mathbb{H}$ vs.\ atemporal $\mathbb{O}$]
+\label{thm:cross_temporal_dichotomy}
+On real normed division algebras $\mathbb{A}\in\{\mathbb{R},\mathbb{C},\mathbb{H},\mathbb{O}\}$~\citep{Hurwitz1898Composition} with cross product $u\times_d v\equiv\operatorname{Im}(uv)$ and skew operator $C_{\hat{v}}^{(d)}(w)\equiv\hat{v}\times_d w$:
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Cross-product uniqueness~\citep{Hurwitz1898Composition,Eckmann1943Stetige,Adams1960NonExistence,Gray1969Vector}:} Nontrivial bilinear orthogonal cross products exist if and only if $d=3$ ($\operatorname{Im}\mathbb{H}$) or $d=7$ ($\operatorname{Im}\mathbb{O}$), with $-(C_{\hat{v}}^{(d)})^2=P_{\hat{v}^\perp}$ in both dimensions.
+    \item \emph{Algebraic and geometric divergence:} In $d=3$, associativity enforces Lagrange BAC--CAB, $J_3\equiv 0$, $\mathfrak{so}(3)$ closure, and integrable K\"ahler $N_{J_{S^2}}\equiv 0$. In $d=7$ ($\operatorname{Im}\mathbb{O}$), the associator $[u,v,w]\equiv(uv)w-u(vw)$ modifies all three identically across $u,v,w\in\mathbb{R}^7$:
+    \begin{equation}
+        u\times_7(v\times_7 w) = \langle u,w\rangle v - \langle u,v\rangle w - \frac{1}{2}[u,v,w], \qquad
+        J_7(u,v,w) = -\frac{3}{2}[u,v,w], \qquad
+        J_7(u,v,u\times_7 w) = J_7(u,v,w)\times_7 u ,
+        \label{eq:7d_baccab_malcev}
+    \end{equation}
+    while $\{[C_{e_i}^{(7)},C_{e_j}^{(7)}]\}$ spans all of $\mathfrak{so}(7)=\mathfrak{g}_2\oplus\mathfrak{m}_7$ ($\dim 21=14+7$), the $G_2$ $3$-form operator $T_\varphi(\alpha)=*(\varphi_{G_2}\wedge\alpha)$ on $\Lambda^2(\mathbb{R}^7)$ has spectrum $\{(-2)^7,(+1)^{14}\}$, and $S^6=G_2/\mathrm{SU}(3)$ is strictly non-integrable nearly K\"ahler~\citep{Gray1969Vector} with $N_{J_{S^6}}(X,Y)=2[u,X,Y]$ and $\|N_{J_{S^6}}(u)\|_\text{HS}^2=384$.
+    \item \emph{Temporal ($\mathbb{H}$, $\mathsf{BQP}$) vs.\ atemporal ($\mathbb{O}$, elliptic) dichotomy:} Associative $\mathbb{H}$ admits commuting left geometry and right $e_3$ phase ($[L_a,R_{e_3}]=0$), generating hyperbolic Dirac light cones and unitary Stone evolution coinciding with $\mathsf{BQP}_{\mathbb{R}}=\mathsf{BQP}_{\mathbb{C}}=\mathsf{BQP}_{\mathbb{H}}=\mathsf{BQP}$~\citep{Deutsch1985Quantum,BernsteinVazirani1997Quantum,FernandezSchneeberger2003,McKagueMoscaGisin2009}. Conversely, $\mathbb{O}$ blocks unitary time evolution by four obstructions: commutant collapse $\operatorname{End}_{\mathbb{O}_L}(\mathbb{O})=\mathbb{R}I_8$~\citep{HutchisonWavefn2026}, Jacobi failure $J_7=-\frac{3}{2}[u,v,w]$, strict ellipticity $\mathcal{D}_7^2=-\Delta_7 I_8$, and the exact non-perturbative $k=3$ Trotter--Moufang defect for unit $\hat{x}_1,\hat{x}_2,\hat{x}_3\in S^6$:
+    \begin{equation}
+        \big(e^{\omega_1\epsilon\hat{x}_1}e^{\omega_2\epsilon\hat{x}_2}\big)e^{\omega_3\epsilon\hat{x}_3} - e^{\omega_1\epsilon\hat{x}_1}\big(e^{\omega_2\epsilon\hat{x}_2}e^{\omega_3\epsilon\hat{x}_3}\big)
+        = \sin(\omega_1\epsilon)\sin(\omega_2\epsilon)\sin(\omega_3\epsilon)\,[\hat{x}_1,\hat{x}_2,\hat{x}_3],
+        \label{eq:k3_trotter_defect}
+    \end{equation}
+    equaling $+2\sin(\omega_1\epsilon)\sin(\omega_2\epsilon)\sin(\omega_3\epsilon)\,e_7\neq 0$ on $(e_1,e_2,e_4)$ (while $k=1,2$ remain associative by Artin's theorem, and lifting $L_{e_a}$ into $\mathrm{Cl}(0,7)\to\mathrm{SO}(8)\subset\mathrm{U}(2^3)$ stays inside $\mathsf{BQP}$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~(i) follows from Hurwitz--Eckmann--Adams~\citep{Hurwitz1898Composition,Eckmann1943Stetige,Adams1960NonExistence} and alternativity $\hat{v}(\hat{v}w)=-w$. For~(ii), $uv=-\langle u,v\rangle+u\times_7 v$ inside $[u,v,w]=(uv)w-u(vw)$ plus antisymmetry of $[u,v,w]$ yields $u\times_7(v\times_7 w)-\langle u,w\rangle v+\langle u,v\rangle w=-\frac{1}{2}[u,v,w]$ and $J_7=-\frac{3}{2}[u,v,w]$; direct evaluation on Definition~\ref{def:fano_octonions} verifies the Malcev identity, $\operatorname{rank}\{[C_{e_i}^{(7)},C_{e_j}^{(7)}]\}=21$, $T_\varphi$ eigenvalues, and $\sum_{a,b=1}^6|2[e_7,e_a,e_b]|^2=384$. For~(iii), expanding $e^{\theta\hat{x}}=\cos\theta+\sin\theta\,\hat{x}$ cancels every term containing a real scalar by alternativity, leaving Eq.~\eqref{eq:k3_trotter_defect} with $[e_1,e_2,e_4]=e_3 e_4-e_1 e_6=+2e_7$.
+\end{proof}
+
+\begin{theorem}[Associative spacetime--internal tensor factorization and $\mathrm{Cl}(6)$ reconciliation]
+\label{thm:internal_tensor_boundary}
+On $\mathcal{V}\equiv\mathbb{H}_\text{spin}\otimes_{\mathbb{C}}\mathcal{V}_\text{int}\cong\mathbb{H}^d$ ($d=\dim_{\mathbb{C}}\mathcal{V}_\text{int}$) formed over right complexification $J=R_{-e_3}$, every left spacetime operator $L_a\otimes I_\text{int}$ ($a\in\mathbb{H}$) commutes identically with every right-$e_3$-complexified internal operator $I_{\mathbb{H}}\otimes T_\text{int}$ ($T_\text{int}\in\operatorname{End}_{\mathbb{C}}(\mathcal{V}_\text{int})$):
+\begin{equation}
+    \big[L_a\otimes I_\text{int},\; I_{\mathbb{H}}\otimes T_\text{int}\big] = 0.
+    \label{eq:tensor_commute}
+\end{equation}
+This associative separation parallels the Coleman--Mandula $S$-matrix factorization theorem~\citep{ColemanMandula1967All} and reconciles Paper~II's spacetime octonion no-go~\citep{HutchisonWavefn2026} with $\mathbb{C}\otimes\mathbb{H}\otimes\mathbb{O}$ internal-ideal programs~\citep{Dixon1994Division,Furey2014Generations,Furey2018Three}: octonionic left multiplications $L_{e_1},\dots,L_{e_6}$ compose associatively in $\operatorname{End}_{\mathbb{R}}(\mathbb{O})\cong\mathrm{Cl}(6)$ (with $L_{e_7}=L_{e_1}\cdots L_{e_6}$), whose complexification $M_8(\mathbb{C})$ acts strictly inside $\mathcal{V}_\text{int}$ without disturbing left multiplication on $\mathbb{H}_\text{spin}$.
+\end{theorem}
+\begin{proof}
+Because $\mathbb{H}$ is associative, $(aq)(\operatorname{Re}t_{rs}-\operatorname{Im}t_{rs}\,e_3)=a(q(\operatorname{Re}t_{rs}-\operatorname{Im}t_{rs}\,e_3))$, proving Eq.~\eqref{eq:tensor_commute}. By octonionic alternativity, $\{L_{e_j},L_{e_k}\}=-2\delta_{jk}I_8$ ($j,k\le 6$) generates associative $\mathrm{Cl}(6)\cong M_8(\mathbb{R})$ inside $\operatorname{End}_{\mathbb{R}}(\mathbb{O})$.
+\end{proof}
+
+\subsection{14D \texorpdfstring{$G_2$}{G2} stabilizer chain, 16-state \texorpdfstring{$\mathrm{Cl}(6)$}{Cl(6)} generation, Majorana neutrality, and charge quantization}
+\label{sec:g2_cho_anomaly}
+
+\begin{theorem}[14D $G_2$ stabilizer chain, smooth 11D double fibration, and Hurwitz--Hopf ladder]
+\label{thm:g2_stabilizer_chain}
+Let $\mathfrak{g}_2\equiv\operatorname{Der}(\mathbb{O})=\{D\in\mathfrak{so}(7): D(e_a\times_7 e_b)=(De_a)\times_7 e_b+e_a\times_7(De_b)\}$ on Definition~\ref{def:fano_octonions}.
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Stabilizer chain:} Direct solution yields $\dim_{\mathbb{R}}\mathfrak{g}_2=14$ with three canonical stabilizers:
+    \begin{equation}
+        \mathfrak{stab}_{\mathfrak{g}_2}(e_7)\cong\mathfrak{su}(3)\,(\text{dim}\,8),\;\;
+        \mathfrak{stab}_{\mathfrak{g}_2}(\ell_0)\cong\mathfrak{so}(4)\cong\mathfrak{su}(2)_\text{int}\!\oplus\!\mathfrak{su}(2)_\text{diag}\,(\text{dim}\,6),\;\;
+        \mathfrak{stab}_{\mathfrak{g}_2}(\ell_0,e_7)\cong\mathfrak{so}(3)\,(\text{dim}\,3).
+        \label{eq:g2_stabilizers}
+    \end{equation}
+    Every $D\in\mathfrak{stab}_{\mathfrak{g}_2}(e_7)$ commutes with $J_{e_7}=C_{e_7}|_{e_7^\perp}$ and obeys $\operatorname{tr}(J_{e_7}D)=0$, defining $\mathrm{SU}(3)_c$ on $\operatorname{Im}\mathbb{O}=\mathbb{R}e_7\oplus\mathbb{C}^3$. Because $\operatorname{rank}(G_2)=2<4=\operatorname{rank}(G_\text{SM})$, $G_2$ alone cannot hold the full Standard Model group; full $G_\text{SM}$ requires $\mathbb{C}\otimes\mathbb{H}\otimes\mathbb{O}$ (Axiom~\ref{ax:P1}).
+    \item \emph{Smooth 11D double fibration:} No smooth Serre fibration $S^4\hookrightarrow S^6\to S^2$ exists ($S^6=S^2*S^3$ is singular along $S^3$); the smooth $G_2$-equivariant bridge is $\operatorname{Ass}(\mathbb{R}^7)=G_2/\mathrm{SO}(4)\xleftarrow{\pi_1}G_2/\mathrm{SO}(3)\xrightarrow{\pi_2}G_2/\mathrm{SU}(3)=S^6$ ($\dim 8\leftarrow 11\rightarrow 6$).
+    \item \emph{Hurwitz--Hopf monopole ladder~\citep{Adams1960NonExistence}:} The four Hopf-invariant-one fibrations terminate at $\mathbb{O}$: $\mathbb{R}$ ($\mathbb{Z}_2$ parity $w_1$), $\mathbb{C}$ ($\mathrm{U}(1)$ Dirac monopole $c_1=\pm 1$), $\mathbb{H}$ ($\mathrm{SU}(2)$ BPST instanton $c_2=\pm 1$), and $\mathbb{O}$ ($S^7\hookrightarrow S^{15}\to S^8=\mathbb{OP}^1$, rank-$8$ $\mathrm{Spin}(8)$ bundle $\mathbf{8}_s\to S^8$ with $e(TS^8)=+2d$ yielding $e(\mathbf{8}_s)=+d$, $p_2(\mathbf{8}_s)=c_4(\mathbf{8}_{s,\mathbb{C}})=-6d$, $\operatorname{ch}_4(\mathbf{8}_{s,\mathbb{C}})=+d$; opposite-chirality $\mathbf{8}_c$ gives $e=+d$, $p_2=+6d$, $\operatorname{ch}_4=-d$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Solving the $21$ linear derivation equations on $\mathfrak{so}(7)$ yields nullspace dimensions $14$, $8$, $6$, and $3$ for Eq.~\eqref{eq:g2_stabilizers}; since $\mathrm{SO}(3)=\mathrm{SO}(4)\cap\mathrm{SU}(3)$, coset dimensions give $14-6=8$, $14-3=11$, and $14-8=6$. For~(iii), pairing the $\mathrm{Spin}(8)$ weights of $\mathbf{8}_s$ in Borel--Hirzebruch roots $x_1,\dots,x_4$ of $TS^8$ gives $e(\mathbf{8}_s)=\frac{1}{16}p_1^2-\frac{1}{4}p_2+\frac{1}{2}e(TS^8)$, $p_2(\mathbf{8}_s)=\frac{3}{8}p_1^2-\frac{1}{2}p_2-3e(TS^8)$, and $\operatorname{ch}_4=\frac{1}{48}p_1^2+\frac{1}{12}p_2+\frac{1}{2}e(TS^8)$, evaluating to $(+d,-6d,+d)$ at $p_1=p_2=0, e(TS^8)=+2d$.
+\end{proof}
+
+\begin{theorem}[Explicit 16-state one-generation $\mathrm{Cl}(6)$ module $S\oplus\overline{S}$]
+\label{thm:cho_one_gen}
+On Definition~\ref{def:fano_octonions}'s Fano triples, the three oriented couples multiplying to $+e_7$, namely $(6,1)$, $(2,5)$, and $(3,4)$, define three Witt ladder operators in $\mathbb{C}\otimes\mathrm{Cl}(6)\cong M_8(\mathbb{C})$:
+\begin{equation}
+    \alpha_1 \equiv \frac{1}{2}(-L_{e_6}+iL_{e_1}), \qquad
+    \alpha_2 \equiv \frac{1}{2}(-L_{e_2}+iL_{e_5}), \qquad
+    \alpha_3 \equiv \frac{1}{2}(-L_{e_3}+iL_{e_4}), \qquad
+    \{\alpha_j,\alpha_k\}=0, \quad \{\alpha_j,\alpha_k^\dagger\}=\delta_{jk}I_8 .
+    \label{eq:witt_operators}
+\end{equation}
+The eight operators $T^A=\frac{1}{2}\sum_{j,k}\lambda^A_{jk}\alpha_j^\dagger\alpha_k$ generate $\mathrm{SU}(3)_c=\operatorname{Stab}_{G_2}(e_7)$ and commute with $N\equiv\sum_j\alpha_j^\dagger\alpha_j$ and $Q\equiv-\frac{1}{3}N$~\citep{Dixon1994Division,Furey2015Charge,Furey2018Three}. Acting on the vacuum $v_0\in\bigcap_j\ker\alpha_j$ builds an $8$D minimal left ideal $S=\mathbf{1}_0\oplus\mathbf{3}_{-1/3}\oplus\bar{\mathbf{3}}_{-2/3}\oplus\mathbf{1}_{-1}\leftrightarrow(\nu,d,\bar{u},e^-)$ (Table~\ref{tab:cho_generation}); adjoining the complex-conjugate module $\overline{S}$ ($Q^*=+\frac{1}{3}N^*$) yields $S_{16}\equiv S\oplus\overline{S}$, accounting for all $16$ Weyl states of one complete Standard Model generation (unconditionally including right-handed sterile $\nu_R$ and matching $\mathrm{Spin}(10)$'s $\mathbf{16}$~\citep{BaezHuerta2010Algebra}). Replicating generations requires an algebra beyond $\mathrm{Cl}(6)$.
+\end{theorem}
+\begin{proof}
+Direct check on Definition~\ref{def:fano_octonions} confirms $\{L_{e_a},L_{e_b}\}=-2\delta_{ab}I_8$ ($a,b\le 6$), $L_{e_1}\cdots L_{e_6}=+L_{e_7}$, and Eq.~\eqref{eq:witt_operators}. Quadratic CAR algebra gives $[T^A,T^B]=i f^{ABC}T^C$ and $[T^A,N]=0$, decomposing $S=\bigoplus_{n=0}^3\Lambda^n(\mathbb{C}^3)$ into dimensions $\binom{3}{n}=1,3,3,1$ with Table~\ref{tab:cho_generation}'s weights; conjugation negates all weights and flips $Q\mapsto -Q$, giving $8+8=16$ states.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Explicit 16-state one-generation multiplet $S_{16}=S\oplus\overline{S}$ from $\mathbb{C}\otimes\mathrm{Cl}(6)$ on Paper~II's Fano triples $(6,1),(2,5),(3,4)\mapsto +e_7$ (Theorem~\ref{thm:cho_one_gen}).}
+\label{tab:cho_generation}
+\begin{tabular}{@{}p{0.12\linewidth}p{0.20\linewidth}p{0.05\linewidth}p{0.09\linewidth}p{0.20\linewidth}p{0.13\linewidth}p{0.11\linewidth}@{}}
+\toprule
+\textbf{Module / $N$} & \textbf{Basis States} & \textbf{Dim} & \textbf{$C_2(\mathrm{SU}(3))$} & \textbf{$(T_3, T_8)$ Weights} & \textbf{$Q=-\frac{1}{3}N$ ($+\frac{1}{3}N^*$)} & \textbf{SM Multiplet} \\
+\midrule
+$S$, $N=0$ & $v_0$ & $1$ & $0$ & $(0,0)$ & $0$ & $\nu\in\mathbf{1}_0$ \\
+$S$, $N=1$ & $\alpha_1^\dagger v_0,\alpha_2^\dagger v_0,\alpha_3^\dagger v_0$ & $3$ & $4/3$ & $(\pm\frac{1}{2},+\frac{1}{2\sqrt{3}}),(0,-\frac{1}{\sqrt{3}})$ & $-1/3$ & $d\in\mathbf{3}_{-1/3}$ \\
+$S$, $N=2$ & $\alpha_2^\dagger\alpha_3^\dagger v_0,\alpha_3^\dagger\alpha_1^\dagger v_0,\alpha_1^\dagger\alpha_2^\dagger v_0$ & $3$ & $4/3$ & $(\mp\frac{1}{2},-\frac{1}{2\sqrt{3}}),(0,+\frac{1}{\sqrt{3}})$ & $-2/3$ & $\bar{u}\in\bar{\mathbf{3}}_{-2/3}$ \\
+$S$, $N=3$ & $\alpha_1^\dagger\alpha_2^\dagger\alpha_3^\dagger v_0$ & $1$ & $0$ & $(0,0)$ & $-1$ & $e^-\in\mathbf{1}_{-1}$ \\
+$\overline{S}$, $N^*=0\dots 3$ & Conjugate module $\overline{S}$ & $8$ & $0,\frac{4}{3},\frac{4}{3},0$ & Negated weights of $S$ & $0,+\frac{1}{3},+\frac{2}{3},+1$ & $(\bar{\nu},\bar{d},u,e^+)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Quaternionic $S^1$ Majorana reality family and electromagnetic neutrality]
+\label{thm:majorana_taxonomy}
+On $(\varphi_R,\varphi_L)\in\mathbb{H}\oplus\mathbb{H}$, charge conjugation $\mathcal{C}(\varphi_R,\varphi_L)=(\varphi_L e_2,-\varphi_R e_2)$ ($\mathcal{C}^2=+\mathbf{1}$, corresponding to $\Psi^C=B_C\Psi^*$ with real symmetric $B_C=\bigl(\begin{smallmatrix}0&-i\sigma_2\\i\sigma_2&0\end{smallmatrix}\bigr)$) fixes the complete $S^1$ Majorana family~\citep{Majorana1937Teoria,Pal2011Dirac}:
+\begin{equation}
+    \mathcal{C}(\varphi_R,\varphi_L)=(\varphi_R,\varphi_L)\exp(e_3\alpha_M) \iff \varphi_L = \varphi_R u_\alpha, \qquad u_\alpha \equiv -\exp(e_3\alpha_M)\,e_2 = -\cos\alpha_M\,e_2 + \sin\alpha_M\,e_1,
+    \label{eq:majorana_u_alpha}
+\end{equation}
+where $u_\alpha^2=-1$ and $e_3 u_\alpha=-u_\alpha e_3$. Substituting $\varphi_L=\varphi_R u_\alpha$ into Eq.~\eqref{eq:weyl_pair_recap} yields simultaneously $(\mathsf{N}_{\pm q}+\mathsf{X}_{W,\pm q})\varphi_R=\kappa\varphi_R u_\alpha$, forcing $q=0$ and $V=0$ for arbitrary gauge fields and collapsing Eq.~\eqref{eq:weyl_pair_recap} to $(D_n\varphi_R)e_3+W^{-1/2}\mathbf{e}\cdot\nabla(W^{-1/2}\varphi_R)=\kappa\varphi_R u_\alpha$. Across all $16$ Dirac matrices $\Gamma$, $K_\Gamma\equiv B_C\Gamma$ partitions into $10$ symmetric kernels (vector current $I_4,\alpha_k$; magnetic dipole $\beta\Sigma_k$; electric dipole $\beta i\alpha_k$) and $6$ antisymmetric kernels (scalar $\beta$, pseudoscalar $\beta i\gamma^5$, axial current $\gamma^5,\Sigma_k$). For second-quantized anticommuting Majorana fields, every symmetric bilinear vanishes identically ($:\hat{\Psi}^T K_\Gamma\hat{\Psi}:\equiv 0$), proving~\citep{Kayser1982Majorana,Nieves1982Electromagnetic}
+\begin{equation}
+    q = 0, \qquad \boldsymbol{\mu}_M = \mathbf{0}, \qquad \mathbf{d}_M = \mathbf{0},
+    \label{eq:majorana_zero_moments}
+\end{equation}
+while scalar mass, pseudoscalar, and axial anapole bilinears survive.
+\end{theorem}
+\begin{proof}
+Right-multiplying $\varphi_L e_2=\varphi_R\exp(e_3\alpha_M)$ by $-e_2$ gives Eq.~\eqref{eq:majorana_u_alpha}; since $e_3 u_\alpha=-u_\alpha e_3$, passing $u_\alpha$ through $\mathsf{N}_q-\mathsf{X}_{W,q}$ flips $q\mapsto -q$ and subtracts to $\frac{2(V+q\mathbf{A}_g\cdot\mathbf{A})}{\hbar c\alpha_n}\varphi_R+\frac{2q}{\hbar W}(\mathbf{e}\cdot\mathbf{A})\varphi_R e_3=0\implies q=V=0$. Since $(i\sigma_2)^T=-i\sigma_2$ and $(i\sigma_2\sigma_k)^T=+i\sigma_2\sigma_k$, block multiplication gives $10$ symmetric and $6$ antisymmetric kernels $K_\Gamma=B_C\Gamma$, yielding Eq.~\eqref{eq:majorana_zero_moments} for Grassmann/normal-ordered fields.
+\end{proof}
+
+\begin{theorem}[Unique charge quantization from chiral anomalies and Majorana $Y_{\nu_R}=0$ lock]
+\label{thm:anomaly_charge_quant}
+For one chiral generation $Q_L(\mathbf{N_c},\mathbf{2},Y_Q)$, $L_L(\mathbf{1},\mathbf{2},Y_L)$, $u_R(\mathbf{N_c},\mathbf{1},Y_u)$, $d_R(\mathbf{N_c},\mathbf{1},Y_d)$, $e_R(\mathbf{1},\mathbf{1},Y_e)$ under $\mathrm{SU}(N_c)_c\times\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y$ ($N_c\ge 2$):
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Minimal 15-state uniqueness ($Y_Q\neq 0$)~\citep{GengMarshak1989Uniqueness,Minahan1990Comment}:} Setting $Y_u=Y_Q+\Delta, Y_d=Y_Q-\Delta$ from $\mathcal{A}_{33Y}=0$, $Y_L=-N_c Y_Q$ from $\mathcal{A}_{22Y}=0$, and $Y_e=2Y_L=-2N_c Y_Q$ from $\mathcal{A}_{\text{grav},Y}=0$ factors the cubic anomaly identically as
+    \begin{equation}
+        \mathcal{A}_{YYY} = N_c(2Y_Q^3-Y_u^3-Y_d^3) + 2Y_L^3 - Y_e^3 = -6\,N_c\,Y_Q\,(\Delta - N_c Y_Q)(\Delta + N_c Y_Q) = 0.
+        \label{eq:anomaly_cubic_factor}
+    \end{equation}
+    For $Y_Q\neq 0$, choosing $Y_u>Y_d$ ($\Delta=+N_c Y_Q$) and $Y_Q=\frac{1}{2N_c}$ ($Q_e=-1$) uniquely fixes $(Y_Q,Y_u,Y_d,Y_L,Y_e)=(\frac{1}{6},\frac{2}{3},-\frac{1}{3},-\frac{1}{2},-1)$ at $N_c=3$, locking $Q_u=+\frac{2}{3}$, $Q_d=-\frac{1}{3}$, $Q_\nu=0$, $Q_e=-1$, $Q_p+Q_e=0$, and $Q_n=0$.
+    \item \emph{Witten global anomaly~\citep{Witten1982SU2}:} The $N_c+1=4$ left-handed $\mathrm{SU}(2)_L$ doublets per generation are even, canceling $\pi_4(\mathrm{SU}(2))=\mathbb{Z}_2$.
+    \item \emph{16-state Majorana neutrality lock~\citep{BabuMohapatra1989,FootLewVolkas1993}:} Adjoining $\nu_R$ with Dirac Yukawa relations leaves a one-parameter $B-L$ shift with $Y_\nu=Y_u-(N_c+1)Y_Q$. Requiring $\nu_R$ to admit Theorem~\ref{thm:majorana_taxonomy}'s Majorana mass term forces $Y_\nu=0$ strictly, collapsing the $B-L$ freedom back to exact electric charge quantization.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expanding $2Y_Q^3-(Y_Q+\Delta)^3-(Y_Q-\Delta)^3=-6Y_Q\Delta^2$ and $2Y_L^3-(2Y_L)^3=+6N_c^3 Y_Q^3$ proves Eq.~\eqref{eq:anomaly_cubic_factor}. With $\nu_R$, substituting $Y_u=Y_Q+Y_H, Y_d=Y_Q-Y_H, Y_e=Y_L-Y_H, Y_\nu=Y_L+Y_H$, and $Y_L=-N_c Y_Q$ makes $\mathcal{A}_{33Y}=\mathcal{A}_{\text{grav},Y}=\mathcal{A}_{YYY}\equiv 0$ identically; imposing $Y_\nu=0$ forces $Y_H=N_c Y_Q$.
+\end{proof}
+
+\subsection{Three-generation bracket, mirror-free packing, \texorpdfstring{$\sin^2\theta_W^\text{UV}=3/8$}{sin2 thetaW = 3/8}, Koide geometry, and flavor obstructions}
+\label{sec:generations_flavor}
+
+\begin{theorem}[Kobayashi--Maskawa floor, Jordan--von Neumann--Wigner $J_n(\mathbb{O})$ ceiling, and $N_g=3$ bracket]
+\label{thm:generations_bracket}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Kobayashi--Maskawa floor ($N_g\ge 3$) and Jarlskog invariance~\citep{KobayashiMaskawa1973CP,Jarlskog1985Commutator}:} Removing $2N_g-1$ unphysical quark phases from $V\in\mathrm{U}(N_g)$ leaves $(N_g-1)^2$ real parameters: $\frac{1}{2}N_g(N_g-1)$ mixing angles and $N_\text{CP}^\text{Dirac}(N_g)=\frac{1}{2}(N_g-1)(N_g-2)$ Dirac phases (vanishing for $N_g\le 2$, equal to $1$ at $N_g=3$, with $N_g-1=2$ extra Majorana phases when $\nu$ is Majorana). At $N_g=3$, $J_\text{CKM}\equiv\operatorname{Im}(V_{us}V_{cb}V_{ub}^*V_{cs}^*)=c_{12}c_{23}c_{13}^2 s_{12}s_{23}s_{13}\sin\delta_\text{CKM}$ is strictly six-phase invariant, with PDG~2024 global fit $J_\text{CKM}=(3.12^{+0.13}_{-0.12})\times 10^{-5}$~\citep{PDG2024Review} ($\sim 10^{10}$ below cosmic $\eta_B\approx 6.1\times 10^{-10}$~\citep{Sakharov1967Violation,Planck2020Cosmology}). Observed quark $CP$ violation therefore requires $N_g\ge 3$.
+    \item \emph{Exceptional $J_3(\mathbb{O})$ and constructive $J_4(\mathbb{O})$ obstruction ($n\le 3$)~\citep{JordanvonNeumannWigner1934,Albert1934Certain,GunaydinPironRuegg1978,DrayManogue1999Eigenvalue,Boyle2026Standard}:} Equipping $n\times n$ Hermitian octonionic matrices $J_n(\mathbb{O})$ with $X\circ Y=\frac{1}{2}(XY+YX)$ and Jordan associator $\mathcal{J}(X,Y)\equiv(X^2\circ Y)\circ X-X^2\circ(Y\circ X)$, every $X\in J_3(\mathbb{O})$ ($\dim_{\mathbb{R}}=27$, splitting under $\mathrm{Spin}(8)\subset F_4$ as $\mathbf{27}=3\cdot\mathbf{1}\oplus\mathbf{8}_v\oplus\mathbf{8}_s\oplus\mathbf{8}_c$) satisfies the exact Freudenthal cubic $X^2\circ X-\operatorname{tr}(X)X^2+S_2(X)X-\det(X)I_3=0$ and $\mathcal{J}(X,Y)\equiv 0$. Conversely, for all $n\ge 4$ the Jordan identity fails strictly: on Definition~\ref{def:fano_octonions}, the sparse Hermitian pair $X=e_1 E_{12}-e_1 E_{21}+e_2 E_{23}-e_2 E_{32}$ and $Y=e_4 E_{34}-e_4 E_{43}$ in $J_4(\mathbb{O})$ gives
+    \begin{equation}
+        \mathcal{J}(X,Y)_{2,4} = \frac{1}{4}[e_1,e_3,e_4] = -\frac{1}{2}e_6 \neq 0, \qquad \mathcal{J}(X,Y)_{4,2} = +\frac{1}{2}e_6 \neq 0,
+        \label{eq:j4_associator}
+    \end{equation}
+    whereas $e_4\mapsto e_3$ restricts into $J_4(\mathbb{H})$ where $\mathcal{J}\equiv 0$. Under Axiom~\ref{ax:P1}'s postulate that flavor observables live in $J_{N_g}(\mathbb{O})$, intersecting $N_g\le 3$ with $N_g\ge 3$ uniquely brackets $3\le N_g\le 3\implies N_g=3$.
+    \item \emph{Single-$\mathbf{27}$ ceiling:} Under $\mathrm{Spin}(10)\times\mathrm{U}(1)\subset E_6$, $\mathbb{C}\otimes J_3(\mathbb{O})$ branches as $\mathbf{27}=\mathbf{16}_{+1}\oplus\mathbf{10}_{-2}\oplus\mathbf{1}_{+4}$, holding only one chiral generation directly~\citep{Boyle2026Standard} (contrasting with real-$J_3(\mathbb{O})$ triality proposals placing overlapping generations in the three off-diagonal octonions~\citep{DuboisViolette2016Exceptional,TodorovDrenska2018Octonions}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Rephasing $(\boldsymbol{\alpha},\boldsymbol{\beta})\mapsto(\beta_b-\alpha_a)$ has $1$D kernel $\alpha_a=\beta_b=\phi_0$, leaving $N_g^2-(2N_g-1)-\frac{1}{2}N_g(N_g-1)=\frac{1}{2}(N_g-1)(N_g-2)$ Dirac phases; six-phase cancellation in $V_{us}V_{cb}V_{ub}^*V_{cs}^*$ is immediate. For~(ii), $27$-variable symbolic expansion verifies the Freudenthal cubic and $\mathcal{J}(X,Y_a)\equiv 0$ on all $27$ basis matrices $Y_a\in J_3(\mathbb{O})$, while for $X,Y\in J_4(\mathbb{O})$, $(X^2)_{13}=e_3, (X^2)_{22}=2$, giving $((X^2\circ Y)\circ X)_{2,4}=\frac{1}{4}(-e_6+e_6)=0$ versus $(X^2\circ(Y\circ X))_{2,4}=+\frac{1}{2}e_6$, proving Eq.~\eqref{eq:j4_associator}.
+\end{proof}
+
+\begin{theorem}[Mirror-free three-generation factorization and $\mathrm{Cl}(6)$ ultraviolet electroweak mixing]
+\label{thm:mirror_free_3gen_weinberg}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Obstructions to single-representation packings:} Three chiral generations require $3\times 16=48$ linearly independent internal Weyl states ($96$ complex components). Therefore: (a)~any three $16$D subspaces $V_1,V_2,V_3\subset\mathbb{C}\otimes J_3(\mathbb{O})$ ($\dim_{\mathbb{C}}=27$) obey $\dim_{\mathbb{C}}(V_1+V_2+V_3)\le 27<48$, forcing $\ge 21$ linear dependencies; (b)~the real $E_8$ branching $\mathbf{248}=(\mathbf{78},\mathbf{1})\oplus(\mathbf{1},\mathbf{8})\oplus\allowbreak(\mathbf{27},\mathbf{3})\oplus(\overline{\mathbf{27}},\overline{\mathbf{3}})$ strictly pairs three generations with three mirror anti-generations, illustrating the Distler--Garibaldi no-chiral-$E_8$ theorem~\citep{DistlerGaribaldi2010} (for a noncompact $\mathfrak{e}_{8(-24)}\supset\mathfrak{so}(12,4)$ overlapping-generation proposal contesting this assumption, see~\citep{ManogueDrayWilson2022}); and (c)~inside $\mathbb{C}\ell(6)\cong M_8(\mathbb{C})$ ($\dim_{\mathbb{C}}=64$), the naive adjoint action on $S\otimes\overline{S}$ yields $28$ exotic color dimensions ($\mathbf{6}_{+\frac{1}{3}}\oplus\bar{\mathbf{6}}_{-\frac{1}{3}}\oplus 2\cdot\mathbf{8}_0$), while Furey's idempotent-split $\mathrm{Cl}(6)$ three-generation construction avoids sextets ($64=48+2\cdot\mathbf{8}_0$) yet lacks chiral $\mathrm{SU}(2)_L$~\citep{Furey2018Three} (cf.\ division-algebra single-generation and triality extensions in~\citep{FureyHughes2022Single,FureyHughes2025Triality}).
+    \item \emph{Exact mirror-free factorization:} Factorizing the one-generation module from the three-generation flavor space spanned by the three orthogonal primitive idempotents $\{P_1,P_2,P_3\}$ of $J_3(\mathbb{O})$ (bounded to $N_g=3$ by Theorem~\ref{thm:generations_bracket}),
+    \begin{equation}
+        \mathcal{V}_\text{matter}^{(3)} \equiv \mathbb{H}_L\otimes_{\mathbb{C}} S_{16}\otimes_{\mathbb{C}}\mathbb{C}^3_\text{gen}, \qquad \dim_{\mathbb{C},\,\text{int}}\!\big(\mathcal{V}_\text{matter}^{(3)}\big) = 16\times 3 = 48,
+        \label{eq:mirror_free_factorization}
+    \end{equation}
+    yields $48$ linearly independent, $100\%$ chiral, anomaly-free Weyl fermions ($96$ complex spinor components, assembling massive Dirac pairs via $\mathcal{C}$ rather than doubling $S_{16}$) with zero mirror fermions, while $J_3(\mathbb{O})$ acts on $\mathbb{C}^3_\text{gen}$ as the Hermitian flavor/Yukawa operator algebra.
+    \item \emph{Exact $k_1=\frac{5}{3}$, conditional $\sin^2\theta_W^\text{UV}=\frac{3}{8}$, and two-loop PDG~2024 RG audit:} Across $S_{16}$ with Eq.~\eqref{eq:anomaly_cubic_factor}'s charges ($Q=T_3+Y$),
+    \begin{equation}
+        \operatorname{Tr}_{S_{16}}(T_3^2)=2, \quad \operatorname{Tr}_{S_{16}}(Y^2)=\frac{10}{3}, \quad \operatorname{Tr}_{S_{16}}(Q^2)=\frac{16}{3}
+        \;\Longrightarrow\; k_1=\frac{5}{3}, \quad \sin^2\theta_W^\text{UV}\Big|_{g_1=g_2} = \frac{1}{1+k_1} = \frac{3}{8}.
+        \label{eq:cl6_weinberg_exact}
+    \end{equation}
+    While $k_1=5/3$ is unconditional, $\sin^2\theta_W^\text{UV}=3/8$ requires ultraviolet coupling unification $g_1(\Lambda_\text{UV})=g_2(\Lambda_\text{UV})$~\citep{GeorgiGlashow1974,GeorgiQuinnWeinberg1974}. Exact two-loop minimal Standard Model running~\citep{MachacekVaughn1983,MachacekVaughn1984} from official PDG~2024 inputs at $M_Z=91.188\,\text{GeV}$ ($\hat{\alpha}^{(5)}(M_Z)^{-1}=127.930\pm 0.008$, $\sin^2\hat{\theta}_W(M_Z)=0.23129(4)$, $\alpha_s(M_Z)=0.1180(9)$~\citep{PDG2024Review}) yields non-coincident crossings $M_{12}=1.07\times 10^{13}\,\text{GeV}$ ($\Delta\alpha^{-1}=4.92$), $M_{13}=1.70\times 10^{14}\,\text{GeV}$, and $M_{23}=2.90\times 10^{16}\,\text{GeV}$, predicting $\sin^2\theta_W^\text{2-loop}(M_Z)=0.21067\pm 0.00026$ (one-loop $0.20757$), a $-78.5\sigma$ departure from $0.23129(4)$ demonstrating that single-scale unification requires intermediate threshold states above $M_Z$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~(i) follows from $\dim(V_1+V_2+V_3)\le 27$, $78+8+81+81=248$, and expanding $S\otimes\overline{S}$ under $\mathrm{SU}(3)_c\times\mathrm{U}(1)_\text{em}$. Part~(ii) scales all local anomalies by $3\cdot 0=0$ and yields $3\cdot 4=12$ even $\mathrm{SU}(2)_L$ doublets. For~(iii), summing $Q_L,u_R^c,d_R^c,L_L,e_R^c,\nu_R^c$ gives $\operatorname{Tr}(T_3^2)=2$, $\operatorname{Tr}(Y^2)=\frac{1}{6}+\frac{4}{3}+\frac{1}{3}+\frac{1}{2}+1=\frac{10}{3}$, and $\operatorname{Tr}(T_3 Y)=0$, proving Eq.~\eqref{eq:cl6_weinberg_exact}; integrating the two-loop Machacek--Vaughn RGEs propagating $\delta\alpha_s=0.0009$ and $\delta\hat{\alpha}^{-1}=0.008$ yields $0.21067(26)$ ($-78.5\sigma$).
+\end{proof}
+
+\begin{theorem}[$J_3(\mathbb{O})$ Koide Frobenius equipartition, $F_4$-potential obstruction, and $\mathrm{U}(3)^6$ flavor obstruction]
+\label{thm:flavor_koide_u3_obstruction}
+Let $Y=\frac{T_1}{3}I_3+\tilde{Y}\in J_3(\mathbb{O})$ have real eigenvalues $y_1,y_2,y_3$~\citep{DrayManogue1999Eigenvalue} ($M=Y^2$, $T_1=\operatorname{tr}Y$, $T_2=\operatorname{tr}Y^2$, $S_2=\frac{1}{2}(T_1^2-T_2)$, $\det Y$).
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Koide Frobenius equipartition and positive cone~\citep{Koide1983New}:} For $T_1\neq 0$, the algebraic ratio $Q_\text{alg}(Y)\equiv T_2/T_1^2$ obeys
+    \begin{equation}
+        Q_\text{alg}(Y)=\frac{2}{3} \iff \|\tilde{Y}\|_F^2 = \left\|\frac{T_1}{3}I_3\right\|_F^2 = \frac{T_1^2}{3} \iff S_2(Y)=\frac{T_1^2}{6} \iff \theta_\text{cone}(Y,I_3)=\frac{\pi}{4}.
+        \label{eq:koide_frobenius}
+    \end{equation}
+    Algebraic $Q_\text{alg}(Y)$ equals physical $Q_\text{phys}(Y^2)\equiv(\sum_i y_i^2)/(\sum_i|y_i|)^2=\frac{2}{3}$ if and only if $Y\succeq 0$ ($25\%$ of the Brannen circle; at $\theta=\pi$, $Q_\text{phys}\approx 0.4094$). For CODATA~2022 / PDG~2024 pole masses~\citep{CODATA2022Constants,PDG2024Review}, $Q_\ell^\text{pole}=0.6666645(51)$ ($-0.43\sigma$, $m_\tau^\text{Koide}=1776.969\,\text{MeV}$), whereas two-loop SM $\overline{\text{MS}}$ running~\citep{MachacekVaughn1983,MachacekVaughn1984} shifts $Q_\ell(M_Z)=Q_\ell(M_\text{GUT})=0.66793$ ($+0.19\%$), holding at $10^{-5}$ specifically for pole masses unless extra $\mathrm{U}(3)_F$ gauge/fermion states cancel QED running~\citep{Sumino2009Family}.
+    \item \emph{Singularity-free $F_4$-potential obstruction:} Every smooth $F_4$-invariant potential $V(Y)=f(T_1,T_2,\det Y)$ obeys
+    \begin{equation}
+        \frac{\partial V}{\partial y_i} = f_1 + 2f_2 y_i + f_3\big(S_2 - y_i(T_1-y_i)\big) = 0 \qquad (i=1,2,3),
+        \label{eq:f4_quadratic_stationarity}
+    \end{equation}
+    whose pairwise differences factor identically as $(y_i-y_j)(2f_2-f_3 y_k)=0$. Hence: (a)~three distinct eigenvalues ($y_1<y_2<y_3$, including $y_1=0$) force $f_1=f_2=f_3=0$ unconditionally; (b)~AM--GM and Cauchy--Schwarz ($|\det Y|\le T_2^{3/2}/(3\sqrt{3})$, $|T_1\det Y|\le T_2^2/3$) allow globally coercive renormalizable ($\deg\le 4$) potentials with $f_3\neq 0$ (e.g.\ $V_3=-T_2+\frac{1}{2}T_1^2+\det Y+T_2^2$, isolated $2+1$ global minimum $(-0.5944,+0.3404,+0.3404)$ with Hessian eigenvalues $\{0.935,3.399,4.369\}>0$), yet $f_3\neq 0$ yields \emph{at most $2+1$ axial splittings} ($y_1\neq y_2=y_3$); (c)~on $f_3\equiv 0$ Koide valleys $V_\text{Koide}=\lambda_a(T_2-\frac{2}{3}T_1^2)^2+\lambda_b(T_1-t_0)^2$, the Hessian has exact zero mode $(y_2-y_3,y_3-y_1,y_1-y_2)$ leaving $\det Y$ unfixed (contrasting with explicit $\mathrm{U}(3)$-breaking flavon potentials~\citep{Koide2008Flavor}); and (d)~isolating three distinct masses under unbroken $F_4$ strictly requires non-renormalizable $\deg\ge 6$ via $(\det Y)^2$.
+    \item \emph{54D $\mathrm{U}(3)^6$ flavor obstruction and PDG~2024 audit:} Before Yukawa spurions, the gauge-kinetic action on $\mathcal{V}_\text{matter}^{(3)}$ is strictly invariant under $54$D $G_\text{flav}=\mathrm{U}(3)^6$, leaving $54-(45-4)=13$ charged and $84-(54-1)=31$ UV ($22$ IR) seesaw parameters that Axioms~P1--P4 cannot derive without UV flavor breaking. Table~\ref{tab:flavor_audit} audits candidate textures against CODATA~2022 and PDG~2024: exact Gatto--Sartori--Tonin $\tan\theta_C=\sqrt{m_d/m_s}\implies\sin\theta_C=0.2188(18)$ sits at $-2.8\sigma$ vs.\ $|V_{us}|=0.2243(8)$ (small-angle $\sqrt{m_d/m_s}=0.2242(19)$ at $-0.05\sigma$~\citep{GattoSartoriTonin1968}), Trimaximal-1 at $+0.88\sigma$~\citep{AlbrightRodejohann2009}, and Georgi--Jarlskog double ratio $10.54$ vs.\ $9$~\citep{GeorgiJarlskog1979}, while $\delta_\ell=2/9$ ($+442\sigma$), quark/$\nu$ Koide, direct $J_3(\mathbb{O})$ cubic spectra~\citep{BhattMondalVaibhavSingh2022}, six-zero Fritzsch ($|V_{cb}|\ge 0.0762(38)$, $+8.7\sigma$ vs.\ $0.0411(12)$~\citep{Fritzsch1978Weak}), and tribimaximal mixing ($-31.3\sigma$ vs.\ $\sin^2\theta_{13}=0.0219(7)$~\citep{HarrisonPerkinsScott2002}) are refuted.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $\|\tilde{Y}\|_F^2=T_2-\frac{1}{3}T_1^2$ and $\cos\theta_\text{cone}=T_1/\sqrt{3T_2}=1/\sqrt{3Q_\text{alg}}$, Eq.~\eqref{eq:koide_frobenius} is immediate, and $(\sum|y_i|)^2=(\sum y_i)^2$ holds iff all $y_i$ share one sign. Differentiating $\det Y=y_1 y_2 y_3$ gives $\partial(\det Y)/\partial y_i=y_j y_k=S_2-y_i(T_1-y_i)$ without dividing by $y_i$, yielding Eq.~\eqref{eq:f4_quadratic_stationarity} and $(y_i-y_j)(2f_2-f_3 y_k)=0$; distinct roots force $2f_2=f_3 y_1=f_3 y_2=f_3 y_3\implies f_3=f_2=f_1=0$. AM--GM gives $27(\det Y)^2\le T_2^3$ and Cauchy--Schwarz gives $T_1^2\le 3T_2\implies|T_1\det Y|\le T_2^2/3$. Subtracting $45-4=41$ (or $54-1=53$) broken generators from $54$ (or $84$) real Yukawa/Majorana entries yields $13$ and $31$.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Quantitative audit of algebraic/unified coupling and flavor textures against CODATA~2022 and PDG~2024~\citep{CODATA2022Constants,PDG2024Review} (with two-loop SM running~\citep{MachacekVaughn1983,MachacekVaughn1984} and quadrature errors).}
+\label{tab:flavor_audit}
+\begin{tabular}{p{0.23\linewidth}p{0.26\linewidth}p{0.26\linewidth}p{0.18\linewidth}}
+\toprule
+\textbf{Relation / Ansatz} & \textbf{Algebraic Prediction} & \textbf{PDG~2024 / 2-Loop SM Value} & \textbf{Audit Verdict} \\
+\midrule
+$\mathrm{Cl}(6)$ UV mixing (Eq.~\eqref{eq:cl6_weinberg_exact}) & $k_1=5/3$; $\sin^2\theta_W^\text{UV}=3/8$ ($g_1=g_2$) & 2-loop SM $0.21067(26)$ vs.\ $0.23129(4)$ ($-78.5\sigma$) & \textbf{Exact UV}; needs thresholds \\
+Charged-lepton Koide (Eq.~\eqref{eq:koide_frobenius}) & $Q_\text{alg}=Q_\text{phys}=2/3$ ($Y\succeq 0$), $m_\tau=1776.969\,\text{MeV}$ & Pole $0.6666645(51)$ ($-0.43\sigma$); $\overline{\text{MS}}(M_Z,M_\text{GUT})=0.66793$ & \textbf{Exact cone}; $+0.19\%$ RG shift \\
+$\mathbb{Z}_3$ phase $\delta_\ell=2/9$ & $m_\mu/m_e=206.770316$ & CODATA~2022 $206.7682827(46)$ & \textbf{Refuted} ($+442.0\sigma$) \\
+Quark / $\nu$ single-charge Koide & $Q_\text{phys}=2/3$ & $Q_u(M_Z)=0.888$, $Q_d=0.748$, $Q_\nu^\text{NO}\le 0.585$, $Q_\nu^\text{IO}\le 0.500$ & \textbf{Refuted} (quarks/$\nu$) \\
+Direct $J_3(\mathbb{O})$ cubic roots~\citep{BhattMondalVaibhavSingh2022} & $\{q-\sqrt{3/8},q,q+\sqrt{3/8}\}$, $Q_\text{alg}=\frac{1}{3}+\frac{1}{12q^2}$ & Off $31\times$ ($m_\mu/m_e$), $74\times$ ($m_t/m_c$), $239\times$ ($m_t/m_u$), $\lambda_-<0$ ($q=\frac{1}{3}$) & \textbf{Refuted} as direct spectra \\
+Gatto--Sartori--Tonin~\citep{GattoSartoriTonin1968} & Exact $\tan\theta_C=\sqrt{m_d/m_s}\implies\sin\theta_C=0.2188(18)$ (small-angle $0.2242(19)$) & $|V_{us}|=0.2243(8)$ (RG-stable) & \textbf{Exact $-2.8\sigma$} (small-angle $-0.05\sigma$) \\
+Georgi--Jarlskog~\citep{GeorgiJarlskog1979} & $m_b/m_\tau=1$, $(m_d/m_s)/(m_e/m_\mu)=9$ & 2-loop SM $m_b/m_\tau(M_\text{GUT})=0.594$; double ratio $10.54$ at $M_Z$ & \textbf{Qualitative} (non-SUSY) \\
+6-zero Fritzsch texture~\citep{Fritzsch1978Weak} & Free phase $\implies |V_{cb}|\ge 0.0762(38)$ & $|V_{cb}|=0.0411(12)$ (avg; fit $0.04183^{+0.00079}_{-0.00069}$) & \textbf{Refuted} ($+8.7\sigma$) \\
+Tribimaximal (TBM)~\citep{HarrisonPerkinsScott2002} & $\sin^2\theta_{13}=0$, $\sin^2\theta_{12}=1/3$ & $\sin^2\theta_{13}=0.0219(7)$ & \textbf{Refuted} ($-31.3\sigma$) \\
+Trimaximal-1 (TM1)~\citep{AlbrightRodejohann2009} & $\sin^2\theta_{12}=\frac{1-3s_{13}^2}{3(1-s_{13}^2)}=0.3184(5)$ & $\sin^2\theta_{12}=0.307(13)$ & \textbf{Viable approx.} ($+0.88\sigma$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%===============================================================================
+\section{Four fundamental forces, Higgs mass-lock, and the four-spin tower}
+\label{sec:four_forces}
+%===============================================================================
+
+\subsection{Chiral \texorpdfstring{$\mathrm{SU}(2)_L$}{SU(2)L} bare-mass obstruction, Higgs necessity, and electroweak beats}
+\label{sec:higgs_ew}
+
+\begin{proposition}[Chiral $\mathrm{SU}(2)_L$ no-go for bare mass and necessity of the spin-$0$ Higgs doublet]
+\label{prop:chiral_forces_higgs}
+In Eq.~\eqref{eq:weyl_pair_recap}, the Lorentz-scalar mass density bridging $\varphi_R\leftrightarrow\varphi_L$ is $\mathcal{L}_\text{mass}=+2c^2\operatorname{Sc}(\bar{\boldsymbol{\varphi}}_L\cdot M\boldsymbol{\varphi}_R)$, which is invariant under $(U_L,U_R)\in G$ iff $U_L^\dagger M U_R=M$. Vector-like groups ($\mathrm{U}(1)_\text{em}$, $\mathrm{SU}(3)_c$, $U_L=U_R$) permit $M=mI$. Conversely, under chiral $\mathrm{SU}(2)_L$ acting on $\boldsymbol{\varphi}_L\in\mathbb{H}\otimes_{\mathbb{C}}\mathbb{C}^2_L$ ($U_L\in\mathrm{SU}(2)$) while $\varphi_R$ is a singlet ($U_R=1$), evaluating $U_L^\dagger M=M$ at central $U_L=-I_2\in\mathrm{SU}(2)$ forces $-M=M\implies M\equiv 0$. Locking $\boldsymbol{\varphi}_L\leftrightarrow\varphi_{R,f}$ into a massive $2\omega_{0,f}$ clock while preserving $\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y$ requires, uniquely among minimal renormalizable weakly coupled extensions, a spin-$0$ Higgs doublet $\Phi_H\in(\mathbf{2},+\frac{1}{2})$ and pseudoreal conjugate $\tilde{\Phi}_H\equiv i\tau_2\Phi_H^*\in(\mathbf{2},-\frac{1}{2})$ obeying $i\tau_2 U_L^*=U_L(i\tau_2)$, yielding the quaternionic Yukawa density
+\begin{equation}
+    \mathcal{L}_\text{Yuk} = +2y_d\sum_{a=1}^2\operatorname{Sc}\!\big(\bar{\varphi}_{L,a}(\Phi_{H,a}\varphi_{R,d})\big) + 2y_u\sum_{a=1}^2\operatorname{Sc}\!\big(\bar{\varphi}_{L,a}(\tilde{\Phi}_{H,a}\varphi_{R,u})\big) \;\xrightarrow{\;\langle\Phi_H\rangle=(0,v_H/\sqrt{2})^T\;}\; m_f(\mathbf{x})c^2 = \frac{y_f v_H(\mathbf{x})}{\sqrt{2}},
+    \label{eq:yukawa_quat}
+\end{equation}
+matching Paper~II's Class~III Lorentz-scalar mass shift~\citep{HutchisonWavefn2026}.
+\end{proposition}
+\begin{proof}
+Direct check on $U_L=\bigl(\begin{smallmatrix}\alpha&\beta\\-\beta^*&\alpha^*\end{smallmatrix}\bigr)\in\mathrm{SU}(2)$ verifies $i\tau_2 U_L^*=U_L(i\tau_2)$, making $\boldsymbol{\psi}_L^\dagger\Phi_H\psi_{R,d}$ and $\boldsymbol{\psi}_L^\dagger\tilde{\Phi}_H\psi_{R,u}$ exact $\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y$ singlets; substituting $\langle\Phi_H\rangle=(0,v_H/\sqrt{2})^T$ yields Eq.~\eqref{eq:yukawa_quat}.
+\end{proof}
+
+\begin{theorem}[Bichiral electroweak dynamics, APV, MSW refraction, and neutrino Compton-frequency beats]
+\label{thm:ew_bichiral_beats}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Chiral connections and Higgs breaking~\citep{FeynmanGellMann1958Theory,Glashow1961Partialsymme,Weinberg1967Model,Salam1968Weak}:} With dimensionless couplings $(g,g')$ and momentum-unit potentials $[W_\mu^a]=[B_\mu]=\text{J}/c$, acting asymmetrically on $\boldsymbol{\varphi}_L$ via $D_\mu^{(L)}\boldsymbol{\varphi}_L=\partial_\mu\boldsymbol{\varphi}_L+\allowbreak\frac{1}{\hbar}(g\frac{\tau^a}{2}W_\mu^a+g'Y_L B_\mu)\boldsymbol{\varphi}_L e_3$ and on $\varphi_{R,f}$ via $g'Y_{R,f}B_\mu$ makes maximal parity violation native to Eq.~\eqref{eq:weyl_pair_recap}. Evaluating $-\frac{1}{\hbar c}(D_\mu\langle\Phi_H\rangle)^\dagger(D^\mu\langle\Phi_H\rangle)$ at $v_H=(\sqrt{2}G_F/(\hbar c)^3)^{-1/2}=246.22\,\text{GeV}$ gives
+    \begin{equation}
+        M_W=\frac{gv_H}{2c^2}, \quad M_Z=\frac{\sqrt{g^2+g'^2}\,v_H}{2c^2}, \quad M_\gamma=0, \quad \rho_0\equiv\frac{M_W^2}{M_Z^2\cos^2\theta_W}=1, \quad e_\text{HL}=g\sin\theta_W=g'\cos\theta_W,
+        \label{eq:ew_mass_matrix}
+    \end{equation}
+    with $\lambdabar_W=2.455\times 10^{-18}\,\text{m}$, $\lambdabar_Z=2.164\times 10^{-18}\,\text{m}$~\citep{PDG2024Review}.
+    \item \emph{Atomic parity violation and MSW refractive force:} Low-energy $Z^0$ exchange adds $\hat{H}_\text{APV}=\frac{G_F}{2\sqrt{2}}Q_W\gamma^5\rho_N(\mathbf{r})$ with $Q_W^\text{tree}=Z(1-4\sin^2\theta_W)-N$~\citep{BouchiatBouchiat1974Parity,Wood1997Measurement}: for $^{133}\text{Cs}$ at official PDG~2024 $\sin^2\hat{\theta}_W(M_Z)=0.23129$, $Q_W^\text{tree}=-73.88$ (PDG~2024 radiative $Q_W^\text{SM}=-73.26\pm 0.01$ vs.\ reanalyzed experimental $-72.41\pm 0.42$, updating Wood et al.'s original $-72.11\pm 0.27\pm 0.89$~\citep{Wood1997Measurement,PDG2024Review}). Coherent forward $W$-exchange scattering of $\nu_e$ in electron density $n_e(\mathbf{x})$ adds $V_\text{CC}(\mathbf{x})=+\sqrt{2}\,G_F n_e(\mathbf{x})$ (modern sign and factor~\citep{PDG2024Review}, revising the original $-G N_e$ of~\citep{Wolfenstein1978Neutrino}; solar core $V_\text{CC}\approx 7.60\times 10^{-12}\,\text{eV}$), yielding the weak spectral-gradient force $\mathbf{F}_{\nu_e}=-\nabla(\sqrt{2}G_F n_e(\mathbf{x}))$.
+    \item \emph{Neutrino oscillations as SGM Compton-frequency beats~\citep{Pontecorvo1968Neutrino,Fukuda1998Evidence,Ahmad2002Direct,Wolfenstein1978Neutrino,MikheyevSmirnov1985Resonance}:} For ultrarelativistic mass eigenstates ($p\gg m_i c$), $\omega_i(p)=\sqrt{p^2c^2+m_i^2c^4}/\hbar=pc/\hbar+m_i^2c^3/(2p\hbar)+O(m^4/p^3)$ generates exact inter-eigenstate beats $\Delta\omega_{ij}=\Delta m_{ij}^2 c^3/(2p\hbar)\simeq\Delta m_{ij}^2 c^4/(2E\hbar)$ and $P(\nu_e\to\nu_\mu;L)=\sin^2(2\theta)\sin^2(1.2669\,\Delta m_{21}^2[\text{eV}^2]L[\text{km}]/E[\text{GeV}])$ (with $N_g$-flavor $CP$ odd term governed by $J_\text{PMNS}$~\citep{Jarlskog1985Commutator}). Adding $\omega_\text{CC}=V_\text{CC}/\hbar$ to $\hat{\omega}_\text{flav}$ yields local eigenfrequencies $\omega_\pm=\bar{\omega}\pm\frac{1}{2}\Delta\omega_\text{eff}$ with $\Delta\omega_\text{eff}=\sqrt{(\Delta\omega_{21}\cos 2\theta-\omega_\text{CC})^2+(\Delta\omega_{21}\sin 2\theta)^2}$, maximal matter mixing $\sin^2 2\theta_m=1$ at MSW resonance $\omega_\text{CC}=\Delta\omega_{21}\cos 2\theta$ (underlying the LMA--MSW solar solution confirmed by SNO's $5.3\sigma$ flavor-transformation observation~\citep{Ahmad2002Direct,PDG2024Review}), and adiabatic force $\mathbf{F}_\pm=-\frac{1}{2}(1\mp\cos 2\theta_m)\nabla V_\text{CC}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Substituting $W_\mu^3=\cos\theta_W Z_\mu+\sin\theta_W A_\mu^\text{HL}$, $B_\mu=-\sin\theta_W Z_\mu+\cos\theta_W A_\mu^\text{HL}$ into $D_\mu\langle\Phi_H\rangle$ diagonalizes $-\frac{1}{\hbar c}|D_\mu\langle\Phi_H\rangle|^2$ directly into Proca mass terms giving Eq.~\eqref{eq:ew_mass_matrix}. Expanding $|\sum_i U_{\beta i}U_{\alpha i}^* e^{-i\omega_i t}|^2$ and diagonalizing the $2\times 2$ MSW matrix $\hat{\omega}_\text{flav}$ establishes~(ii)--(iii) identically.
+\end{proof}
+
+\subsection{Quaternionic \texorpdfstring{$\mathrm{SU}(3)_c$}{SU(3)c} chromodynamics, trace-anomaly proton mass, photons, and four-force unification}
+\label{sec:qcd_four_forces}
+
+\begin{theorem}[Quaternionic chromodynamics, Wong precession, hyperfine/Cornell forces, and trace-anomaly $M_g=M_i$]
+\label{thm:qcd_unified}
+Let quarks carry color in $\mathbb{H}_\text{spin}\otimes_{\mathbb{C}}\mathbb{C}^3_c\cong\mathbb{H}^3$ with generators $T^A=\frac{1}{2}\lambda_A$ ($C_F=\frac{4}{3}, C_A=3$~\citep{FritzschGellMannLeutwyler1973Advantages}), strong coupling $q_c$ ($\alpha_s=q_c^2/(4\pi\hbar c)$), and right-$e_3$-complexified gluon connections $(-\Phi_c^A/c,\mathbf{G}^A)$.
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Non-Abelian curvatures, $O(c^{-2})$ NRQCD, and Wong force:} Commutators $[D_j,D_k]$ and $[D_t,D_k]$ yield exact non-Abelian $\mathbf{B}_c^A=\nabla\times\mathbf{G}^A+\frac{q_c}{2\hbar}f^{ABC}\mathbf{G}^B\times\mathbf{G}^C$ and $\mathbf{E}_c^A=-\nabla\Phi_c^A-\partial_t\mathbf{G}^A+\frac{q_c}{\hbar}f^{ABC}\Phi_c^B\mathbf{G}^C$. Riccati reduction through $O(c^{-2})$ reproduces tree-level NRQCD~\citep{CaswellLepage1986Effective,BodwinBraatenLepage1995Rigorous} ($g_c^\text{tree}=2$, Darwin $\frac{1}{8}$, Thomas $\frac{1}{2}$), and Ehrenfest--Heisenberg evolution for $Q^A\equiv\langle T^A\rangle$ yields the exact Wong force and color precession~\citep{Wong1970Field,HutchisonWavefn2026}:
+    \begin{equation}
+        \mathbf{F}_c = q_c\sum_{A=1}^8 Q^A\big(\mathbf{E}_c^A+\mathbf{v}\times\mathbf{B}_c^A\big), \qquad
+        \frac{dQ^A}{dt} = \frac{q_c}{\hbar}\sum_{B,C=1}^8 f^{ABC}\big(\Phi_c^B-\mathbf{v}\cdot\mathbf{G}^B\big)Q^C.
+        \label{eq:wong_force_v2}
+    \end{equation}
+    \item \emph{Color-singlet hyperfine splittings and Cornell confinement:} Chromomagnetic contact exchange gives $\hat{H}_\text{hyp}^\text{QCD}=-\frac{8\pi\alpha_s\hbar^3}{3c}\sum_{i<j}\frac{\mathbf{T}_i\cdot\mathbf{T}_j}{M_i^\text{const}M_j^\text{const}}\frac{\mathbf{S}_i\cdot\mathbf{S}_j}{\hbar^2}\delta^{(3)}(\mathbf{r}_{ij})$~\citep{DeRujula1975Hadron}, where color singlets fix $\langle\mathbf{T}_1\cdot\mathbf{T}_2\rangle_{q\bar{q}}=-\frac{4}{3}$ and $\langle\mathbf{T}_i\cdot\mathbf{T}_j\rangle_{qqq}=-\frac{2}{3}$, reproducing $J/\psi-\eta_c=112.8\,\text{MeV}$, $\Delta-N=293.1\,\text{MeV}$, and $(\Sigma^*-\Sigma)/(\Delta-N)=0.653=M_u^\text{const}/M_s^\text{const}$~\citep{PDG2024Review}. Non-perturbative flux-tube confinement~\citep{Wilson1974Confinement,Eichten1978Charmonium,Bali2001QCD} adds $V_\text{Cornell}(r)=-\frac{4}{3}\frac{\alpha_s\hbar c}{r}+\sigma r$ ($\sigma\approx 0.912\,\text{GeV/fm}$, asymptotically free $\beta_0=11-\frac{2}{3}N_f>0$~\citep{Gross1973Ultraviolet,Politzer1973Reliable}), giving $\mathbf{F}_\text{conf}(r)=-\hbar\nabla\omega_q=-(\frac{4}{3}\frac{\alpha_s\hbar c}{r^2}+\sigma)\hat{\mathbf{r}}$.
+    \item \emph{QCD trace anomaly and von Laue gravitational equivalence ($M_g=M_i$)~\citep{Collins1977Trace,Ji1995QCD,Yang2018Proton,Laue1911Dynamik}:} Quantum scale breaking fixes $T^\mu{}_\mu=-\frac{\beta(q_c)}{2q_c}c^2 G^A_{\mu\nu}G^{A\mu\nu}-\sum_f(1+\gamma_{m,f})m_f c^2\bar{q}_f q_f$ with $\beta(q_c)/(2q_c)=-\frac{\alpha_s}{8\pi}(11-\frac{2}{3}N_f)$. Static stress conservation $\partial_j T^{ij}=0$ enforces von Laue stability $\int d^3x\,\langle p|T^{ij}|p\rangle=0$, so $m_p c^2=\int\langle p|T^{00}|p\rangle d^3x=-\int\langle p|T^\mu{}_\mu|p\rangle d^3x=M_q(32\%)+M_g(36\%)+M_m(9\%)+M_a(23\%)$ ($91\text{--}99\%$ non-perturbative QCD dynamics~\citep{Yang2018Proton}). In a weak PPN metric ($h_{00}=-2\Phi_g/c^2, h_{ij}=-2\gamma_\text{PPN}\Phi_g\delta_{ij}/c^2$),
+    \begin{equation}
+        \Delta H_g(\mathbf{X}) = -\frac{1}{2}\int h_{\mu\nu}T^{\mu\nu}\,d^3x = \frac{\Phi_g(\mathbf{X})}{c^2}\int\langle p|T^{00}|p\rangle\,d^3x + \gamma_\text{PPN}\frac{\Phi_g(\mathbf{X})}{c^2}\underbrace{\int\langle p|\sum_i T^{ii}|p\rangle\,d^3x}_{=\,0\;\text{(von Laue)}} = m_p\Phi_g(\mathbf{X}),
+        \label{eq:laue_ppn_equiv}
+    \end{equation}
+    proving exact $M_g=M_i=m_p$ with zero $\gamma_\text{PPN}$ anomaly (matching MICROSCOPE $\eta=(-1.5\pm 2.7)\times 10^{-15}$ combining statistical and systematic errors in quadrature~\citep{Touboul2022Final}, and predicting identical gravitational redshift between $^{229}\text{Th}$ $8.355\,\text{eV}$ nuclear isomer clocks and $^{87}\text{Sr}$ optical clocks to $10^{-19}$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expanding $[D_j,D_k]\boldsymbol{\psi}$ with $[T^B,T^C]=if^{BCA}T^A$ and $i(-\boldsymbol{\psi})=+\boldsymbol{\psi}e_3$ yields $\mathbf{B}_c^A, \mathbf{E}_c^A$; Riccati reduction of $\mathsf{H}_c$ and $\frac{i}{\hbar}[\hat{h}_c,T^A]$ prove Eq.~\eqref{eq:wong_force_v2}. Color neutrality $(\sum_i\mathbf{T}_i)^2=0$ fixes $\langle\mathbf{T}_1\cdot\mathbf{T}_2\rangle=-C_F=-\frac{4}{3}$ (mesons) and $-\frac{1}{2}C_F=-\frac{2}{3}$ (baryons). Integrating $\partial_k(x^i T^{jk})=T^{ji}$ over $\mathbb{R}^3$ establishes von Laue's theorem $\int T^{ij}d^3x=0$, annihilating the $\gamma_\text{PPN}$ term in Eq.~\eqref{eq:laue_ppn_equiv} identically.
+\end{proof}
+
+\begin{theorem}[Biquaternion photons, composite virial equivalence, and exact three-class four-force unification]
+\label{thm:photon_composite_tower}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Biquaternion photons~\citep{Silberstein1912Quaternionic,BialynickiBirula1996Photon,BialynickiBirula1998Exponential,HutchisonWavefn2026}:} On static conformally flat slices ($n_\text{opt}=W/\alpha_n$), the Riemann--Silberstein biquaternion $\mathfrak{F}=(\mathbf{E}+\mathsf{i}c\mathbf{B})\cdot\mathbf{e}$ obeys $\hat{H}_\text{Max}^{(n)}\tilde{\mathbf{F}}=\allowbreak c\,n_\text{opt}^{-1/2}\nabla\times(n_\text{opt}^{-1/2}\tilde{\mathbf{F}})$, yielding strictly transverse helicities $\lambda=\pm 1$, momentum-space Berry curvature $\boldsymbol{\Omega}_\lambda(\mathbf{k})=-\lambda\hat{\mathbf{k}}/|\mathbf{k}|^2$ (monopole charge $\pm 1$), gravitational Snell refraction $\mathbf{F}_\gamma=-\hbar\nabla(c|\mathbf{k}|/n_\text{opt})$ giving Einstein's exact deflection $\Delta\theta=4GM/(bc^2)$, and sub-exponential energy-density localization $e^{-Ar^\gamma}$ ($\gamma<1$, strictly no exponential bound $e^{-ar}$).
+    \item \emph{Non-perturbative composite equivalence ($M_g=M_i$) and clock-path visibility:} For any composite flat-space Hamiltonian $\hat{H}_\text{comp}^\text{flat}=\sum_a m_a c^2+\hat{H}_\text{int}^\text{flat}$ whose interactions depend on proper separations $\mathbf{r}_{ab}^\text{prop}=W\mathbf{r}_{ab}$, the unitary spatial dilation $(\mathcal{D}_W\psi)(\{\mathbf{r}_a\})=W^{3(N-1)/2}\psi(\{W\mathbf{r}_a\})$ conjugates $\hat{H}_\text{comp}(\mathbf{X})=\alpha_n(\mathbf{X})\mathcal{D}_W\hat{H}_\text{comp}^\text{flat}\mathcal{D}_W^{-1}+O(R_\text{comp}/L_\text{curv})$, preserving every bound eigenvalue $M_{\text{comp},n}c^2$ identically ($\partial E_n/\partial W\equiv 0$) and yielding $\omega_\text{comp}(\mathbf{X})=(M_\text{comp}c^2/\hbar)\alpha_n(\mathbf{X})$, exact $M_g=M_i=M_\text{comp}$ (with virial cancellation $\langle 2\hat{T}_\text{int}+\hat{V}_\text{Coul}\rangle=0$ at $1$PN), and gravitational clock-path interferometric visibility $\mathcal{V}_\text{clk}=|\cos(\Delta E\,\Delta\tau/(2\hbar))|$~\citep{Zych2011Quantum,Pikovski2015Universal,ZychBrukner2018Quantum}.
+    \item \emph{Master three-class reduction and four-spin tower:} Across all particle-number-conserving regimes, gravity, electromagnetism, QCD, and weak--Higgs interactions reduce to $\mathbf{F}=-\hbar\nabla\omega|_{\mathbf{p}}$ acting through exactly three disjoint algebraic slots on Eq.~\eqref{eq:weyl_pair_recap}: \textbf{Class~I} left-acting multiplicative geometric lapse $(\alpha_n,W,\mathbf{A}_g)$ (gravity/inertia, dynamically fixed at $\ell_P$ by Paper~III~\citep{HutchisonFields2026}); \textbf{Class~II} additive right-$e_3$-complexified internal gauge connections ($\mathrm{U}(1)_\text{em}$, $\mathrm{SU}(3)_c$, chiral $\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y$); and \textbf{Class~III} Lorentz-scalar chiral mass bridge $m(\mathbf{x})=m_0+V_\text{sc}/c^2$ (Higgs Yukawa, nuclear scalar mean field).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Unitary conjugation $\mathcal{D}_W\mathbf{r}_a\mathcal{D}_W^{-1}=W\mathbf{r}_a$, $\mathcal{D}_W\hat{\mathbf{p}}_a\mathcal{D}_W^{-1}=W^{-1}\hat{\mathbf{p}}_a$ preserves the spectrum of $\hat{H}_\text{comp}^\text{flat}$ identically, giving $\omega_\text{comp}=(M_\text{comp}c^2/\hbar)\alpha_n$, $M_g=M_i=M_\text{comp}$, and overlap contrast $|\langle\chi_1|\chi_2\rangle|=|\cos(\Delta E\Delta\tau/(2\hbar))|$. Part~(iii) collects the three algebraic slots of Eq.~\eqref{eq:weyl_pair_recap} directly.
+\end{proof}
+
+\begin{corollary}[Complete four-spin Standard Model and gravity field tower]
+\label{cor:four_spin_tower}
+Every Standard Model and classical/linearized gravitational field occupies one of four spin tiers over associative $\mathbb{H}$ and $\mathbb{C}\otimes_{\mathbb{R}}\mathbb{H}$: \emph{spin~$0$} Higgs doublet $\Phi_H\in\mathbb{C}^2$ ($m_H c^2=125.20\,\text{GeV}$~\citep{PDG2024Review}, Class~III mass-lock forced by Proposition~\ref{prop:chiral_forces_higgs}); \emph{spin~$\frac{1}{2}$} chiral rotors in $\mathbb{H}_L\otimes_{\mathbb{C}}\mathcal{V}_\text{int}$ assembling massive bichiral pairs via $\mathcal{C}$ and $S^1$ Majorana singlets (12 SM fermion species); \emph{spin~$1$} Riemann--Silberstein gauge biquaternions $\mathfrak{F}^A=(\mathbf{E}^A+\mathsf{i}c\mathbf{B}^A)\cdot\mathbf{e}$ ($\gamma$, 8 gluons, Higgs-dressed Proca $W^\pm,Z^0$; Class~II); and \emph{spin~$2$} linearized Weyl biquaternion $\mathfrak{W}_j=(\mathcal{E}_{jk}+\mathsf{i}\mathcal{B}_{jk})e_k$ paired nonlinearly with Paper~III's Planck-bandwidth Einstein metric~\citep{HutchisonFields2026} (Class~I). Together these account for all $17$ known Standard Model elementary particle species.
+\end{corollary}
+
+%===============================================================================
+\section{Single-particle bichiral wave ontology}
+\label{sec:single_particle}
+%===============================================================================
+
+\subsection{Localization duality, Eriksen--Newton--Wigner Compton tail, and Hubble-scale causal reach}
+\label{sec:localization_nw}
+
+\begin{theorem}[Localization duality, Eriksen--Newton--Wigner Compton tail, and unitary Mott tracks]
+\label{thm:localization_nw}
+Let $H_D=c\boldsymbol{\alpha}\cdot\hat{\mathbf{p}}+\beta mc^2$ ($m>0$, $\kappa=1/\lambdabar_C=mc/\hbar$), positive-energy subspace $\mathcal{H}_+=P_+L^2(\mathbb{R}^3,\mathbb{C}^4)$, and unitary Eriksen operator $\mathsf{U}(\hat{\mathbf{p}})=\bigl(\begin{smallmatrix}\mathsf{S}&\mathsf{R}\mathsf{S}\\-\mathsf{R}\mathsf{S}&\mathsf{S}\end{smallmatrix}\bigr)$ ($\mathsf{R}=c\boldsymbol{\sigma}\cdot\hat{\mathbf{p}}/(E_p+mc^2)$, $\mathsf{S}=\sqrt{(E_p+mc^2)/(2E_p)}$, $\mathsf{U}H_D\mathsf{U}^\dagger=\beta E_p$~\citep{Foldy1950Dirac,Eriksen1958Foldy,HutchisonWavefn2026}).
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Non-compactness vs.\ speed-$c$ fronts and trace-distance localization:} No nonzero $\Psi\in\mathcal{H}_+$ has compact bare-coordinate support at any instant (Paley--Wiener / Hegerfeldt~\citep{Hegerfeldt1974Remark,Hegerfeldt1998Instantaneous,Thaller1992Dirac}), reconciled with local QFT where full fields $\hat{\psi}(x)$ preserve microcausality while strictly localized positive-energy projectors are forbidden~\citep{ReehSchlieder1961Bemerkungen,Malament1996Defense,HalvorsonClifton2002NoPlace}. Nevertheless, the retarded Dirac kernel vanishes identically outside $|\mathbf{x}-\mathbf{y}|\le c|t|$, and truncating $\Psi$ to a core region $B$ with exterior probability $P_\text{tail}=\int_{\mathbb{R}^3\setminus B}|\Psi|^2d^3x$ produces the exact pure-state trace distance and universal measurement bound
+    \begin{equation}
+        d_\text{tr}(\Psi,\Psi_\text{box}) = \sqrt{1-|\langle\Psi|\Psi_\text{box}\rangle|^2} = \sqrt{P_\text{tail}}, \qquad \big|\langle\Psi|\Pi|\Psi\rangle-\langle\Psi_\text{box}|\Pi|\Psi_\text{box}\rangle\big|\le\sqrt{P_\text{tail}} \quad (0\le\Pi\le I).
+        \label{eq:trace_dist_bound}
+    \end{equation}
+    \item \emph{Exact Newton--Wigner position and exponential Compton tail~\citep{NewtonWigner1949Localized,Foldy1950Dirac}:} The pulled-back mean position $\hat{\mathbf{x}}_\text{NW}\equiv\mathsf{U}^\dagger\hat{\mathbf{x}}\mathsf{U}=\hat{\mathbf{x}}+\frac{i\hbar c\beta\boldsymbol{\alpha}}{2E_p}-\frac{i\hbar c^3\beta(\boldsymbol{\alpha}\cdot\hat{\mathbf{p}})\hat{\mathbf{p}}}{2E_p^2(E_p+mc^2)}-\frac{\hbar c^2(\boldsymbol{\Sigma}\times\hat{\mathbf{p}})}{2E_p(E_p+mc^2)}$ commutes with $P_+$, obeys $\frac{i}{\hbar}[H_D,\hat{\mathbf{x}}_\text{NW}]=\operatorname{sgn}(H_D)c^2\hat{\mathbf{p}}/E_p$, and admits compact support on a fixed Cauchy slice $t=0$. Pulling a point eigenstate $|\mathbf{x}_0,s\rangle_\text{NW}$ back into bare $\mathbf{x}$ yields $\Psi_\text{NW}(\mathbf{x})=(u_\text{NW}(r)\xi_s,\,+i(\boldsymbol{\sigma}\cdot\hat{\mathbf{r}})w_\text{NW}(r)\xi_s)^T$ with exact branch-cut integral and Watson asymptotics ($r\gg\lambdabar_C$):
+    \begin{equation}
+        u_\text{NW}(r) = \frac{1}{2\pi^2 r}\int_\kappa^\infty t\,e^{-tr}\sqrt{\frac{t-\sqrt{t^2-\kappa^2}}{4\sqrt{t^2-\kappa^2}}}\,dt, \qquad
+        u_\text{NW}(r)\sim w_\text{NW}(r)\sim\frac{\Gamma(3/4)}{2^{9/4}\pi^2}\,\lambdabar_C^{-3}\!\left(\frac{r}{\lambdabar_C}\right)^{-7/4}e^{-r/\lambdabar_C}.
+        \label{eq:nw_asymptotic}
+    \end{equation}
+    Convolving with an envelope of width $\sigma\ge\lambdabar_C$ preserves $P_\text{tail}(R)\le Ce^{-2R/\max(\sigma,\lambdabar_C)}$ ($\lambdabar_{C,e}=3.8616\times 10^{-13}\,\text{m}$~\citep{CODATA2022Constants}).
+    \item \emph{Unitary Mott collinear tracks~\citep{Mott1929Wave,JoosZeh1985Emergence,Zurek2003Decoherence}:} On $\mathcal{H}_\text{mat}$ (Axiom~\ref{ax:P4}), second-order Born scattering of an isotropic spherical wave off two detector atoms at $\mathbf{a}_1,\mathbf{a}_2$ concentrates amplitude collinearly along $\hat{\mathbf{a}}_1\approx\hat{\mathbf{a}}_{21}$ within $\Delta\theta\lesssim(ka_0)^{-1}\ll 1$ while environmental recoil exponentially suppresses inter-track coherences.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Analytic continuation of entire $\hat{\Psi}(p_1,0,0)$ around the branch point $p_1=+imc$ of $E_p$ flips $E_p\mapsto -E_p$ in $E_p\hat{\Psi}=(c\boldsymbol{\alpha}\cdot\mathbf{p}+\beta mc^2)\hat{\Psi}$, forcing $\Psi\equiv 0$; symmetric hyperbolicity gives finite speed $c$, and $\langle\Psi|\Psi_\text{box}\rangle=\sqrt{1-P_\text{tail}}$ gives Eq.~\eqref{eq:trace_dist_bound}. Evaluating $\mathsf{U}^\dagger(i\hbar\nabla_{\mathbf{p}})\mathsf{U}$ directly yields $\hat{\mathbf{x}}_\text{NW}$; deforming the Fourier integral around the upper-half-plane cut $k=it$ ($t\ge\kappa$) and applying Watson's lemma at $t=\kappa(1+y)$ proves Eq.~\eqref{eq:nw_asymptotic}.
+\end{proof}
+
+\begin{remark}[Compton-localized Born position versus Hubble-scale causal information reach]
+\label{rem:compact_pos_vs_info_reach}
+Theorem~\ref{thm:localization_nw} separates a particle's \emph{Born-rule position distribution} from its \emph{long-range gravitational and electromagnetic reach}. Position density is Compton-localized (compact in $\hat{\mathbf{x}}_\text{NW}$ on a fixed slice $t=0$ prior to Hegerfeldt spreading and damped as $e^{-2r/\lambdabar_C}$ in bare $\mathbf{x}$, driving $d_\text{tr}=\sqrt{P_\text{tail}}$ exponentially to zero beyond a few $\lambdabar_C$). We note that while fixed-energy Newton--Wigner states carry the rest Compton scale $\lambdabar_C$, unbounded-momentum positive-energy sequences in $\mathcal{H}_+$ can make bare-coordinate variance $\sigma_x\to 0$ as $\langle\gamma\rangle\to\infty$~\citep{BrackenMelloy1999Localizing,BuerckTumulka2026Dirac} (mirroring the ultrarelativistic $\gamma^{-2}\lambdabar_C^2$ contraction of the Eriksen cloud) while still forbidding compact support by Paley--Wiener. By contrast, what reaches distant particles out to the Hubble radius $R_H$ is outward $c$-propagated causal information about momentum (mass), frequency (energy), and spin/charge loading enclosing Planck-scale apertures of areal radius $r\le R_H$ (proper area $4\pi r^2$, capacity $C_\text{holo}(r)=\pi r^2/\ell_P^2$) with power-law bandwidth fraction $u(r)=R_s/r=1-\alpha(r)^2$ (Papers~III--IV~\citep{HutchisonFields2026,HutchisonHorizons2026}).
+\end{remark}
+
+\subsection{Bichiral rotor clock, quaternionic Gordon splitting, and Eriksen Zitterbewegung cloud}
+\label{sec:gordon_cloud}
+
+\begin{theorem}[Bichiral rotor clock, exact quaternionic Gordon splitting ($g_s=2$, $d_e=0$), and Eriksen cloud]
+\label{thm:bichiral_gordon_cloud}
+For chiral quaternions $(\varphi_R,\varphi_L)$ with densities $\rho_{R,L}=|\varphi_{R,L}|^2$ and spin densities $\mathbf{s}_{R,L}\cdot\mathbf{e}=\varphi_{R,L}e_3\bar{\varphi}_{R,L}$:
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Quaternionic bilinears, Yvon--Takabayasi identity, and dual $2\omega_0$ clock~\citep{Yvon1940Equations,Takabayasi1957Relativistic,Hestenes1990Zitterbewegung}:} Eq.~\eqref{eq:spinor_quat_map} gives identically $\mathcal{S}_D=-2\operatorname{Sc}(\bar{\varphi}_L\varphi_R)$, $P=+2\operatorname{Sc}(\bar{\varphi}_L\varphi_R e_3)$, $J^0/c=\rho_R+\rho_L$, $\mathbf{J}/c=\mathbf{s}_R-\mathbf{s}_L$, $J_5^0/c=\rho_R-\rho_L$, $\mathbf{J}_5/c=\mathbf{s}_R+\mathbf{s}_L$, obeying the exact Fierz identity $\mathcal{S}_D^2+P^2=2\rho_R\rho_L+2\mathbf{s}_R\cdot\mathbf{s}_L=(J^0/c)^2-|\mathbf{J}/c|^2=-J_\mu J^\mu/c^2\ge 0$. At rest, Eq.~\eqref{eq:weyl_pair_recap} becomes $\partial_t\varphi_R=-\omega_0\varphi_L e_3, \partial_t\varphi_L=-\omega_0\varphi_R e_3$: on positive-energy eigenstates ($\varphi_L=-\varphi_R$), the transverse rotor frame rotates at $2\omega_0=2mc^2/\hbar$; from pure right chirality ($\varphi_L(0)=0$), $\rho_{R,L}(t)=\frac{1}{2}\rho_0(1\pm\cos 2\omega_0 t)$ oscillates at $2\omega_0$ with Margolus--Levitin time $\tau_\text{ML}=\pi\hbar/(2mc^2)$ ($\tau_{\text{ML},e}=2.023\times 10^{-21}\,\text{s}$).
+    \item \emph{Exact quaternionic Gordon current split, $g_s=2$, and rest $d_e=0$~\citep{Gordon1928Strom}:} Defining $\mathbf{M}_s\cdot\mathbf{e}\equiv-\frac{q\hbar}{2m}(\varphi_R e_3\bar{\varphi}_L+\varphi_L e_3\bar{\varphi}_R)$ and $\mathbf{P}_s\cdot\mathbf{e}\equiv+\frac{q\hbar}{2mc}(\varphi_R\bar{\varphi}_L-\varphi_L\bar{\varphi}_R)$, the charge $4$-current splits identically for arbitrary $(\Phi,\mathbf{A})$ as
+    \begin{equation}
+        \rho_q = \rho_{q,\text{conv}} - \nabla\cdot\mathbf{P}_s, \qquad \mathbf{J}_q = \mathbf{J}_{q,\text{conv}} + \nabla\times\mathbf{M}_s + \partial_t\mathbf{P}_s.
+        \label{eq:gordon_split}
+    \end{equation}
+    On any positive-energy rest state ($\varphi_L=-\varphi_R$), $\mathbf{M}_s=(q/m)\mathbf{S}_\text{dens}$ fixes exact tree-level $g_s=2$ (before QED $a_e=\alpha_\text{fs}/(2\pi)+\cdots=0.001\,159\,652\,180\,59(13)$~\citep{Schwinger1948Quantumelect,Fan2023Measurement}), while $\mathbf{P}_s|_\text{rest}\equiv\mathbf{0}$ proves exact tree-level $d_e^\text{tree}=0$ (vs.\ $|d_e|<4.1\times 10^{-30}\,e\cdot\text{cm}$~\citep{Roussy2023Improved}). For a moving plane wave ($\gamma=E_p/mc^2$), $\boldsymbol{\mu}(\mathbf{v})=\frac{q\hbar}{2m}(\hat{\mathbf{s}}_\perp+\gamma^{-1}\hat{\mathbf{s}}_\parallel)$ and $\mathbf{d}_\text{mov}=\frac{\mathbf{v}}{c^2}\times\boldsymbol{\mu}(\mathbf{v})$.
+    \item \emph{All-momenta Eriksen Zitterbewegung cloud, Darwin shift, and Thomas $\frac{1}{2}$:} Under $\mathsf{U}\hat{\mathbf{x}}\mathsf{U}^\dagger=\hat{\mathbf{x}}+\mathbf{A}_\text{even}+\mathbf{A}_\text{odd}$, the momentum-space Berry connection is $\mathbf{A}_\text{even}=-\frac{c^2}{E_p(E_p+mc^2)}(\mathbf{S}\times\mathbf{p})$ and the inter-branch Zitterbewegung displacement obeys $(\mathbf{A}_\text{odd}^\dagger\mathbf{A}_\text{odd})_\perp=\frac{1}{4\gamma^2}\lambdabar_C^2$, $(\mathbf{A}_\text{odd}^\dagger\mathbf{A}_\text{odd})_\parallel=\frac{1}{4\gamma^4}\lambdabar_C^2$, yielding the exact all-momenta cloud variance and rest Darwin/spin--orbit operators:
+    \begin{equation}
+        \big\langle|\Delta\mathbf{x}_Z|^2\big\rangle_{\mathbf{p}} = \frac{2\gamma^2+1}{4\gamma^4}\,\lambdabar_C^2 \xrightarrow{\;\mathbf{p}\to\mathbf{0}\;} \frac{3}{4}\,\lambdabar_C^2, \qquad
+        \Delta H_\text{Dar} = \frac{1}{6}\big\langle|\Delta\mathbf{x}_Z|^2\big\rangle_0\nabla^2 V = \frac{\hbar^2}{8m^2c^2}\nabla^2 V, \qquad
+        \Delta H_\text{SO} = \mathbf{A}_\text{even}\cdot\nabla V .
+        \label{eq:zitter_cloud_exact}
+    \end{equation}
+    Thus the electron Compton cloud ($r_{Z,\text{rms}}=\frac{\sqrt{3}}{2}\lambdabar_{C,e}=3.344\times 10^{-13}\,\text{m}$) produces the exact hydrogen $2S_{1/2}$ Darwin shift $\Delta E_\text{Dar}(2S_{1/2})=\frac{1}{16}\alpha_\text{fs}^4 m_e c^2=21.899\,\text{GHz}\times h$ ($m_p\to\infty$; shifting by $-35.7\,\text{MHz}$ to $21.863\,\text{GHz}\times h$ with $^{1}\text{H}$ reduced mass $\mu_{ep}$, degenerate with $2P_{1/2}$ prior to the $1.0578\,\text{GHz}\times h$ QED Lamb shift~\citep{Lamb1947Fine,Bethe1947Electromagnetic,CODATA2022Constants}) and Thomas factor $\frac{1}{2}$ / all-speeds BMT precession, persisting in curved space down to Paper~II's Tolman--Unruh horizon floor $\alpha_\text{gap}=\hbar\kappa_\text{hor}/(4\pi mc^3)$~\citep{HutchisonWavefn2026}.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Setting $w=\bar{\varphi}_L\varphi_R$ yields $\mathcal{S}_D^2+P^2=4(w_0^2+w_3^2)=2\rho_R\rho_L+2\mathbf{s}_R\cdot\mathbf{s}_L=(J^0/c)^2-|\mathbf{J}/c|^2$. Substituting $\Psi=\frac{i\hbar}{mc}\gamma^\nu D_\nu\Psi$ into $qc\bar{\Psi}\gamma^\mu\Psi$ with $\gamma^\mu\gamma^\nu=-\eta^{\mu\nu}-i\sigma^{\mu\nu}$ proves $J_q^\mu=-\frac{i\hbar q}{2m}(\bar{\Psi}D^\mu\Psi-(D^\mu\bar{\Psi})\Psi)+\frac{\hbar q}{2m}\partial_\nu(\bar{\Psi}\sigma^{\mu\nu}\Psi)$, whose $\mu=0,j$ components are Eq.~\eqref{eq:gordon_split} and give $g_s=2$, $\mathbf{P}_s|_\text{rest}=\mathbf{0}$ at $\varphi_L=-\varphi_R$. Direct evaluation of $-i\hbar(\nabla_{\mathbf{p}}\mathsf{U})\mathsf{U}^\dagger$ proves Eq.~\eqref{eq:zitter_cloud_exact} with exact Darwin coefficient $\frac{1}{6}\cdot\frac{3}{4}=\frac{1}{8}$.
+\end{proof}
+
+%===============================================================================
+\section{Multi-particle configuration space and quantum-foundational audit}
+\label{sec:manybody}
+%===============================================================================
+
+\begin{theorem}[Shared-$\mathbb{C}_{e_3}$ configuration space, Bell--CHSH without signaling, and exclusion of 3D solitons]
+\label{thm:multipart_no_soliton}
+Because $\mathbb{H}$ is non-commutative, no $\mathbb{H}$-module tensor product $\mathbb{H}\otimes_{\mathbb{H}}\mathbb{H}$ commutes independent left spin operations~\citep{Adler1995Quaternionic}; instead, forming $\mathcal{H}_\text{mat}^{(N)}\equiv\bigotimes_{a=1}^N{}_{\mathbb{C}_{e_3}}\mathcal{H}_a\cong L^2(\mathbb{R}^{3N},(\mathbb{C}^4)^{\otimes N})$ over shared $\mathbb{C}_{e_3}$ (Axiom~\ref{ax:P4}) makes distinct-particle rotations and Dirac operators commute identically, preserves total momentum (Newton's third law) under Paper~I's static plus $1$PN pair Hamiltonian~\citep{HutchisonSGM2026} plus standard electromagnetic Breit terms, and enforces Pauli exclusion for antisymmetric spin-$\frac{1}{2}$ states (with rigorous spin-statistics and CPT proofs residing in local relativistic QFT~\citep{Pauli1940Connection,Luders1957Proof,Streater1964PCT,BerryRobbins1997Indistinguishability}). Three independent obstructions exclude nonlinear $3$D classical soliton and mean-field models:
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Bell--CHSH violation without signaling~\citep{Bell1964EPR,Clauser1969Proposed,Tsirelson1980Quantum}:} On the singlet $|\Psi^-\rangle\in\mathcal{H}_1\otimes_{\mathbb{C}_{e_3}}\mathcal{H}_2$, coplanar axes achieve $S_\text{CHSH}=2\sqrt{2}>2$ (confirmed by loophole-free tests~\citep{Hensen2015Loophole,Giustina2015Significant,Shalm2015Strong}), while any local POVM $\{M_k\}$ ($\sum_k M_k^\dagger M_k=I_A$) preserves Bob's marginal $\hat{\rho}_B'=\sum_k\operatorname{tr}_A[(M_k\otimes I_B)\hat{\rho}_{AB}(M_k^\dagger\otimes I_B)]=\hat{\rho}_B$ identically.
+    \item \emph{Static mean-field / Schr\"odinger--Newton exclusion:} Any deterministic mean-field potential $\Phi[\langle\hat{\rho}\rangle]$ acts separably, keeping product states unentangled ($\operatorname{tr}\hat{\rho}_1^2\equiv 1$, contradicted by Coulomb ion entanglement~\citep{Wilson2014Tunable} and testable gravitationally via BMV interferometry~\citep{Bose2017Spin,Marletto2017Gravitationally}), and drives distinct two-site states $(p_A,p_B)=(\frac{1}{4},\frac{3}{4})$ to exact orthogonality in finite time $t_*^\text{SN}=\pi\hbar/(U_\text{self}-U_\text{cross})$, enabling superluminal Gisin signaling~\citep{Gisin1990,Bahrami2014,HutchisonSGM2026}.
+    \item \emph{Radiative mean-field exclusion:} Deterministic radiative sourcing $h_{ij}^\text{TT}[\langle\hat{T}_{\mu\nu}\rangle]$ generates a superluminal Bell gravitational-wave power bias $\Delta P_\text{GW}=G\mathcal{Q}_0^2\Omega_\text{quad}^6/(10c^5)$~\citep{HutchisonSGM2026}.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Associativity of $\mathbb{H}$ makes left spinors $\mathbb{C}_{e_3}$-linear; exchange antisymmetry forces $\Psi=0$ on coincidences; cyclicity of $\operatorname{tr}_A$ proves $\hat{\rho}_B'=\hat{\rho}_B$; and for static Schr\"odinger--Newton, $\Delta\omega_\text{SN}=\frac{2}{\hbar}(U_\text{self}-U_\text{cross})(p_B-p_A)$ yields overlap $\frac{3}{4}\cos^2[(U_\text{self}-U_\text{cross})t/(2\hbar)]=0$ at $t_*^\text{SN}$.
+\end{proof}
+
+\begin{theorem}[Hurwitz--Gleason Born rule, octonionic Tsirelson wall, and dynamical $J_3(\mathbb{O})$ collapse no-go]
+\label{thm:7d_foundations_audit}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Born probability and vanishing Sorkin $I_3$ vs.\ BGW non-composability~\citep{Hurwitz1898Composition,Gleason1957Measures,GunaydinPironRuegg1978,BunceWright1985Quantum,BarnumGraydonWilce2020Composites,Sorkin1994Quantum}:} By Gleason's theorem on real or complex Hilbert spaces ($\dim\ge 3$) and Bunce--Wright on Jordan operator algebras (including Moufang-plane / $J_3(\mathbb{O})$ mechanics~\citep{GunaydinPironRuegg1978}), every non-contextual measure takes quadratic trace form $p(P)=\operatorname{Tr}(\rho P)$. On $J_3(\mathbb{O})$ with $U_P(X)=2P\circ(P\circ X)-P^2\circ X$ and $E_1+E_2+E_3=I_3$, Peirce orthogonality forces $U_{I_3}(X)-\allowbreak\sum_{i<j}U_{E_i+E_j}(X)+\allowbreak\sum_i U_{E_i}(X)\equiv 0$, so $I_3(X)\equiv 0$. Yet by Barnum--Graydon--Wilce~\citep{BarnumGraydonWilce2020Composites}, $J_3(\mathbb{O})$ admits no dynamical tensor-product composite $J_3(\mathbb{O})\otimes B$.
+    \item \emph{Octonionic Bell Gram identity and Tsirelson $2\sqrt{2}$ wall~\citep{Bell1964EPR,Tsirelson1980Quantum,Jarrett1984Physical}:} For unit $\hat{a},\hat{b}\in S^2\subset\operatorname{Im}\mathbb{H}_0$ ($\langle\hat{a},\hat{b}\rangle=\cos\theta$) and $\Lambda=\lambda_3+\lambda_4\in S^6\subset\operatorname{Im}\mathbb{O}$, the product $J_{\mathbb{O}}(\hat{a},\hat{b},\Lambda)\equiv(\hat{a}\Lambda)(\Lambda\hat{b})$ obeys
+    \begin{equation}
+        \operatorname{Re}\!\big[J_{\mathbb{O}}(\hat{a},\hat{b},\Lambda)\big] = \langle\overline{\hat{a}\Lambda},\,\Lambda\hat{b}\rangle_{\mathbb{R}^8} = \cos\theta, \qquad
+        \operatorname{Im}\!\big[J_{\mathbb{O}}\big] = (|\lambda_4|^2-|\lambda_3|^2)\mathbf{w}_{ab} + 2(\mathbf{w}_{ab}\lambda_3)\lambda_4.
+        \label{eq:oct_bell_gram}
+    \end{equation}
+    By Hurwitz norm multiplicativity, $E_{xy}=-\int\operatorname{Re}[J_{\mathbb{O}}]\,d\mu(\Lambda)$ is a real Hilbert-space Gram matrix, enforcing $|S_\text{CHSH}|\le 2\sqrt{2}$ across all four Hurwitz algebras. No $7$D fiber restores $3+1$D local realism (Jarrett locality / parameter independence~\citep{Jarrett1984Physical}): dropping parameter independence lets the Haar $\mathrm{Beta}(2,\frac{3}{2})$ CDF $U=1-(1-|\lambda_4|^2)^{3/2}(1+\frac{3}{2}|\lambda_4|^2)\sim\mathrm{Unif}[0,1]$ reproduce $-\cos\theta$ with operational no-signaling, without requiring octonions.
+    \item \emph{Transverse anti-homomorphism and $E_{6(-26)}$ dynamical collapse obstructions~\citep{Gisin1989Stochastic,Gisin1990,RembielinskiCaban2020Nonlinear,Jin2017Experimental,Storz2023Loophole,Rosenfeld2017Event}:} For all $a,b\in\mathbb{H}_0$ and $w\in\mathbb{H}_0^\perp$, Definition~\ref{def:fano_octonions} obeys $a(bw)=(ba)w\implies[a,b,w]=[a,b]w$, purely repackaging the associative $3$D commutator $[a,b]$. On $J_3(\mathbb{O})$, deterministic non-compact $E_{6(-26)}$ boosts $\Phi_\lambda=\exp(2L_D)$ ($D=\operatorname{diag}(+\lambda,-\lambda,0)$) generate exact Gisin superluminal Bell signaling~\citep{Gisin1990}:
+    \begin{equation}
+        \Delta P(\lambda) = \frac{1}{1+e^{-4\lambda}} - \frac{1}{2} = \frac{1}{2}\tanh(2\lambda) \;\xrightarrow{\;\lambda_1=\frac{3}{4}\ln 2\;}\; \frac{7}{18} \approx 0.389.
+        \label{eq:gisin_e6_signaling}
+    \end{equation}
+    Let $\theta_B\equiv\arccos(\hat{n}_\lambda\cdot\hat{n}_\perp)$ be the polar angle of boost axis $\hat{n}_\lambda$ from the CHSH-plane normal $\hat{n}_\perp=\hat{b}_0\times\hat{b}_1$. For optimal Bob bases ($\hat{b}_0=\hat{n}_\lambda$, $\hat{b}_1\perp\hat{n}_\lambda$) and Alice axis $|\hat{a}\cdot\hat{n}_\lambda|=|\sin\theta_B|$, Born projection gives exact $|\Delta P_\text{NS}|=\frac{1}{2}|\sin\theta_B|\tanh(2|\lambda|)\iff|\lambda|=\frac{1}{2}\operatorname{artanh}(2|\Delta P_\text{NS}|/|\sin\theta_B|)$, while in a fixed two-setting CHSH test ($\hat{a}_{0,1}=(\hat{b}_0\pm\hat{b}_1)/\sqrt{2}$, azimuth $\phi$) small-$|\lambda|$ expansion yields $c_\phi|\lambda||\sin\theta_B|\le|\Delta P_\text{NS}|$ with $c_\phi\equiv\max(|\sin(\phi-\frac{\pi}{4})|,|\cos(\phi-\frac{\pi}{4})|)\in[1/\sqrt{2},1]$. Against Storz et al.'s loophole-free superconducting Bell bound (SI Table~SVI: $\max_a|P(x=1\mid a,b=0)-P(x=1\mid a,b=1)|\le 0.00321$, $p\in[0.204,0.826]$~\citep{Storz2023Loophole}), this excludes the $8:1$ benchmark $\lambda_1\approx 0.5199$ by $115\text{--}162\times$ uniformly across $\theta_B=\pi/2$ ($162\times$ at $\hat{n}_\lambda=\pm\hat{a}_{0,1}$, $115\times$ at $\hat{n}_\lambda=\pm\hat{b}_{0,1}$; raw $a=0$ offset $0.004611$ gives $113\times$ aligned; atomic event-ready Bell tests~\citep{Rosenfeld2017Event} close the polar blind spot $\theta_B\in\{0,\pi\}$). Independently, Jin et al.'s diamond NV-center three-path Sorkin test measures $\kappa_3=I_{abc}^{(3)}/I_{abc}^{(2)}=0.0017\pm 0.0045$ ($M_1$, $95\%$~CL $|\kappa_3|\le 0.0105$) and $-0.0017\pm 0.0042$ ($M_2$, $|\kappa_3|\le 0.0099$)~\citep{Jin2017Experimental}, verifying Born-rule linearity ($I_3\equiv 0$) separately from Bell signaling. Convex quasi-linear hyperbolic Bloch-ball boosts $\tanh(gt)$~\citep{RembielinskiCaban2020Nonlinear} avoid signaling only via ensemble reweighting or post-selection (stochastic Kraus/L\"uders trajectories), whereas deterministic state reweighting alters Alice's marginals. Conversely, unbiased trace-calibrated homothetic $\mathbb{R}^+\times E_{6(-26)}$ quadratic instruments $U_{A_\pm}(X)$ ($A_\pm=[2\cosh 2\lambda]^{-1/2}\operatorname{diag}(e^{\pm\lambda},e^{\mp\lambda},\sqrt{\cosh 2\lambda})$, $\det U_{A_\pm}(X)=\frac{1}{8\cosh^2 2\lambda}\det X$) yield Gisin's no-signaling Born-martingale SDE $dp_1=2\sqrt{\gamma}\,p_1(1-p_1)\,dW_t$~\citep{Gisin1989Stochastic} with $\Delta P\equiv 0$ on a single $J_3(\mathbb{O})$, yet fail multi-particle Bell/detector composition by BGW~\citep{BarnumGraydonWilce2020Composites} and $J_4(\mathbb{O})$ (Theorem~\ref{thm:generations_bracket}). Thus time-ordered dynamics belongs strictly to associative $\mathcal{H}_\text{mat}^{(N)}$, while $7$D octonionic geometry serves exclusively as static internal classification (Table~\ref{tab:7d_salvaged_disproved}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expanding $U_{E_i+E_j}(X)=U_{E_i}(X)+U_{E_j}(X)+4E_i\circ(E_j\circ X)$ proves $I_3\equiv 0$; $13$-variable symbolic expansion verifies Eq.~\eqref{eq:oct_bell_gram}, and $12$-variable expansion verifies $a(bw)=(ba)w$. Evaluating $\exp(2L_D)$ on $p_1 E_1+(1-p_1)E_2$ gives $p_1'=p_1/[p_1+e^{-4\lambda}(1-p_1)]$ and Eq.~\eqref{eq:gisin_e6_signaling}; for $U_{A_\pm}$, $(d_i^+)^2+(d_i^-)^2=1$ enforces $q_++q_-=1$, $\mathbb{E}[\xi_i']\equiv\xi_i$, $\Delta P\equiv 0$, and $\operatorname{Var}(p_1')=16\lambda^2 p_1^2(1-p_1)^2+O(\lambda^4)$.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Classification of 7D octonionic dynamical hypotheses versus proved algebraic and quantum-foundational results.}
+\label{tab:7d_salvaged_disproved}
+\begin{tabular}{p{0.25\linewidth}p{0.13\linewidth}p{0.54\linewidth}}
+\toprule
+\textbf{Hypothesis / Claim} & \textbf{Verdict} & \textbf{Exact Mathematical / Experimental Reason \& Proved Result} \\
+\midrule
+Dynamical 7D unitary time evolution on $\mathbb{O}$ & \textbf{Disproved} & Commutant collapse $\operatorname{End}_{\mathbb{O}_L}(\mathbb{O})=\mathbb{R}I_8$, elliptic $\mathcal{D}_7^2=-\Delta_7 I_8$, $k=3$ Trotter defect $+2\sin\cdots e_7\neq 0$; proved: explains why $3+1$D ($\mathbb{H}$) is temporal while $7$D ($\mathbb{O}$) is atemporal (Thm.~\ref{thm:cross_temporal_dichotomy}) \\
+Dynamical $J_3(\mathbb{O})/E_{6(-26)}$ collapse or tensor composites & \textbf{Disproved} & Biased boosts give Gisin $\Delta P=\frac{1}{2}\tanh 2\lambda$ (Storz $|\Delta P_\text{NS}|\le 0.00321$ excludes $\lambda_1$ by $115\text{--}162\times$~\citep{Storz2023Loophole}; NV Sorkin $|\kappa_3|\le 0.0105$~\citep{Jin2017Experimental}); unbiased $\mathbb{R}^+\times E_{6(-26)}$ martingales give $\Delta P\equiv 0$ on single $J_3(\mathbb{O})$ yet fail multi-particle composition by BGW~\citep{BarnumGraydonWilce2020Composites} and $J_4(\mathbb{O})$ (Thms.~\ref{thm:generations_bracket}, \ref{thm:7d_foundations_audit}) \\
+Linear $J_3(\mathbb{O})$ yields $I_3\neq 0$ or breaks Tsirelson $2\sqrt{2}$ & \textbf{Disproved} & Peirce $U_{I_3}-\sum U_{E_{ij}}+\sum U_{E_i}\equiv 0\implies I_3\equiv 0$; Gram identity $\operatorname{Re}[J_{\mathbb{O}}]=\langle\overline{\hat{a}\Lambda},\Lambda\hat{b}\rangle_{\mathbb{R}^8}\implies |S_\text{CHSH}|\le 2\sqrt{2}$; no $7$D fiber restores Jarrett locality (Thm.~\ref{thm:7d_foundations_audit}) \\
+Smooth $S^4\hookrightarrow S^6\to S^2$ or full $G_\text{SM}\subset G_2$ & \textbf{Disproved} & $S^6=S^2*S^3$ singular on $S^3$; $\operatorname{rank}(G_2)=2<4$; proved: smooth $11$D double fibration and $\mathrm{SU}(3)_c,\mathrm{SO}(4)$ stabilizers (Thm.~\ref{thm:g2_stabilizer_chain}) \\
+7D geometry fixes $13$ charged ($31$ UV) flavor parameters & \textbf{Obstructed} & Exact $\mathrm{U}(3)^6$ invariance and singularity-free $F_4$ stationarity ($\deg\le 4$ yields $\le 2+1$ axial splittings; $\deg\ge 6$ for $3$ distinct roots) require UV breaking; proved: mirror-free $\mathbb{H}_L\otimes S_{16}\otimes\mathbb{C}^3_\text{gen}$, $k_1=5/3$, Koide cone (Thms.~\ref{thm:mirror_free_3gen_weinberg}, \ref{thm:flavor_koide_u3_obstruction}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%===============================================================================
+\section{Beyond-minimal Standard Model completions, predictions, and open boundaries}
+\label{sec:bsm_predictions}
+%===============================================================================
+
+\subsection{Type-I seesaw neutrino masses and high-scale \texorpdfstring{$0\nu\beta\beta$}{0nu2beta} Majorana floors}
+\label{sec:front1_neutrinos}
+
+\begin{proposition}[Type-I seesaw neutrino masses and PDG~2024 $0\nu\beta\beta$ Majorana bands]
+\label{prop:seesaw_0nubb}
+Adjoining the $16$th-state sterile Majorana quaternion $\nu_R$ (Theorems~\ref{thm:cho_one_gen} and~\ref{thm:majorana_taxonomy}, whose $Y_{\nu_R}=0$ neutrality collapses $B-L$ to exact charge quantization~\citep{BabuMohapatra1989,FootLewVolkas1993}) with Dirac Yukawa mass $m_D$ and Majorana mass $M_R\gg m_D>0$~\citep{Minkowski1977MuEGamma,MohapatraSenjanovic1980Neutrino} yields the symmetric seesaw matrix $\mathcal{M}_\nu=\bigl(\begin{smallmatrix}0&m_D\\m_D&M_R\end{smallmatrix}\bigr)$ ($\det=-m_D^2$, $\operatorname{tr}=M_R$) with eigenvalues obeying $m_+ m_-=-m_D^2$ and
+\begin{equation}
+    |m_-| = \frac{m_D^2}{M_R} - \frac{m_D^4}{M_R^3} + O\!\left(\frac{m_D^6}{M_R^5}\right) < \frac{m_D^2}{M_R}, \qquad
+    M_\nu^\text{light} = -M_D M_R^{-1} M_D^T \quad (N_g=3),
+    \label{eq:seesaw_eigenvalues}
+\end{equation}
+yielding $|m_-|c^2=0.10\,\text{eV}$ at $m_D c^2=100\,\text{GeV}, M_R c^2=10^{14}\,\text{GeV}$. Evaluating the effective Majorana mass $m_{\beta\beta}=|\sum_{i=1}^3 U_{ei}^2 m_i|$ with official PDG~2024 inputs ($\sin^2\theta_{12}=0.307(13)$, $\sin^2\theta_{13}=0.0219(7)$, $\Delta m_{21}^2=7.53(18)\times 10^{-5}\,\text{eV}^2$, $|\Delta m_{32}^2|_\text{IO}=2.529(29)\times 10^{-3}\,\text{eV}^2$, $\Delta m_{32}^2{}_\text{NO}=2.455(28)\times 10^{-3}\,\text{eV}^2$~\citep{PDG2024Review}) in the high-scale dimension-$5$ Weinberg regime ($M_R c^2\gg 1\,\text{GeV}$~\citep{Agostini2023Toward}) gives:
+\begin{itemize}
+    \item \emph{Inverted Ordering ($m_3=0$):} Central $m_{\beta\beta}^\text{IO}c^2\in[18.48,\,48.68]\,\text{meV}$ (matching~\citep{Agostini2023Toward}'s $18.4\pm 1.3\,\text{meV}$), with $3\sigma$ oscillation floor $14.4\,\text{meV}$ ($14.67\,\text{meV}$ from $\delta\sin^2\theta_{12}$ alone), approaching KamLAND-Zen's $<36\text{--}156\,\text{meV}$~\citep{KamLANDZen2023Search} and testable down to $<14\,\text{meV}$ at LEGEND-1000/nEXO. In low-scale MeV--GeV $\nu$MSM seesaw realizations, heavy-$N$ exchange at $q\sim 100\,\text{MeV}$ can partially cancel light-$\nu$ exchange below $14\,\text{meV}$~\citep{deVriesDrewes2025LowScale}.
+    \item \emph{Normal Ordering ($m_1=0$):} Central $m_{\beta\beta}^\text{NO}(m_1=0)c^2\in[1.50,\,3.71]\,\text{meV}$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+Expanding $m_\pm=\frac{1}{2}(M_R\pm\sqrt{M_R^2+4m_D^2})$ proves $|m_-|=2m_D^2/(M_R+\sqrt{M_R^2+4m_D^2})<m_D^2/M_R$ and Eq.~\eqref{eq:seesaw_eigenvalues}; extremizing $m_{\beta\beta}$ over the $N_g-1=2$ Majorana phases $(\alpha_{21},\alpha_{31})$ at PDG~2024 inputs yields the stated bands.
+\end{proof}
+
+\subsection{Chiral dipole rotation and dynamical strong \texorpdfstring{$CP$}{CP} resolution via a right-\texorpdfstring{$e_3$}{e3} QCD axion}
+\label{sec:front4_axion}
+
+\begin{theorem}[Chiral dipole rotation, Vafa--Witten relaxation, and SI QCD axion mass]
+\label{thm:quaternionic_axion}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Static chiral dipole rotation and strong $CP$ diagnostic:} Giving a rest fermion a chiral mass phase $H_\text{rest}=mc^2\gamma^0 e^{-i\theta_q\gamma^5}$ shifts the rest eigenstate to $\varphi_L=-\varphi_R\exp(e_3\theta_q)$ and rotates Theorem~\ref{thm:bichiral_gordon_cloud}'s rest moments to $\mathbf{M}_s|_\text{rest}=\frac{q}{m}\cos(\theta_q)\mathbf{S}_\text{dens}$ and $\mathbf{P}_s|_\text{rest}=+\frac{q}{mc}\sin(\theta_q)\mathbf{S}_\text{dens}$. While Abelian QED removes bare $\theta_q$ ($\pi_3(\mathrm{U}(1))=0$), in $\mathrm{SU}(3)_c$ QCD ($\pi_3(\mathrm{SU}(3))=\mathbb{Z}$) the non-Abelian axial anomaly (extending~\citep{Adler1969Axial,BellJackiw1969PCAC}) shifts $\arg\det M_q$ into $\bar{\theta}_\text{QCD}=\theta+\arg\det M_q$ in $\mathcal{L}_\theta=\theta\frac{\alpha_s c^2}{8\pi}G^A_{\mu\nu}\tilde{G}^{A\mu\nu}$. Chiral/lattice EFT gives $|d_n|\approx(1\text{--}3)\times 10^{-16}|\bar{\theta}_\text{QCD}|\,e\cdot\text{cm}$~\citep{PDG2024Review,DiLuzio2020Landscape} (refining Crewther et al.'s $5.2/3.6\times 10^{-16}$~\citep{Crewther1979Chiral}), so $|d_n|<1.8\times 10^{-26}\,e\cdot\text{cm}$~\citep{Abel2020Measurement} forces $|\bar{\theta}_\text{QCD}|<10^{-10}$.
+    \item \emph{Dynamical right-$e_3$ PQ relaxation and exact linearized SI axion mass~\citep{PecceiQuinn1977CP,Weinberg1978New,Wilczek1978Problem,VafaWitten1984Parity,DiVecchiaVeneziano1980Chiral,GrillidiCortona2016QCD}:} Because single-Higgs chiral $\mathrm{SU}(2)_L$ admits no renormalizable gauge-invariant PQ symmetry, promoting $\theta_q$ to an effective low-energy Class~III field $\Phi_\text{PQ}=\frac{f_a}{\sqrt{2}}\exp(e_3 a/f_a)$ ($\theta_\text{eff}=\bar{\theta}_\text{QCD}+a/f_a$) below a UV PQ mediator scale $f_a\gg v_H$ (KSVZ heavy colored quarks~\citep{Kim1979Weak,ShifmanVainshteinZakharov1980} or DFSZ/$\nu$DFSZ complex PQ singlet coupled to two Higgs doublets $N_H=2$~\citep{DineFischlerSrednicki1981,Zhitnitsky1980Possible,ClarkeVolkas2016nuDFSZ,DiLuzio2020Landscape}) produces the locked $(-,+,+,+)$ SI chiral-perturbation density $\mathcal{L}_a=-\frac{f_a^2}{2\hbar c}(\partial_\mu\theta_\text{eff})(\partial^\mu\theta_\text{eff})-V_\text{LO}(\theta_\text{eff})$ with global Vafa--Witten minimum at $\theta_\text{eff}=0$ and susceptibility $\chi_\text{top}=\frac{m_u m_d}{(m_u+m_d)^2}f_\pi^2(m_{\pi^0}c^2)^2$. Varying $\mathcal{L}_a$ gives the single-cosine (sine-Gordon) approximation for large-angle motion and the exact linearized axion mass relation~\citep{GrillidiCortona2016QCD,DiLuzio2020Landscape}:
+    \begin{equation}
+        (c^{-2}\partial_t^2-\nabla^2)\theta_\text{eff}+\frac{\chi_\text{top}}{f_a^2(\hbar c)^2}\sin\theta_\text{eff}=0, \;\;
+        (m_a c^2)f_a=\sqrt{\chi_\text{top}}\approx(75.5\,\text{MeV})^2, \;\; m_a c^2\approx 5.70\,\mu\text{eV}(10^{12}\,\text{GeV}/f_a),
+        \label{eq:axion_eom_mass}
+    \end{equation}
+    untwisting the chiral rotor ($\theta_\text{eff}\to 0$, $\mathbf{P}_s|_\text{rest}\to\mathbf{0}$) dynamically without fine-tuning across $f_a\sim 10^9\text{--}10^{12}\,\text{GeV}$, while Planck-suppressed PQ-breaking operators of dimension $\le 9\text{--}11$ across $10^9\text{--}10^{12}\,\text{GeV}$ must remain suppressed (PQ quality problem~\citep{KamionkowskiMarchRussell1992Planck,DiLuzio2020Landscape}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Substituting $\varphi_L=-\varphi_R\exp(e_3\theta_q)$ into Theorem~\ref{thm:bichiral_gordon_cloud}(ii) yields $\mathbf{M}_s|_\text{rest}\propto\cos\theta_q$ and $\mathbf{P}_s|_\text{rest}\propto\sin\theta_q$. Differentiating $V_\text{LO}(\theta_\text{eff})=\frac{f_\pi^2(m_{\pi^0}c^2)^2}{(\hbar c)^3}(1-\frac{\sqrt{m_u^2+m_d^2+2m_u m_d\cos\theta_\text{eff}}}{m_u+m_d})$ gives $V_\text{LO}'=0\iff\sin\theta_\text{eff}=0$ and $V_\text{LO}''(0)=\chi_\text{top}/(\hbar c)^3>0$, yielding Eq.~\eqref{eq:axion_eom_mass} via Euler--Lagrange.
+\end{proof}
+
+\subsection{Two-scale gravity, Vissani hierarchy, \texorpdfstring{$28/79$}{28/79} leptogenesis, dark matter, and vacuum decoupling}
+\label{sec:front567}
+
+\begin{proposition}[Gravitational weakness, Vissani naturalness, $28/79$ leptogenesis, dark matter, and $\rho_\text{vac}$ decoupling]
+\label{prop:hierarchy_lepto_cc}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{Compton--Planck weakness and Vissani seesaw bound~\citep{HutchisonFields2026,Vissani1998Do,Casas2004Implications,ClarkeFootVolkas2015,Veltman1981Infrared}:} At its Compton radius, an electron occupies $u_{\text{self},e}=2(m_e/m_P)^2=3.504\times 10^{-45}$ of Planck holographic capacity ($N_{\text{vox},e}=(\lambdabar_{C,e}/\ell_P)^3=1.364\times 10^{67}$, proton $u_{\text{self},p}=1.181\times 10^{-38}$), yielding $F_\text{grav}/F_\text{em}=u_{\text{self},e}/(2\alpha_\text{fs})=2.401\times 10^{-43}$ with no particle-scale static/$1$PN virtual gravitons (while radiative $h_{ij}^\text{TT}$ remains open to Paper~III's binary EFT vs.\ postquantum classical--quantum test $4D_\text{diff}D_\text{dec}\ge\hbar^2$~\citep{Oppenheim2023Postquantum,OppenheimSparaciariSodaWellerDavies2023Gravitationally}). Absent particle-scale graviton loops, one-loop $\overline{\text{MS}}$ integration of Majorana $N_R$ yields $|\delta(m_H c^2)^2|_{\mu=M_R c^2}=|d\mu_H^2/d\ln\mu|=\allowbreak\frac{(m_\nu c^2)(M_R c^2)^3}{2\pi^2 v_H^2}$~\citep{Vissani1998Do,Casas2004Implications}, enforcing at $m_\nu c^2=0.05\,\text{eV}$:
+    \begin{equation}
+        M_R c^2 \le 7.21\times 10^6\,\text{GeV}\quad(\text{strict no-tuning}), \qquad M_R c^2 \le 2.88\times 10^7\,\text{GeV}\quad(\text{Vissani }1\,\text{TeV criterion}),
+        \label{eq:vissani_MR_bounds}
+    \end{equation}
+    matching Vissani's published indicative benchmarks $7.4\times 10^7$ ($3\,\text{meV}$) and $5.8\times 10^6\,\text{GeV}$ ($6\,\text{eV}$~\citep{Vissani1998Do}, $7.36/5.84$ at PDG~2024 $v_H=246.22\,\text{GeV}$). In cutoff regularization, quadratic sensitivity tracks Veltman's $\Sigma_V=3m_H^2+6M_W^2+3M_Z^2-12m_t^2=-2.47\times 10^5\,\text{GeV}^2$~\citep{Veltman1981Infrared} (which Veltman read as requiring a TeV threshold unless canceled), whereas in dimensional regularization without heavy thresholds above $10^7\,\text{GeV}$ no heavy-threshold tuning arises (high-scale GUT seesaw still requires UV stabilization).
+    \item \emph{Exact $\frac{28}{79}$ sphaleron leptogenesis and two dark-matter candidates~\citep{KuzminRubakovShaposhnikov1985,HarveyTurner1990Cosmological,FukugitaYanagida1986Baryogenesis,DavidsonIbarra2002Lower,PilaftsisUnderwood2004Resonant,AsakaBlanchetShaposhnikov2005,DodelsonWidrow1994Sterile,PreskillWiseWilczek1983Cosmology,ClarkeVolkas2016nuDFSZ}:} Solving the five-equation electroweak plasma chemical-equilibrium system ($T>T_\text{EW}$) with Theorem~\ref{thm:anomaly_charge_quant}'s hypercharges and $N_H$ active Higgs doublets gives exact
+    \begin{equation}
+        B = \frac{8N_g+4N_H}{22N_g+13N_H}\,(B-L) \;\xrightarrow{\;N_g=3,\;N_H=1\;}\; \frac{28}{79}\,(B-L) \qquad \left(\frac{8}{23}\text{ if }N_H=2\text{ active}\right).
+        \label{eq:sphaleron_ratio}
+    \end{equation}
+    In non-supersymmetric hierarchical vanilla leptogenesis, the exact Davidson--Ibarra bound (with $v_H=246.22\,\text{GeV}$ and $\langle H^0\rangle=v_H/\sqrt{2}=174.10\,\text{GeV}$)
+    \begin{equation}
+        |\varepsilon_1| \le \frac{3}{8\pi}\,\frac{(M_1 c^2)(m_3 c^2 - m_1 c^2)}{v_H^2} = \frac{3}{16\pi}\,\frac{(M_1 c^2)(m_3 c^2 - m_1 c^2)}{\langle H^0\rangle^2}
+        \label{eq:davidson_ibarra}
+    \end{equation}
+    gives $|\varepsilon_1|\le 9.845\times 10^{-8}$ at $M_1 c^2=10^9\,\text{GeV}$ ($m_3-m_1=0.05\,\text{eV}$), requiring $M_1 c^2\gtrsim 5\times 10^8\text{--}10^9\,\text{GeV}$ in tension with Eq.~\eqref{eq:vissani_MR_bounds}~\citep{ClarkeFootVolkas2015}. This tension resolves inside one $(N_1,N_2,N_3)$ family either via GeV-scale ($1\text{--}100\,\text{GeV}$) $\nu$MSM oscillation baryogenesis with electromagnetically dark keV $N_1$ warm dark matter~\citep{AsakaBlanchetShaposhnikov2005,DodelsonWidrow1994Sterile} or TeV quasi-degenerate resonant leptogenesis ($\nu$DFSZ~\citep{PilaftsisUnderwood2004Resonant,ClarkeVolkas2016nuDFSZ}) paired with cold QCD axion misalignment dark matter $\Omega_a h^2\approx 0.12\,\theta_i^2(f_a/10^{12}\,\text{GeV})^{1.19}$~\citep{PreskillWiseWilczek1983Cosmology,PDG2024Review,DiLuzio2020Landscape}.
+    \item \emph{Null-horizon vacuum-energy decoupling and measurement completions~\citep{HutchisonFields2026,HutchisonHorizons2026,Jacobson1995Thermodynamics,Padmanabhan2010Thermodynamics,Ellis2011TraceFree}:} Under $T_{\mu\nu}\mapsto T_{\mu\nu}-\rho_\text{vac}g_{\mu\nu}$, contraction with any null horizon generator $g_{\mu\nu}k^\mu k^\nu=0$ obeys $(T_{\mu\nu}-\rho_\text{vac}g_{\mu\nu})k^\mu k^\nu\equiv T_{\mu\nu}k^\mu k^\nu$, proving $\delta I_\text{mat}[\rho_\text{vac}]\equiv 0$: constant QFT zero-point energy decouples identically from gravity~\citep{Weinberg1989Cosmological,Carroll2001Cosmological} while $\Lambda$ enters as a Bianchi integration constant ($\rho_\Lambda\approx 5.25\times 10^{-10}\,\text{J/m}^3$~\citep{Planck2020Cosmology}, explored conditionally via the holographic bridge $\mathring{r}_e^3=\ell_P^2 R_H^*$ in Paper~IV~\citep{HutchisonHorizons2026}). Single-shot outcome selection admits three representative realist completions: (M1)~Everettian branching~\citep{Everett1957Relative}, (M2)~Bohmian guidance $\dot{\mathbf{X}}_a=\mathbf{J}_a/\rho$ under quantum equilibrium~\citep{Bohm1952Suggested,Durr2009Bohmian}, and (M3)~falsifiable classical--quantum gravitational collapse ($4D_\text{diff}D_\text{dec}\ge\hbar^2$~\citep{Oppenheim2023Postquantum,OppenheimSparaciariSodaWellerDavies2023Gravitationally}).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Substituting $|y_\nu|^2=2(m_\nu c^2)(M_R c^2)/v_H^2$ into the dimensional-regularization self-energy~\citep{Casas2004Implications} proves Eq.~\eqref{eq:vissani_MR_bounds}; solving the $5\times 5$ chemical-potential system with bosonic factor $2$ on $N_H$ doublets yields $\mu_\phi=-\frac{4N_g}{2N_g+N_H}\mu_{q_L}$ and Eq.~\eqref{eq:sphaleron_ratio}; $\langle H^0\rangle=v_H/\sqrt{2}$ verifies Eq.~\eqref{eq:davidson_ibarra}; and bilinearity on $g_{\mu\nu}k^\mu k^\nu=0$ proves $\delta I_\text{mat}[\rho_\text{vac}]\equiv 0$.
+\end{proof}
+
+\subsection{Experimental benchmarks, seven decisive predictions, excluded classes, and open boundaries}
+\label{sec:experiments}
+
+Table~\ref{tab:exp_predictions} compiles precision benchmarks alongside seven falsifiable predictions. Axioms~\ref{ax:P1}--\ref{ax:P4} account for all $17$ Standard Model species, predict two new low-energy sectors ($16$th-state Majorana $N_1,N_2,N_3$ and the dynamical right-$e_3$ QCD axion below a UV KSVZ/DFSZ mediator scale along $|g_{a\gamma\gamma}|=\frac{\alpha_\text{fs}}{2\pi f_a}|E/N-1.92|$~\citep{Kim1979Weak,ShifmanVainshteinZakharov1980,DineFischlerSrednicki1981,Zhitnitsky1980Possible,GrillidiCortona2016QCD,DiLuzio2020Landscape}), and exclude five hypothetical classes: any fourth sequential chiral generation (Theorem~\ref{thm:generations_bracket}), static/$1$PN virtual gravitons (Proposition~\ref{prop:hierarchy_lepto_cc}), scalar gravitational-wave breathing bosons (Corollary~\ref{cor:four_spin_tower}), nonlinear $3$D solitons (Theorem~\ref{thm:multipart_no_soliton}), and super-Tsirelson ($|S_\text{CHSH}|>2\sqrt{2}$), nonzero-Sorkin ($I_3\neq 0$), or dynamical multi-particle $J_3(\mathbb{O})/E_{6(-26)}$ states (Theorem~\ref{thm:7d_foundations_audit}). Five boundaries remain explicitly open: (1)~the $13$ charged ($31$ UV / $22$ IR) flavor parameters obstructed by $\mathrm{U}(3)^6$ and $F_4$ stationarity (plus intermediate thresholds for single-scale unification); (2)~$f_a$, the UV KSVZ/DFSZ mediator, and PQ quality; (3)~UV Higgs stabilization if $M_R c^2\gg 10^7\,\text{GeV}$; (4)~direct DM detection and cosmic $\rho_\Lambda$; and (5)~quantized radiative gravitons vs.\ classical--quantum collapse and single-shot outcome selection.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\caption{Precision experimental consistency benchmarks (top) and seven decisive quantitative predictions and falsifiers (bottom) from Axioms~\ref{ax:P1}--\ref{ax:P4} (CODATA~2022 and PDG~2024 inputs~\citep{CODATA2022Constants,PDG2024Review}).}
+\label{tab:exp_predictions}
+\begin{tabular}{p{0.20\linewidth}p{0.31\linewidth}p{0.24\linewidth}p{0.18\linewidth}}
+\toprule
+\textbf{Sector / Prediction} & \textbf{Quantitative Axioms~P1--P4 Formula / Result} & \textbf{Benchmark / Platform} & \textbf{Status / Direct Falsifier} \\
+\midrule
+EM / QED moments \& $^{1}\text{H}$ Darwin & $g_s=2$, rest $d_e^\text{tree}=0$; cloud $\frac{3}{4}\lambdabar_C^2\implies\Delta E_\text{Dar}(2S)=21.899\,\text{GHz}\times h$ ($21.863$ w/ $\mu_{ep}$) & $a_e=0.001\,159\,652\,180\,59(13)$~\citep{Fan2023Measurement}, $|d_e|<4.1\times 10^{-30}\,e\cdot\text{cm}$~\citep{Roussy2023Improved}, $^{1}\text{H}$ Lamb $1.0578\,\text{GHz}$~\citep{Lamb1947Fine,Bethe1947Electromagnetic,CODATA2022Constants} & Confirmed (Ax.~P2 + QED) \\
+AB/AC, Compton clock, WEP, GP-B & $\omega_\text{comp}=(M_\text{comp}c^2/\hbar)\alpha_n$; von Laue $M_g=M_i$; $g_g=1$, $\gamma_\text{PPN}+\frac{1}{2}$ & AB/AC~\citep{Tonomura1986Evidence,Cimmino1989Observation}, COW/Cs/Rb/grav.\ AB~\citep{Colella1975Observation,Peters1999Measurement,Lan2013Clock,Overstreet2022Observation,Dobkowski2026Observation}, MICROSCOPE $\eta=(-1.5\pm 2.7)\times 10^{-15}$~\citep{Touboul2022Final}, ALPHA-g~\citep{Anderson2023Observation}, GP-B~\citep{Everitt2011Gravity} & Confirmed (Ax.~P2, P3) \\
+EW APV, MSW, QCD hyperfine & $\rho_0=1$, $Q_W^\text{tree}(^{133}\text{Cs})=-73.88$, $\mathbf{T}_1\cdot\mathbf{T}_2=-\frac{4}{3},-\frac{2}{3}$, $\sigma=0.912\,\text{GeV/fm}$ & $Q_W(^{133}\text{Cs})=-72.41(42)$~\citep{Wood1997Measurement,PDG2024Review}; SNO/Super-K~\citep{Fukuda1998Evidence,Ahmad2002Direct}; $J/\psi-\eta_c=112.8$, $\Delta-N=293.1\,\text{MeV}$~\citep{PDG2024Review,Eichten1978Charmonium,Bali2001QCD} & Confirmed (Ax.~P2, P3) \\
+\midrule
+1. Majorana $\nu$ \& $0\nu\beta\beta$ floor & Dim-$5$ ($M_R c^2\gg 1\,\text{GeV}$): IO central $[18.48,48.68]\,\text{meV}$ ($3\sigma$ floor $14.4\,\text{meV}$); NO $[1.50,3.71]\,\text{meV}$~\citep{Agostini2023Toward} & LEGEND-1000, nEXO, KamLAND-Zen~\citep{KamLANDZen2023Search}; JUNO/DUNE & Confirmed IO + exclusion $<14\,\text{meV}$ refutes $M_R c^2\gg 1\,\text{GeV}$ (low-scale cancel.~\citep{deVriesDrewes2025LowScale}) \\
+2. Strict $N_g=3$ ceiling & $3\le N_g\le 3$; zero $4$th sequential chiral fermion generation (Thm.~\ref{thm:generations_bracket}) & FCC-hh, precision EW & Discovery of $4$th sequential chiral generation \\
+3. Tsirelson, Sorkin, no-signaling & $|S_\text{CHSH}|\le 2\sqrt{2}$, $I_3\equiv 0$, $\Delta P\equiv 0$ (Storz $|\Delta P_\text{NS}|\le 0.00321$: $115\text{--}162\times$ vs.\ $\lambda_1$; NV Sorkin $|\kappa_3|\le 0.0105$) & Loophole-free Bell~\citep{Storz2023Loophole,Rosenfeld2017Event}, NV Sorkin~\citep{Jin2017Experimental} & Confirmed $|S_\text{CHSH}|>2\sqrt{2}$, $I_3\neq 0$, or $\Delta P\neq 0$ \\
+4. QCD axion line & $(m_a c^2)f_a\approx(75.5\,\text{MeV})^2$; $m_a c^2\approx 5.70\,\mu\text{eV}(10^{12}\,\text{GeV}/f_a)$ (KSVZ/DFSZ $|E/N-1.92|$) & ADMX, HAYSTAC, MADMAX, DMRadio, IAXO & Complete exclusion across $10^8\lesssim f_a/\text{GeV}\lesssim 10^{12}$ \\
+5. Low-scale sterile Majorana window & $M_R c^2\le 7.21\times 10^6\,\text{GeV}$ (no-tuning) / $2.88\times 10^7\,\text{GeV}$ ($1\,\text{TeV}$); $B=\frac{28}{79}(B-L)$; dark $N_1$ & SHiP, DUNE, LHC displaced vertices; XRISM, Athena X-ray & High-scale seesaw w/o UV Higgs stabilization \\
+6. Nuclear vs.\ optical clock WEP \& Dirac tests & $^{229}\text{Th}$ ($8.355\,\text{eV}$) vs.\ $^{87}\text{Sr}$ redshift match to $10^{-19}$; clock $\mathcal{V}_\text{clk}=|\cos(\Delta E\Delta\tau/(2\hbar))|$~\citep{Zych2011Quantum,ZychBrukner2018Quantum}; Paper~II Bi $B_c=0.302\,\text{T}$ (half-gap $E_g/2\approx 7\,\text{meV}$; vac.\ $2.207\times 10^9\,\text{T}$) & $^{229}\text{Th}$/$^{87}\text{Sr}$, Compton/curvature atom interf.~\citep{Lan2013Clock,Asenbaum2017Phase}, Bi~\citep{Wolff1964Matrix,Fuseya2015Transport}, graphene~\citep{deJuanSturlaVozmediano2012Space} & Composition-dependent redshift or non-Dirac Landau saturation \\
+7. BMV entanglement \& Darwin cloud & $\operatorname{tr}\hat{\rho}_1^2=1-\frac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)<1$ ($\Delta\theta_\text{grav}\approx 0.79\,\text{rad}$ for $10^{-14}\,\text{kg},200\,\mu\text{m},2.5\,\text{s}$~\citep{Bose2017Spin}); $r_{Z,\text{rms}}=3.344\times 10^{-13}\,\text{m}$, $|\Delta P|\le\sqrt{P_\text{tail}}$ & BMV~\citep{Bose2017Spin,Marletto2017Gravitationally}, $^{1}\text{H}$ spectroscopy, $1+1$D trapped-ion ZB~\citep{Gerritsma2010Quantum} & Coherent BMV null ($\operatorname{tr}\hat{\rho}_1^2\equiv 1$) or $\Delta E_\text{Dar}=0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%===============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%===============================================================================
+
+From Axioms~\ref{ax:P1}--\ref{ax:P4}, this paper constructs a unified quaternionic--octonionic particle theory across seventeen theorems, three propositions, and one corollary. Associative $\mathbb{H}$ governs $3+1$D temporal spin dynamics ($\mathsf{BQP}$) while atemporal $\operatorname{Im}\mathbb{O}$ organizes internal classification via $\mathbb{H}_\text{spin}\otimes_{\mathbb{C}}\mathcal{V}_\text{int}$, delivering the $G_2$ stabilizer chain, the $16$-state $\mathrm{Cl}(6)$ generation $S\oplus\overline{S}$ with sterile $\nu_R$, Majorana neutrality ($q=\mu_M=d_M=0$) locking charge quantization ($Q_p+Q_e=0$), the $N_g=3$ generation bracket, mirror-free packing $\mathbb{H}_L\otimes_{\mathbb{C}} S_{16}\otimes_{\mathbb{C}}\mathbb{C}^3_\text{gen}$ ($k_1=5/3$, conditional $\sin^2\theta_W^\text{UV}=3/8$, $-78.5\sigma$ two-loop deficit without thresholds), and exact $J_3(\mathbb{O})$ Koide, $F_4$ degree-$4$, and $\mathrm{U}(3)^6$ flavor obstructions. All four forces unify into three coupling classes and a four-spin tower covering all $17$ Standard Model species, with chiral $\mathrm{SU}(2)_L$ forcing the Higgs doublet and von Laue stability enforcing exact $M_g=M_i$ for the $91\text{--}99\%$ QCD trace-anomaly proton mass. Single particles are linearly superposable bichiral rotors with Compton-localized Born position (distinct from outward $c$-propagated $1/r$ causal information reach), $g_s=2$, rest $d_e=0$, and the $21.863\,\text{GHz}\times h$ $^{1}\text{H}$ $2S_{1/2}$ Darwin shift, while $\mathcal{H}_\text{mat}^{(N)}$ enforces Pauli exclusion, $|S_\text{CHSH}|\le 2\sqrt{2}$, and $I_3\equiv 0$ while ruling out $3$D solitons and dynamical $J_3(\mathbb{O})/E_{6(-26)}$ collapse. Beyond the minimal Standard Model, the theory predicts sterile Majorana neutrinos $(N_1,N_2,N_3)$ (high-scale $0\nu\beta\beta$ IO band $[18.48,48.68]\,\text{meV}$, $B=\frac{28}{79}(B-L)$ leptogenesis below Vissani's $2.88\times 10^7\,\text{GeV}$ ceiling, dark $N_1$) and a right-$e_3$ QCD axion on $(m_a c^2)f_a\approx(75.5\,\text{MeV})^2$ below a UV KSVZ/DFSZ mediator scale, excludes five hypothetical classes, and leaves UV flavor breaking, $f_a$, $\Lambda$, and single-shot outcome selection explicitly open.
+
+\section*{Data availability statement}
+No new experimental data were created or analyzed in this study. All equations, operator identities, anomaly algebras, and CODATA~2022 / PDG~2024 benchmarks are verified by a symbolic/numerical Python verification suite (\path{verification/sgm_particle_check.py}, with negative-control mutants), an automated derivation-graph checker (\path{verification/dag_check.py}, $0$ violations), and a sorry-free Lean~4 formalization under \path{lean/SGM/Particle.lean} formalizing the algebraic, representation-theoretic, and Jordan-invariant core ($88$ public theorems supported by $171$ private lemmas across \path{ChiralRotor} ($26$), \path{GordonAndCloud} ($18$), \path{FourForcesAndSM} ($19$), \path{SevenFrontiers} ($11$), \path{Octonionic7D} ($9$), and \path{PhotonAndLocalization} ($5$), using only Lean's three standard axioms). \ifanonymous All scripts and proofs are provided in the anonymized supplementary repository.\else All scripts and formal proofs are publicly available at \url{https://github.com/lukehutch/SGM}.\fi
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references-sgm,references-sgm-particle}
+
+\end{document}

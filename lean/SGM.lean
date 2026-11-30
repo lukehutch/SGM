@@ -14,3 +14,6 @@ import SGM.Semiclassical.WKBPrecession
 import SGM.Semiclassical.ActionAndLabels
 import SGM.Semiclassical.SturmComparison
 import SGM.Semiclassical.LevelTheorems
+import SGM.Fields
+import SGM.Horizons
+import SGM.Particle
