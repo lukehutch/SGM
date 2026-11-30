@@ -9,7 +9,7 @@ import Mathlib.Tactic
 /-!
 # Quaternionic Gordon Decomposition, Eriksen Zitterbewegung Cloud,
 # Full `S¹` Majorana Family & 16-Bilinear Audit, and Multi-Particle Configuration Space
-(Paper V: Comprehensive SGM Particle Model — `thm:gordon_quat`, `thm:riccati_dressing_cloud`,
+(`papers/sgm_particle.tex` — `thm:gordon_quat`, `thm:riccati_dressing_cloud`,
 `thm:majorana_taxonomy`, `thm:internal_tensor_boundary`, `thm:multipart_config`, `thm:no_3d_soliton`)
 
 Formalizes:
@@ -35,7 +35,7 @@ Formalizes:
      BMT factor `1 / ((γ + 1) m c²)`, and non-relativistic Thomas `1/2` limit.
 3. **Full `S¹` Majorana Reality Family & 16-Bilinear Symmetry Audit (`thm:majorana_taxonomy`)**:
    - Complete `S¹` family `u_α = -rightPhase α * e₂ = -cos α e₂ + sin α e₁` unifying `±φ_R e₂`
-     (`α = π, 0`) and Paper II's `φ_R e₁` (`α = π/2`): `u_α² = -1`, `e₃ u_α = -u_α e₃`, exact
+     (`α = π, 0`) and the canonical `φ_R e₁` (`α = π/2`): `u_α² = -1`, `e₃ u_α = -u_α e₃`, exact
      `C`-eigenstate equivalence, and `U(1)` right-phase obstruction forcing `q = 0` for all `α`.
    - Complete `4 × 4` Weyl-basis audit of all 16 Dirac bilinear kernels `K_Γ = (B_C*)ᵀ Γ`:
      10 symmetric (`K_Γᵀ = +K_Γ`: 4 vector current, 3 magnetic dipole, 3 electric dipole) and
@@ -80,9 +80,10 @@ theorem spinMagQuat_and_spinPolQuat_pure_imag (q ℏ m c : ℝ) (φR φL : Quat)
     rw [h0, mul_zero]
 
 /-- Exact agreement of quaternionic `spinMagQuat` and `spinPolQuat` with the complex Weyl-basis
-Dirac bilinears `(q ℏ / (2 m)) ψ̄ Σ_k ψ` and `-(q ℏ / (2 m c)) ψ̄ (i α_k) ψ` under Paper II's
-conventions `φ_R = spinorToQuat ξ_R`, `φ_L = -spinorToQuat ξ_L`. -/
-theorem gordon_dipoles_match_complex_spinor (q ℏ m c : ℝ) (ξR ξL : Spinor2) :
+Dirac bilinears `(q ℏ / (2 m)) ψ̄ Σ_k ψ` and `-(q ℏ / (2 m c)) ψ̄ (i α_k) ψ` under the canonical
+chiral conventions `φ_R = spinorToQuat ξ_R`, `φ_L = -spinorToQuat ξ_L` (for physical `m > 0`, `c > 0`). -/
+theorem gordon_dipoles_match_complex_spinor (q ℏ m c : ℝ) (hm : 0 < m) (hc : 0 < c)
+    (ξR ξL : Spinor2) :
     let φR := spinorToQuat ξR
     let φL := -spinorToQuat ξL
     let Ms := spinMagQuat q ℏ m φR φL
@@ -96,13 +97,15 @@ theorem gordon_dipoles_match_complex_spinor (q ℏ m c : ℝ) (ξR ξL : Spinor2
     (Ps.imI = (q * ℏ / (2 * m * c)) * (-2 * s1.im) ∧
      Ps.imJ = (q * ℏ / (2 * m * c)) * (-2 * s2.im) ∧
      Ps.imK = (q * ℏ / (2 * m * c)) * (-2 * s3.im)) := by
+  have _hm_ne : m ≠ 0 := ne_of_gt hm
+  have _hc_ne : c ≠ 0 := ne_of_gt hc
   intro φR φL Ms Ps s1 s2 s3
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩ <;>
     simp [Ms, Ps, spinMagQuat, spinPolQuat, φR, φL, spinorToQuat, s1, s2, s3,
       sigma1, sigma2, sigma3, e3] <;> ring
 
 /-- **Exact Tree-Level `g_s = 2` Magnetic Moment and Vanishing Rest Electric Dipole Moment (`d_e = 0`)**:
-On any positive-energy rest state (`φ_L = -φ_R` in Paper II's convention `φ_R = ψ_R, φ_L = -ψ_L`),
+On any positive-energy rest state (`φ_L = -φ_R` in the canonical convention `φ_R = ψ_R, φ_L = -ψ_L`),
 the total spin density is `S_dens = (ℏ/2) • (spinQuat φ_R + spinQuat φ_L) = ℏ • spinQuat φ_R`, and:
 1. `spinMagQuat q ℏ m φ_R (-φ_R) = (2 * (q / (2 * m))) • S_dens` (`g_s = 2` identically!);
 2. `spinPolQuat q ℏ m c φ_R (-φ_R) = 0` (exact tree-level vanishing rest EDM!). -/
@@ -398,7 +401,7 @@ noncomputable def majoranaUnit (α : ℝ) : Quat := -(rightPhase α * e2)
 
 /-- **Full `S¹` Majorana Reality Family Algebraic Properties**:
 1. Explicit basis decomposition `u_α = (-cos α) • e₂ + (sin α) • e₁`;
-2. Special cases: `u_π = +e₂`, `u_0 = -e₂`, `u_{π/2} = +e₁` (Paper II `eq:majorana_single`);
+2. Special cases: `u_π = +e₂`, `u_0 = -e₂`, `u_{π/2} = +e₁` (canonical single-quaternion form);
 3. Unit imaginary square `u_α² = -1` and `qNormSq u_α = 1`;
 4. Anticommutation with right phase: `e₃ u_α = -u_α e₃` and `rightPhase φ * u_α = u_α * rightPhase (-φ)`. -/
 theorem majoranaUnit_properties (α φ : ℝ) :
@@ -420,7 +423,7 @@ theorem majoranaUnit_properties (α φ : ℝ) :
   · ext <;> simp [majoranaUnit, rightPhase, e2, Real.cos_neg, Real.sin_neg] <;> ring
 
 /-- **Equivalence Between `S¹` Majorana Eigencondition and `φ_L = φ_R * u_α`, and `U(1)` Charge Obstruction**:
-For Paper II's charge-conjugation involution `C(φ_R, φ_L) = (φ_L * e₂, -(φ_R * e₂))`:
+For the canonical charge-conjugation involution `C(φ_R, φ_L) = (φ_L * e₂, -(φ_R * e₂))`:
 1. `C(C(ψ)) = ψ`;
 2. `C(φ_R, φ_L) = (φ_R * rightPhase α, φ_L * rightPhase α) ↔ φ_L = φ_R * majoranaUnit α`;
 3. Right-phase shift `φ_R ↦ φ_R * rightPhase φ`, `φ_L ↦ φ_L * rightPhase φ` conjugates
@@ -684,7 +687,7 @@ def spacetimeLeftOp {d : ℕ} (a : Quat) (ψ : Fin d → Quat) : Fin d → Quat 
   fun i => a * ψ i
 
 /-- Right-acting internal `ℂ_{e₃}`-linear gauge operator `I_ℍ ⊗ T_int` on `Fin d → Quat`,
-using Paper II's shared complex structure `i ψ ↔ -ψ e₃` (`z = x + i y` acts on the right as
+using the shared right-`e₃` complex structure `i ψ ↔ -ψ e₃` (`z = x + i y` acts on the right as
 `x • 1 - y • e₃`). -/
 def internalRightOp {d : ℕ} (T : Matrix (Fin d) (Fin d) ℂ) (ψ : Fin d → Quat) : Fin d → Quat :=
   fun i => ∑ j : Fin d, ψ j * ((T i j).re • (1 : Quat) - (T i j).im • e3)

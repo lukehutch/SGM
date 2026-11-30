@@ -2,6 +2,8 @@ import SGM.Algebra.QuaternionSpinor
 import SGM.Fields.ScalarNoGoAndLovelock
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -15,7 +17,7 @@ import Mathlib.Tactic
 /-!
 # Self-Dual Biquaternionic Gravity, Weyl–Riemann–Silberstein Gravitational Waves,
 # Euclidean 4×4 Clifford Dirac Seeley–DeWitt Induction, and Radiative Causality–LOCC Bounds
-(Paper III: Dynamical Field Equations — `lem:biq_em_invariants`, `thm:maxwell_dirac_action`,
+(Dynamical Field Equations: `papers/sgm_fields.tex` — `lem:biq_em_invariants`, `thm:maxwell_dirac_action`,
 `lem:sd_iso`, `thm:pleb_einstein`, `thm:weyl_biq_gw`, `lem:dirac_sd`, `thm:sakharov_ind`,
 `thm:rad_complementarity`, `thm:rad_trichotomy`)
 
@@ -66,6 +68,7 @@ Formalizes:
 namespace SGM.Fields
 
 open SGM.Algebra
+open scoped ComplexOrder
 
 /-! ### Part 1: Quaternionic Dirac Self-Adjointness & Biquaternionic EM Stress Sandwich -/
 
@@ -265,7 +268,7 @@ symmetry — valid even for arbitrary Einstein–Cartan torsion!), form the self
 `R_{2301} = +R^{23}_{01}`, etc.), the full contraction `ε^{IJKL} R_{IJKL}` equals
 `4 ((R01_23 - R23_01) + (R02_31 - R31_02) + (R03_12 - R12_03))`. Then:
 1. Unconditionally, `Sc(Σ ∧ F) = -∑_a (Σ^a ∧ F^a)` has exact real part `(1/4) R` and exact
-   imaginary Holst part `-(1/8) ε^{IJKL} R_{IJKL}` (matching Paper III's `-i_c / 8` factor!);
+   imaginary Holst part `-(1/8) ε^{IJKL} R_{IJKL}` (matching the manuscript's `-i_c / 8` factor);
 2. Under torsion-free pair symmetry (`R23_01 = -R01_23`, `R31_02 = -R02_31`, `R12_03 = -R03_12`),
    the imaginary Holst part simplifies to `-(R01_23 + R02_31 + R03_12)`, which vanishes
    identically under the first Bianchi identity `R01_23 + R02_31 + R03_12 = 0`;
@@ -963,22 +966,118 @@ lemma kronProd_conjTranspose {dA dB : ℕ}
   ext ⟨i1, i2⟩ ⟨j1, j2⟩
   simp [kronProd, Matrix.conjTranspose_apply]
 
-/-- Separability predicate for finite-dimensional bipartite density matrices on
-`Fin dA × Fin dB`: convex combination of tensor-product local operators. -/
+/-- Partial transpose on subsystem B of a bipartite matrix on `Fin dA × Fin dB`. -/
+def partialTransposeB {dA dB : ℕ}
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
+    Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ :=
+  fun i j => ρ (i.1, j.2) (j.1, i.2)
+
+lemma partialTransposeB_kronProd {dA dB : ℕ}
+    (A : Matrix (Fin dA) (Fin dA) ℂ) (B : Matrix (Fin dB) (Fin dB) ℂ) :
+    partialTransposeB (kronProd A B) = kronProd A B.transpose := by
+  ext ⟨i1, i2⟩ ⟨j1, j2⟩
+  simp [partialTransposeB, kronProd]
+
+lemma partialTransposeB_sum {dA dB : ℕ} {ι : Type*} (s : Finset ι)
+    (f : ι → Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
+    partialTransposeB (∑ k ∈ s, f k) = ∑ k ∈ s, partialTransposeB (f k) := by
+  ext ⟨i1, i2⟩ ⟨j1, j2⟩
+  simp [partialTransposeB, Matrix.sum_apply]
+
+lemma partialTransposeB_smul {dA dB : ℕ} (c : ℂ)
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
+    partialTransposeB (c • ρ) = c • partialTransposeB ρ := by
+  ext ⟨i1, i2⟩ ⟨j1, j2⟩
+  simp [partialTransposeB]
+
+/-- Positive semidefiniteness of `A * ρ * Aᴴ` whenever `ρ` is PSD. -/
+lemma posSemidef_mul_conjTranspose {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A ρ : Matrix ι ι ℂ) (hρ : ρ.PosSemidef) :
+    (A * ρ * A.conjTranspose).PosSemidef := by
+  simpa [Matrix.mul_assoc] using hρ.mul_mul_conjTranspose_same A
+
+/-- Every PSD complex matrix admits a spectral/Cholesky factorization `A = Sᴴ * S`. -/
+lemma posSemidef_exists_factor {d : ℕ} {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.PosSemidef) :
+    ∃ S : Matrix (Fin d) (Fin d) ℂ, S.conjTranspose * S = A := by
+  let U : Matrix (Fin d) (Fin d) ℂ := (hA.isHermitian.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)
+  let D : Matrix (Fin d) (Fin d) ℂ :=
+    Matrix.diagonal fun i => (Real.sqrt (hA.isHermitian.eigenvalues i) : ℂ)
+  refine ⟨D * U.conjTranspose, ?_⟩
+  have hD_herm : D.conjTranspose = D := by
+    ext i j
+    by_cases h : i = j
+    · subst h; simp [D]
+    · simp [D, h, Ne.symm h]
+  have hD_sq : D * D = Matrix.diagonal (RCLike.ofReal ∘ hA.isHermitian.eigenvalues) := by
+    rw [Matrix.diagonal_mul_diagonal]
+    congr 1; funext i
+    simp only [Function.comp_apply, RCLike.ofReal_eq_complex_ofReal]
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hA.eigenvalues_nonneg i)]
+  have hspec : U * Matrix.diagonal (RCLike.ofReal ∘ hA.isHermitian.eigenvalues) * U.conjTranspose = A := by
+    have hs := hA.isHermitian.spectral_theorem
+    simpa [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using hs.symm
+  calc (D * U.conjTranspose).conjTranspose * (D * U.conjTranspose)
+      = U * (D.conjTranspose * D) * U.conjTranspose := by
+          simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    _ = U * Matrix.diagonal (RCLike.ofReal ∘ hA.isHermitian.eigenvalues) * U.conjTranspose := by
+          rw [hD_herm, hD_sq]
+    _ = A := hspec
+
+/-- Kronecker product of two PSD matrices is PSD. -/
+lemma kronProd_posSemidef {dA dB : ℕ}
+    {A : Matrix (Fin dA) (Fin dA) ℂ} {B : Matrix (Fin dB) (Fin dB) ℂ}
+    (hA : A.PosSemidef) (hB : B.PosSemidef) :
+    (kronProd A B).PosSemidef := by
+  obtain ⟨SA, hSA⟩ := posSemidef_exists_factor hA
+  obtain ⟨SB, hSB⟩ := posSemidef_exists_factor hB
+  have hEq : kronProd A B = (kronProd SA SB).conjTranspose * (kronProd SA SB) := by
+    rw [kronProd_conjTranspose, kronProd_mul, hSA, hSB]
+  rw [hEq]
+  exact Matrix.posSemidef_conjTranspose_mul_self (kronProd SA SB)
+
+/-- Separability predicate for finite-dimensional bipartite positive-semidefinite operators on
+`Fin dA × Fin dB`: convex combination of **positive-semidefinite** tensor-product local operators
+`ρA k ⊗ ρB k`. Requiring `PosSemidef` on every local factor makes the predicate physically
+non-vacuous (excluding entangled states such as `|Φ+⟩⟨Φ+|`, proved below via Peres–Horodecki PPT). -/
 def IsSeparableBipartite {dA dB : ℕ}
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=
   ∃ (K : ℕ) (p : Fin K → ℝ)
     (ρA : Fin K → Matrix (Fin dA) (Fin dA) ℂ)
     (ρB : Fin K → Matrix (Fin dB) (Fin dB) ℂ),
     (∀ k, 0 ≤ p k) ∧ (∑ k, p k = 1) ∧
+    (∀ k, (ρA k).PosSemidef) ∧ (∀ k, (ρB k).PosSemidef) ∧
     ρ = ∑ k, (p k : ℂ) • kronProd (ρA k) (ρB k)
 
+/-- **Peres–Horodecki PPT Necessity (`thm:rad_trichotomy`)**:
+Every separable bipartite operator `IsSeparableBipartite ρ` has a positive-semidefinite
+partial transpose `partialTransposeB ρ`. -/
+theorem separable_implies_ppt {dA dB : ℕ}
+    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
+    (hSep : IsSeparableBipartite ρ) :
+    (partialTransposeB ρ).PosSemidef := by
+  rcases hSep with ⟨K, p, ρA, ρB, hp_nn, _, hA_psd, hB_psd, hρ⟩
+  rw [hρ, partialTransposeB_sum]
+  refine Matrix.posSemidef_sum Finset.univ (fun k _ => ?_)
+  rw [partialTransposeB_smul, partialTransposeB_kronProd]
+  have hterm : (kronProd (ρA k) (ρB k).transpose).PosSemidef :=
+    kronProd_posSemidef (hA_psd k) (hB_psd k).transpose
+  have hsq : ((Real.sqrt (p k) : ℂ) • (1 : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)) *
+      kronProd (ρA k) (ρB k).transpose *
+      ((Real.sqrt (p k) : ℂ) • (1 : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)).conjTranspose =
+      (p k : ℂ) • kronProd (ρA k) (ρB k).transpose := by
+    simp only [Matrix.smul_mul, Matrix.one_mul, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
+      Matrix.mul_smul, Matrix.mul_one, smul_smul, Complex.star_def, Complex.conj_ofReal]
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hp_nn k)]
+  rw [← hsq]
+  exact posSemidef_mul_conjTranspose _ _ hterm
+
 /-- **LOCC Separability Preservation Theorem (`thm:rad_trichotomy`, Branch II ⟹ Zero BMV Entanglement)**:
-In ANY finite bipartite Hilbert space `ℂ^{dA} ⊗ ℂ^{dB}`, any classical local-operations-and-classical-
-communication (LOCC) channel `Λ(ρ) = ∑_m q_m (A_m ⊗ B_m) ρ (A_m ⊗ B_m)ᴴ` (`q_m ≥ 0`, `∑ q_m = 1`)
-maps every separable state `ρ` to a strictly separable state `Λ(ρ)`! Consequently, a classical
-gravitational mediator (Branch II) cannot generate bipartite BMV entanglement from an initially
-product state. -/
+In ANY finite bipartite Hilbert space `ℂ^{dA} ⊗ ℂ^{dB}`, any separable/LOCC completely positive
+operation `Λ(ρ) = ∑_m q_m (A_m ⊗ B_m) ρ (A_m ⊗ B_m)ᴴ` (`q_m ≥ 0`, `∑ q_m = 1`, trace-preserving
+whenever the Kraus completeness identity `∑_m q_m (A_mᴴ A_m ⊗ B_mᴴ B_m) = I` holds) maps every
+separable state `ρ` (with PSD local factors) to a strictly separable state `Λ(ρ)` (with PSD local
+factors). Combined with `bellPhiPlus_not_separable`, a classical gravitational mediator (Branch II)
+cannot generate bipartite Bell/BMV entanglement from an initially separable state. -/
 theorem locc_preserves_separability {dA dB M : ℕ}
     {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
     (hSep : IsSeparableBipartite ρ)
@@ -988,13 +1087,13 @@ theorem locc_preserves_separability {dA dB M : ℕ}
     IsSeparableBipartite
       (∑ m : Fin M, (q m : ℂ) •
         (kronProd (A m) (B m) * ρ * (kronProd (A m) (B m)).conjTranspose)) := by
-  rcases hSep with ⟨K, p, ρA, ρB, hp_nn, hp_sum, hρ⟩
+  rcases hSep with ⟨K, p, ρA, ρB, hp_nn, hp_sum, hA_psd, hB_psd, hρ⟩
   let e : Fin (M * K) ≃ Fin M × Fin K := finProdFinEquiv.symm
   refine ⟨M * K,
     fun idx => q (e idx).1 * p (e idx).2,
     fun idx => A (e idx).1 * ρA (e idx).2 * (A (e idx).1).conjTranspose,
     fun idx => B (e idx).1 * ρB (e idx).2 * (B (e idx).1).conjTranspose,
-    ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_⟩
   · intro idx
     exact mul_nonneg (hq_nn (e idx).1) (hp_nn (e idx).2)
   · rw [Fintype.sum_equiv e (fun idx => q (e idx).1 * p (e idx).2)
@@ -1002,6 +1101,10 @@ theorem locc_preserves_separability {dA dB M : ℕ}
     rw [Fintype.sum_prod_type]
     simp_rw [← Finset.mul_sum, hp_sum, mul_one]
     exact hq_sum
+  · intro idx
+    exact posSemidef_mul_conjTranspose _ _ (hA_psd (e idx).2)
+  · intro idx
+    exact posSemidef_mul_conjTranspose _ _ (hB_psd (e idx).2)
   · rw [Fintype.sum_equiv e
           (fun idx => ((q (e idx).1 * p (e idx).2 : ℝ) : ℂ) •
             kronProd
@@ -1022,15 +1125,39 @@ theorem locc_preserves_separability {dA dB M : ℕ}
     congr 1
     rw [kronProd_mul, kronProd_mul]
 
+/-- The maximally entangled two-qubit Bell state `|Φ+⟩⟨Φ+|` on `Fin 2 × Fin 2`. -/
+noncomputable def bellPhiPlus : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  Matrix.of fun p q =>
+    if (p = (0, 0) ∨ p = (1, 1)) ∧ (q = (0, 0) ∨ q = (1, 1)) then (1 : ℂ) / 2 else 0
+
+/-- **Peres–Horodecki Negative Control (`bellPhiPlus_not_separable`)**:
+The maximally entangled Bell state `|Φ+⟩⟨Φ+|` is provably **not** `IsSeparableBipartite`,
+witnessed by the negative expectation `⟨Ψ⁻| (|Φ+⟩⟨Φ+|)^{T_B} |Ψ⁻⟩ = -1 < 0` on
+`|Ψ⁻⟩ = |01⟩ - |10⟩`, proving non-vacuity of `IsSeparableBipartite` and `locc_preserves_separability`. -/
+theorem bellPhiPlus_not_separable : ¬ IsSeparableBipartite bellPhiPlus := by
+  intro hSep
+  have hPPT := separable_implies_ppt hSep
+  let v : Fin 2 × Fin 2 → ℂ := fun p =>
+    if p = (0, 1) then 1 else if p = (1, 0) then -1 else 0
+  have hge := hPPT.dotProduct_mulVec_nonneg v
+  have hval : star v ⬝ᵥ (partialTransposeB bellPhiPlus).mulVec v = (-1 : ℂ) := by
+    simp only [dotProduct, Matrix.mulVec, partialTransposeB, bellPhiPlus, v,
+      Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.of_apply]
+    norm_num
+  rw [hval] at hge
+  have hre : (0 : ℝ) ≤ (-1 : ℂ).re := (Complex.le_def.mp hge).1
+  norm_num at hre
+
 /-- **Radiative Trichotomy Quantitative Pillars: Branch 0 Orthogonalization & Branch I Donoghue
 1-Loop EFT Quantum Correction (`thm:rad_trichotomy`, `eq:donoghue_eft`)**:
 1. **Branch 0 (Finite-time nonlinear orthogonalization):** For any branch splitting `ΔE > 0` and
    `ℏ > 0`, at finite time `t_* = π ℏ / ΔE` the overlap amplitude `cos(ΔE · t_* / (2 ℏ)) = 0`
    (initially non-orthogonal quantum branches become strictly orthogonal in finite time under
    state-dependent semiclassical feedback, enabling deterministic superluminal signaling);
-2. **Branch I (Donoghue–Bjerrum-Bohr–Holstein 1-loop EFT correction, *PRD* 71, 069903 (2005)):**
-   With `ℓ_P² = ℏ G / c³`, the 1-loop pure-gravity quantum correction to the Born-subtracted
-   Newtonian potential `-(G m₁ m₂ / r) · (41 / (10 π)) (ℓ_P² / r²)` equals
+2. **Branch I (Bjerrum-Bohr–Donoghue–Holstein 1-loop EFT correction, *PRL* 90, 061302 (2003);
+   *PRD* 67, 084033 (2003); Erratum *PRD* 71, 069903 (2005)):**
+   With `ℓ_P² = ℏ G / c³`, the 1-loop pure-gravity quantum correction to the scattering-matrix
+   (Born-subtracted) Newtonian potential `-(G m₁ m₂ / r) · (41 / (10 π)) (ℓ_P² / r²)` equals
    `-(41 / (10 π)) (G² ℏ m₁ m₂ / (c³ r³)) < 0` (strictly attractive and linear in `ℏ`). -/
 theorem radiative_trichotomy_branch0_and_branch1
     {G ℏ c ΔE m₁ m₂ r : ℝ}

@@ -11,11 +11,11 @@ import Mathlib.Tactic
 
 /-!
 # Temporal 3+1D Quaternionic Dynamics vs. Atemporal 7D Octonionic Internal Substrate
-(Paper V V3.1: `papers/sgm_particle.tex` Subsection VII.H `sec:7d_octonionic_substrate` —
+(`papers/sgm_particle.tex` — `sec:7d_octonionic_substrate`,
 `thm:cross_temporal_dichotomy`, `thm:g2_stabilizer_chain`, `thm:7d_foundations_audit`)
 
 Formalizes all six core algebraic, non-associative, Lie-algebraic, and quantum-foundational
-theorems of Paper V V3.1 directly on Paper II's canonical Fano octonions `SGM.Algebra.Oct`
+theorems directly on the canonical Fano octonions `SGM.Algebra.Oct`
 (triples `(1,2,3),(1,4,5),(1,7,6),(2,4,6),(2,5,7),(3,4,7),(3,6,5)`) and Albert's `J3Oct`:
 1. **`oct_7d_baccab_jacobi_and_malcev` (`thm:cross_temporal_dichotomy`(1)–(2))**:
    Full 21-variable symbolic proof on `Im(𝕆)` of orthogonality, `|u ×₇ v|² = |u|²|v|² - ⟨u,v⟩²`,
@@ -41,7 +41,7 @@ theorems of Paper V V3.1 directly on Paper II's canonical Fano octonions `SGM.Al
    (vanishing iff `λ = 0`, equaling `7/18` at `λ = (3/4) ln 2`), and exact 27-variable Sorkin
    third-order interference vanishing `I₃(X) = 0` on Albert's `J₃(𝕆)`.
 6. **`g2_derivation_stabilizer_chain` (`thm:g2_stabilizer_chain`)**:
-   Complete two-sided characterization of `g₂ = Der(𝕆)` on Paper II's Fano triples:
+   Complete two-sided characterization of `g₂ = Der(𝕆)` on the canonical Fano triples:
    - `IsOctDeriv D ↔ ∃! p : Fin 14 → ℝ, D = g2Param p` (exact `dim g₂ = 14`);
    - `Stab_{g₂}(e₇) ↔ ∃! p : Fin 8 → ℝ, D = su3Param p` (`dim = 8`), EVERY element commuting
      with `J_{e₇}` and having `tr(D) = tr(J_{e₇} D) = 0` (`su(3)`);
@@ -439,7 +439,7 @@ theorem oct_7d_baccab_jacobi_and_malcev
 (`thm:cross_temporal_dichotomy`(3))**:
 1. For ALL angles `θ₁, θ₂, θ₃ : ℝ` and ALL `u, v, w : Oct`:
    `[(exp(θ₁ u))(exp(θ₂ v))](exp(θ₃ w)) - (exp(θ₁ u))[(exp(θ₂ v))(exp(θ₃ w))] = (sin θ₁ sin θ₂ sin θ₃) • [u, v, w]`;
-2. Evaluated on Paper II's non-associative triple `(e₁, e₂, e₄)`, the exact defect is
+2. Evaluated on the canonical non-associative triple `(e₁, e₂, e₄)`, the exact defect is
    `+(2 sin θ₁ sin θ₂ sin θ₃) • e₇`;
 3. **Associative controls:** on the quaternionic Fano triple `(e₁, e₂, e₃)` the defect vanishes
    identically (`= 0`), and for any two axes `(u, v, u)` (Artin `k = 2`), the defect vanishes (`= 0`)! -/
@@ -758,7 +758,7 @@ def applyMat7 (D : Matrix (Fin 7) (Fin 7) ℝ) (x : Oct) : Oct :=
    D 5 0 * x.c1 + D 5 1 * x.c2 + D 5 2 * x.c3 + D 5 3 * x.c4 + D 5 4 * x.c5 + D 5 5 * x.c6 + D 5 6 * x.c7,
    D 6 0 * x.c1 + D 6 1 * x.c2 + D 6 2 * x.c3 + D 6 3 * x.c4 + D 6 4 * x.c5 + D 6 5 * x.c6 + D 6 6 * x.c7⟩
 
-/-- Derivation predicate `D ∈ Der(𝕆)` on Paper II's Fano octonions `Oct`. -/
+/-- Derivation predicate `D ∈ Der(𝕆)` on the canonical Fano octonions `Oct`. -/
 def IsOctDeriv (D : Matrix (Fin 7) (Fin 7) ℝ) : Prop :=
   ∀ x y : Oct, applyMat7 D (x * y) = applyMat7 D x * y + x * applyMat7 D y
 
@@ -791,7 +791,7 @@ def matJ7 : Matrix (Fin 7) (Fin 7) ℝ :=
     (vec7 (-1)  0   0   0   0   0   0)
     (vec7   0   0   0   0   0   0   0))
 
-/-- Exact 14-parameter skew-symmetric matrix parametrization of `g₂ = Der(𝕆)` on Paper II's
+/-- Exact 14-parameter skew-symmetric matrix parametrization of `g₂ = Der(𝕆)` on the canonical
 Fano triples, indexed by the 14 free upper-triangular coordinates
 `(d24, d25, d26, d27, d34, d35, d36, d37, d45, d46, d47, d56, d57, d67)`. -/
 def g2Param (p : Fin 14 → ℝ) : Matrix (Fin 7) (Fin 7) ℝ :=
@@ -1174,7 +1174,7 @@ private lemma so4_decomp_eq (a b : Fin 3 → ℝ) (p : Fin 14 → ℝ)
 
 /-- **Exact 14D `g₂ = Der(𝕆)` Derivation Algebra & Complete Stabilizer Chain
 (`thm:g2_stabilizer_chain`)**:
-Directly on Paper II's canonical Fano triples:
+Directly on the canonical Fano triples:
 1. **`g₂ = Der(𝕆)` (`dim = 14`):** `IsOctDeriv D ↔ ∃! p : Fin 14 → ℝ, D = g2Param p`;
 2. **Color `Stab_{g₂}(e₇) ≅ su(3)` (`dim = 8`):**
    `(IsOctDeriv D ∧ ∀ i, D i 6 = 0) ↔ ∃! q : Fin 8 → ℝ, D = su3Param q`,

@@ -19,12 +19,12 @@ import Mathlib.Tactic
 
 /-!
 # All Four Fundamental Forces and the Definitive Standard Model Algebraic Audit
-(Paper V V2 + V2.1: `papers/sgm_particle.tex` — `thm:qcd_quaternionic`, `thm:qcd_confinement_trace`,
+(`papers/sgm_particle.tex` — `thm:qcd_quaternionic`, `thm:qcd_confinement_trace`,
 `thm:ew_bichiral`, `prop:chiral_forces_higgs`, `thm:four_force_unification`, `cor:four_spin_tower`,
 `thm:anomaly_charge_quant`, `thm:cho_one_gen`, `thm:km_generations`, `thm:neutrino_beats`,
 `prop:seesaw_neutrino`, `prop:strong_cp_edm`)
 
-Formalizes the complete algebraic and representation-theoretic core of Paper V V2:
+Formalizes the complete algebraic and representation-theoretic core of the Standard Model sector:
 1. **QCD `SU(3)_c` Casimirs & Asymptotic Freedom (`thm:qcd_quaternionic`, `thm:qcd_confinement_trace`)**:
    - Explicit `3×3` complex Gell-Mann generators `T^A = (1/2) λ_A` (`A = 1..8`):
      orthonormality `Tr(T^A T^B) = (1/2) δ^{AB}`, fundamental quadratic Casimir `C_F = ∑_A (T^A)² = (4/3) I_3`,
@@ -55,19 +55,21 @@ Formalizes the complete algebraic and representation-theoretic core of Paper V V
      hypercharge and electric charge (`Q_u = +2/3, Q_d = -1/3, Q_ν = 0, Q_e = -1, Q_p = +1, Q_n = 0`),
      plus Witten's `SU(2)_L` global anomaly evenness `Even (N_c + 1) ↔ Odd N_c` (`3 + 1 = 4`).
    - **16-state `ν_R` Majorana neutrality collapse**: adjoining `ν_R` with Dirac Yukawas satisfies
-     all 4 local anomaly equations identically for ANY `B - L` shift `Y_ν = Y_H - N_c Y_Q`, and
-     imposing SGM's Majorana neutrality `Y_ν = 0` (`thm:majorana_taxonomy`) uniquely kills the
-     `B - L` shift and restores exact charge quantization!
+     all 4 local anomaly equations identically for ANY `B - L` shift `t = Y_ν`, where `𝒜_{22Y} = 0`
+     already forces `Q_p + Q_e = 0` identically while Majorana neutrality `Y_ν = 0` specifically
+     enforces `Q_n = 0 ∧ Q_ν = 0` (neutron, neutrino, and heavy-atom neutrality)!
 6. **Type-I Seesaw Mass Matrix (`prop:seesaw_neutrino`)**:
    - Exact determinant `det ℳ_ν = -m_D²`, trace `tr ℳ_ν = M_R`, characteristic roots `m_±`,
      product `m_+ m_- = -m_D²`, and strict seesaw suppression `|m_-| < m_D² / M_R`.
-7. **Exact `Cl(6)` Witt Ladder Algebra & 16-State One-Generation Decomposition on Paper II's
-   Fano Triples (`thm:cho_one_gen`, `tab:cho_generation`)**:
+7. **Exact `Cl(6)` Witt Ladder Algebra, Explicit 8 `SU(3)_c` Generators, and 16-State Chiral
+   Electroweak Action on the Canonical Fano Triples (`thm:cho_one_gen`, `tab:cho_generation`)**:
    - Built directly on `SGM.Algebra.Oct` and `SGM.Algebra.Oct.oct_clifford_anticomm`:
      verifies `(6,1),(2,5),(3,4) → +e₇`, `L₁ L₂ L₃ L₄ L₅ L₆ = +L₇`, exact fermionic CAR
-     `{α_j, α_k} = 0`, `{α_j†, α_k†} = 0`, `{α_j, α_k†} = δ_{jk}`, vacuum `v_ν = e₀ - i e₇`,
-     exact 8-state chiral multiplet `(ν, d₁, d₂, d₃, ū₁, ū₂, ū₃, e⁻)` with exact
-     `(N, Q = -N/3, T_3, T_8, C_2 = (2/3) N (3 - N))` spectrum matching Table `tab:cho_generation`!
+     `{α_j, α_k} = 0`, `{α_j†, α_k†} = 0`, `{α_j, α_k†} = δ_{jk}`, all 8 explicit Gell-Mann
+     operators `su3Gen A = ∑_{j,k} (T^A)_{jk} α_j† α_k` with `∑_A (T^A)² = (2/3) N (3 - N)`
+     proved identically on `OctC`, and the full 16-state `S₁₆ = S ⊕ S̄` chiral
+     `SU(3)_c × SU(2)_L × U(1)_Y` action with exact commutators, `su(2)` Lie brackets,
+     Gell-Mann--Nishijima `Q = T_L^3 + Y`, `Tr(T_L^3²)/Tr(Q²) = 3/8`, and all 4 local anomalies!
 -/
 
 namespace SGM.Particle
@@ -241,14 +243,19 @@ theorem qcd_hyperfine_spin_casimirs_and_ratio
 (`thm:qcd_confinement_trace`(2)–(3))**:
 For any stationary localized hadron with integrated rest energy `T00 = ∫ ⟨T^{00}⟩ d³x` and
 integrated spatial stresses `Tii : Fin 3 → ℝ` (`T_trace = -T00 + ∑_i Tii i` in `(-,+,+,+)`),
-coupled to a weak static PPN metric (`h_{00} = -2 Φ_g / c²`, `h_{ij} = -2 γ_PPN (Φ_g / c²) δ_{ij}`):
+coupled to a weak static PPN metric (`h_{00} = -2 Φ_g / c²`, `h_{ij} = -2 γ_PPN (Φ_g / c²) δ_{ij}`,
+`c ≠ 0`):
 Under von Laue's static equilibrium condition `∑_i Tii i = 0`:
 1. Exact relativistic trace sum rule: `T00 = -T_trace`;
 2. Exact gravitational potential energy: `ΔH_g(γ_PPN) = (Φ_g / c²) T00 = (T00 / c²) Φ_g` (exact
    `M_g = M_i` for the entire kinetic + gluon + quark-mass + trace-anomaly rest mass);
-3. Complete independence of `γ_PPN`: `ΔH_g(γ₁) = ΔH_g(γ₂)` for all `γ₁, γ₂ : ℝ`! -/
+3. Complete independence of `γ_PPN`: `ΔH_g(γ₁) = ΔH_g(γ₂)` for all `γ₁, γ₂ : ℝ`!
+
+*Scope note*: The PDE/divergence-theorem derivation of `∑_i ∫ T_{ii} d³x = 0` from static
+stress conservation `∂_j T^{ij} = 0` and rapid spatial falloff is outside this scalar-algebra
+formalization and enters as the hypothesis `hLaue`. -/
 theorem laue_trace_anomaly_grav_equivalence
-    {Φ_g c T00 γ₁ γ₂ : ℝ} (Tii : Fin 3 → ℝ) (hLaue : (∑ i : Fin 3, Tii i) = 0) :
+    {Φ_g c T00 γ₁ γ₂ : ℝ} (hc : c ≠ 0) (Tii : Fin 3 → ℝ) (hLaue : (∑ i : Fin 3, Tii i) = 0) :
     let T_trace := -T00 + ∑ i : Fin 3, Tii i
     let ΔH_g := fun γ : ℝ =>
       -(1 / 2 : ℝ) * ((-2 * Φ_g / c ^ 2) * T00 + ∑ i : Fin 3, (-2 * γ * Φ_g / c ^ 2) * Tii i)
@@ -256,6 +263,7 @@ theorem laue_trace_anomaly_grav_equivalence
     (ΔH_g γ₁ = (Φ_g / c ^ 2) * T00) ∧
     (ΔH_g γ₁ = (T00 / c ^ 2) * Φ_g) ∧
     (ΔH_g γ₁ = ΔH_g γ₂) := by
+  have _hc2 : c ^ 2 ≠ 0 := pow_ne_zero 2 hc
   intro T_trace ΔH_g
   have hΔ : ∀ γ : ℝ, ΔH_g γ = (Φ_g / c ^ 2) * T00 := by
     intro γ
@@ -470,6 +478,66 @@ theorem sm_16state_majorana_fixes_charge_quantization (Nc YQ YH : ℝ) :
     have hYH : YH = Nc * YQ := by dsimp only [Yν, YL] at h0; linarith
     refine ⟨?_, ?_, ?_⟩ <;> dsimp only [Yu, Yd, Ye, YL] <;> linarith
 
+/-- **Exact Separation Between `𝒜_{22Y} = 0` Hydrogen Neutrality and Majorana `Y_{ν_R} = 0`
+Neutron/Neutrino/Heavy-Atom Neutrality (`thm:anomaly_charge_quant`(3))**:
+In the 16-state `N_c = 3` generation with standard electroweak normalization `Y_H = 1/2` and
+arbitrary right-handed neutrino hypercharge `t = Y_{ν_R}` (`Y_L = t - 1/2`, `Y_Q = 1/6 - t/3`,
+`Y_u = 2/3 - t/3`, `Y_d = -1/3 - t/3`, `Y_e = t - 1`):
+1. All four local anomaly equations vanish identically for EVERY `t ∈ ℝ`, and `𝒜_{22Y} = 0`
+   already forces exact hydrogen neutrality `Q_p + Q_e = 0` identically for ALL `t ∈ ℝ`;
+2. By contrast, `Q_n = -t`, `Q_ν = t`, and heavy-atom charge `Z Q_p + N Q_n + Z Q_e = -N t`;
+3. Imposing Majorana neutrality `t = Y_{ν_R} = 0` is strictly equivalent to `Q_n = 0 ∧ Q_ν = 0`
+   (and for any `N ≠ 0`, equivalent to heavy-atom neutrality `Z Q_p + N Q_n + Z Q_e = 0`) and
+   uniquely pins `Q_u = 2/3`, `Q_d = -1/3`, `Q_e = -1`, `Q_p = 1`! -/
+theorem sm_16state_b_minus_l_neutrality_split (t Z N : ℝ) :
+    let YQ := (1 / 6 : ℝ) - t / 3
+    let YL := -(1 / 2 : ℝ) + t
+    let Yu := YQ + 1 / 2
+    let Yd := YQ - 1 / 2
+    let Ye := YL - 1 / 2
+    let Yν := YL + 1 / 2
+    let Qu := (1 / 2 : ℝ) + YQ
+    let Qd := -(1 / 2 : ℝ) + YQ
+    let Qν := (1 / 2 : ℝ) + YL
+    let Qe := -(1 / 2 : ℝ) + YL
+    let Qp := 2 * Qu + Qd
+    let Qn := Qu + 2 * Qd
+    -- (1) All 4 local anomalies vanish identically & `𝒜_{22Y} = 0` forces `Q_p + Q_e = 0` for all `t`:
+    (2 * YQ - Yu - Yd = 0 ∧
+     3 * YQ + YL = 0 ∧
+     3 * (2 * YQ - Yu - Yd) + 2 * YL - Ye - Yν = 0 ∧
+     3 * (2 * YQ ^ 3 - Yu ^ 3 - Yd ^ 3) + 2 * YL ^ 3 - Ye ^ 3 - Yν ^ 3 = 0) ∧
+    (Yν = t ∧ Qp + Qe = 0) ∧
+    -- (2) Exact `B - L` shift on neutron, neutrino, and heavy-atom charges:
+    (Qn = -t ∧ Qν = t ∧ Z * Qp + N * Qn + Z * Qe = -(N * t)) ∧
+    -- (3) Majorana neutrality `Y_{ν_R} = 0` specifically enforces neutron, neutrino & heavy-atom neutrality:
+    (Yν = 0 ↔ Qn = 0 ∧ Qν = 0) ∧
+    (N ≠ 0 → (Yν = 0 ↔ Z * Qp + N * Qn + Z * Qe = 0)) ∧
+    (Yν = 0 → Qu = 2 / 3 ∧ Qd = -(1 / 3 : ℝ) ∧ Qe = -1 ∧ Qp = 1) := by
+  intro YQ YL Yu Yd Ye Yν Qu Qd Qν Qe Qp Qn
+  refine ⟨⟨by ring, by ring, by ring, by ring⟩, ⟨by ring, by ring⟩, ⟨by ring, by ring, by ring⟩,
+    ?_, ?_, ?_⟩
+  · constructor
+    · intro h0
+      have ht : t = 0 := by dsimp only [Yν, YL] at h0; linarith
+      constructor <;> dsimp only [Qn, Qν, Qu, Qd, YQ, YL] <;> linarith
+    · rintro ⟨_, hν⟩
+      dsimp only [Yν, Qν, YL] at *
+      linarith
+  · intro hN
+    have hAtom : Z * Qp + N * Qn + Z * Qe = -(N * t) := by
+      dsimp only [Qp, Qn, Qu, Qd, Qe, YQ, YL]; ring
+    have hYν : Yν = t := by dsimp only [Yν, YL]; ring
+    rw [hAtom, hYν]
+    constructor
+    · intro ht; rw [ht, mul_zero, neg_zero]
+    · intro h0
+      have hNt : N * t = 0 := by linarith
+      exact (mul_eq_zero.mp hNt).resolve_left hN
+  · intro h0
+    have ht : t = 0 := by dsimp only [Yν, YL] at h0; linarith
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> dsimp only [Qu, Qd, Qe, Qp, YQ, YL] <;> linarith
+
 /-! ### Part 6: Type-I Seesaw Mass Matrix (`prop:seesaw_neutrino`) -/
 
 /-- **Type-I Neutrino Seesaw Matrix Identities & Strict Suppression Bound (`prop:seesaw_neutrino`)**:
@@ -519,11 +587,97 @@ theorem seesaw_det_trace_and_product {mD MR : ℝ} (hMR : 0 < MR) (hmD : mD ≠ 
     rw [div_lt_div_iff₀ hsum_pos hMR]
     nlinarith
 
-/-! ### Part 7: Exact `Cl(6)` Witt Ladder Algebra & One-Generation Ideal on Paper II's Fano Triples (`thm:cho_one_gen`) -/
+/-! ### Part 7: Exact `Cl(6)` Witt Ladder Algebra, Explicit `SU(3)_c` Generators & One-Generation Ideal on the Canonical Fano Triples (`thm:cho_one_gen`) -/
 
 /-- Complexified octonions `ℂ ⊗_ℝ 𝕆` represented as pairs `(re, im) : Oct × Oct`,
 acting strictly inside the associative internal factor `𝒱_int` (`thm:internal_tensor_boundary`). -/
 abbrev OctC := Oct × Oct
+
+/-- Explicit `ℂ`-module structure on `OctC = Oct × Oct` via `(a + b i) • (u, v) = (a u - b v, b u + a v)`. -/
+noncomputable instance instModuleComplexOctC : Module ℂ OctC where
+  smul z x := (z.re • x.1 - z.im • x.2, z.im • x.1 + z.re • x.2)
+  one_smul x := by
+    apply Prod.ext
+    · change (1 : ℝ) • x.1 - (0 : ℝ) • x.2 = x.1; module
+    · change (0 : ℝ) • x.1 + (1 : ℝ) • x.2 = x.2; module
+  mul_smul z w x := by
+    apply Prod.ext
+    · change (z.re * w.re - z.im * w.im) • x.1 - (z.re * w.im + z.im * w.re) • x.2 =
+        z.re • (w.re • x.1 - w.im • x.2) - z.im • (w.im • x.1 + w.re • x.2)
+      module
+    · change (z.re * w.im + z.im * w.re) • x.1 + (z.re * w.re - z.im * w.im) • x.2 =
+        z.im • (w.re • x.1 - w.im • x.2) + z.re • (w.im • x.1 + w.re • x.2)
+      module
+  smul_zero z := by
+    apply Prod.ext
+    · change z.re • (0 : Oct) - z.im • (0 : Oct) = 0; module
+    · change z.im • (0 : Oct) + z.re • (0 : Oct) = 0; module
+  smul_add z x y := by
+    apply Prod.ext
+    · change z.re • (x.1 + y.1) - z.im • (x.2 + y.2) =
+        (z.re • x.1 - z.im • x.2) + (z.re • y.1 - z.im • y.2)
+      module
+    · change z.im • (x.1 + y.1) + z.re • (x.2 + y.2) =
+        (z.im • x.1 + z.re • x.2) + (z.im • y.1 + z.re • y.2)
+      module
+  add_smul z w x := by
+    apply Prod.ext
+    · change (z.re + w.re) • x.1 - (z.im + w.im) • x.2 =
+        (z.re • x.1 - z.im • x.2) + (w.re • x.1 - w.im • x.2)
+      module
+    · change (z.im + w.im) • x.1 + (z.re + w.re) • x.2 =
+        (z.im • x.1 + z.re • x.2) + (w.im • x.1 + w.re • x.2)
+      module
+  zero_smul x := by
+    apply Prod.ext
+    · change (0 : ℝ) • x.1 - (0 : ℝ) • x.2 = 0; module
+    · change (0 : ℝ) • x.1 + (0 : ℝ) • x.2 = 0; module
+
+/-- Explicit `ℂ`-linear isomorphism `OctC ≃ₗ[ℂ] (Fin 8 → ℂ)` establishing `dim_ℂ OctC = 8`. -/
+noncomputable def octCEquivFin8 : OctC ≃ₗ[ℂ] (Fin 8 → ℂ) where
+  toFun x := fun k =>
+    match k with
+    | ⟨0, _⟩ => ⟨x.1.c0, x.2.c0⟩
+    | ⟨1, _⟩ => ⟨x.1.c1, x.2.c1⟩
+    | ⟨2, _⟩ => ⟨x.1.c2, x.2.c2⟩
+    | ⟨3, _⟩ => ⟨x.1.c3, x.2.c3⟩
+    | ⟨4, _⟩ => ⟨x.1.c4, x.2.c4⟩
+    | ⟨5, _⟩ => ⟨x.1.c5, x.2.c5⟩
+    | ⟨6, _⟩ => ⟨x.1.c6, x.2.c6⟩
+    | ⟨7, _⟩ => ⟨x.1.c7, x.2.c7⟩
+  invFun f :=
+    (⟨(f 0).re, (f 1).re, (f 2).re, (f 3).re, (f 4).re, (f 5).re, (f 6).re, (f 7).re⟩,
+     ⟨(f 0).im, (f 1).im, (f 2).im, (f 3).im, (f 4).im, (f 5).im, (f 6).im, (f 7).im⟩)
+  left_inv x := by apply Prod.ext <;> ext <;> rfl
+  right_inv f := by funext k; fin_cases k <;> (apply Complex.ext <;> rfl)
+  map_add' x y := by funext k; fin_cases k <;> (apply Complex.ext <;> simp)
+  map_smul' z x := by
+    funext k
+    fin_cases k
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c0 = z.re * x.1.c0 - z.im * x.2.c0; simp
+      · change (z.im • x.1 + z.re • x.2).c0 = z.re * x.2.c0 + z.im * x.1.c0; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c1 = z.re * x.1.c1 - z.im * x.2.c1; simp
+      · change (z.im • x.1 + z.re • x.2).c1 = z.re * x.2.c1 + z.im * x.1.c1; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c2 = z.re * x.1.c2 - z.im * x.2.c2; simp
+      · change (z.im • x.1 + z.re • x.2).c2 = z.re * x.2.c2 + z.im * x.1.c2; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c3 = z.re * x.1.c3 - z.im * x.2.c3; simp
+      · change (z.im • x.1 + z.re • x.2).c3 = z.re * x.2.c3 + z.im * x.1.c3; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c4 = z.re * x.1.c4 - z.im * x.2.c4; simp
+      · change (z.im • x.1 + z.re • x.2).c4 = z.re * x.2.c4 + z.im * x.1.c4; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c5 = z.re * x.1.c5 - z.im * x.2.c5; simp
+      · change (z.im • x.1 + z.re • x.2).c5 = z.re * x.2.c5 + z.im * x.1.c5; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c6 = z.re * x.1.c6 - z.im * x.2.c6; simp
+      · change (z.im • x.1 + z.re • x.2).c6 = z.re * x.2.c6 + z.im * x.1.c6; simp; ring
+    · apply Complex.ext
+      · change (z.re • x.1 - z.im • x.2).c7 = z.re * x.1.c7 - z.im * x.2.c7; simp
+      · change (z.im • x.1 + z.re • x.2).c7 = z.re * x.2.c7 + z.im * x.1.c7; simp; ring
 
 private def octCAdd (x y : OctC) : OctC := (x.1 + y.1, x.2 + y.2)
 private def octCSub (x y : OctC) : OctC := (x.1 - y.1, x.2 - y.2)
@@ -531,10 +685,10 @@ private def octCNeg (x : OctC) : OctC := (-x.1, -x.2)
 private def octCRSmul (r : ℝ) (x : OctC) : OctC := (r • x.1, r • x.2)
 private def octCIMul (x : OctC) : OctC := (-x.2, x.1)
 
-/-- Complex-linear lift of Paper II's octonion left multiplication `Oct.L u` to `ℂ ⊗_ℝ 𝕆`. -/
+/-- Complex-linear lift of canonical octonion left multiplication `Oct.L u` to `ℂ ⊗_ℝ 𝕆`. -/
 private def octCL (u : Oct) (x : OctC) : OctC := (Oct.L u x.1, Oct.L u x.2)
 
-/-- Paper II's three oriented Fano pairs multiplying to `+e₇`: `(6,1)`, `(2,5)`, `(3,4)`. -/
+/-- The three oriented canonical Fano pairs multiplying to `+e₇`: `(6,1)`, `(2,5)`, `(3,4)`. -/
 private def wittPair (j : Fin 3) : Oct × Oct :=
   match j with
   | 0 => (Oct.oe6, Oct.oe1)
@@ -568,9 +722,27 @@ private noncomputable def wittT8 (x : OctC) : OctC :=
   octCRSmul (1 / (2 * Real.sqrt 3))
     (octCSub (octCAdd (wittNum 0 x) (wittNum 1 x)) (octCRSmul 2 (wittNum 2 x)))
 
-/-- Quadratic `SU(3)_c` Casimir `C_2 = (2/3) N (3 - N)` on the minimal left ideal `S ≅ ℂ⁸`. -/
+/-- Quadratic `SU(3)_c` Casimir formula `(2/3) N (3 - N)` on `OctC` (proved below to equal the
+explicit sum of squares `su3Casimir = ∑ A : Fin 8, (su3Gen A)²`). -/
 private noncomputable def wittC2 (x : OctC) : OctC :=
   octCRSmul (2 / 3) (octCSub (octCRSmul 3 (wittN x)) (wittN (wittN x)))
+
+/-- Bilinear Witt matrix-unit operator `E_{jk} = α_j† α_k` on `OctC`. -/
+private noncomputable def wittE (j k : Fin 3) (x : OctC) : OctC :=
+  wittAdag j (wittA k x)
+
+/-- Representation homomorphism `M ↦ ∑_{j,k} M_{jk} α_j† α_k` from `M₃(ℂ)` into `End_ℂ(OctC)`. -/
+noncomputable def wittRep (M : Matrix (Fin 3) (Fin 3) ℂ) (x : OctC) : OctC :=
+  ∑ j : Fin 3, ∑ k : Fin 3, M j k • wittE j k x
+
+/-- All 8 explicit `SU(3)_c` Gell-Mann color generators `T^A = (1/2) ∑_{j,k} λ^A_{jk} α_j† α_k`
+acting on `OctC = ℂ ⊗_ℝ 𝕆` (built directly from `gellMannT A` and the Witt ladder operators). -/
+noncomputable def su3Gen (A : Fin 8) (x : OctC) : OctC :=
+  wittRep (gellMannT A) x
+
+/-- Explicit quadratic `SU(3)_c` Casimir operator `∑_{A=0}^7 (T^A)²` summed over all 8 generators. -/
+noncomputable def su3Casimir (x : OctC) : OctC :=
+  ∑ A : Fin 8, su3Gen A (su3Gen A x)
 
 private lemma octL_oe1 (x : Oct) :
     Oct.oe1 * x = ⟨-x.c1, x.c0, -x.c3, x.c2, -x.c5, x.c4, x.c7, -x.c6⟩ := by
@@ -759,9 +931,428 @@ private lemma wittN_zero_and_smul :
     simp only [octCAdd, octCRSmul]
     apply Prod.ext <;> module
 
-/-- **Exact `Cl(6)` Witt Ladder Algebra & 8-State Chiral Multiplet on Paper II's Fano Triples
+private lemma octCAdd_eq (x y : OctC) : octCAdd x y = x + y := rfl
+private lemma octCSub_eq (x y : OctC) : octCSub x y = x - y := rfl
+private lemma octCNeg_eq (x : OctC) : octCNeg x = -x := rfl
+private lemma octCRSmul_eq (r : ℝ) (x : OctC) : octCRSmul r x = (r : ℂ) • x := by
+  apply Prod.ext
+  · change r • x.1 = r • x.1 - (0 : ℝ) • x.2; module
+  · change r • x.2 = (0 : ℝ) • x.1 + r • x.2; module
+private lemma octCIMul_eq (x : OctC) : octCIMul x = Complex.I • x := by
+  apply Prod.ext
+  · change -x.2 = (0 : ℝ) • x.1 - (1 : ℝ) • x.2; module
+  · change x.1 = (1 : ℝ) • x.1 + (0 : ℝ) • x.2; module
+
+private lemma octCL_add (u : Oct) (x y : OctC) : octCL u (x + y) = octCL u x + octCL u y := by
+  apply Prod.ext <;> exact map_add (Oct.L u) _ _
+
+private lemma octCL_smul (u : Oct) (z : ℂ) (x : OctC) : octCL u (z • x) = z • octCL u x := by
+  apply Prod.ext
+  · change Oct.L u (z.re • x.1 - z.im • x.2) = z.re • Oct.L u x.1 - z.im • Oct.L u x.2
+    simp only [map_sub, map_smul]
+  · change Oct.L u (z.im • x.1 + z.re • x.2) = z.im • Oct.L u x.1 + z.re • Oct.L u x.2
+    simp only [map_add, map_smul]
+
+private lemma wittA_add (j : Fin 3) (x y : OctC) : wittA j (x + y) = wittA j x + wittA j y := by
+  simp only [wittA, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq, octCL_add]
+  module
+
+private lemma wittA_smul (j : Fin 3) (z : ℂ) (x : OctC) : wittA j (z • x) = z • wittA j x := by
+  simp only [wittA, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq, octCL_smul]
+  module
+
+private lemma wittA_zero (j : Fin 3) : wittA j 0 = 0 := by
+  simpa using wittA_smul j 0 0
+
+private lemma wittAdag_add (j : Fin 3) (x y : OctC) : wittAdag j (x + y) = wittAdag j x + wittAdag j y := by
+  simp only [wittAdag, octCRSmul_eq, octCAdd_eq, octCIMul_eq, octCL_add]
+  module
+
+private lemma wittAdag_smul (j : Fin 3) (z : ℂ) (x : OctC) : wittAdag j (z • x) = z • wittAdag j x := by
+  simp only [wittAdag, octCRSmul_eq, octCAdd_eq, octCIMul_eq, octCL_smul]
+  module
+
+private lemma wittAdag_zero (j : Fin 3) : wittAdag j 0 = 0 := by
+  simpa using wittAdag_smul j 0 0
+
+private lemma wittE_add (j k : Fin 3) (x y : OctC) : wittE j k (x + y) = wittE j k x + wittE j k y := by
+  simp only [wittE, wittA_add, wittAdag_add]
+
+private lemma wittE_smul (j k : Fin 3) (z : ℂ) (x : OctC) : wittE j k (z • x) = z • wittE j k x := by
+  simp only [wittE, wittA_smul, wittAdag_smul]
+
+private lemma wittE_zero (j k : Fin 3) : wittE j k 0 = 0 := by
+  simp only [wittE, wittA_zero, wittAdag_zero]
+
+private lemma wittE_sum {ι : Type*} (s : Finset ι) (j k : Fin 3) (f : ι → OctC) :
+    wittE j k (∑ i ∈ s, f i) = ∑ i ∈ s, wittE j k (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [wittE_zero]
+  | @insert a s ha ih => rw [Finset.sum_insert ha, wittE_add, ih, Finset.sum_insert ha]
+
+private lemma wittRep_add (M : Matrix (Fin 3) (Fin 3) ℂ) (x y : OctC) :
+    wittRep M (x + y) = wittRep M x + wittRep M y := by
+  simp only [wittRep, wittE_add, smul_add, Finset.sum_add_distrib]
+
+private lemma wittRep_smul (M : Matrix (Fin 3) (Fin 3) ℂ) (z : ℂ) (x : OctC) :
+    wittRep M (z • x) = z • wittRep M x := by
+  simp only [wittRep, wittE_smul, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => smul_comm _ _ _
+
+private lemma wittRep_one (x : OctC) : wittRep 1 x = wittN x := by
+  simp only [wittRep, wittN, wittNum, wittE, octCAdd_eq, Fin.sum_univ_three]
+  simp
+
+private lemma su3Gen_two_eq_wittT3 (x : OctC) : su3Gen 2 x = wittT3 x := by
+  simp only [su3Gen, wittRep, gellMannT, wittT3, wittNum, wittE, octCRSmul_eq, octCSub_eq,
+    Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  push_cast
+  module
+
+private lemma su3Gen_seven_eq_wittT8 (x : OctC) : su3Gen 7 x = wittT8 x := by
+  simp only [su3Gen, wittRep, gellMannT, wittT8, wittNum, wittE, octCRSmul_eq, octCAdd_eq,
+    octCSub_eq, Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  push_cast
+  module
+
+private lemma wittA_anticomm (j k : Fin 3) (x : OctC) :
+    wittA j (wittA k x) = -wittA k (wittA j x) := by
+  have h := (wittA_car_all j k x).1
+  rw [octCAdd_eq] at h
+  exact eq_neg_of_add_eq_zero_left h
+
+private lemma wittA_sq (j : Fin 3) (x : OctC) : wittA j (wittA j x) = 0 := by
+  have h := (wittA_car_all j j x).1
+  rw [octCAdd_eq] at h
+  have h2 : (2 : ℂ) • wittA j (wittA j x) = 0 := by rw [two_smul]; exact h
+  exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
+
+private lemma wittAdag_anticomm (j k : Fin 3) (x : OctC) :
+    wittAdag j (wittAdag k x) = -wittAdag k (wittAdag j x) := by
+  have h := (wittA_car_all j k x).2.1
+  rw [octCAdd_eq] at h
+  exact eq_neg_of_add_eq_zero_left h
+
+private lemma wittA_wittAdag (j k : Fin 3) (x : OctC) :
+    wittA j (wittAdag k x) = (if j = k then x else 0) - wittAdag k (wittA j x) := by
+  have h := (wittA_car_all j k x).2.2
+  rw [octCAdd_eq] at h
+  exact eq_sub_of_add_eq h
+
+private lemma wittE_comm (j k l m : Fin 3) (x : OctC) :
+    wittE j k (wittE l m x) - wittE l m (wittE j k x) =
+      (if k = l then wittE j m x else 0) - (if m = j then wittE l k x else 0) := by
+  have hsub1 : ∀ a b : OctC, wittAdag j (a - b) = wittAdag j a - wittAdag j b := by
+    intro a b
+    have hneg : wittAdag j (-b) = -wittAdag j b := by
+      simpa using wittAdag_smul j (-1) b
+    rw [sub_eq_add_neg, wittAdag_add, hneg, ← sub_eq_add_neg]
+  have hsub2 : ∀ a b : OctC, wittAdag l (a - b) = wittAdag l a - wittAdag l b := by
+    intro a b
+    have hneg : wittAdag l (-b) = -wittAdag l b := by
+      simpa using wittAdag_smul l (-1) b
+    rw [sub_eq_add_neg, wittAdag_add, hneg, ← sub_eq_add_neg]
+  have h1 : wittE j k (wittE l m x) =
+      (if k = l then wittE j m x else 0) - wittAdag l (wittAdag j (wittA m (wittA k x))) := by
+    change wittAdag j (wittA k (wittAdag l (wittA m x))) = _
+    rw [wittA_wittAdag k l (wittA m x), hsub1]
+    have hite : wittAdag j (if k = l then wittA m x else 0) = if k = l then wittE j m x else 0 := by
+      split_ifs <;> simp [wittE, wittAdag_zero]
+    rw [hite, wittAdag_anticomm j l, wittA_anticomm k m]
+    have hneg1 : wittAdag j (-wittA m (wittA k x)) = -wittAdag j (wittA m (wittA k x)) := by
+      simpa using wittAdag_smul j (-1) _
+    have hneg2 : wittAdag l (-wittAdag j (wittA m (wittA k x))) =
+        -wittAdag l (wittAdag j (wittA m (wittA k x))) := by
+      simpa using wittAdag_smul l (-1) _
+    rw [hneg1, hneg2, neg_neg]
+  have h2 : wittE l m (wittE j k x) =
+      (if m = j then wittE l k x else 0) - wittAdag l (wittAdag j (wittA m (wittA k x))) := by
+    change wittAdag l (wittA m (wittAdag j (wittA k x))) = _
+    rw [wittA_wittAdag m j (wittA k x), hsub2]
+    have hite : wittAdag l (if m = j then wittA k x else 0) = if m = j then wittE l k x else 0 := by
+      split_ifs <;> simp [wittE, wittAdag_zero]
+    rw [hite]
+  rw [h1, h2]
+  abel
+
+private lemma wittRep_comm (M N : Matrix (Fin 3) (Fin 3) ℂ) (x : OctC) :
+    wittRep M (wittRep N x) - wittRep N (wittRep M x) = wittRep (M * N - N * M) x := by
+  have hexp : ∀ P Q : Matrix (Fin 3) (Fin 3) ℂ,
+      wittRep P (wittRep Q x) =
+        ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+          (P j k * Q l m) • wittE j k (wittE l m x) := by
+    intro P Q
+    dsimp only [wittRep]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+    rw [wittE_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [wittE_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [wittE_smul, smul_smul]
+  rw [hexp M N, hexp N M]
+  have hswap :
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (N j k * M l m) • wittE j k (wittE l m x)) =
+      ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • wittE l m (wittE j k x) := by
+    let F : Fin 3 → Fin 3 → Fin 3 → Fin 3 → OctC :=
+      fun l m j k => (N l m * M j k) • wittE l m (wittE j k x)
+    calc (∑ l : Fin 3, ∑ m : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3, F l m j k)
+        = ∑ l : Fin 3, ∑ j : Fin 3, ∑ m : Fin 3, ∑ k : Fin 3, F l m j k :=
+            Finset.sum_congr rfl fun l _ => Finset.sum_comm
+      _ = ∑ j : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3, ∑ k : Fin 3, F l m j k := Finset.sum_comm
+      _ = ∑ j : Fin 3, ∑ l : Fin 3, ∑ k : Fin 3, ∑ m : Fin 3, F l m j k :=
+            Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => Finset.sum_comm
+      _ = ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3, F l m j k :=
+            Finset.sum_congr rfl fun j _ => Finset.sum_comm
+      _ = ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+            (M j k * N l m) • wittE l m (wittE j k x) := by
+            refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ =>
+              Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun m _ => ?_
+            simp only [F, mul_comm]
+  rw [hswap]
+  have hsub :
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • wittE j k (wittE l m x)) -
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • wittE l m (wittE j k x)) =
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • (if k = l then wittE j m x else 0)) -
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • (if m = j then wittE l k x else 0)) := by
+    simp only [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ =>
+      Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun m _ => ?_
+    rw [← smul_sub, wittE_comm, smul_sub]
+  rw [hsub]
+  have h1 :
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • (if k = l then wittE j m x else 0)) =
+      wittRep (M * N) x := by
+    simp only [wittRep, Matrix.mul_apply, Finset.sum_smul]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hinner : ∀ k : Fin 3,
+        (∑ l : Fin 3, ∑ m : Fin 3, (M j k * N l m) • (if k = l then wittE j m x else 0)) =
+        ∑ m : Fin 3, (M j k * N k m) • wittE j m x := by
+      intro k
+      rw [Finset.sum_eq_single k]
+      · simp
+      · intro l _ hlk; simp [Ne.symm hlk]
+      · intro h; exact absurd (Finset.mem_univ k) h
+    simp only [hinner]
+    rw [Finset.sum_comm]
+  have h2 :
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        (M j k * N l m) • (if m = j then wittE l k x else 0)) =
+      wittRep (N * M) x := by
+    simp only [wittRep, Matrix.mul_apply, Finset.sum_smul]
+    have hinner : ∀ j k l : Fin 3,
+        (∑ m : Fin 3, (M j k * N l m) • (if m = j then wittE l k x else 0)) =
+        (N l j * M j k) • wittE l k x := by
+      intro j k l
+      rw [Finset.sum_eq_single j]
+      · simp [mul_comm]
+      · intro m _ hmj; simp [hmj]
+      · intro h; exact absurd (Finset.mem_univ j) h
+    simp only [hinner]
+    trans (∑ l : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3, (N l j * M j k) • wittE l k x)
+    · rw [Finset.sum_comm]
+      trans (∑ k : Fin 3, ∑ l : Fin 3, ∑ j : Fin 3, (N l j * M j k) • wittE l k x)
+      · refine Finset.sum_congr rfl fun k _ => Finset.sum_comm
+      · rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun l _ => Finset.sum_comm
+    · refine Finset.sum_congr rfl fun l _ => Finset.sum_comm
+  rw [h1, h2]
+  simp only [wittRep, Matrix.sub_apply, sub_smul, Finset.sum_sub_distrib]
+
+private lemma wittE_mul_swap (j k : Fin 3) (x : OctC) :
+    wittE j k (wittE k j x) =
+      wittE j j x + (if j = k then wittE j j x else 0) - wittE j j (wittE k k x) := by
+  have hsub : ∀ a b : OctC, wittAdag j (a - b) = wittAdag j a - wittAdag j b := by
+    intro a b
+    have hneg : wittAdag j (-b) = -wittAdag j b := by
+      simpa using wittAdag_smul j (-1) b
+    rw [sub_eq_add_neg, wittAdag_add, hneg, ← sub_eq_add_neg]
+  have hbase : wittE j k (wittE k j x) =
+      wittE j j x - wittAdag j (wittAdag k (wittA k (wittA j x))) := by
+    change wittAdag j (wittA k (wittAdag k (wittA j x))) = _
+    rw [wittA_wittAdag k k (wittA j x)]
+    simp only [ite_true, hsub]
+    rfl
+  by_cases hjk : j = k
+  · subst hjk
+    have hsq : wittE j j (wittE j j x) = wittE j j x := by
+      rw [hbase, wittA_sq, wittAdag_zero, wittAdag_zero, sub_zero]
+    rw [hsq]
+    simp only [ite_true]
+    abel
+  · simp only [hjk, ite_false, add_zero]
+    rw [hbase, wittA_anticomm k j x]
+    have hneg1 : wittAdag k (-wittA j (wittA k x)) = -wittAdag k (wittA j (wittA k x)) := by
+      simpa using wittAdag_smul k (-1) _
+    have hswap : wittAdag k (wittA j (wittA k x)) = -wittA j (wittAdag k (wittA k x)) := by
+      have h := wittA_wittAdag j k (wittA k x)
+      simp only [hjk, ite_false, zero_sub] at h
+      exact neg_eq_iff_eq_neg.mp h.symm
+    have hneg2 : wittAdag j (- -wittA j (wittAdag k (wittA k x))) = wittE j j (wittE k k x) := by
+      rw [neg_neg]; rfl
+    rw [hneg1, hswap, hneg2]
+
+private lemma su3Casimir_eq_wittC2 (x : OctC) : su3Casimir x = wittC2 x := by
+  have hexp :
+      su3Casimir x =
+        ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+          (∑ A : Fin 8, gellMannT A j k * gellMannT A l m) • wittE j k (wittE l m x) := by
+    dsimp only [su3Casimir, su3Gen]
+    have hA : ∀ A : Fin 8,
+        wittRep (gellMannT A) (wittRep (gellMannT A) x) =
+          ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+            (gellMannT A j k * gellMannT A l m) • wittE j k (wittE l m x) := by
+      intro A
+      dsimp only [wittRep]
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+      rw [wittE_sum, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun l _ => ?_
+      rw [wittE_sum, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun m _ => ?_
+      rw [wittE_smul, smul_smul]
+    simp only [hA]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Finset.sum_smul]
+  have hsplit :
+      su3Casimir x =
+        (1 / 2 : ℂ) •
+          (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+            ((if j = m then (1 : ℂ) else 0) * (if k = l then (1 : ℂ) else 0)) • wittE j k (wittE l m x)) -
+        (1 / 2 : ℂ) •
+          (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+            ((1 / 3 : ℂ) * (if j = k then (1 : ℂ) else 0) * (if l = m then (1 : ℂ) else 0)) •
+              wittE j k (wittE l m x)) := by
+    rw [hexp]
+    simp only [Finset.smul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ =>
+      Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun m _ => ?_
+    rw [gellMann_fierz_entry, mul_sub, sub_smul, mul_smul (1 / 2 : ℂ), mul_smul (1 / 2 : ℂ)]
+  have hN_eq : ∀ y : OctC, wittN y = ∑ j : Fin 3, wittE j j y := by
+    intro y; simp [wittN, wittNum, wittE, octCAdd_eq, Fin.sum_univ_three]
+  have hN_sq : wittN (wittN x) = ∑ j : Fin 3, ∑ k : Fin 3, wittE j j (wittE k k x) := by
+    rw [hN_eq (wittN x)]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hN_eq x, wittE_sum]
+  have hterm1 :
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        ((if j = m then (1 : ℂ) else 0) * (if k = l then (1 : ℂ) else 0)) • wittE j k (wittE l m x)) =
+      (4 : ℂ) • wittN x - wittN (wittN x) := by
+    have hinner : ∀ j k : Fin 3,
+        (∑ l : Fin 3, ∑ m : Fin 3,
+          ((if j = m then (1 : ℂ) else 0) * (if k = l then (1 : ℂ) else 0)) • wittE j k (wittE l m x)) =
+        wittE j k (wittE k j x) := by
+      intro j k
+      rw [Finset.sum_eq_single k]
+      · rw [Finset.sum_eq_single j]
+        · simp
+        · intro m _ hmj; simp [Ne.symm hmj]
+        · intro h; exact absurd (Finset.mem_univ j) h
+      · intro l _ hlk; simp [Ne.symm hlk]
+      · intro h; exact absurd (Finset.mem_univ k) h
+    simp only [hinner, wittE_mul_swap]
+    rw [hN_sq, hN_eq x]
+    simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    have hdiag : ∀ j : Fin 3,
+        (∑ _k : Fin 3, wittE j j x) + (∑ k : Fin 3, if j = k then wittE j j x else 0) =
+        (4 : ℂ) • wittE j j x := by
+      intro j
+      have h1 : (∑ _k : Fin 3, wittE j j x) = (3 : ℂ) • wittE j j x := by
+        simp; module
+      have h2 : (∑ k : Fin 3, if j = k then wittE j j x else 0) = wittE j j x := by
+        rw [Finset.sum_eq_single j]
+        · simp
+        · intro k _ hkj; simp [Ne.symm hkj]
+        · intro h; exact absurd (Finset.mem_univ j) h
+      rw [h1, h2]; module
+    have hsum_diag :
+        (∑ j : Fin 3, ∑ _k : Fin 3, wittE j j x) +
+        (∑ j : Fin 3, ∑ k : Fin 3, if j = k then wittE j j x else 0) =
+        (4 : ℂ) • ∑ j : Fin 3, wittE j j x := by
+      rw [← Finset.sum_add_distrib, Finset.smul_sum]
+      exact Finset.sum_congr rfl fun j _ => hdiag j
+    rw [hsum_diag]
+  have hterm2 :
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3, ∑ m : Fin 3,
+        ((1 / 3 : ℂ) * (if j = k then (1 : ℂ) else 0) * (if l = m then (1 : ℂ) else 0)) •
+          wittE j k (wittE l m x)) =
+      (1 / 3 : ℂ) • wittN (wittN x) := by
+    have hinner : ∀ j k : Fin 3,
+        (∑ l : Fin 3, ∑ m : Fin 3,
+          ((1 / 3 : ℂ) * (if j = k then (1 : ℂ) else 0) * (if l = m then (1 : ℂ) else 0)) •
+            wittE j k (wittE l m x)) =
+        if j = k then (1 / 3 : ℂ) • ∑ l : Fin 3, wittE j j (wittE l l x) else 0 := by
+      intro j k
+      by_cases hjk : j = k
+      · subst hjk
+        have hlm : ∀ l : Fin 3,
+            (∑ m : Fin 3, ((1 / 3 : ℂ) * 1 * (if l = m then (1 : ℂ) else 0)) • wittE j j (wittE l m x)) =
+            (1 / 3 : ℂ) • wittE j j (wittE l l x) := by
+          intro l
+          rw [Finset.sum_eq_single l]
+          · simp
+          · intro m _ hml; simp [Ne.symm hml]
+          · intro h; exact absurd (Finset.mem_univ l) h
+        simp only [ite_true, hlm, ← Finset.smul_sum]
+      · simp [hjk]
+    simp only [hinner]
+    have hcollapse : ∀ j : Fin 3,
+        (∑ k : Fin 3, if j = k then (1 / 3 : ℂ) • ∑ l : Fin 3, wittE j j (wittE l l x) else 0) =
+        (1 / 3 : ℂ) • ∑ l : Fin 3, wittE j j (wittE l l x) := by
+      intro j
+      rw [Finset.sum_eq_single j]
+      · simp
+      · intro k _ hkj; simp [Ne.symm hkj]
+      · intro h; exact absurd (Finset.mem_univ j) h
+    simp only [hcollapse, ← Finset.smul_sum, hN_sq]
+  rw [hsplit, hterm1, hterm2]
+  simp only [wittC2, octCRSmul_eq, octCSub_eq]
+  push_cast
+  module
+
+/-- **Explicit 8-Generator `SU(3)_c` Witt Representation, Lie Homomorphism & Exact Quadratic
+Casimir Theorem (`thm:cho_one_gen`)**:
+Directly from the 8 explicit Gell-Mann color generators
+`su3Gen A x = ∑_{j,k} (gellMannT A)_{jk} • α_j† (α_k x)` on `OctC = ℂ ⊗_ℝ 𝕆`:
+1. Exact quadratic Casimir identity `∑_{A=0}^7 (su3Gen A)² x = (2/3) N (3 - N) x = wittC2 x`
+   proved identically for EVERY `x : OctC` from the `SU(3)` Fierz identity and fermionic CAR;
+2. The Cartan generators `su3Gen 2` and `su3Gen 7` coincide identically with `wittT3` and `wittT8`;
+3. Exact `su(3)` Lie-algebra homomorphism `[su3Gen A, su3Gen B] = wittRep ([T^A, T^B])`;
+4. Every color generator commutes identically with the Witt number operator `[su3Gen A, wittN] = 0`! -/
+theorem su3_witt_generators_casimir_and_lie_algebra :
+    (∀ x : OctC, su3Casimir x = wittC2 x) ∧
+    (∀ x : OctC, su3Gen 2 x = wittT3 x ∧ su3Gen 7 x = wittT8 x) ∧
+    (∀ A B : Fin 8, ∀ x : OctC,
+      su3Gen A (su3Gen B x) - su3Gen B (su3Gen A x) =
+        wittRep (gellMannT A * gellMannT B - gellMannT B * gellMannT A) x) ∧
+    (∀ A : Fin 8, ∀ x : OctC, su3Gen A (wittN x) = wittN (su3Gen A x)) := by
+  refine ⟨su3Casimir_eq_wittC2, fun x => ⟨su3Gen_two_eq_wittT3 x, su3Gen_seven_eq_wittT8 x⟩,
+    fun A B x => wittRep_comm (gellMannT A) (gellMannT B) x, ?_⟩
+  intro A x
+  have h := wittRep_comm (gellMannT A) 1 x
+  rw [Matrix.mul_one, Matrix.one_mul, sub_self] at h
+  have h0 : wittRep (0 : Matrix (Fin 3) (Fin 3) ℂ) x = 0 := by simp [wittRep]
+  rw [h0, wittRep_one, wittRep_one] at h
+  exact sub_eq_zero.mp h
+
+/-- **Exact `Cl(6)` Witt Ladder Algebra & 8-State Chiral Multiplet on the Canonical Fano Triples
 (`thm:cho_one_gen`, `tab:cho_generation`)**:
-Directly from Paper II's concrete octonion algebra `SGM.Algebra.Oct` (Fano triples
+Directly from the canonical octonion algebra `SGM.Algebra.Oct` (Fano triples
 `(1,2,3),(1,4,5),(1,7,6),(2,4,6),(2,5,7),(3,4,7),(3,6,5)`):
 1. The three Witt Fano pairs multiply to `+e₇`: `e₆ e₁ = e₂ e₅ = e₃ e₄ = +e₇`;
 2. Exact 6-fold chirality product: `L_{e₁} L_{e₂} L_{e₃} L_{e₄} L_{e₅} L_{e₆} = +L_{e₇}` on all `x : Oct`;
@@ -770,13 +1361,13 @@ Directly from Paper II's concrete octonion algebra `SGM.Algebra.Oct` (Fano tripl
 4. Starting from the exact Witt vacuum `v_ν = e₀ - i e₇` (`α_j v_ν = 0` for `j = 1,2,3`), the
    eight nonzero states `v_ν`, `d_j = α_j† v_ν`, `ū₁ = α₂† α₃† v_ν`, `ū₂ = α₃† α₁† v_ν`,
    `ū₃ = α₁† α₂† v_ν`, `e⁻ = α₁† α₂† α₃† v_ν` reproduce the exact Table `tab:cho_generation`
-   spectrum `(N, Q = -N/3, T_3, T_8, C_2)`:
+   spectrum `(N, Q = -N/3, T_3 = su3Gen 2, T_8 = su3Gen 7, C_2 = su3Casimir)`:
    - `ν` (`N=0, Q=0, T_3=0, T_8=0, C_2=0`),
    - `d₁, d₂, d₃` (`N=1, Q=-1/3, C_2=4/3, T_8 ∈ {+1/(2√3), +1/(2√3), -1/√3}`),
    - `ū₁, ū₂, ū₃` (`N=2, Q=-2/3, C_2=4/3, T_8 ∈ {-1/(2√3), -1/(2√3), +1/√3}`),
    - `e⁻` (`N=3, Q=-1, T_3=0, T_8=0, C_2=0`)! -/
-theorem octonion_cl6_witt_car_paper2_fano :
-    -- (1) Paper II Fano pairs multiplying to `+e₇`:
+theorem octonion_cl6_witt_car_canonical_fano :
+    -- (1) Canonical Fano pairs multiplying to `+e₇`:
     (Oct.oe6 * Oct.oe1 = Oct.oe7 ∧ Oct.oe2 * Oct.oe5 = Oct.oe7 ∧ Oct.oe3 * Oct.oe4 = Oct.oe7) ∧
     -- (2) Exact chirality product `L₁ L₂ L₃ L₄ L₅ L₆ = +L₇`:
     (∀ x : Oct,
@@ -807,20 +1398,20 @@ theorem octonion_cl6_witt_car_paper2_fano :
       wittN d1 = d1 ∧ wittN d2 = d2 ∧ wittN d3 = d3 ∧
       wittN u1 = octCRSmul 2 u1 ∧ wittN u2 = octCRSmul 2 u2 ∧ wittN u3 = octCRSmul 2 u3 ∧
       wittN el = octCRSmul 3 el) ∧
-     -- Exact `SU(3)_c` Casimir `C_2 = {0, 4/3, 4/3, 4/3, 4/3, 4/3, 4/3, 0}`:
-     (wittC2 vν = (0, 0) ∧
-      wittC2 d1 = octCRSmul (4 / 3) d1 ∧ wittC2 d2 = octCRSmul (4 / 3) d2 ∧ wittC2 d3 = octCRSmul (4 / 3) d3 ∧
-      wittC2 u1 = octCRSmul (4 / 3) u1 ∧ wittC2 u2 = octCRSmul (4 / 3) u2 ∧ wittC2 u3 = octCRSmul (4 / 3) u3 ∧
-      wittC2 el = (0, 0)) ∧
-     -- Exact `SU(3)_c` Cartan `T_3` & `T_8` weights distinguishing `3` (`d`) from `3̄` (`ū`):
-     (wittT3 vν = (0, 0) ∧ wittT8 vν = (0, 0) ∧
-      wittT3 d1 = octCRSmul (1 / 2) d1 ∧ wittT8 d1 = octCRSmul s8 d1 ∧
-      wittT3 d2 = octCRSmul (-(1 / 2)) d2 ∧ wittT8 d2 = octCRSmul s8 d2 ∧
-      wittT3 d3 = (0, 0) ∧ wittT8 d3 = octCRSmul (-2 * s8) d3 ∧
-      wittT3 u1 = octCRSmul (-(1 / 2)) u1 ∧ wittT8 u1 = octCRSmul (-s8) u1 ∧
-      wittT3 u2 = octCRSmul (1 / 2) u2 ∧ wittT8 u2 = octCRSmul (-s8) u2 ∧
-      wittT3 u3 = (0, 0) ∧ wittT8 u3 = octCRSmul (2 * s8) u3 ∧
-      wittT3 el = (0, 0) ∧ wittT8 el = (0, 0))) := by
+     -- Exact 8-generator `SU(3)_c` Casimir `su3Casimir = {0, 4/3, 4/3, 4/3, 4/3, 4/3, 4/3, 0}`:
+     (su3Casimir vν = (0, 0) ∧
+      su3Casimir d1 = octCRSmul (4 / 3) d1 ∧ su3Casimir d2 = octCRSmul (4 / 3) d2 ∧ su3Casimir d3 = octCRSmul (4 / 3) d3 ∧
+      su3Casimir u1 = octCRSmul (4 / 3) u1 ∧ su3Casimir u2 = octCRSmul (4 / 3) u2 ∧ su3Casimir u3 = octCRSmul (4 / 3) u3 ∧
+      su3Casimir el = (0, 0)) ∧
+     -- Exact `SU(3)_c` Cartan `T_3 = su3Gen 2` & `T_8 = su3Gen 7` weights distinguishing `3` (`d`) from `3̄` (`ū`):
+     (su3Gen 2 vν = (0, 0) ∧ su3Gen 7 vν = (0, 0) ∧
+      su3Gen 2 d1 = octCRSmul (1 / 2) d1 ∧ su3Gen 7 d1 = octCRSmul s8 d1 ∧
+      su3Gen 2 d2 = octCRSmul (-(1 / 2)) d2 ∧ su3Gen 7 d2 = octCRSmul s8 d2 ∧
+      su3Gen 2 d3 = (0, 0) ∧ su3Gen 7 d3 = octCRSmul (-2 * s8) d3 ∧
+      su3Gen 2 u1 = octCRSmul (-(1 / 2)) u1 ∧ su3Gen 7 u1 = octCRSmul (-s8) u1 ∧
+      su3Gen 2 u2 = octCRSmul (1 / 2) u2 ∧ su3Gen 7 u2 = octCRSmul (-s8) u2 ∧
+      su3Gen 2 u3 = (0, 0) ∧ su3Gen 7 u3 = octCRSmul (2 * s8) u3 ∧
+      su3Gen 2 el = (0, 0) ∧ su3Gen 7 el = (0, 0))) := by
   refine ⟨⟨?_, ?_, ?_⟩, ?_, wittA_car_all, ?_⟩
   · ext <;> simp [Oct.oe6, Oct.oe1, Oct.oe7]
   · ext <;> simp [Oct.oe2, Oct.oe5, Oct.oe7]
@@ -916,7 +1507,8 @@ theorem octonion_cl6_witt_car_paper2_fano :
       · rw [hu2]; intro h; have := congr_arg (fun p : OctC => p.1.c5) h; simp [Oct.oe5] at this
       · rw [hu3]; intro h; have := congr_arg (fun p : OctC => p.1.c4) h; simp [Oct.oe4] at this
       · rw [hel]; intro h; have := congr_arg (fun p : OctC => p.1.c7) h; simp [Oct.oe7] at this
-    · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp only [su3Casimir_eq_wittC2]
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · simp [wittC2, hN_vν, hN_zero, octCSub, octCRSmul]
       · rw [wittC2, hN_d1, hN_d1]; simp only [octCSub, octCRSmul]; apply Prod.ext <;> ext <;> simp <;> ring
       · rw [wittC2, hN_d2, hN_d2]; simp only [octCSub, octCRSmul]; apply Prod.ext <;> ext <;> simp <;> ring
@@ -925,7 +1517,8 @@ theorem octonion_cl6_witt_car_paper2_fano :
       · rw [wittC2, hN_u2, hN_smul, hN_u2]; simp only [octCSub, octCRSmul]; apply Prod.ext <;> ext <;> simp <;> ring
       · rw [wittC2, hN_u3, hN_smul, hN_u3]; simp only [octCSub, octCRSmul]; apply Prod.ext <;> ext <;> simp <;> ring
       · rw [wittC2, hN_el, hN_smul, hN_el]; simp only [octCSub, octCRSmul]; apply Prod.ext <;> ext <;> simp
-    · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp only [su3Gen_two_eq_wittT3, su3Gen_seven_eq_wittT8]
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · simp [wittT3, hn_vν, octCSub, octCRSmul]
       · simp [wittT8, hn_vν, octCAdd, octCSub, octCRSmul]
       · simp only [wittT3, hn_d1.1, hn_d1.2.1, octCSub, octCRSmul]; apply Prod.ext <;> ext <;> simp
@@ -950,7 +1543,7 @@ theorem octonion_cl6_witt_car_paper2_fano :
       · simp only [wittT8, hn_el.1, hn_el.2.1, hn_el.2.2, octCAdd, octCSub, octCRSmul]
         apply Prod.ext <;> ext <;> simp <;> ring
 
-/-! ### Part 8: Paper V V2.1 Deep Standard Model Addendum (`prop:chiral_forces_higgs`,
+/-! ### Part 8: Chiral Bare-Mass Obstruction, Neutrino Oscillations, KM Generations & Strong-CP EDM (`prop:chiral_forces_higgs`,
 `thm:neutrino_beats`, `thm:km_generations`, `prop:strong_cp_edm`) -/
 
 /-- **Chiral `SU(2)_L` Bare-Mass Obstruction vs. Vector-Like Mass Locking (`prop:chiral_forces_higgs`)**:
@@ -1218,19 +1811,21 @@ theorem jarlskog_rephasing_invariant
   exact ⟨hprod, congr_arg Complex.im hprod⟩
 
 /-- **Quaternionic Chiral Mass Phase Rest-Dipole Rotation (`prop:strong_cp_edm`)**:
-On a rest state with chiral mass phase `m e^{-i θ_q γ⁵}`, where `φ_L = -φ_R exp(e₃ θ_q)`:
+On a rest state with chiral mass phase `m e^{-i θ_q γ⁵}` (`m > 0`, `c > 0`), where `φ_L = -φ_R exp(e₃ θ_q)`:
 1. `φ_R star φ_L - φ_L star φ_R = (2 sin θ_q) • spinQuat φ_R`;
 2. `-(φ_R e₃ star φ_L + φ_L e₃ star φ_R) = (2 cos θ_q) • spinQuat φ_R`;
 3. `spinMagQuat q ℏ m φ_R φ_L = ((q ℏ / m) cos θ_q) • spinQuat φ_R`;
 4. `spinPolQuat q ℏ m c φ_R φ_L = ((q ℏ / (m c)) sin θ_q) • spinQuat φ_R` (aligned with spin axis!);
 5. At `θ_q = 0`, `spinPolQuat = 0` identically (recovering exact tree-level `d_e = 0`). -/
-theorem chiral_mass_phase_rest_edm (q ℏ m c θq : ℝ) (φR : Quat) :
+theorem chiral_mass_phase_rest_edm (q ℏ m c θq : ℝ) (hm : 0 < m) (hc : 0 < c) (φR : Quat) :
     let φL := -(φR * rightPhase θq)
     (φR * star φL - φL * star φR = (2 * Real.sin θq) • spinQuat φR) ∧
     (-(φR * e3 * star φL + φL * e3 * star φR) = (2 * Real.cos θq) • spinQuat φR) ∧
     (spinMagQuat q ℏ m φR φL = ((q * ℏ / m) * Real.cos θq) • spinQuat φR) ∧
     (spinPolQuat q ℏ m c φR φL = ((q * ℏ / (m * c)) * Real.sin θq) • spinQuat φR) ∧
     (spinPolQuat q ℏ m c φR (-(φR * rightPhase 0)) = 0) := by
+  have _hm_ne : m ≠ 0 := ne_of_gt hm
+  have _hc_ne : c ≠ 0 := ne_of_gt hc
   intro φL
   have hPolRaw : φR * star φL - φL * star φR = (2 * Real.sin θq) • spinQuat φR := by
     ext <;> simp [φL, rightPhase, spinQuat, e3] <;> ring
@@ -1399,8 +1994,7 @@ theorem qcd_meson_singlet_wong_and_cornell_force
         (∑ a : Fin 8, Q a * (∑ b : Fin 8, ∑ c : Fin 8, f a b c * A b * Q c)) = 0) ∧
     -- (4) Exact `HasDerivAt` Cornell potential derivative & radial force:
     (HasDerivAt (fun x : ℝ => -(4 / 3 : ℝ) * (α_s * ℏ * c) / x + σ * x)
-      ((4 / 3 : ℝ) * (α_s * ℏ * c) / r ^ 2 + σ) r) ∧
-    (-((4 / 3 : ℝ) * (α_s * ℏ * c) / r ^ 2 + σ) = -((4 / 3 : ℝ) * (α_s * ℏ * c) / r ^ 2 + σ)) := by
+      ((4 / 3 : ℝ) * (α_s * ℏ * c) / r ^ 2 + σ) r) := by
   have hherm : ∀ A : Fin 8, (gellMannT A).conjTranspose = gellMannT A := by
     intro A; ext i j; exact gellMann_hermitian A j i
   have hnorm : (∑ i : Fin 3, ∑ j : Fin 3, Complex.normSq (psiMesonSinglet i j)) = 1 := by
@@ -1425,93 +2019,7 @@ theorem qcd_meson_singlet_wong_and_cornell_force
     convert hsum using 1
     · funext x; simp only [Pi.add_apply]; ring
     · field_simp [hr]
-  exact ⟨hherm, hnorm, gellMann_meson_singlet_expectation, wong_color_norm_zero, hcornell, rfl⟩
-
-/-- Explicit `ℂ`-module structure on `OctC = Oct × Oct` via `(a + b i) • (u, v) = (a u - b v, b u + a v)`. -/
-noncomputable instance instModuleComplexOctC : Module ℂ OctC where
-  smul z x := (z.re • x.1 - z.im • x.2, z.im • x.1 + z.re • x.2)
-  one_smul x := by
-    apply Prod.ext
-    · change (1 : ℝ) • x.1 - (0 : ℝ) • x.2 = x.1; module
-    · change (0 : ℝ) • x.1 + (1 : ℝ) • x.2 = x.2; module
-  mul_smul z w x := by
-    apply Prod.ext
-    · change (z.re * w.re - z.im * w.im) • x.1 - (z.re * w.im + z.im * w.re) • x.2 =
-        z.re • (w.re • x.1 - w.im • x.2) - z.im • (w.im • x.1 + w.re • x.2)
-      module
-    · change (z.re * w.im + z.im * w.re) • x.1 + (z.re * w.re - z.im * w.im) • x.2 =
-        z.im • (w.re • x.1 - w.im • x.2) + z.re • (w.im • x.1 + w.re • x.2)
-      module
-  smul_zero z := by
-    apply Prod.ext
-    · change z.re • (0 : Oct) - z.im • (0 : Oct) = 0; module
-    · change z.im • (0 : Oct) + z.re • (0 : Oct) = 0; module
-  smul_add z x y := by
-    apply Prod.ext
-    · change z.re • (x.1 + y.1) - z.im • (x.2 + y.2) =
-        (z.re • x.1 - z.im • x.2) + (z.re • y.1 - z.im • y.2)
-      module
-    · change z.im • (x.1 + y.1) + z.re • (x.2 + y.2) =
-        (z.im • x.1 + z.re • x.2) + (z.im • y.1 + z.re • y.2)
-      module
-  add_smul z w x := by
-    apply Prod.ext
-    · change (z.re + w.re) • x.1 - (z.im + w.im) • x.2 =
-        (z.re • x.1 - z.im • x.2) + (w.re • x.1 - w.im • x.2)
-      module
-    · change (z.im + w.im) • x.1 + (z.re + w.re) • x.2 =
-        (z.im • x.1 + z.re • x.2) + (w.im • x.1 + w.re • x.2)
-      module
-  zero_smul x := by
-    apply Prod.ext
-    · change (0 : ℝ) • x.1 - (0 : ℝ) • x.2 = 0; module
-    · change (0 : ℝ) • x.1 + (0 : ℝ) • x.2 = 0; module
-
-/-- Explicit `ℂ`-linear isomorphism `OctC ≃ₗ[ℂ] (Fin 8 → ℂ)` establishing `dim_ℂ OctC = 8`. -/
-noncomputable def octCEquivFin8 : OctC ≃ₗ[ℂ] (Fin 8 → ℂ) where
-  toFun x := fun k =>
-    match k with
-    | ⟨0, _⟩ => ⟨x.1.c0, x.2.c0⟩
-    | ⟨1, _⟩ => ⟨x.1.c1, x.2.c1⟩
-    | ⟨2, _⟩ => ⟨x.1.c2, x.2.c2⟩
-    | ⟨3, _⟩ => ⟨x.1.c3, x.2.c3⟩
-    | ⟨4, _⟩ => ⟨x.1.c4, x.2.c4⟩
-    | ⟨5, _⟩ => ⟨x.1.c5, x.2.c5⟩
-    | ⟨6, _⟩ => ⟨x.1.c6, x.2.c6⟩
-    | ⟨7, _⟩ => ⟨x.1.c7, x.2.c7⟩
-  invFun f :=
-    (⟨(f 0).re, (f 1).re, (f 2).re, (f 3).re, (f 4).re, (f 5).re, (f 6).re, (f 7).re⟩,
-     ⟨(f 0).im, (f 1).im, (f 2).im, (f 3).im, (f 4).im, (f 5).im, (f 6).im, (f 7).im⟩)
-  left_inv x := by apply Prod.ext <;> ext <;> rfl
-  right_inv f := by funext k; fin_cases k <;> (apply Complex.ext <;> rfl)
-  map_add' x y := by funext k; fin_cases k <;> (apply Complex.ext <;> simp)
-  map_smul' z x := by
-    funext k
-    fin_cases k
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c0 = z.re * x.1.c0 - z.im * x.2.c0; simp
-      · change (z.im • x.1 + z.re • x.2).c0 = z.re * x.2.c0 + z.im * x.1.c0; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c1 = z.re * x.1.c1 - z.im * x.2.c1; simp
-      · change (z.im • x.1 + z.re • x.2).c1 = z.re * x.2.c1 + z.im * x.1.c1; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c2 = z.re * x.1.c2 - z.im * x.2.c2; simp
-      · change (z.im • x.1 + z.re • x.2).c2 = z.re * x.2.c2 + z.im * x.1.c2; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c3 = z.re * x.1.c3 - z.im * x.2.c3; simp
-      · change (z.im • x.1 + z.re • x.2).c3 = z.re * x.2.c3 + z.im * x.1.c3; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c4 = z.re * x.1.c4 - z.im * x.2.c4; simp
-      · change (z.im • x.1 + z.re • x.2).c4 = z.re * x.2.c4 + z.im * x.1.c4; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c5 = z.re * x.1.c5 - z.im * x.2.c5; simp
-      · change (z.im • x.1 + z.re • x.2).c5 = z.re * x.2.c5 + z.im * x.1.c5; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c6 = z.re * x.1.c6 - z.im * x.2.c6; simp
-      · change (z.im • x.1 + z.re • x.2).c6 = z.re * x.2.c6 + z.im * x.1.c6; simp; ring
-    · apply Complex.ext
-      · change (z.re • x.1 - z.im • x.2).c7 = z.re * x.1.c7 - z.im * x.2.c7; simp
-      · change (z.im • x.1 + z.re • x.2).c7 = z.re * x.2.c7 + z.im * x.1.c7; simp; ring
+  exact ⟨hherm, hnorm, gellMann_meson_singlet_expectation, wong_color_norm_zero, hcornell⟩
 
 /-- Complex conjugation on `OctC` defining the conjugate module `S̄`. -/
 def octCConj (x : OctC) : OctC := (x.1, -x.2)
@@ -1598,7 +2106,7 @@ theorem cl6_one_generation_16d_module :
         apply Prod.ext <;> simp only [octCRSmul, smul_smul] <;> congr 1 <;> ring
   refine ⟨hdim8, hdim16, hcharge_eig, ?_⟩
   intro vν d1 d2 d3 u1 u2 u3 el
-  have hspec := octonion_cl6_witt_car_paper2_fano.2.2.2.2.2.1
+  have hspec := octonion_cl6_witt_car_canonical_fano.2.2.2.2.2.1
   have hvν : wittN vν = octCRSmul 0 vν := by
     rw [hspec.1]; apply Prod.ext <;> simp [octCRSmul]
   have hd1 : wittN d1 = octCRSmul 1 d1 := by
@@ -1630,5 +2138,760 @@ theorem cl6_one_generation_16d_module :
   · exact (hcharge_eig u2 2 hu2).2
   · exact (hcharge_eig u3 2 hu3).2
   · have h := (hcharge_eig el 3 hel).2; norm_num at h ⊢; exact h
+
+/-! ### Part 10: Explicit 16-State `S₁₆ = OctC × OctC` Chiral Electroweak Action,
+`SU(3)_c × SU(2)_L × U(1)_Y` Commutators, Traces & Local Anomalies (`thm:cho_one_gen`, `thm:mirror_free_3gen_weinberg`) -/
+
+/-- Conjugate `SU(3)_c` generator `-(T^A)^*` on `S̄`, defined via `octCConj`:
+`T̄^A(y) = -conj(T^A(conj y))`. -/
+noncomputable def su3GenBar (A : Fin 8) (y : OctC) : OctC :=
+  -octCConj (su3Gen A (octCConj y))
+
+/-- Full 16-state `SU(3)_c` color generator on `S₁₆ = S ⊕ S̄ = OctC × OctC`:
+acts as `T^A` on `S` and `T̄^A = -(T^A)^*` on `S̄`. -/
+noncomputable def su3Gen16 (A : Fin 8) (xy : OctC × OctC) : OctC × OctC :=
+  (su3Gen A xy.1, su3GenBar A xy.2)
+
+/-- `ℤ₂`-graded chiral `SU(2)_L` projector `P_L = (1/2)(1 + i L_{e₇})` on `OctC`:
+projects identically onto `S_odd = span{d₁, d₂, d₃, e⁻}` in `S` and onto
+`S̄_even = span{u₁, u₂, u₃, ν_L}` in `S̄`, while annihilating `S_even` and `S̄_odd`. -/
+noncomputable def wittProjL (x : OctC) : OctC :=
+  (1 / 2 : ℂ) • (x + Complex.I • octCL Oct.oe7 x)
+
+/-- Chiral `SU(2)_L` generator `T_L^1` intertwining `S_odd` and `S̄_even` on `S₁₆ = OctC × OctC`. -/
+noncomputable def su2L1 (xy : OctC × OctC) : OctC × OctC :=
+  ((1 / 2 : ℂ) • wittProjL xy.2, (1 / 2 : ℂ) • wittProjL xy.1)
+
+/-- Chiral `SU(2)_L` generator `T_L^2` intertwining `S_odd` and `S̄_even` on `S₁₆ = OctC × OctC`. -/
+noncomputable def su2L2 (xy : OctC × OctC) : OctC × OctC :=
+  ((Complex.I / 2 : ℂ) • wittProjL xy.2, (-(Complex.I / 2 : ℂ)) • wittProjL xy.1)
+
+/-- Chiral `SU(2)_L` Cartan generator `T_L^3` (`-1/2` on `S_odd`, `+1/2` on `S̄_even`, `0` on `S_even ⊕ S̄_odd`). -/
+noncomputable def su2L3 (xy : OctC × OctC) : OctC × OctC :=
+  ((-(1 / 2 : ℂ)) • wittProjL xy.1, (1 / 2 : ℂ) • wittProjL xy.2)
+
+/-- Indexed family of chiral `SU(2)_L` generators `(T_L^1, T_L^2, T_L^3)` on `S₁₆`. -/
+noncomputable def su2Gen16 (a : Fin 3) (xy : OctC × OctC) : OctC × OctC :=
+  match a with
+  | 0 => su2L1 xy
+  | 1 => su2L2 xy
+  | 2 => su2L3 xy
+
+/-- Electroweak weak hypercharge `Y = Q - T_L^3` on `S₁₆ = OctC × OctC` (at `Y_H = 1/2`). -/
+noncomputable def cl6Hypercharge16 (xy : OctC × OctC) : OctC × OctC :=
+  cl6Charge16 xy - su2L3 xy
+
+/-- Standard Hermitian inner product `⟨x, y⟩` on `OctC ≃ ℂ⁸`. -/
+noncomputable def octCInner (x y : OctC) : ℂ :=
+  ∑ k : Fin 8, starRingEnd ℂ (octCEquivFin8 x k) * octCEquivFin8 y k
+
+/-- Standard Hermitian inner product `⟨u, v⟩` on `S₁₆ = OctC × OctC ≃ ℂ¹⁶`. -/
+noncomputable def s16Inner (u v : OctC × OctC) : ℂ :=
+  octCInner u.1 v.1 + octCInner u.2 v.2
+
+/-- Explicit 8-state Witt basis of the minimal left ideal `S`:
+`(ν_R^c, d_L¹, d_L², d_L³, u_R^{c1}, u_R^{c2}, u_R^{c3}, e_L)`. -/
+def s8Basis (r : Fin 8) : OctC :=
+  match r with
+  | ⟨0, _⟩ => (1, -Oct.oe7)
+  | ⟨1, _⟩ => (Oct.oe6, Oct.oe1)
+  | ⟨2, _⟩ => (Oct.oe2, Oct.oe5)
+  | ⟨3, _⟩ => (Oct.oe3, Oct.oe4)
+  | ⟨4, _⟩ => (Oct.oe1, Oct.oe6)
+  | ⟨5, _⟩ => (Oct.oe5, Oct.oe2)
+  | ⟨6, _⟩ => (Oct.oe4, Oct.oe3)
+  | ⟨7, _⟩ => (Oct.oe7, -1)
+
+/-- Explicit 16-state orthogonal basis of `S₁₆ = S ⊕ S̄` (`‖s16Basis k‖² = 2`):
+indices `0..7` span `S × {0}` (`ν_R^c, d_L×3, u_R^c×3, e_L`);
+indices `8..15` span `{0} × S̄` (`ν_L, d_R^c×3, u_L×3, e_R^c`). -/
+def s16Basis (k : Fin 16) : OctC × OctC :=
+  match k.val with
+  | 0 => (s8Basis 0, 0)
+  | 1 => (s8Basis 1, 0)
+  | 2 => (s8Basis 2, 0)
+  | 3 => (s8Basis 3, 0)
+  | 4 => (s8Basis 4, 0)
+  | 5 => (s8Basis 5, 0)
+  | 6 => (s8Basis 6, 0)
+  | 7 => (s8Basis 7, 0)
+  | 8 => (0, octCConj (s8Basis 0))
+  | 9 => (0, octCConj (s8Basis 1))
+  | 10 => (0, octCConj (s8Basis 2))
+  | 11 => (0, octCConj (s8Basis 3))
+  | 12 => (0, octCConj (s8Basis 4))
+  | 13 => (0, octCConj (s8Basis 5))
+  | 14 => (0, octCConj (s8Basis 6))
+  | _ => (0, octCConj (s8Basis 7))
+
+/-- Basis-evaluated operator trace `Tr_{S₁₆}(Op) = (1/2) ∑_{k=0}^{15} ⟨b_k, Op(b_k)⟩` over
+the 16 orthogonal basis states (`‖b_k‖² = 2`). -/
+noncomputable def s16Trace (Op : (OctC × OctC) → (OctC × OctC)) : ℂ :=
+  (1 / 2 : ℂ) * ∑ k : Fin 16, s16Inner (s16Basis k) (Op (s16Basis k))
+
+private lemma octCConj_add (x y : OctC) : octCConj (x + y) = octCConj x + octCConj y := by
+  apply Prod.ext
+  · rfl
+  · change -(x.2 + y.2) = -x.2 + -y.2; abel
+
+private lemma octCConj_sub (x y : OctC) : octCConj (x - y) = octCConj x - octCConj y := by
+  apply Prod.ext
+  · rfl
+  · change -(x.2 - y.2) = -x.2 - -y.2; abel
+
+private lemma octCConj_neg (x : OctC) : octCConj (-x) = -octCConj x := by
+  apply Prod.ext <;> simp [octCConj]
+
+private lemma octCConj_inv (x : OctC) : octCConj (octCConj x) = x := by
+  apply Prod.ext <;> simp [octCConj]
+
+private lemma octCConj_smul (z : ℂ) (x : OctC) :
+    octCConj (z • x) = starRingEnd ℂ z • octCConj x := by
+  apply Prod.ext
+  · change z.re • x.1 - z.im • x.2 = z.re • x.1 - (-z.im) • (-x.2); module
+  · change -(z.im • x.1 + z.re • x.2) = (-z.im) • x.1 + z.re • (-x.2); module
+
+private lemma octCConj_sum {ι : Type*} (s : Finset ι) (f : ι → OctC) :
+    octCConj (∑ i ∈ s, f i) = ∑ i ∈ s, octCConj (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => apply Prod.ext <;> simp [octCConj]
+  | @insert a s ha ih => rw [Finset.sum_insert ha, octCConj_add, ih, Finset.sum_insert ha]
+
+private lemma octCConj_octCL (u : Oct) (x : OctC) :
+    octCConj (octCL u x) = octCL u (octCConj x) := by
+  apply Prod.ext
+  · rfl
+  · change -Oct.L u x.2 = Oct.L u (-x.2); exact (map_neg (Oct.L u) x.2).symm
+
+private lemma octCConj_wittA (j : Fin 3) (x : OctC) :
+    octCConj (wittA j (octCConj x)) = -wittAdag j x := by
+  simp only [wittA, wittAdag, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq,
+    octCConj_smul, octCConj_add, octCConj_neg, octCConj_octCL, octCConj_inv,
+    Complex.conj_ofReal, Complex.conj_I]
+  module
+
+private lemma octCConj_wittAdag (j : Fin 3) (x : OctC) :
+    octCConj (wittAdag j (octCConj x)) = -wittA j x := by
+  simp only [wittA, wittAdag, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq,
+    octCConj_smul, octCConj_add, octCConj_octCL, octCConj_inv,
+    Complex.conj_ofReal, Complex.conj_I]
+  module
+
+private lemma octCConj_wittE (j k : Fin 3) (x : OctC) :
+    octCConj (wittE j k (octCConj x)) = (if j = k then x else 0) - wittE k j x := by
+  change octCConj (wittAdag j (wittA k (octCConj x))) = _
+  rw [← octCConj_inv (wittA k (octCConj x)), octCConj_wittAdag, octCConj_wittA]
+  have hneg : wittA j (-wittAdag k x) = -wittA j (wittAdag k x) := by
+    simpa using wittA_smul j (-1) (wittAdag k x)
+  rw [hneg, neg_neg, wittA_wittAdag]
+  rfl
+
+private lemma wittConjN_eq (y : OctC) : wittConjN y = (3 : ℂ) • y - wittN y := by
+  have hN : ∀ z : OctC, wittN z = ∑ j : Fin 3, wittE j j z := fun z => by
+    simp [wittN, wittNum, wittE, octCAdd_eq, Fin.sum_univ_three]
+  dsimp only [wittConjN]
+  rw [hN, octCConj_sum]
+  simp only [octCConj_wittE, ite_true, Finset.sum_sub_distrib, ← hN]
+  have h3 : (∑ _j : Fin 3, y) = (3 : ℂ) • y := by simp; module
+  rw [h3]
+
+private lemma gellMann_trace_zero (A : Fin 8) : (∑ j : Fin 3, gellMannT A j j) = 0 := by
+  fin_cases A <;> simp [Fin.sum_univ_three, gellMannT]
+  ring
+
+private lemma su3GenBar_eq_su3Gen (A : Fin 8) (y : OctC) : su3GenBar A y = su3Gen A y := by
+  dsimp only [su3GenBar, su3Gen, wittRep]
+  rw [octCConj_sum]
+  have hrow : ∀ j : Fin 3,
+      octCConj (∑ k : Fin 3, gellMannT A j k • wittE j k (octCConj y)) =
+        gellMannT A j j • y - ∑ k : Fin 3, gellMannT A k j • wittE k j y := by
+    intro j
+    rw [octCConj_sum]
+    simp only [octCConj_smul, octCConj_wittE, gellMann_hermitian, smul_sub, Finset.sum_sub_distrib]
+    congr 1
+    rw [Finset.sum_eq_single j]
+    · simp
+    · intro k _ hkj; simp [Ne.symm hkj]
+    · intro h; exact absurd (Finset.mem_univ j) h
+  simp only [hrow, Finset.sum_sub_distrib, ← Finset.sum_smul, gellMann_trace_zero, zero_smul,
+    zero_sub, neg_neg]
+  rw [Finset.sum_comm]
+
+private lemma octCL_oe7_sq (x : OctC) : octCL Oct.oe7 (octCL Oct.oe7 x) = -x := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_1 (x : OctC) :
+    octCL Oct.oe7 (octCL Oct.oe1 x) = -octCL Oct.oe1 (octCL Oct.oe7 x) := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7, octL_oe1]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_2 (x : OctC) :
+    octCL Oct.oe7 (octCL Oct.oe2 x) = -octCL Oct.oe2 (octCL Oct.oe7 x) := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7, octL_oe2]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_3 (x : OctC) :
+    octCL Oct.oe7 (octCL Oct.oe3 x) = -octCL Oct.oe3 (octCL Oct.oe7 x) := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7, octL_oe3]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_4 (x : OctC) :
+    octCL Oct.oe7 (octCL Oct.oe4 x) = -octCL Oct.oe4 (octCL Oct.oe7 x) := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7, octL_oe4]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_5 (x : OctC) :
+    octCL Oct.oe7 (octCL Oct.oe5 x) = -octCL Oct.oe5 (octCL Oct.oe7 x) := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7, octL_oe5]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_6 (x : OctC) :
+    octCL Oct.oe7 (octCL Oct.oe6 x) = -octCL Oct.oe6 (octCL Oct.oe7 x) := by
+  apply Prod.ext <;> (simp only [octCL, Oct.L_apply, octL_oe7, octL_oe6]; ext <;> simp)
+
+private lemma octCL_oe7_anticomm_wittA (j : Fin 3) (x : OctC) :
+    octCL Oct.oe7 (wittA j x) = -wittA j (octCL Oct.oe7 x) := by
+  fin_cases j
+  · simp only [wittA, wittPair, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq,
+      octCL_smul, octCL_add]
+    have hneg : octCL Oct.oe7 (-octCL Oct.oe6 x) = -octCL Oct.oe7 (octCL Oct.oe6 x) := by
+      simpa using octCL_smul Oct.oe7 (-1) (octCL Oct.oe6 x)
+    rw [hneg, octCL_oe7_anticomm_6, octCL_oe7_anticomm_1]; module
+  · simp only [wittA, wittPair, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq,
+      octCL_smul, octCL_add]
+    have hneg : octCL Oct.oe7 (-octCL Oct.oe2 x) = -octCL Oct.oe7 (octCL Oct.oe2 x) := by
+      simpa using octCL_smul Oct.oe7 (-1) (octCL Oct.oe2 x)
+    rw [hneg, octCL_oe7_anticomm_2, octCL_oe7_anticomm_5]; module
+  · simp only [wittA, wittPair, octCRSmul_eq, octCAdd_eq, octCNeg_eq, octCIMul_eq,
+      octCL_smul, octCL_add]
+    have hneg : octCL Oct.oe7 (-octCL Oct.oe3 x) = -octCL Oct.oe7 (octCL Oct.oe3 x) := by
+      simpa using octCL_smul Oct.oe7 (-1) (octCL Oct.oe3 x)
+    rw [hneg, octCL_oe7_anticomm_3, octCL_oe7_anticomm_4]; module
+
+private lemma octCL_oe7_anticomm_wittAdag (j : Fin 3) (x : OctC) :
+    octCL Oct.oe7 (wittAdag j x) = -wittAdag j (octCL Oct.oe7 x) := by
+  fin_cases j
+  · simp only [wittAdag, wittPair, octCRSmul_eq, octCAdd_eq, octCIMul_eq, octCL_smul, octCL_add]
+    rw [octCL_oe7_anticomm_6, octCL_oe7_anticomm_1]; module
+  · simp only [wittAdag, wittPair, octCRSmul_eq, octCAdd_eq, octCIMul_eq, octCL_smul, octCL_add]
+    rw [octCL_oe7_anticomm_2, octCL_oe7_anticomm_5]; module
+  · simp only [wittAdag, wittPair, octCRSmul_eq, octCAdd_eq, octCIMul_eq, octCL_smul, octCL_add]
+    rw [octCL_oe7_anticomm_3, octCL_oe7_anticomm_4]; module
+
+private lemma octCL_oe7_comm_wittE (j k : Fin 3) (x : OctC) :
+    octCL Oct.oe7 (wittE j k x) = wittE j k (octCL Oct.oe7 x) := by
+  change octCL Oct.oe7 (wittAdag j (wittA k x)) = wittAdag j (wittA k (octCL Oct.oe7 x))
+  rw [octCL_oe7_anticomm_wittAdag, octCL_oe7_anticomm_wittA]
+  have hneg : wittAdag j (-wittA k (octCL Oct.oe7 x)) = -wittAdag j (wittA k (octCL Oct.oe7 x)) := by
+    simpa using wittAdag_smul j (-1) _
+  rw [hneg, neg_neg]
+
+private lemma wittProjL_add (x y : OctC) : wittProjL (x + y) = wittProjL x + wittProjL y := by
+  simp only [wittProjL, octCL_add]; module
+
+private lemma wittProjL_smul (z : ℂ) (x : OctC) : wittProjL (z • x) = z • wittProjL x := by
+  simp only [wittProjL, octCL_smul]; module
+
+private lemma wittProjL_zero : wittProjL 0 = 0 := by
+  simpa using wittProjL_smul 0 0
+
+private lemma wittProjL_idem (x : OctC) : wittProjL (wittProjL x) = wittProjL x := by
+  simp only [wittProjL, octCL_add, octCL_smul, octCL_oe7_sq, smul_add, smul_smul, smul_neg]
+  have h1 : (1 / 2 : ℂ) * (Complex.I * ((1 / 2 : ℂ) * Complex.I)) = -(1 / 4 : ℂ) := by
+    calc (1 / 2 : ℂ) * (Complex.I * ((1 / 2 : ℂ) * Complex.I))
+        = (1 / 4 : ℂ) * (Complex.I * Complex.I) := by ring
+      _ = -(1 / 4 : ℂ) := by rw [Complex.I_mul_I]; ring
+  rw [h1]; module
+
+private lemma wittProjL_comm_wittRep (M : Matrix (Fin 3) (Fin 3) ℂ) (x : OctC) :
+    wittRep M (wittProjL x) = wittProjL (wittRep M x) := by
+  have hE : ∀ j k : Fin 3, wittE j k (wittProjL x) = wittProjL (wittE j k x) := by
+    intro j k
+    simp only [wittProjL, wittE_smul, wittE_add, octCL_oe7_comm_wittE]
+  simp only [wittRep, Fin.sum_univ_three, wittProjL_add, wittProjL_smul, hE]
+
+private lemma wittProjL_comm_wittN (x : OctC) : wittN (wittProjL x) = wittProjL (wittN x) := by
+  simpa [wittRep_one] using wittProjL_comm_wittRep 1 x
+
+private lemma octCInner_smul_right (z : ℂ) (x y : OctC) :
+    octCInner x (z • y) = z * octCInner x y := by
+  simp only [octCInner, map_smul, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => by ring
+
+private lemma octCInner_zero_left (y : OctC) : octCInner (0, 0) y = 0 := by
+  apply Complex.ext <;> simp [octCInner, Fin.sum_univ_eight, octCEquivFin8]
+
+private lemma octCInner_zero_right (x : OctC) : octCInner x (0, 0) = 0 := by
+  apply Complex.ext <;> simp [octCInner, Fin.sum_univ_eight, octCEquivFin8]
+
+private lemma octCInner_conj_conj (x y : OctC) :
+    octCInner (octCConj x) (octCConj y) = starRingEnd ℂ (octCInner x y) := by
+  simp only [octCInner, map_sum, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply]
+  have hconj : ∀ (u : OctC) (k : Fin 8),
+      octCEquivFin8 (octCConj u) k = starRingEnd ℂ (octCEquivFin8 u k) := by
+    intro u k
+    fin_cases k <;> (apply Complex.ext <;> simp [octCEquivFin8, octCConj])
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [hconj x k, hconj y k]
+  simp
+
+private lemma s16Inner_smul_right (z : ℂ) (u v : OctC × OctC) :
+    s16Inner u (z • v) = z * s16Inner u v := by
+  simp only [s16Inner, Prod.smul_fst, Prod.smul_snd, octCInner_smul_right]
+  ring
+
+private lemma s8Basis_orth (j k : Fin 8) :
+    octCInner (s8Basis j) (s8Basis k) = if j = k then 2 else 0 := by
+  fin_cases j <;> fin_cases k <;>
+    (apply Complex.ext <;>
+      simp [octCInner, Fin.sum_univ_eight, octCEquivFin8, s8Basis,
+        Oct.oe1, Oct.oe2, Oct.oe3, Oct.oe4, Oct.oe5, Oct.oe6, Oct.oe7])
+  all_goals norm_num
+
+private lemma s16Basis_eq_if (k : Fin 16) :
+    s16Basis k = if h : k.val < 8 then (s8Basis ⟨k.val, h⟩, 0)
+      else (0, octCConj (s8Basis ⟨k.val - 8, by omega⟩)) := by
+  fin_cases k <;> rfl
+
+private lemma s16Basis_orth (j k : Fin 16) :
+    s16Inner (s16Basis j) (s16Basis k) = if j = k then 2 else 0 := by
+  have h0l : ∀ y : OctC, octCInner 0 y = 0 := octCInner_zero_left
+  have h0r : ∀ x : OctC, octCInner x 0 = 0 := octCInner_zero_right
+  rw [s16Basis_eq_if j, s16Basis_eq_if k]
+  by_cases hj : j.val < 8 <;> by_cases hk : k.val < 8
+  · simp only [hj, hk, ↓reduceDIte, s16Inner, h0l, add_zero, s8Basis_orth]
+    by_cases hjk : j = k
+    · subst hjk; simp
+    · have hne : (⟨j.val, hj⟩ : Fin 8) ≠ ⟨k.val, hk⟩ := by
+        intro h
+        have hv : j.val = k.val := congr_arg (Fin.val : Fin 8 → ℕ) h
+        exact hjk (Fin.ext hv)
+      simp [hjk, hne]
+  · simp only [hj, hk, ↓reduceDIte, s16Inner, h0l, h0r, add_zero]
+    have hne : j ≠ k := fun h => hk (h ▸ hj)
+    simp [hne]
+  · simp only [hj, hk, ↓reduceDIte, s16Inner, h0l, h0r, zero_add]
+    have hne : j ≠ k := fun h => hj (h ▸ hk)
+    simp [hne]
+  · simp only [hj, hk, ↓reduceDIte, s16Inner, h0l, zero_add, octCInner_conj_conj, s8Basis_orth]
+    by_cases hjk : j = k
+    · subst hjk; simp [map_ofNat]
+    · have hne : (⟨j.val - 8, by omega⟩ : Fin 8) ≠ ⟨k.val - 8, by omega⟩ := by
+        intro h
+        have hv : j.val - 8 = k.val - 8 := congr_arg Fin.val h
+        exact hjk (Fin.ext (by omega))
+      simp [hjk, hne]
+
+private lemma wittProjL_coords (x : OctC) :
+    wittProjL x = ((1 / 2 : ℝ) • (x.1 - Oct.oe7 * x.2), (1 / 2 : ℝ) • (x.2 + Oct.oe7 * x.1)) := by
+  dsimp only [wittProjL]
+  rw [← octCIMul_eq, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, ← octCRSmul_eq]
+  apply Prod.ext
+  · change (1 / 2 : ℝ) • (x.1 + -(Oct.L Oct.oe7 x.2)) = (1 / 2 : ℝ) • (x.1 - Oct.oe7 * x.2)
+    rw [Oct.L_apply, sub_eq_add_neg]
+  · change (1 / 2 : ℝ) • (x.2 + Oct.L Oct.oe7 x.1) = (1 / 2 : ℝ) • (x.2 + Oct.oe7 * x.1)
+    rw [Oct.L_apply]
+
+private lemma wittProjL_s8Basis :
+    wittProjL (s8Basis 0) = 0 ∧
+    wittProjL (s8Basis 1) = s8Basis 1 ∧
+    wittProjL (s8Basis 2) = s8Basis 2 ∧
+    wittProjL (s8Basis 3) = s8Basis 3 ∧
+    wittProjL (s8Basis 4) = 0 ∧
+    wittProjL (s8Basis 5) = 0 ∧
+    wittProjL (s8Basis 6) = 0 ∧
+    wittProjL (s8Basis 7) = s8Basis 7 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    (simp only [wittProjL_coords, s8Basis, octL_oe7];
+     apply Prod.ext <;> ext <;>
+       simp [Oct.oe1, Oct.oe2, Oct.oe3, Oct.oe4, Oct.oe5, Oct.oe6, Oct.oe7] <;>
+       norm_num)
+
+private lemma wittProjL_conj_s8Basis :
+    wittProjL (octCConj (s8Basis 0)) = octCConj (s8Basis 0) ∧
+    wittProjL (octCConj (s8Basis 1)) = 0 ∧
+    wittProjL (octCConj (s8Basis 2)) = 0 ∧
+    wittProjL (octCConj (s8Basis 3)) = 0 ∧
+    wittProjL (octCConj (s8Basis 4)) = octCConj (s8Basis 4) ∧
+    wittProjL (octCConj (s8Basis 5)) = octCConj (s8Basis 5) ∧
+    wittProjL (octCConj (s8Basis 6)) = octCConj (s8Basis 6) ∧
+    wittProjL (octCConj (s8Basis 7)) = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    (simp only [wittProjL_coords, s8Basis, octCConj, octL_oe7];
+     apply Prod.ext <;> ext <;>
+       simp [Oct.oe1, Oct.oe2, Oct.oe3, Oct.oe4, Oct.oe5, Oct.oe6, Oct.oe7] <;>
+       norm_num)
+
+private noncomputable def s16T3Eig (k : Fin 16) : ℂ := match k.val with
+  | 1 | 2 | 3 | 7 => -(1 / 2 : ℂ)
+  | 8 | 12 | 13 | 14 => (1 / 2 : ℂ)
+  | _ => 0
+
+private noncomputable def s16QEig (k : Fin 16) : ℂ := match k.val with
+  | 0 | 8 => 0
+  | 1 | 2 | 3 => -(1 / 3 : ℂ)
+  | 4 | 5 | 6 => -(2 / 3 : ℂ)
+  | 7 => (-1 : ℂ)
+  | 9 | 10 | 11 => (1 / 3 : ℂ)
+  | 12 | 13 | 14 => (2 / 3 : ℂ)
+  | _ => (1 : ℂ)
+
+private noncomputable def s16Tc3Eig (k : Fin 16) : ℂ := match k.val with
+  | 1 | 5 | 10 | 12 => (1 / 2 : ℂ)
+  | 2 | 4 | 9 | 13 => -(1 / 2 : ℂ)
+  | _ => 0
+
+private lemma s16Basis_eigen_t3_q_y_tc3 :
+    ∀ k : Fin 16,
+      su2L3 (s16Basis k) = s16T3Eig k • s16Basis k ∧
+      cl6Charge16 (s16Basis k) = s16QEig k • s16Basis k ∧
+      cl6Hypercharge16 (s16Basis k) = (s16QEig k - s16T3Eig k) • s16Basis k ∧
+      su3Gen16 2 (s16Basis k) = s16Tc3Eig k • s16Basis k := by
+  have hP := wittProjL_s8Basis
+  have hPc := wittProjL_conj_s8Basis
+  have h0 : ((0 : Oct), (0 : Oct)) = (0 : OctC) := rfl
+  have hN0 : wittN (s8Basis 0) = (0 : ℂ) • s8Basis 0 := by
+    simp [wittN, s8Basis, wittNum_eval_low.1, octCAdd_eq, h0]
+  have hN1 : wittN (s8Basis 1) = (1 : ℂ) • s8Basis 1 := by
+    simp [wittN, s8Basis, wittNum_eval_low.2.1, octCAdd_eq, h0]
+  have hN2 : wittN (s8Basis 2) = (1 : ℂ) • s8Basis 2 := by
+    simp [wittN, s8Basis, wittNum_eval_low.2.2.1, octCAdd_eq, h0]
+  have hN3 : wittN (s8Basis 3) = (1 : ℂ) • s8Basis 3 := by
+    simp [wittN, s8Basis, wittNum_eval_low.2.2.2, octCAdd_eq, h0]
+  have hN4 : wittN (s8Basis 4) = (2 : ℂ) • s8Basis 4 := by
+    simp only [wittN, s8Basis, wittNum_eval_high.1, octCAdd_eq, h0, zero_add]; module
+  have hN5 : wittN (s8Basis 5) = (2 : ℂ) • s8Basis 5 := by
+    simp only [wittN, s8Basis, wittNum_eval_high.2.1, octCAdd_eq, h0, add_zero]; module
+  have hN6 : wittN (s8Basis 6) = (2 : ℂ) • s8Basis 6 := by
+    simp only [wittN, s8Basis, wittNum_eval_high.2.2.1, octCAdd_eq, h0, add_zero]; module
+  have hN7 : wittN (s8Basis 7) = (3 : ℂ) • s8Basis 7 := by
+    simp only [wittN, s8Basis, wittNum_eval_high.2.2.2, octCAdd_eq]; module
+  have hT30 : su3Gen 2 (s8Basis 0) = (0 : ℂ) • s8Basis 0 := by
+    rw [su3Gen_two_eq_wittT3]; simp [wittT3, s8Basis, wittNum_eval_low.1, octCSub_eq, octCRSmul_eq, h0]
+  have hT31 : su3Gen 2 (s8Basis 1) = (1 / 2 : ℂ) • s8Basis 1 := by
+    rw [su3Gen_two_eq_wittT3]
+    simp only [wittT3, s8Basis, wittNum_eval_low.2.1, octCSub_eq, octCRSmul_eq, h0, sub_zero]
+    push_cast; rfl
+  have hT32 : su3Gen 2 (s8Basis 2) = (-(1 / 2 : ℂ)) • s8Basis 2 := by
+    rw [su3Gen_two_eq_wittT3]
+    simp only [wittT3, s8Basis, wittNum_eval_low.2.2.1, octCSub_eq, octCRSmul_eq, h0, zero_sub]
+    push_cast; module
+  have hT33 : su3Gen 2 (s8Basis 3) = (0 : ℂ) • s8Basis 3 := by
+    rw [su3Gen_two_eq_wittT3]; simp [wittT3, s8Basis, wittNum_eval_low.2.2.2, octCSub_eq, octCRSmul_eq, h0]
+  have hT34 : su3Gen 2 (s8Basis 4) = (-(1 / 2 : ℂ)) • s8Basis 4 := by
+    rw [su3Gen_two_eq_wittT3]
+    simp only [wittT3, s8Basis, wittNum_eval_high.1, octCSub_eq, octCRSmul_eq, h0, zero_sub]
+    push_cast; module
+  have hT35 : su3Gen 2 (s8Basis 5) = (1 / 2 : ℂ) • s8Basis 5 := by
+    rw [su3Gen_two_eq_wittT3]
+    simp only [wittT3, s8Basis, wittNum_eval_high.2.1, octCSub_eq, octCRSmul_eq, h0, sub_zero]
+    push_cast; rfl
+  have hT36 : su3Gen 2 (s8Basis 6) = (0 : ℂ) • s8Basis 6 := by
+    rw [su3Gen_two_eq_wittT3]; simp [wittT3, s8Basis, wittNum_eval_high.2.2.1, octCSub_eq, octCRSmul_eq]
+  have hT37 : su3Gen 2 (s8Basis 7) = (0 : ℂ) • s8Basis 7 := by
+    rw [su3Gen_two_eq_wittT3]; simp [wittT3, s8Basis, wittNum_eval_high.2.2.2, octCSub_eq, octCRSmul_eq]
+  have hconjN : ∀ (x : OctC) (n : ℂ), wittN x = n • x →
+      wittConjN (octCConj x) = starRingEnd ℂ n • octCConj x := by
+    intro x n hx
+    simp only [wittConjN, octCConj_inv, hx, octCConj_smul]
+  have hbarT3 : ∀ (x : OctC) (c : ℂ), su3Gen 2 x = c • x →
+      su3GenBar 2 (octCConj x) = (-starRingEnd ℂ c) • octCConj x := by
+    intro x c hx
+    simp only [su3GenBar, octCConj_inv, hx, octCConj_smul, neg_smul]
+  have hN0_zero : wittN 0 = 0 := wittN_zero_and_smul.1
+  have hConjN0 : wittConjN 0 = 0 := by
+    simp only [wittConjN, show octCConj 0 = 0 by apply Prod.ext <;> simp [octCConj], hN0_zero]
+  have hsu30 : su3Gen 2 0 = 0 := by
+    have h := wittRep_smul (gellMannT 2) 0 0
+    simpa [su3Gen] using h
+  have hsu3bar0 : su3GenBar 2 0 = 0 := by
+    rw [su3GenBar_eq_su3Gen]; exact hsu30
+  have hstep : ∀ k : Fin 16,
+      su2L3 (s16Basis k) = s16T3Eig k • s16Basis k →
+      cl6Charge16 (s16Basis k) = s16QEig k • s16Basis k →
+      su3Gen16 2 (s16Basis k) = s16Tc3Eig k • s16Basis k →
+      su2L3 (s16Basis k) = s16T3Eig k • s16Basis k ∧
+      cl6Charge16 (s16Basis k) = s16QEig k • s16Basis k ∧
+      cl6Hypercharge16 (s16Basis k) = (s16QEig k - s16T3Eig k) • s16Basis k ∧
+      su3Gen16 2 (s16Basis k) = s16Tc3Eig k • s16Basis k := by
+    intro k h1 h2 h3
+    refine ⟨h1, h2, ?_, h3⟩
+    rw [cl6Hypercharge16, h2, h1, sub_smul]
+  intro k
+  apply hstep k
+  · fin_cases k <;>
+      (dsimp only [su2L3, s16Basis, s16T3Eig];
+       simp only [wittProjL_zero, hP, hPc, Prod.smul_mk, smul_zero])
+    all_goals (apply Prod.ext <;> module)
+  · fin_cases k <;>
+      (dsimp only [cl6Charge16, s16Basis, s16QEig];
+       simp only [octCRSmul_eq, hN0_zero, hConjN0,
+         hN0, hN1, hN2, hN3, hN4, hN5, hN6, hN7,
+         hconjN _ _ hN0, hconjN _ _ hN1, hconjN _ _ hN2, hconjN _ _ hN3,
+         hconjN _ _ hN4, hconjN _ _ hN5, hconjN _ _ hN6, hconjN _ _ hN7,
+         Prod.smul_mk, smul_zero, map_zero, map_one, map_ofNat])
+    all_goals (push_cast; apply Prod.ext <;> module)
+  · fin_cases k <;>
+      (dsimp only [su3Gen16, s16Basis, s16Tc3Eig];
+       simp only [hsu30, hsu3bar0,
+         hT30, hT31, hT32, hT33, hT34, hT35, hT36, hT37,
+         hbarT3 _ _ hT30, hbarT3 _ _ hT31, hbarT3 _ _ hT32, hbarT3 _ _ hT33,
+         hbarT3 _ _ hT34, hbarT3 _ _ hT35, hbarT3 _ _ hT36, hbarT3 _ _ hT37,
+         Prod.smul_mk, smul_zero, map_zero, map_one, map_ofNat, map_neg, map_div₀])
+    all_goals (apply Prod.ext <;> module)
+
+/-- **Explicit 16-State `S₁₆ = S ⊕ S̄` Chiral Electroweak `SU(3)_c × SU(2)_L × U(1)_Y` Action,
+Commutation Relations, `su(2)_L` Lie Algebra, Weinberg Trace & All Four Local Anomalies
+(`thm:cho_one_gen`, `thm:anomaly_charge_quant`, `thm:mirror_free_3gen_weinberg`)**:
+On the full 16-complex-dimensional one-generation space `S₁₆ = OctC × OctC` with color generators
+`T_c^A = su3Gen16 A`, `ℤ₂`-graded chiral `SU(2)_L` generators `(T_L^1, T_L^2, T_L^3)`, electric
+charge `Q = cl6Charge16` (`-N/3` on `S`, `+N̄/3` on `S̄`), and weak hypercharge `Y = Q - T_L^3`:
+1. Exact global commutation on ALL `xy ∈ S₁₆`:
+   `[T_c^A, T_L^a] = 0`, `[T_c^A, Y] = 0`, `[T_L^a, Y] = 0`;
+2. Exact `su(2)_L` Lie algebra on ALL `xy ∈ S₁₆`:
+   `[T_L^1, T_L^2] = i T_L^3`, `[T_L^2, T_L^3] = i T_L^1`, `[T_L^3, T_L^1] = i T_L^2`;
+3. Exact Gell-Mann--Nishijima relation `Q = T_L^3 + Y` on ALL `xy ∈ S₁₆`;
+4. Exact chiral projection: `T_L^a` annihilates every state in `S_even ⊕ S̄_odd` (`ν_R^c, u_R^c, d_R^c, e_R^c`)
+   while `T_L^+ = T_L^1 + i T_L^2` maps `S_odd = {d_L, e_L}` directly onto `S̄_even = {u_L, ν_L}`;
+5. Exact orthogonality of the 16 explicit Witt basis states (`⟨b_j, b_k⟩ = 2 δ_{jk}`);
+6. Exact basis-evaluated operator traces on `S₁₆`:
+   - `Tr(T_L^3²) = 2`, `Tr(Y²) = 10/3`, `Tr(Q²) = 16/3`, `Tr(T_L^3²) / Tr(Q²) = 3/8`;
+   - All 4 local chiral anomalies vanish identically:
+     `Tr(Y) = 0`, `Tr(Y³) = 0`, `Tr(T_L^3² Y) = 0`, `Tr(T_c^3² Y) = 0`! -/
+theorem cl6_s16_chiral_electroweak_action :
+    -- (1) Exact `[T_c^A, T_L^a] = 0`, `[T_c^A, Y] = 0`, `[T_L^a, Y] = 0` on all of `S₁₆`:
+    (∀ A : Fin 8, ∀ a : Fin 3, ∀ xy : OctC × OctC,
+      su3Gen16 A (su2Gen16 a xy) = su2Gen16 a (su3Gen16 A xy)) ∧
+    (∀ A : Fin 8, ∀ xy : OctC × OctC,
+      su3Gen16 A (cl6Hypercharge16 xy) = cl6Hypercharge16 (su3Gen16 A xy)) ∧
+    (∀ a : Fin 3, ∀ xy : OctC × OctC,
+      su2Gen16 a (cl6Hypercharge16 xy) = cl6Hypercharge16 (su2Gen16 a xy)) ∧
+    -- (2) Exact `su(2)_L` Lie brackets `[T_L^1, T_L^2] = i T_L^3` (and cyclic) on all of `S₁₆`:
+    (∀ xy : OctC × OctC,
+      (su2L1 (su2L2 xy) - su2L2 (su2L1 xy) = Complex.I • su2L3 xy) ∧
+      (su2L2 (su2L3 xy) - su2L3 (su2L2 xy) = Complex.I • su2L1 xy) ∧
+      (su2L3 (su2L1 xy) - su2L1 (su2L3 xy) = Complex.I • su2L2 xy)) ∧
+    -- (3) Exact Gell-Mann--Nishijima relation `Q = T_L^3 + Y` on all of `S₁₆`:
+    (∀ xy : OctC × OctC, cl6Charge16 xy = su2L3 xy + cl6Hypercharge16 xy) ∧
+    -- (4) Exact `SU(2)_L` annihilation on `S_even ⊕ S̄_odd` and doublet raising `S_odd → S̄_even`:
+    ((∀ a : Fin 3,
+        su2Gen16 a (s16Basis 0) = 0 ∧ su2Gen16 a (s16Basis 4) = 0 ∧
+        su2Gen16 a (s16Basis 5) = 0 ∧ su2Gen16 a (s16Basis 6) = 0 ∧
+        su2Gen16 a (s16Basis 9) = 0 ∧ su2Gen16 a (s16Basis 10) = 0 ∧
+        su2Gen16 a (s16Basis 11) = 0 ∧ su2Gen16 a (s16Basis 15) = 0) ∧
+     (let TLplus := fun xy => su2L1 xy + Complex.I • su2L2 xy
+      TLplus (s16Basis 1) = Complex.I • s16Basis 12 ∧
+      TLplus (s16Basis 2) = Complex.I • s16Basis 13 ∧
+      TLplus (s16Basis 3) = Complex.I • s16Basis 14 ∧
+      TLplus (s16Basis 7) = (-Complex.I) • s16Basis 8)) ∧
+    -- (5) Exact orthogonality of all 16 Witt basis states (`⟨b_j, b_k⟩ = 2 δ_{jk}`):
+    (∀ j k : Fin 16, s16Inner (s16Basis j) (s16Basis k) = if j = k then 2 else 0) ∧
+    -- (6) Exact electroweak traces and all 4 local chiral anomalies on `S₁₆`:
+    (s16Trace (fun xy => su2L3 (su2L3 xy)) = 2 ∧
+     s16Trace (fun xy => cl6Hypercharge16 (cl6Hypercharge16 xy)) = 10 / 3 ∧
+     s16Trace (fun xy => cl6Charge16 (cl6Charge16 xy)) = 16 / 3 ∧
+     s16Trace (fun xy => su2L3 (su2L3 xy)) / s16Trace (fun xy => cl6Charge16 (cl6Charge16 xy)) = 3 / 8 ∧
+     s16Trace cl6Hypercharge16 = 0 ∧
+     s16Trace (fun xy => cl6Hypercharge16 (cl6Hypercharge16 (cl6Hypercharge16 xy))) = 0 ∧
+     s16Trace (fun xy => su2L3 (su2L3 (cl6Hypercharge16 xy))) = 0 ∧
+     s16Trace (fun xy => su3Gen16 2 (su3Gen16 2 (cl6Hypercharge16 xy))) = 0) := by
+  have hsu3_add : ∀ (A : Fin 8) (x y : OctC), su3Gen A (x + y) = su3Gen A x + su3Gen A y :=
+    fun A x y => wittRep_add (gellMannT A) x y
+  have hsu3_sub : ∀ (A : Fin 8) (x y : OctC), su3Gen A (x - y) = su3Gen A x - su3Gen A y := by
+    intro A x y
+    have hneg : su3Gen A (-y) = -su3Gen A y := by
+      simpa [su3Gen] using wittRep_smul (gellMannT A) (-1) y
+    rw [sub_eq_add_neg, hsu3_add, hneg, ← sub_eq_add_neg]
+  have hsu3_smul : ∀ (A : Fin 8) (z : ℂ) (x : OctC), su3Gen A (z • x) = z • su3Gen A x :=
+    fun A z x => wittRep_smul (gellMannT A) z x
+  have hsu3_P : ∀ (A : Fin 8) (x : OctC), su3Gen A (wittProjL x) = wittProjL (su3Gen A x) :=
+    fun A x => wittProjL_comm_wittRep (gellMannT A) x
+  have hsu3_N : ∀ (A : Fin 8) (x : OctC), su3Gen A (wittN x) = wittN (su3Gen A x) :=
+    su3_witt_generators_casimir_and_lie_algebra.2.2.2
+  have hN_add : ∀ x y : OctC, wittN (x + y) = wittN x + wittN y := by
+    intro x y; simpa [wittRep_one] using wittRep_add 1 x y
+  have hN_sub : ∀ x y : OctC, wittN (x - y) = wittN x - wittN y := by
+    intro x y
+    have hneg : wittN (-y) = -wittN y := by simpa [wittRep_one] using wittRep_smul 1 (-1) y
+    rw [sub_eq_add_neg, hN_add, hneg, ← sub_eq_add_neg]
+  have hN_smul : ∀ (z : ℂ) (x : OctC), wittN (z • x) = z • wittN x := by
+    intro z x; simpa [wittRep_one] using wittRep_smul 1 z x
+  have hY_simp : ∀ xy : OctC × OctC,
+      cl6Hypercharge16 xy =
+        ((-(1 / 3 : ℂ)) • wittN xy.1 + (1 / 2 : ℂ) • wittProjL xy.1,
+         xy.2 - (1 / 3 : ℂ) • wittN xy.2 - (1 / 2 : ℂ) • wittProjL xy.2) := by
+    intro xy
+    dsimp only [cl6Hypercharge16, cl6Charge16, su2L3]
+    rw [octCRSmul_eq, octCRSmul_eq, wittConjN_eq]
+    push_cast
+    apply Prod.ext <;> (dsimp only [Prod.fst_sub, Prod.snd_sub]; module)
+  have hcomm_c_L : ∀ A : Fin 8, ∀ a : Fin 3, ∀ xy : OctC × OctC,
+      su3Gen16 A (su2Gen16 a xy) = su2Gen16 a (su3Gen16 A xy) := by
+    intro A a xy
+    fin_cases a <;>
+      simp only [su2Gen16, su2L1, su2L2, su2L3, su3Gen16, su3GenBar_eq_su3Gen,
+        hsu3_smul, hsu3_P]
+  have hcomm_c_Y : ∀ A : Fin 8, ∀ xy : OctC × OctC,
+      su3Gen16 A (cl6Hypercharge16 xy) = cl6Hypercharge16 (su3Gen16 A xy) := by
+    intro A xy
+    simp only [hY_simp, su3Gen16, su3GenBar_eq_su3Gen, hsu3_add, hsu3_sub, hsu3_smul,
+      hsu3_N, hsu3_P]
+  have hcomm_L_Y : ∀ a : Fin 3, ∀ xy : OctC × OctC,
+      su2Gen16 a (cl6Hypercharge16 xy) = cl6Hypercharge16 (su2Gen16 a xy) := by
+    intro a xy
+    have hP_sub : ∀ u v : OctC, wittProjL (u - v) = wittProjL u - wittProjL v := by
+      intro u v
+      have hneg : wittProjL (-v) = -wittProjL v := by simpa using wittProjL_smul (-1) v
+      rw [sub_eq_add_neg, wittProjL_add, hneg, ← sub_eq_add_neg]
+    fin_cases a <;>
+      (simp only [su2Gen16, su2L1, su2L2, su2L3, hY_simp, wittProjL_add, hP_sub, wittProjL_smul,
+         wittProjL_idem, hN_smul, wittProjL_comm_wittN];
+       apply Prod.ext <;> module)
+  have hsu2_lie : ∀ xy : OctC × OctC,
+      (su2L1 (su2L2 xy) - su2L2 (su2L1 xy) = Complex.I • su2L3 xy) ∧
+      (su2L2 (su2L3 xy) - su2L3 (su2L2 xy) = Complex.I • su2L1 xy) ∧
+      (su2L3 (su2L1 xy) - su2L1 (su2L3 xy) = Complex.I • su2L2 xy) := by
+    intro xy
+    have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
+    refine ⟨?_, ?_, ?_⟩
+    · simp only [su2L1, su2L2, su2L3, wittProjL_smul, wittProjL_idem]
+      apply Prod.ext <;> (dsimp only [Prod.fst_sub, Prod.snd_sub, Prod.smul_fst, Prod.smul_snd]; module)
+    · simp only [su2L1, su2L2, su2L3, wittProjL_smul, wittProjL_idem]
+      apply Prod.ext <;> (dsimp only [Prod.fst_sub, Prod.snd_sub, Prod.smul_fst, Prod.smul_snd]; module)
+    · simp only [su2L1, su2L2, su2L3, wittProjL_smul, wittProjL_idem]
+      apply Prod.ext
+      · dsimp only [Prod.fst_sub, Prod.smul_fst]
+        rw [smul_smul, smul_smul, smul_smul, ← sub_smul]
+        congr 1; linear_combination -(1 / 2 : ℂ) * hI2
+      · dsimp only [Prod.snd_sub, Prod.smul_snd]
+        rw [smul_smul, smul_smul, smul_smul, ← sub_smul]
+        congr 1; linear_combination (1 / 2 : ℂ) * hI2
+  have hgmn : ∀ xy : OctC × OctC, cl6Charge16 xy = su2L3 xy + cl6Hypercharge16 xy := by
+    intro xy; simp [cl6Hypercharge16]
+  have hchiral :
+      (∀ a : Fin 3,
+        su2Gen16 a (s16Basis 0) = 0 ∧ su2Gen16 a (s16Basis 4) = 0 ∧
+        su2Gen16 a (s16Basis 5) = 0 ∧ su2Gen16 a (s16Basis 6) = 0 ∧
+        su2Gen16 a (s16Basis 9) = 0 ∧ su2Gen16 a (s16Basis 10) = 0 ∧
+        su2Gen16 a (s16Basis 11) = 0 ∧ su2Gen16 a (s16Basis 15) = 0) ∧
+      (let TLplus := fun xy => su2L1 xy + Complex.I • su2L2 xy
+       TLplus (s16Basis 1) = Complex.I • s16Basis 12 ∧
+       TLplus (s16Basis 2) = Complex.I • s16Basis 13 ∧
+       TLplus (s16Basis 3) = Complex.I • s16Basis 14 ∧
+       TLplus (s16Basis 7) = (-Complex.I) • s16Basis 8) := by
+    have hP := wittProjL_s8Basis
+    have hPc := wittProjL_conj_s8Basis
+    refine ⟨?_, ?_⟩
+    · intro a
+      fin_cases a <;>
+        simp [su2Gen16, su2L1, su2L2, su2L3, s16Basis, wittProjL_zero, hP, hPc]
+    · intro TLplus
+      have hplus : ∀ xy : OctC × OctC, TLplus xy = ((0, 0), wittProjL xy.1) := by
+        intro xy
+        have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
+        dsimp only [TLplus, su2L1, su2L2]
+        apply Prod.ext
+        · dsimp only [Prod.fst_add, Prod.smul_fst]
+          rw [smul_smul, ← add_smul]
+          have hc : (1 / 2 : ℂ) + Complex.I * (Complex.I / 2) = 0 := by
+            linear_combination (1 / 2 : ℂ) * hI2
+          rw [hc, zero_smul]; rfl
+        · dsimp only [Prod.snd_add, Prod.smul_snd]
+          rw [smul_smul, ← add_smul]
+          have hc : (1 / 2 : ℂ) + Complex.I * -(Complex.I / 2) = 1 := by
+            linear_combination -(1 / 2 : ℂ) * hI2
+          rw [hc, one_smul]
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · rw [hplus]
+        change ((0, 0), wittProjL (s8Basis 1)) = Complex.I • ((0 : OctC), octCConj (s8Basis 4))
+        rw [hP.2.1]; apply Prod.ext
+        · dsimp only [Prod.smul_fst]; rw [smul_zero]; rfl
+        · dsimp only [Prod.smul_snd]; rw [← octCIMul_eq]
+          apply Prod.ext <;> ext <;> simp [octCIMul, s8Basis, octCConj, Oct.oe1, Oct.oe6]
+      · rw [hplus]
+        change ((0, 0), wittProjL (s8Basis 2)) = Complex.I • ((0 : OctC), octCConj (s8Basis 5))
+        rw [hP.2.2.1]; apply Prod.ext
+        · dsimp only [Prod.smul_fst]; rw [smul_zero]; rfl
+        · dsimp only [Prod.smul_snd]; rw [← octCIMul_eq]
+          apply Prod.ext <;> ext <;> simp [octCIMul, s8Basis, octCConj, Oct.oe2, Oct.oe5]
+      · rw [hplus]
+        change ((0, 0), wittProjL (s8Basis 3)) = Complex.I • ((0 : OctC), octCConj (s8Basis 6))
+        rw [hP.2.2.2.1]; apply Prod.ext
+        · dsimp only [Prod.smul_fst]; rw [smul_zero]; rfl
+        · dsimp only [Prod.smul_snd]; rw [← octCIMul_eq]
+          apply Prod.ext <;> ext <;> simp [octCIMul, s8Basis, octCConj, Oct.oe3, Oct.oe4]
+      · rw [hplus]
+        change ((0, 0), wittProjL (s8Basis 7)) = (-Complex.I) • ((0 : OctC), octCConj (s8Basis 0))
+        rw [hP.2.2.2.2.2.2.2]; apply Prod.ext
+        · dsimp only [Prod.smul_fst]; rw [smul_zero]; rfl
+        · dsimp only [Prod.smul_snd]; rw [neg_smul, ← octCIMul_eq]
+          apply Prod.ext <;> ext <;> simp [octCIMul, s8Basis, octCConj, Oct.oe7]
+  -- Exact operator traces via eigenvector decomposition on `s16Basis`:
+  have htr_diag : ∀ (Op : (OctC × OctC) → (OctC × OctC)) (eig : Fin 16 → ℂ),
+      (∀ k : Fin 16, Op (s16Basis k) = eig k • s16Basis k) →
+      s16Trace Op = ∑ k : Fin 16, eig k := by
+    intro Op eig heig
+    dsimp only [s16Trace]
+    have hterm : ∀ k : Fin 16, s16Inner (s16Basis k) (Op (s16Basis k)) = eig k * 2 := by
+      intro k
+      rw [heig k, s16Inner_smul_right, s16Basis_orth k k]
+      simp
+    simp only [hterm, ← Finset.sum_mul]
+    ring
+  have hsum16 : ∀ f : Fin 16 → ℂ,
+      (∑ k : Fin 16, f k) =
+        f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 +
+        f 8 + f 9 + f 10 + f 11 + f 12 + f 13 + f 14 + f 15 := by
+    intro f
+    simp only [Fin.sum_univ_succ, Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
+      Finset.univ_eq_empty, Finset.sum_empty, add_zero]
+    change f 0 + (f 1 + (f 2 + (f 3 + (f 4 + (f 5 + (f 6 + (f 7 + (f 8 + (f 9 + (f 10 +
+      (f 11 + (f 12 + (f 13 + (f 14 + f 15)))))))))))))) = _
+    ring
+  have heig := s16Basis_eigen_t3_q_y_tc3
+  have hsu2L3_smul : ∀ (z : ℂ) (xy : OctC × OctC), su2L3 (z • xy) = z • su2L3 xy := by
+    intro z xy
+    simp only [su2L3, Prod.smul_fst, Prod.smul_snd, Prod.smul_mk, wittProjL_smul]
+    apply Prod.ext <;> module
+  have hQ_smul : ∀ (z : ℂ) (xy : OctC × OctC), cl6Charge16 (z • xy) = z • cl6Charge16 xy := by
+    intro z xy
+    simp only [cl6Charge16, octCRSmul_eq, wittConjN_eq, Prod.smul_fst, Prod.smul_snd,
+      Prod.smul_mk, hN_smul]
+    push_cast
+    apply Prod.ext <;> module
+  have hY_smul : ∀ (z : ℂ) (xy : OctC × OctC),
+      cl6Hypercharge16 (z • xy) = z • cl6Hypercharge16 xy := by
+    intro z xy
+    rw [cl6Hypercharge16, hQ_smul, hsu2L3_smul, ← smul_sub]; rfl
+  have hTc3_smul : ∀ (z : ℂ) (xy : OctC × OctC), su3Gen16 2 (z • xy) = z • su3Gen16 2 xy := by
+    intro z xy
+    simp only [su3Gen16, su3GenBar_eq_su3Gen, Prod.smul_fst, Prod.smul_snd, hsu3_smul]
+    rfl
+  have htrT32 : s16Trace (fun xy => su2L3 (su2L3 xy)) = 2 := by
+    rw [htr_diag _ (fun k => s16T3Eig k * s16T3Eig k) (fun k => by
+      rw [(heig k).1, hsu2L3_smul, (heig k).1, smul_smul])]
+    rw [hsum16]; simp only [s16T3Eig]; norm_num
+  have htrY2 : s16Trace (fun xy => cl6Hypercharge16 (cl6Hypercharge16 xy)) = 10 / 3 := by
+    rw [htr_diag _ (fun k => (s16QEig k - s16T3Eig k) * (s16QEig k - s16T3Eig k)) (fun k => by
+      rw [(heig k).2.2.1, hY_smul, (heig k).2.2.1, smul_smul])]
+    rw [hsum16]; simp only [s16QEig, s16T3Eig]; norm_num
+  have htrQ2 : s16Trace (fun xy => cl6Charge16 (cl6Charge16 xy)) = 16 / 3 := by
+    rw [htr_diag _ (fun k => s16QEig k * s16QEig k) (fun k => by
+      rw [(heig k).2.1, hQ_smul, (heig k).2.1, smul_smul])]
+    rw [hsum16]; simp only [s16QEig]; norm_num
+  have htrY : s16Trace cl6Hypercharge16 = 0 := by
+    rw [htr_diag _ (fun k => s16QEig k - s16T3Eig k) (fun k => (heig k).2.2.1)]
+    rw [hsum16]; simp only [s16QEig, s16T3Eig]; norm_num
+  have htrY3 : s16Trace (fun xy => cl6Hypercharge16 (cl6Hypercharge16 (cl6Hypercharge16 xy))) = 0 := by
+    rw [htr_diag _ (fun k => (s16QEig k - s16T3Eig k) * (s16QEig k - s16T3Eig k) * (s16QEig k - s16T3Eig k)) (fun k => by
+      rw [(heig k).2.2.1, hY_smul, (heig k).2.2.1, smul_smul, hY_smul, (heig k).2.2.1, smul_smul])]
+    rw [hsum16]; simp only [s16QEig, s16T3Eig]; norm_num
+  have htrT32Y : s16Trace (fun xy => su2L3 (su2L3 (cl6Hypercharge16 xy))) = 0 := by
+    rw [htr_diag _ (fun k => (s16QEig k - s16T3Eig k) * s16T3Eig k * s16T3Eig k) (fun k => by
+      rw [(heig k).2.2.1, hsu2L3_smul, (heig k).1, smul_smul, hsu2L3_smul, (heig k).1, smul_smul])]
+    rw [hsum16]; simp only [s16QEig, s16T3Eig]; norm_num
+  have htrTc32Y : s16Trace (fun xy => su3Gen16 2 (su3Gen16 2 (cl6Hypercharge16 xy))) = 0 := by
+    rw [htr_diag _ (fun k => (s16QEig k - s16T3Eig k) * s16Tc3Eig k * s16Tc3Eig k) (fun k => by
+      rw [(heig k).2.2.1, hTc3_smul, (heig k).2.2.2, smul_smul, hTc3_smul, (heig k).2.2.2, smul_smul])]
+    rw [hsum16]; simp only [s16QEig, s16T3Eig, s16Tc3Eig]; norm_num
+  refine ⟨hcomm_c_L, hcomm_c_Y, hcomm_L_Y, hsu2_lie, hgmn, hchiral, s16Basis_orth,
+    htrT32, htrY2, htrQ2, ?_, htrY, htrY3, htrT32Y, htrTc32Y⟩
+  rw [htrT32, htrQ2]; norm_num
 
 end SGM.Particle

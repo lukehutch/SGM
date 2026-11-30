@@ -15,7 +15,7 @@ import Mathlib.Tactic
 /-!
 # Scalar-Gravity No-Go Theorems, 4D Lovelock Uniqueness, Biquaternionic Maxwell Invariants,
 # Local Rindler-Unruh-Clausius Thermodynamics, and Sakharov UV Scaling
-(Paper III: `papers/sgm_fields.tex` — `thm:matter_nogo`, `thm:scalar_nogo`, `cor:spin2_necessity`,
+(Dynamical Field Equations: `papers/sgm_fields.tex` — `thm:matter_nogo`, `thm:scalar_nogo`, `cor:spin2_necessity`,
 `lem:biq_em_invariants`, `cor:poynting_sgm_balance`, `lem:rindler_clausius`, `thm:bandwidth_einstein`,
 `prop:uv_audit`)
 
@@ -360,24 +360,32 @@ theorem lovelock_4d_uniqueness_and_higher_vanishing
 (`thm:sgm_closure`)**:
 For the exact nonlinear Schwarzschild metric `ds² = -A(r) c² dt² + B(r) dr² + r² dΩ²` with
 `A(r) = 1 - R_s / r` and `B(r) = (1 - R_s / r)⁻¹` on the exterior domain `r > R_s > 0`:
-1. Exact `HasDerivAt` radial derivatives `A'(r) = R_s / r²` and `B'(r) = -R_s / (r - R_s)²`;
-2. Exact vanishing of BOTH nonlinear spherical Einstein tensor components:
+1. Exact `HasDerivAt` radial derivatives `A'(r) = R_s / r²`, `A''(r) = -2 R_s / r³`, and
+   `B'(r) = -R_s / (r - R_s)²`;
+2. Exact vanishing of ALL THREE independent nonlinear spherical Einstein tensor components:
    - `G_tt(r) = (1 / (r² B(r)²)) (r B'(r) + B(r) (B(r) - 1)) = 0`,
-   - `G_rr(r) = (1 / (r² A(r) B(r))) (r A'(r) - A(r) (B(r) - 1)) = 0`;
+   - `G_rr(r) = (1 / (r² A(r) B(r))) (r A'(r) - A(r) (B(r) - 1)) = 0`,
+   - `G_θθ(r) = (r² / (4 A(r) B(r))) (2 A''(r) - (A'(r))² / A(r) - A'(r) B'(r) / B(r) + (2 / r) (A'(r) - A(r) B'(r) / B(r))) = 0`
+     (and hence `G_φφ = sin²θ · G_θθ = 0`);
 3. Exact Komar–Gauss radial flux constancy `4π r² ((1/2) A'(r)) = 2π R_s = 4π G M / c²`,
    independent of sphere radius `r`! -/
 theorem schwarzschild_exact_nonlinear_vacuum_and_komar
     {Rs r : ℝ} (hr : Rs < r) (hRs : 0 < Rs) :
     let A : ℝ → ℝ := fun x => 1 - Rs / x
     let B : ℝ → ℝ := fun x => (1 - Rs / x)⁻¹
+    let dAFn : ℝ → ℝ := fun x => Rs / x ^ 2
     let dA : ℝ := Rs / r ^ 2
+    let ddA : ℝ := -(2 * Rs / r ^ 3)
     let dB : ℝ := -(Rs / (r - Rs) ^ 2)
     (HasDerivAt A dA r) ∧
+    (HasDerivAt dAFn ddA r) ∧
     (HasDerivAt B dB r) ∧
     ((1 / (r ^ 2 * (B r) ^ 2)) * (r * dB + B r * (B r - 1)) = 0) ∧
     ((1 / (r ^ 2 * A r * B r)) * (r * dA - A r * (B r - 1)) = 0) ∧
+    ((r ^ 2 / (4 * A r * B r)) *
+      (2 * ddA - dA ^ 2 / A r - dA * dB / B r + (2 / r) * (dA - A r * dB / B r)) = 0) ∧
     (4 * Real.pi * r ^ 2 * ((1 / 2 : ℝ) * dA) = 2 * Real.pi * Rs) := by
-  intro A B dA dB
+  intro A B dAFn dA ddA dB
   have hr_pos : 0 < r := lt_trans hRs hr
   have hr0 : r ≠ 0 := ne_of_gt hr_pos
   have hrmRs : r - Rs ≠ 0 := ne_of_gt (sub_pos.mpr hr)
@@ -390,21 +398,34 @@ theorem schwarzschild_exact_nonlinear_vacuum_and_komar
     have hsub := (hasDerivAt_const r (1 : ℝ)).sub hdiv
     convert hsub using 1
     simp only [dA]; field_simp [hr0]; ring
+  have hddA : HasDerivAt dAFn ddA r := by
+    have hsq : HasDerivAt (fun x : ℝ => x ^ 2) (2 * r) r := by
+      simpa using (hasDerivAt_pow 2 r)
+    have hinv : HasDerivAt (fun x : ℝ => (x ^ 2)⁻¹) (-(2 * r) / (r ^ 2) ^ 2) r :=
+      hsq.inv (pow_ne_zero 2 hr0)
+    have hmul := hinv.const_mul Rs
+    have hfeq : dAFn = fun x => Rs * (x ^ 2)⁻¹ := by
+      funext x; simp only [dAFn, div_eq_mul_inv]
+    rw [hfeq]
+    exact hmul.congr_deriv (by simp only [ddA]; field_simp [hr0])
   have hdB : HasDerivAt B dB r := by
     have hinvA : HasDerivAt (fun x : ℝ => (A x)⁻¹) (-dA / (A r) ^ 2) r := hdA.inv hAr0
     convert hinvA using 1
     rw [hAr_eq]
     simp only [dA, dB]
     field_simp [hr0, hrmRs]
-  refine ⟨hdA, hdB, ?_, ?_, ?_⟩
-  · have hBr : B r = r / (r - Rs) := by simp only [B]; field_simp [hr0, hrmRs]
-    rw [hBr]
+  have hBr : B r = r / (r - Rs) := by simp only [B]; field_simp [hr0, hrmRs]
+  refine ⟨hdA, hddA, hdB, ?_, ?_, ?_, ?_⟩
+  · rw [hBr]
     simp only [dB]
     field_simp [hr0, hrmRs]
     ring
-  · have hBr : B r = r / (r - Rs) := by simp only [B]; field_simp [hr0, hrmRs]
-    rw [hAr_eq, hBr]
+  · rw [hAr_eq, hBr]
     simp only [dA]
+    field_simp [hr0, hrmRs]
+    ring
+  · rw [hAr_eq, hBr]
+    simp only [dA, ddA, dB]
     field_simp [hr0, hrmRs]
     ring
   · simp only [dA]

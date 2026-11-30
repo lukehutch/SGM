@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Equation-by-equation verification suite for papers/sgm_horizons.tex (Paper IV).
+"""Equation-by-equation verification suite for papers/sgm_horizons.tex.
 
 Run:
-    uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_horizons_check.py
+    uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 verification/sgm_horizons_check.py
     python3 verification/dag_check.py papers/sgm_horizons.tex verification/sgm_horizons_check.py
 
-Walks papers/sgm_horizons.tex in exact manuscript line order (all 57/57 numbered equations).
+Walks papers/sgm_horizons.tex in exact manuscript line order (all 68/68 numbered equations).
 Each equation block verifies symbolic identities (symcheck), numerical/dimensional targets
 (check), or structural conditions (boolcheck), together with at least one mandatory
 negative-control mutant (mutant / numutant) that must reject a corrupted variant.
@@ -53,8 +53,11 @@ def _is_zero(expr):
     if isinstance(expr, (tuple, list)):
         return all(_is_zero(x) for x in expr)
     if hasattr(expr, "shape"):
-        return all(sp.simplify(x) == 0 for x in expr)
-    return sp.simplify(expr) == 0
+        return all(_is_zero(x) for x in expr)
+    val = sp.simplify(expr)
+    if val in (sp.nan, sp.zoo, sp.oo, -sp.oo):
+        raise ValueError(f"Non-finite symbolic expression: {val}")
+    return val == 0
 
 
 def symcheck(name, expr):
@@ -90,6 +93,8 @@ def check(name, lhs, rhs, tol=1e-9, scale=None):
 
 def numutant(name, lhs, rhs, tol=1e-9, scale=None):
     lhs, rhs = complex(lhs), complex(rhs)
+    assert math.isfinite(lhs.real) and math.isfinite(lhs.imag)
+    assert math.isfinite(rhs.real) and math.isfinite(rhs.imag)
     if rhs == 0:
         assert scale is not None and scale > 0
         rel = abs(lhs) / scale
@@ -226,6 +231,16 @@ symcheck("Phi_grav = 4*pi*r_g (r-independent)", Phi_grav - 4 * sp.pi * rg)
 symcheck("u(r) = I_Bek/C_holo = R_s/r", I_Bek / C_holo - Rs / r)
 symcheck("u(r) = 1 - alpha^2", I_Bek / C_holo - (1 - alpha_schw**2))
 symcheck("dim(Phi_grav) = m", D_G + D_KG - 2 * D_C - D_M)
+# Theorem 1(ii) transient causal throughput: i_max = eta/t_P = c/(4 l_P^3), C_dot_max = pi c r^2 / l_P^3
+i_max_sym = eta / tP
+C_dot_max_sym = i_max_sym * 4 * sp.pi * r**2
+symcheck("i_max = eta/t_P = c/(4 l_P^3)", i_max_sym - c / (4 * lP**3))
+symcheck("i_max = c^2/(4 Phi_vac l_P)", i_max_sym - c**2 / (4 * Phi_vac * lP))
+symcheck("C_dot_max = pi c r^2 / l_P^3", C_dot_max_sym - sp.pi * c * r**2 / lP**3)
+symcheck("dim(i_max) = m^-2 s^-1", (-2 * D_M) - D_S - (-2 * D_M - D_S))
+symcheck("dim(c/(4 l_P^3)) = m^-2 s^-1", D_C - 3 * D_M - (-2 * D_M - D_S))
+symcheck("dim(C_dot_max) = s^-1", D_C - 3 * D_M + 2 * D_M - (-D_S))
+mutant("wrong i_max = eta*c has dimension m^-1 s^-1 != m^-2 s^-1", (-2 * D_M + D_C) - (-2 * D_M - D_S))
 mutant("coordinate d alpha/dr fails r-independence", sp.simplify(4 * sp.pi * r**2 * sp.diff(alpha_schw, r)) - 4 * sp.pi * rg)
 
 # eq:bek_to_bh_sat (sgm_horizons.tex L146)
@@ -323,6 +338,14 @@ for rname, expr, b2_exp, beta_exp, peri_exp, flux_exp in four_rules:
     symcheck(f"{rname} beta_PPN", (c2 + sp.Rational(3, 2)) - beta_exp)
     symcheck(f"{rname} perihelion", (5 - 2 * c2) / 6 - peri_exp)
     symcheck(f"{rname} Komar-Gauss flux/r_g", -expr * sp.diff(expr, u_s) - flux_exp)
+# Exhaustive 2^3 = 8 binary relay classification: k = 1_prop_step + 1_coord_time - 1_mult
+k_counts = {}
+for prop_step in (0, 1):
+    for coord_time in (0, 1):
+        for mult_update in (0, 1):
+            k_val = prop_step + coord_time - mult_update
+            k_counts[k_val] = k_counts.get(k_val, 0) + 1
+boolcheck("2^3 = 8 binary relay rules partition into k in {2:1, 1:3, 0:3, -1:1}", k_counts == {2: 1, 1: 3, 0: 3, -1: 1})
 mutant("neglecting u = U - U^2 shifts beta by -1", beta_expr - (b2 + sp.Rational(1, 2)))
 
 # eq:stretched_quartic (sgm_horizons.tex L229)
@@ -363,10 +386,13 @@ for lbl, M_val in [("M_min", MP_SI / math.sqrt(2)), ("m_P", MP_SI), ("M_sun", M_
     boolcheck(f"{lbl}: lo < delta < hi (220-digit mpmath)", bool(lo_mp < delta_mp < hi_mp))
     if lbl == "M_min":
         check("M_min r_sat/Rs", float(1 + delta_mp), 1.2537249582, tol=1e-7)
+        lpb2_mmin = float(lpb2_mp)
+        r_hi_mmin = 1.0 + lpb2_mmin
     if lbl == "M_sun":
         check("M_sun delta/lpb^2", float(y_mp), 1.0, tol=1e-12)
         check("M_sun lpb^2", lpb**2, 2.994974e-77, tol=1e-4)
-boolcheck("mutant caught: 1 + lpbar^2 is strictly above root", not ((1 + 0.5)**3 * 0.5 < 0.5))
+numutant("upper endpoint 1 + lpbar^2 strictly overshoots quartic RHS at M_min",
+         r_hi_mmin**3 * (r_hi_mmin - 1.0), lpb2_mmin, tol=1e-1)
 
 # eq:stretched_clearance_tolman (sgm_horizons.tex L241)
 # States: Stretched-horizon proper clearance l_prop -> 2 l_P and Tolman temperature T_Tol = (T_P/(4 pi)) r_bar^2.
@@ -392,7 +418,9 @@ for lbl, M_val, exp_lp, exp_T in [
     T_tol_val = (HBAR_SI * C_SI / (4 * math.pi * KB_SI * Rs_val)) / alpha_s
     check(f"{lbl} l_prop / l_P", l_prop_val / LP_SI, exp_lp, tol=1e-6)
     check(f"{lbl} T_Tol / (T_P/(4 pi))", T_tol_val / (TP_K / (4 * math.pi)), exp_T, tol=1e-6)
-numutant("dropping rbar^2 fails at M_min", 1.0, 1.57182627, tol=1e-3)
+    if lbl == "M_min":
+        T_tol_mmin_ratio = T_tol_val / (TP_K / (4 * math.pi))
+numutant("dropping rbar^2 fails at M_min", 1.0, T_tol_mmin_ratio, tol=1e-3)
 
 # eq:canonical_uncertainty_invariance (sgm_horizons.tex L286)
 # States: Same-chart canonical uncertainty invariance Delta r * Delta p_r = Delta x_loc * Delta p_loc >= hbar/2 and Delta t * Delta E_inf = Delta tau * Delta E_loc >= hbar/2.
@@ -423,20 +451,22 @@ w_lin = 0.12
 exact_alp_012 = math.sqrt(1.0 - 2.0 * w_lin)
 lin_alp_012 = 1.0 - w_lin
 boolcheck("linearization within 1% at GM/(c^2 r) = 0.12", abs(lin_alp_012 - exact_alp_012) / exact_alp_012 < 0.01)
-boolcheck("linearization strictly exceeds exact at horizon (spurious 1/2 -> hbar/4)", (1.0 - 0.5) > 0.0)
-mutant("linearized 1 - w != sqrt(1 - 2 w) at w = 0.5", sp.Rational(1, 2) - sp.sqrt(1 - 2 * sp.Rational(1, 2)))
+w_hor = 0.5
+boolcheck("linearization strictly exceeds exact at horizon (spurious 1/2 -> hbar/4)",
+          (1.0 - w_hor) > math.sqrt(1.0 - 2.0 * w_hor) and abs((1.0 - w_hor) - 0.5) < 1e-15)
+mutant("linearized 1 - w != sqrt(1 - 2 w) at w = 0.5", (1 - sp.Rational(1, 2)) - sp.sqrt(1 - 2 * sp.Rational(1, 2)))
 
 
 # ============================================================================
 part("SECTION 3: FINITE-PATCH RAYCHAUDHURI CONTROL & FIXED-VOLUME MVEH")
 # ============================================================================
 
-# eq:fubini_area_change (sgm_horizons.tex L328)
+# eq:fubini_area_change (sgm_horizons.tex L330)
 # States: Future-horizon Fubini area-change expansion delta A = int_P dA int_0^lam0 lam R_kk dlam + O(lam0^4 L^-4 A_P).
 # Derived from: eq:sachs_system, Jacobson1995Thermodynamics
 # Test: Verify exact Fubini weight for linear profile R_kk(s) = c0 + c1*s and check SI units.
 # Mutant: Wrong weight (lam0 - s) instead of s fails for non-constant c1 != 0.
-eq("eq:fubini_area_change", 328, "Future-horizon Fubini area-change expansion")
+eq("eq:fubini_area_change", 330, "Future-horizon Fubini area-change expansion")
 lam, s_var, lam0, c0, c1, b_ric = sp.symbols("lam s_var lam0 c0 c1 b_ric", positive=True)
 Rkk_lin = c0 + c1 * s_var
 lhs_fub = sp.integrate(sp.integrate(Rkk_lin, (s_var, lam, lam0)), (lam, 0, lam0))
@@ -445,12 +475,12 @@ symcheck("Fubini equality on linear R_kk(s)", lhs_fub - rhs_fub)
 symcheck("dim(int dA int lam R_kk dlam) = m^2", 2 * D_M + D_M + (-2 * D_M) + D_M - 2 * D_M)
 mutant("wrong weight (lam0 - s)", lhs_fub - sp.integrate((lam0 - s_var) * Rkk_lin, (s_var, 0, lam0)))
 
-# eq:raychaudhuri_exact_benchmark (sgm_horizons.tex L339)
+# eq:raychaudhuri_exact_benchmark (sgm_horizons.tex L341)
 # States: Exact constant-Ricci Raychaudhuri solution theta = 2 b tan(b(lam0-lam)), Delta A/A(lam0) = sin^2(b lam0).
 # Derived from: eq:fubini_area_change
 # Test: Direct ODE differentiation + area ODE + Taylor expansion matching b^2 lam0^2 and quartic terms.
 # Mutant: Wrong sign in -1/2 theta^2 -> +1/2 theta^2 breaks ODE.
-eq("eq:raychaudhuri_exact_benchmark", 339, "Exact constant-Ricci Raychaudhuri benchmark")
+eq("eq:raychaudhuri_exact_benchmark", 341, "Exact constant-Ricci Raychaudhuri benchmark")
 theta_ex = 2 * b_ric * sp.tan(b_ric * (lam0 - lam))
 A_ex = sp.cos(b_ric * (lam0 - lam))**2
 ode_res = sp.simplify(sp.diff(theta_ex, lam) + sp.Rational(1, 2) * theta_ex**2 + 2 * b_ric**2)
@@ -464,12 +494,12 @@ symcheck("sin^2 series = b^2 lam0^2 - (1/3) b^4 lam0^4", sin2_ser - (b_ric**2 * 
 symcheck("tan^2 series = b^2 lam0^2 + (2/3) b^4 lam0^4", tan2_ser - (b_ric**2 * lam0**2 + sp.Rational(2, 3) * b_ric**4 * lam0**4))
 mutant("wrong sign +1/2 theta^2 fails ODE", sp.simplify(sp.diff(theta_ex, lam) - sp.Rational(1, 2) * theta_ex**2 + 2 * b_ric**2))
 
-# eq:finite_patch_mismatch (sgm_horizons.tex L348)
+# eq:finite_patch_mismatch (sgm_horizons.tex L350)
 # States: Normalized finite-patch Clausius mismatch identity S_kk_bar = M(lam0, P) + O(lam0^2 |Rm|^2).
 # Derived from: eq:fubini_area_change, eq:planck_scales_recap
 # Test: Verify exact triple cancellation in T_U * delta S = (a c^2/(8 pi G)) delta A and unit average weight.
 # Mutant: Wrong normalization factor 1/8 instead of 1/16 breaks weight normalization.
-eq("eq:finite_patch_mismatch", 348, "Normalized finite-patch Clausius mismatch identity")
+eq("eq:finite_patch_mismatch", 350, "Normalized finite-patch Clausius mismatch identity")
 a_acc, dA_sym = sp.symbols("a_acc dA_sym", positive=True)
 T_U_sym = hbar * a_acc / (2 * sp.pi * kB * c)
 dS_sym = kB * eta * dA_sym
@@ -479,12 +509,12 @@ symcheck("affine weight integrates to 1", norm_wt - 1)
 symcheck("ratio (a c^2/(8 pi G)) / (a/c^2) = c^4/(8 pi G)", (a_acc * c**2 / (8 * sp.pi * G)) / (a_acc / c**2) - c**4 / (8 * sp.pi * G))
 mutant("wrong normalization 1/lam0^2 instead of 2/lam0^2", (1 / lam0**2) * sp.integrate(lam, (lam, 0, lam0)) - 1)
 
-# eq:fubini_interchange (sgm_horizons.tex L360)
+# eq:fubini_interchange (sgm_horizons.tex L362)
 # States: Exact triangle Fubini interchange int_0^lam0 (int_lam^lam0 f(s) ds) dlam = int_0^lam0 s f(s) ds.
 # Derived from: eq:fubini_area_change
 # Test: Check on arbitrary polynomial f(s) = c0 + c1*s + c2*s^2.
 # Mutant: Swapping upper/lower inner limits negates integral.
-eq("eq:fubini_interchange", 360, "Exact triangle Fubini interchange")
+eq("eq:fubini_interchange", 362, "Exact triangle Fubini interchange")
 c2_p = sp.Symbol("c2_p", real=True)
 f_poly = c0 + c1 * s_var + c2_p * s_var**2
 symcheck("Fubini interchange on quadratic polynomial",
@@ -492,12 +522,12 @@ symcheck("Fubini interchange on quadratic polynomial",
 mutant("reversed inner limits negate integral",
        sp.integrate(sp.integrate(f_poly, (s_var, lam0, lam)), (lam, 0, lam0)) - sp.integrate(s_var * f_poly, (s_var, 0, lam0)))
 
-# eq:geodesic_ball_AV (sgm_horizons.tex L384)
+# eq:geodesic_ball_AV (sgm_horizons.tex L386)
 # States: Geodesic 3-ball area A(ell) = 4 pi ell^2 (1 - R3 ell^2/18) and volume V(ell) = (4 pi/3) ell^3 (1 - R3 ell^2/30).
 # Derived from: Jacobson2016Entanglement
 # Test: Exact expansion on S^3(a0) where R3 = 6/a0^2.
 # Mutant: Wrong denominator 1/12 in A(ell).
-eq("eq:geodesic_ball_AV", 384, "Geodesic 3-ball A(ell) and V(ell) expansions on S^3")
+eq("eq:geodesic_ball_AV", 386, "Geodesic 3-ball A(ell) and V(ell) expansions on S^3")
 ell, a0_curv, R3_sym = sp.symbols("ell a0_curv R3_sym", positive=True)
 A_s3 = 4 * sp.pi * a0_curv**2 * sp.sin(ell / a0_curv)**2
 V_s3 = sp.integrate(A_s3, (ell, 0, ell))
@@ -507,12 +537,12 @@ symcheck("A(ell) expansion", A_s3_ser - 4 * sp.pi * ell**2 * (1 - R3_sym * ell**
 symcheck("V(ell) expansion", V_s3_ser - sp.Rational(4, 3) * sp.pi * ell**3 * (1 - R3_sym * ell**2 / 30))
 mutant("wrong coeff -1/12 in A(ell)", A_s3_ser - 4 * sp.pi * ell**2 * (1 - R3_sym * ell**2 / 12))
 
-# eq:mveh_area_deficit (sgm_horizons.tex L390)
+# eq:mveh_area_deficit (sgm_horizons.tex L392)
 # States: Fixed-volume area deficit delta A|_V = -(2 pi/15) ell^4 delta R3 = -(4 pi/15) ell^4 (G_uu - lam_MS).
 # Derived from: eq:geodesic_ball_AV, Jacobson2016Entanglement
 # Test: Solve delta V = 0 for delta ell, substitute into delta A, and insert Gauss-Codazzi R3 = 2 G_uu.
 # Mutant: Forget radius shift delta ell (gives -2 pi/9 instead of -2 pi/15).
-eq("eq:mveh_area_deficit", 390, "Fixed-volume S^3 area deficit -(2 pi/15) ell^4 delta R3")
+eq("eq:mveh_area_deficit", 392, "Fixed-volume S^3 area deficit -(2 pi/15) ell^4 delta R3")
 dR3, dell, Guu, lamMS = sp.symbols("dR3 dell Guu lamMS", real=True)
 dV_eq = 4 * sp.pi * ell**2 * dell - sp.Rational(4, 3) * sp.pi * ell**5 * dR3 / 30
 dell_sol = sp.solve(dV_eq, dell)[0]
@@ -523,23 +553,23 @@ symcheck("Gauss-Codazzi -(4 pi/15) ell^4 (G_uu - lam_MS)",
          dA_V.subs(dR3, 2 * (Guu - lamMS)) + sp.Rational(4, 15) * sp.pi * ell**4 * (Guu - lamMS))
 mutant("forgetting delta ell gives wrong coeff", -4 * sp.pi * ell**4 * dR3 / 18 + sp.Rational(2, 15) * sp.pi * ell**4 * dR3)
 
-# eq:cft_modular_ball (sgm_horizons.tex L397)
+# eq:cft_modular_ball (sgm_horizons.tex L399)
 # States: CFT ball modular-Hamiltonian variation delta S_IR = (2 pi k_B/(hbar c)) (4 pi/15) ell^4 delta T_uu.
 # Derived from: CasiniHuertaMyers2011, Jacobson2016Entanglement
 # Test: Direct integration of (ell^2 - r^2)/(2 ell) * 4 pi r^2 dr and SI units [J/K].
 # Mutant: Wrong weight (ell - r) instead of (ell^2 - r^2)/(2 ell).
-eq("eq:cft_modular_ball", 397, "CFT ball modular-Hamiltonian entropy variation")
+eq("eq:cft_modular_ball", 399, "CFT ball modular-Hamiltonian entropy variation")
 I_mod = sp.integrate((ell**2 - r**2) / (2 * ell) * 4 * sp.pi * r**2, (r, 0, ell))
 symcheck("modular integral = (4 pi/15) ell^4", I_mod - sp.Rational(4, 15) * sp.pi * ell**4)
 symcheck("dim(delta S_IR) = J/K", D_KB - (D_HBAR + D_C) + 4 * D_M + (D_J - 3 * D_M) - (D_J - D_K))
 mutant("wrong linear weight (ell - r)", sp.integrate((ell - r) * 4 * sp.pi * r**2, (r, 0, ell)) - sp.Rational(4, 15) * sp.pi * ell**4)
 
-# eq:mveh_timelike_einstein (sgm_horizons.tex L403)
+# eq:mveh_timelike_einstein (sgm_horizons.tex L405)
 # States: MVEH equilibrium yields (G_uu + lam_MS g_uu - (8 pi G/c^4) T_uu) u^u u^v = 0 for all timelike u.
 # Derived from: eq:mveh_area_deficit, eq:cft_modular_ball, eq:planck_scales_recap
 # Test: Verify exact cancellation of k_B, hbar, ell^4, 4 pi/15 AND verify 10 unit timelike probes force M_{mu nu} = 0.
 # Mutant: Wrong sign in delta S_UV + delta S_IR flips sign of G.
-eq("eq:mveh_timelike_einstein", 403, "MVEH quadruple cancellation and timelike tensor uniqueness")
+eq("eq:mveh_timelike_einstein", 405, "MVEH quadruple cancellation and timelike tensor uniqueness")
 Tuu = sp.Symbol("Tuu", real=True)
 dS_UV = (kB / (4 * lP**2)) * (-sp.Rational(4, 15) * sp.pi * ell**4 * (Guu - lamMS))
 dS_IR = (2 * sp.pi * kB / (hbar * c)) * (sp.Rational(4, 15) * sp.pi * ell**4) * Tuu
@@ -566,32 +596,32 @@ sol_M = sp.solve(eqs_M, M_entries)
 symcheck("10 unit timelike vectors force M_{mu nu} = 0", [sol_M[e] for e in M_entries])
 mutant("wrong sign flips G", sp.simplify((dS_UV - dS_IR) / (kB * sp.Rational(4, 15) * sp.pi * ell**4) * (-4 * lP**2)) - (Guu - lamMS - 8 * sp.pi * G / c**4 * Tuu))
 
-# eq:mveh_deficit_algebra (sgm_horizons.tex L416)
+# eq:mveh_deficit_algebra (sgm_horizons.tex L418)
 # States: Explicit fraction reduction 8 pi/90 - 4 pi/18 = 4 pi/45 - 10 pi/45 = -2 pi/15.
 # Derived from: eq:geodesic_ball_AV
 # Test: Exact rational arithmetic check.
 # Mutant: Sign error 4/45 + 10/45.
-eq("eq:mveh_deficit_algebra", 416, "Exact rational reduction 8 pi/90 - 4 pi/18 = -2 pi/15")
+eq("eq:mveh_deficit_algebra", 418, "Exact rational reduction 8 pi/90 - 4 pi/18 = -2 pi/15")
 symcheck("8/90 - 4/18 = -2/15", sp.Rational(8, 90) - sp.Rational(4, 18) + sp.Rational(2, 15))
 mutant("sign error 4/45 + 10/45", sp.Rational(4, 45) + sp.Rational(10, 45) + sp.Rational(2, 15))
 
-# eq:modular_integral_eval (sgm_horizons.tex L426)
+# eq:modular_integral_eval (sgm_horizons.tex L428)
 # States: Explicit antiderivative evaluation (2 pi/ell)(ell^5/3 - ell^5/5) = (4 pi/15) ell^4.
 # Derived from: eq:cft_modular_ball
 # Test: Verify primitive derivative matches integrand and evaluates to (4 pi/15) ell^4.
 # Mutant: Wrong antiderivative power r^4/4 instead of r^5/5.
-eq("eq:modular_integral_eval", 426, "Explicit modular-weight primitive evaluation")
+eq("eq:modular_integral_eval", 428, "Explicit modular-weight primitive evaluation")
 F_prim = (2 * sp.pi / ell) * (ell**2 * r**3 / 3 - r**5 / 5)
 symcheck("dF/dr = (ell^2 - r^2)/(2 ell) * 4 pi r^2", sp.diff(F_prim, r) - (ell**2 - r**2) / (2 * ell) * 4 * sp.pi * r**2)
 symcheck("F(ell) - F(0) = (4 pi/15) ell^4", F_prim.subs(r, ell) - F_prim.subs(r, 0) - sp.Rational(4, 15) * sp.pi * ell**4)
 mutant("wrong primitive r^4/4", (2 * sp.pi / ell) * (ell**5 / 3 - ell**5 / 4) - sp.Rational(4, 15) * sp.pi * ell**4)
 
-# eq:mveh_cancel_display (sgm_horizons.tex L432)
+# eq:mveh_cancel_display (sgm_horizons.tex L434)
 # States: Explicit side-by-side cancellation display of delta S_UV + delta S_IR = 0.
 # Derived from: eq:mveh_deficit_algebra, eq:modular_integral_eval
 # Test: Confirm exact algebraic identity with eq:mveh_timelike_einstein.
 # Mutant: Omit factor 4 in 4 l_P^2.
-eq("eq:mveh_cancel_display", 432, "Side-by-side cancellation display in MVEH balance")
+eq("eq:mveh_cancel_display", 434, "Side-by-side cancellation display in MVEH balance")
 symcheck("dS_UV + dS_IR matches eq:mveh_timelike_einstein",
          dS_UV + dS_IR + (kB * sp.Rational(4, 15) * sp.pi * ell**4 / (4 * lP**2)) * (Guu - lamMS - 8 * sp.pi * G / c**4 * Tuu))
 mutant("dropping factor 4 in 4 l_P^2",
@@ -612,24 +642,24 @@ SBH_H = kB * eta * AH
 TGH = hbar * H / (2 * sp.pi * kB)
 S_min_sym = 2 * sp.pi * kB
 
-# eq:hubble_dual_sat (sgm_horizons.tex L460)
+# eq:hubble_dual_sat (sgm_horizons.tex L462)
 # States: M_H = c^3/(2 G H), R_s(M_H) = R_H, u(R_H) = 1.
 # Derived from: eq:four_way_gauss, EastherLowe1999
 # Test: Symbolic identities and SI dimensions.
 # Mutant: Factor 4 instead of 2 in M_H.
-eq("eq:hubble_dual_sat", 460, "Hubble sphere exact Schwarzschild and Bekenstein saturation")
+eq("eq:hubble_dual_sat", 462, "Hubble sphere exact Schwarzschild and Bekenstein saturation")
 symcheck("M_H = c^3/(2 G H)", MH - c**3 / (2 * G * H))
 symcheck("2 G M_H / c^2 = R_H", 2 * G * MH / c**2 - RH)
 symcheck("u(R_H) = I_Bek(R_H)/C_holo(R_H) = 1", (2 * sp.pi * RH * MH * c / hbar) / (eta * AH) - 1)
 symcheck("dim(M_H) = kg", 3 * D_C - D_G - (-D_S) - D_KG)
 mutant("wrong factor 4 in M_H", 2 * G * (c**3 / (4 * G * H)) / c**2 - RH)
 
-# eq:kugelblitz_hubble_bridge (sgm_horizons.tex L469)
+# eq:kugelblitz_hubble_bridge (sgm_horizons.tex L471)
 # States: T_GH S_min = hbar H, P_{min,cell} = hbar H^2, N_cells = A_H/A_min = S_BH/S_min = (1/2)(R_H/l_P)^2 = M_H c^2/(hbar H).
 # Derived from: eq:kugelblitz_recap, eq:hubble_dual_sat, Gibbons1977Cosmological
 # Test: Exact cancellation of 2 pi k_B and four-way equality for N_cells.
 # Mutant: Replace S_min = 2 pi k_B by pi k_B.
-eq("eq:kugelblitz_hubble_bridge", 469, "Minimal-kugelblitz-to-Hubble Landauer and cell-count identities")
+eq("eq:kugelblitz_hubble_bridge", 471, "Minimal-kugelblitz-to-Hubble Landauer and cell-count identities")
 symcheck("T_GH * S_min = hbar H", TGH * S_min_sym - hbar * H)
 symcheck("T_GH * S_min * H = hbar H^2", TGH * S_min_sym * H - hbar * H**2)
 symcheck("A_H / A_min = (1/2)(R_H/l_P)^2", AH / A_min - sp.Rational(1, 2) * (RH / lP)**2)
@@ -637,35 +667,35 @@ symcheck("S_BH / S_min = (1/2)(R_H/l_P)^2", SBH_H / S_min_sym - sp.Rational(1, 2
 symcheck("M_H c^2 / (hbar H) = (1/2)(R_H/l_P)^2", MH * c**2 / (hbar * H) - sp.Rational(1, 2) * (RH / lP)**2)
 mutant("wrong S_min = pi k_B breaks T_GH S_min = hbar H", TGH * (sp.pi * kB) - hbar * H)
 
-# eq:hubble_planck_power (sgm_horizons.tex L474)
+# eq:hubble_planck_power (sgm_horizons.tex L476)
 # States: P_H = M_H c^2 H = N_cells (hbar H^2) = S_BH T_GH H = c^5/(2 G) = L_P/2.
 # Derived from: eq:kugelblitz_hubble_bridge, eq:planck_scales_recap, Gibbons2002Maximum
 # Test: Exact H, hbar, k_B, pi cancellation and numerical value 1.8141e52 W.
 # Mutant: Missing factor 1/2 gives L_P instead of L_P/2.
-eq("eq:hubble_planck_power", 474, "Exact Dyson-Gibbons Planck-luminosity cosmic horizon power")
+eq("eq:hubble_planck_power", 476, "Exact Dyson-Gibbons Planck-luminosity cosmic horizon power")
 symcheck("M_H c^2 H = c^5/(2 G)", MH * c**2 * H - c**5 / (2 * G))
 symcheck("S_BH T_GH H = c^5/(2 G)", SBH_H * TGH * H - c**5 / (2 * G))
 symcheck("N_cells * hbar H^2 = c^5/(2 G)", (AH / A_min) * hbar * H**2 - c**5 / (2 * G))
 check("L_P/2 numerical", LP_W / 2.0, 1.814127e52, tol=1e-5)
 mutant("missing 1/2 gives L_P", MH * c**2 * H - c**5 / G)
 
-# eq:cosmic_potential_census (sgm_horizons.tex L480)
+# eq:cosmic_potential_census (sgm_horizons.tex L482)
 # States: Interior cosmic potential census chi_cosmo = 2 pi G rho_c R_H^2 / c^2 = 3/4 identically (G_dot = 0).
 # Derived from: eq:hubble_dual_sat, Sciama1953Origin
 # Test: Direct radial integral 0..R_H cancels G and H identically.
 # Mutant: Integrate up to R_H/2 gives 3/16 != 3/4.
-eq("eq:cosmic_potential_census", 480, "Epoch-independent cosmic potential census = 3/4")
+eq("eq:cosmic_potential_census", 482, "Epoch-independent cosmic potential census = 3/4")
 chi_int = (G / c**2) * sp.integrate(4 * sp.pi * rho_c * r, (r, 0, RH))
 symcheck("chi_cosmo = 3/4", chi_int - sp.Rational(3, 4))
 symcheck("c^2 R_H / (2 M_H) = G", c**2 * RH / (2 * MH) - G)
 mutant("upper limit R_H/2 fails 3/4", (G / c**2) * sp.integrate(4 * sp.pi * rho_c * r, (r, 0, RH / 2)) - sp.Rational(3, 4))
 
-# eq:ng_ml_horizon_refresh (sgm_horizons.tex L488)
+# eq:ng_ml_horizon_refresh (sgm_horizons.tex L490)
 # States: Scale-invariant Ng-Margolus-Levitin refresh laws: nu_max^2/N_BH = (ln 2/pi^3) t_P^-2, (S_BH/k_B)/N_ops = pi^2.
 # Derived from: eq:planck_scales_recap, Margolus1998Maximum, Lloyd2000Ultimate, Ng2001
 # Test: Verify exact R cancellation and numerical constant 0.022355.
 # Mutant: Drop factor 2 in Margolus-Levitin rate 2 E / (pi hbar).
-eq("eq:ng_ml_horizon_refresh", 488, "Scale-invariant Ng-Margolus-Levitin horizon refresh laws")
+eq("eq:ng_ml_horizon_refresh", 490, "Scale-invariant Ng-Margolus-Levitin horizon refresh laws")
 E_BH_R = R * c**4 / (2 * G)
 nu_max_R = 2 * E_BH_R / (sp.pi * hbar)
 N_BH_R = sp.pi * R**2 / (lP**2 * sp.log(2))
@@ -676,12 +706,12 @@ symcheck("k_B T_GH / hbar = H/(2 pi)", kB * TGH / hbar - H / (2 * sp.pi))
 check("ln(2)/pi^3 numerical", math.log(2) / math.pi**3, 0.022355, tol=1e-5)
 mutant("drop factor 2 in nu_max", (E_BH_R / (sp.pi * hbar))**2 / N_BH_R - sp.log(2) / (sp.pi**3 * tP**2))
 
-# eq:per_nat_great_circle (sgm_horizons.tex L498)
+# eq:per_nat_great_circle (sgm_horizons.tex L500)
 # States: Per-nat mass m_nat = hbar/(2 pi R_H c), lambda_C(m_nat) = 2 pi R_H, (S_BH/k_B) m_nat = M_H.
 # Derived from: eq:hubble_dual_sat, Gibbons1977Cosmological
 # Test: Exact symbolic identities and SI dimensions.
 # Mutant: Drop 2 pi in great circle.
-eq("eq:per_nat_great_circle", 498, "Per-nat horizon mass and great-circle thermal wavelength")
+eq("eq:per_nat_great_circle", 500, "Per-nat horizon mass and great-circle thermal wavelength")
 m_nat = kB * TGH / c**2
 symcheck("m_nat = hbar/(2 pi R_H c)", m_nat - hbar / (2 * sp.pi * RH * c))
 symcheck("lambda_C(m_nat) = 2 pi R_H", hbar / (m_nat * c) - 2 * sp.pi * RH)
@@ -689,12 +719,12 @@ symcheck("(S_BH/k_B) m_nat = M_H", (SBH_H / kB) * m_nat - MH)
 symcheck("dim(m_nat) = kg", D_HBAR - D_M - D_C - D_KG)
 mutant("drop 2 pi gives R_H instead of 2 pi R_H", hbar / (m_nat * c) - RH)
 
-# eq:uP_rho_c_cells (sgm_horizons.tex L504)
+# eq:uP_rho_c_cells (sgm_horizons.tex L506)
 # States: u_P / (rho_c c^2) = (8 pi/3)(R_H/l_P)^2 = (8/3)(S_BH/k_B) = (16 pi/3) N_cells(R_H).
 # Derived from: eq:kugelblitz_hubble_bridge, eq:hubble_dual_sat
 # Test: Exact three-way equality.
 # Mutant: Wrong factor 8 pi/3 instead of 16 pi/3 on N_cells.
-eq("eq:uP_rho_c_cells", 504, "Planck-to-critical energy density ratio via kugelblitz cells")
+eq("eq:uP_rho_c_cells", 506, "Planck-to-critical energy density ratio via kugelblitz cells")
 uP_sym = mP * c**2 / lP**3
 N_cells_sym = AH / A_min
 symcheck("u_P/(rho_c c^2) = (8 pi/3)(R_H/l_P)^2", uP_sym / (rho_c * c**2) - sp.Rational(8, 3) * sp.pi * (RH / lP)**2)
@@ -702,12 +732,12 @@ symcheck("u_P/(rho_c c^2) = (8/3)(S_BH/k_B)", uP_sym / (rho_c * c**2) - sp.Ratio
 symcheck("u_P/(rho_c c^2) = (16 pi/3) N_cells", uP_sym / (rho_c * c**2) - sp.Rational(16, 3) * sp.pi * N_cells_sym)
 mutant("wrong factor 8 pi/3 on N_cells", uP_sym / (rho_c * c**2) - sp.Rational(8, 3) * sp.pi * N_cells_sym)
 
-# eq:horizon_avg_marginal_tperp (sgm_horizons.tex L527)
+# eq:horizon_avg_marginal_tperp (sgm_horizons.tex L529)
 # States: Average E_H/N_BH = k_B T_GH ln 2 vs marginal dE_H/dN_BH = (1/2) k_B T_GH ln 2, equipartition E_eq = 2 E_H, and 1-bit ML time t_perp = (pi^2 / ln 2) H^-1.
 # Derived from: eq:hubble_dual_sat, eq:kugelblitz_hubble_bridge, Trivedi2024Landauer, Padmanabhan2010Thermodynamics, Verlinde2011Origin
 # Test: Differentiate E_H(H) and N_BH(H) with respect to H, verify exact factor 1/2 and equipartition factor 2, plus numerical t_perp = 202.5 Gyr at H0*.
 # Mutant: Confusing marginal derivative with average misses factor of 2.
-eq("eq:horizon_avg_marginal_tperp", 527, "Average vs marginal horizon energy/bit, equipartition 2 E_H, and 1-bit t_perp")
+eq("eq:horizon_avg_marginal_tperp", 529, "Average vs marginal horizon energy/bit, equipartition 2 E_H, and 1-bit t_perp")
 EH_sym = MH * c**2
 NBH_H_sym = SBH_H / (kB * sp.log(2))
 dEH_dNBH = sp.simplify(sp.diff(EH_sym, H) / sp.diff(NBH_H_sym, H))
@@ -720,19 +750,18 @@ symcheck("equipartition E_eq = 2 S_BH T_GH = 2 E_H", E_eq_sym - 2 * EH_sym)
 symcheck("1-bit ML time t_perp = (pi^2 / ln 2) H^-1", t_perp_sym - sp.pi**2 / (sp.log(2) * H))
 symcheck("1-kugelblitz-quantum ML time = (pi / 2) H^-1", sp.pi * hbar / (2 * hbar * H) - sp.pi / (2 * H))
 check("pi^2 / ln 2 numerical", math.pi**2 / math.log(2), 14.238829, tol=1e-5)
-H0_star_tmp = (2.0 * G_SI * M_E**3 * C_SI) / (math.pi * ALPHA_FS**3 * HBAR_SI**2)
 YR_S_TMP = 365.25 * 86400.0
-check("t_perp at H_0* [Gyr]", (math.pi**2 / math.log(2)) / H0_star_tmp / (1e9 * YR_S_TMP), 202.509, tol=1e-4)
-check("t_perp at Planck18 [Gyr]", (math.pi**2 / math.log(2)) / (67.36 * 1000.0 / MPC_M) / (1e9 * YR_S_TMP), 206.690, tol=1e-4)
-check("kugelblitz quantum time at H_0* [Gyr]", (math.pi / 2.0) / H0_star_tmp / (1e9 * YR_S_TMP), 22.340, tol=1e-4)
+H0_p18_sec41 = 67.36 * 1000.0 / MPC_M
+check("t_perp at Planck18 [Gyr]", (math.pi**2 / math.log(2)) / H0_p18_sec41 / (1e9 * YR_S_TMP), 206.690, tol=1e-4)
+check("kugelblitz quantum time at Planck18 [Gyr]", (math.pi / 2.0) / H0_p18_sec41 / (1e9 * YR_S_TMP), 22.801, tol=1e-4)
 mutant("confusing marginal with average misses factor of 2", dEH_dNBH - kB * TGH * sp.log(2))
 
-# eq:holo_bridge_cube_root (sgm_horizons.tex L547)
+# eq:holo_bridge_cube_root (sgm_horizons.tex L549)
 # States: Entropy-saturation cube-root voxel cutoff a_S and bare bridge l_br = (l_P^2 R)^(1/3).
 # Derived from: eq:planck_scales_recap, SaleckerWigner1958, NgVanDam2005
 # Test: Exact pi cancellation, 2D=1D ratio l_br^2/l_P^2 = R/l_br, and Wigner-Salecker mass cancellation.
 # Mutant: Wrong exponent (l_P R^2)^(1/3) breaks 2D=1D equality.
-eq("eq:holo_bridge_cube_root", 547, "Entropy-saturation cube-root bridge l_br = (l_P^2 R)^(1/3)")
+eq("eq:holo_bridge_cube_root", 549, "Entropy-saturation cube-root bridge l_br = (l_P^2 R)^(1/3)")
 s0 = sp.Symbol("s0", positive=True)
 a_S = (sp.Rational(4, 3) * s0 * sp.log(2) * lP**2 * R)**sp.Rational(1, 3)
 symcheck("s0 * V(R) / a_S^3 = N_BH(R)", s0 * (sp.Rational(4, 3) * sp.pi * R**3) / a_S**3 - N_BH_R)
@@ -742,12 +771,12 @@ symcheck("l_br^2 / l_P^2 = R / l_br", l_br**2 / lP**2 - R / l_br)
 symcheck("(2 hbar R / (m c)) * (2 G m / c^2) = 4 l_P^2 R", (2 * hbar * R / (m * c)) * (2 * G * m / c**2) - 4 * lP**2 * R)
 mutant("wrong exponent (l_P R^2)^(1/3)", ((lP * R**2)**sp.Rational(1, 3))**2 / lP**2 - R / ((lP * R**2)**sp.Rational(1, 3)))
 
-# eq:bridge_freq_mass_cubic (sgm_horizons.tex L553)
+# eq:bridge_freq_mass_cubic (sgm_horizons.tex L555)
 # States: Exact cubic frequency/mass bridge omega_S^3 = omega_P^2 H_R, m_S^3 = hbar^2 H_R / (G c).
 # Derived from: eq:holo_bridge_cube_root
 # Test: Symbolic verification and Weinberg Hubble-scale evaluation (~59.8-61.5 MeV).
 # Mutant: Wrong exponent omega_P H_R^2.
-eq("eq:bridge_freq_mass_cubic", 553, "Exact cubic bridge frequency and mass relations")
+eq("eq:bridge_freq_mass_cubic", 555, "Exact cubic bridge frequency and mass relations")
 omega_S = c / l_br
 m_S = hbar / (c * l_br)
 omega_P = c / lP
@@ -759,12 +788,12 @@ mS_p18_MeV = (HBAR_SI**2 * H0_p18 / (G_SI * C_SI))**(1.0 / 3.0) * C_SI**2 / (E_C
 check("m_S(Planck18) in MeV", mS_p18_MeV, 59.83, tol=1e-3)
 mutant("wrong exponent omega_P H_R^2", omega_S**3 - omega_P * H_R**2)
 
-# eq:ckn_pi_free_ceiling (sgm_horizons.tex L561)
+# eq:ckn_pi_free_ceiling (sgm_horizons.tex L563)
 # States: CKN thermal non-collapse cutoff a_E and exact pi-free entropy ceiling S_rad^max / k_B = (2/3)(4 g_*/45)^(1/4)(S_BH/k_B)^(3/4).
 # Derived from: eq:planck_scales_recap, Cohen1999Effective
 # Test: Solve V u_rad = E_BH for a_E, substitute into S_rad = (4/3) E_BH / T_max, and confirm pi cancels.
 # Mutant: Drop factor 4/3 from radiation entropy S = (4/3) E / T.
-eq("eq:ckn_pi_free_ceiling", 561, "CKN thermal cutoff and pi-free entropy ceiling")
+eq("eq:ckn_pi_free_ceiling", 563, "CKN thermal cutoff and pi-free entropy ceiling")
 g_s = sp.Symbol("g_s", positive=True)
 aE_rad = (4 * sp.pi**3 * g_s / 45)**sp.Rational(1, 4) * sp.sqrt(lP * R)
 u_rad_max = sp.pi**2 * g_s / 30 * (hbar * c) / aE_rad**4
@@ -773,28 +802,28 @@ S_rad_max = sp.Rational(4, 3) * E_BH_R / (hbar * c / aE_rad)
 SBH_R_nat = sp.pi * (R / lP)**2
 symcheck("S_rad^max/k_B (R/l_P form)", S_rad_max - sp.Rational(2, 3) * (4 * sp.pi**3 * g_s / 45)**sp.Rational(1, 4) * (R / lP)**sp.Rational(3, 2))
 symcheck("S_rad^max/k_B (pi-free S_BH form)", S_rad_max - sp.Rational(2, 3) * (4 * g_s / 45)**sp.Rational(1, 4) * SBH_R_nat**sp.Rational(3, 4))
-# Paper III vs Paper IV CKN convention bridge at H0 = 67.4 km/s/Mpc
+# Related-fields vs horizons CKN convention bridge at H0 = 67.4 km/s/Mpc
 H0_674_si = 67.4 * 1000.0 / MPC_M
 EP_SI_ckn = MP_SI * C_SI**2
-Lam_E_III_meV = math.sqrt(EP_SI_ckn * HBAR_SI * H0_674_si) / (E_CHG * 1e-3)
+Lam_E_fields_meV = math.sqrt(EP_SI_ckn * HBAR_SI * H0_674_si) / (E_CHG * 1e-3)
 aE_sph_674 = (8.0 * math.pi / 3.0)**0.25 * math.sqrt(LP_SI * C_SI / H0_674_si)
 E_sph_674_meV = HBAR_SI * C_SI / aE_sph_674 / (E_CHG * 1e-3)
-Lam_S_III_MeV = (math.pi * EP_SI_ckn**2 * HBAR_SI * H0_674_si)**(1.0 / 3.0) / (E_CHG * 1e6)
+Lam_S_fields_MeV = (math.pi * EP_SI_ckn**2 * HBAR_SI * H0_674_si)**(1.0 / 3.0) / (E_CHG * 1e6)
 E_lbr_674_MeV = HBAR_SI * C_SI / (LP_SI**2 * C_SI / H0_674_si)**(1.0 / 3.0) / (E_CHG * 1e6)
-check("Paper III Lam_E / Paper IV E_sph = (8 pi/3)^(1/4)", Lam_E_III_meV / E_sph_674_meV, (8.0 * math.pi / 3.0)**0.25, tol=1e-12)
-check("Paper III Lam_S / Paper IV E_lbr = pi^(1/3)", Lam_S_III_MeV / E_lbr_674_MeV, math.pi**(1.0 / 3.0), tol=1e-12)
-check("Paper III Lam_E(67.4) [meV]", Lam_E_III_meV, 4.190, tol=5e-4)
-check("Paper IV E_sph(67.4) [meV]", E_sph_674_meV, 2.463, tol=5e-4)
-check("Paper III Lam_S(67.4) [MeV]", Lam_S_III_MeV, 87.645, tol=5e-4)
-check("Paper IV E_lbr(67.4) [MeV]", E_lbr_674_MeV, 59.842, tol=5e-4)
+check("Fields Lam_E / Horizons E_sph = (8 pi/3)^(1/4)", Lam_E_fields_meV / E_sph_674_meV, (8.0 * math.pi / 3.0)**0.25, tol=1e-12)
+check("Fields Lam_S / Horizons E_lbr = pi^(1/3)", Lam_S_fields_MeV / E_lbr_674_MeV, math.pi**(1.0 / 3.0), tol=1e-12)
+check("Fields Lam_E(67.4) [meV]", Lam_E_fields_meV, 4.190, tol=5e-4)
+check("Horizons E_sph(67.4) [meV]", E_sph_674_meV, 2.463, tol=5e-4)
+check("Fields Lam_S(67.4) [MeV]", Lam_S_fields_MeV, 87.645, tol=5e-4)
+check("Horizons E_lbr(67.4) [MeV]", E_lbr_674_MeV, 59.842, tol=5e-4)
 mutant("missing 4/3 gives 1/2 instead of 2/3", S_rad_max - sp.Rational(1, 2) * (4 * g_s / 45)**sp.Rational(1, 4) * SBH_R_nat**sp.Rational(3, 4))
 
-# eq:holder_subadditivity (sgm_horizons.tex L567)
+# eq:holder_subadditivity (sgm_horizons.tex L569)
 # States: Multi-scale Holder subadditivity sum S_rad(V_j, E_j) <= S_rad^max(R) and sum S_BH(M_j) <= S_BH(R).
 # Derived from: eq:ckn_pi_free_ceiling, eq:young_holder_explicit, BanksDraper2020Remarks, BlinovDraper2021
 # Test: Numerical non-uniform vs uniform sub-ball tests + 1 fm local CKN cutoff = 1.552e9 GeV >> 14 TeV.
 # Mutant: Non-uniform partition fails strict equality.
-eq("eq:holder_subadditivity", 567, "Multi-scale Holder subadditivity and collider consistency")
+eq("eq:holder_subadditivity", 569, "Multi-scale Holder subadditivity and collider consistency")
 V_arr = np.array([0.1, 0.25, 0.4, 0.25])
 E_nonunif = np.array([0.4, 0.1, 0.2, 0.3])
 E_unif = V_arr.copy()
@@ -808,12 +837,12 @@ E_ckn_1fm_GeV = (HBAR_SI * C_SI / math.sqrt(LP_SI * 1e-15)) / (E_CHG * 1e9)
 check("local CKN cutoff at 1 fm in GeV", E_ckn_1fm_GeV, 1.552e9, tol=1e-3)
 numutant("non-uniform partition violates equality", lhs_nonunif, 1.0, tol=1e-2)
 
-# eq:cosmic_entropy_ladder (sgm_horizons.tex L576)
+# eq:cosmic_entropy_ladder (sgm_horizons.tex L578)
 # States: Strict five-rung cosmic entropy ladder inside V_H: N_b << S_{CMB+nu} << S_rad^max << S_SMBH << S_BH(R_H).
 # Derived from: eq:hubble_dual_sat, eq:ckn_pi_free_ceiling, EganLineweaver2010
 # Test: Evaluate all Table 2 entries and Egan-Lineweaver Table 1 densities inside V(R_H) at Planck18 H0 = 67.36.
 # Mutant: Reversing S_rad^max and S_SMBH violates observed hierarchy.
-eq("eq:cosmic_entropy_ladder", 576, "Five-rung cosmic entropy hierarchy inside V_H at Planck 2018 H_0")
+eq("eq:cosmic_entropy_ladder", 578, "Five-rung cosmic entropy hierarchy inside V_H at Planck 2018 H_0")
 RH_p18 = C_SI / H0_p18
 VH_p18 = (4.0 / 3.0) * math.pi * RH_p18**3
 MH_p18 = C_SI**3 / (2 * G_SI * H0_p18)
@@ -856,18 +885,20 @@ for col, h_km, rh_e, sbh_e, nc_e, lbr_e, mlbr_e, ae_e, mae_e, srad_e, nb_e in ta
     check(f"Tab2 {col} hbar c/a_E^(sph) [meV]", (HBAR_SI * C_SI / ae) / (E_CHG * 1e-3), mae_e, tol=5e-3)
     check(f"Tab2 {col} S_rad^max/k_B", srad, srad_e, tol=1e-3)
     check(f"Tab2 {col} N_b", nb, nb_e, tol=1e-3)
-# Verify Paper III UV-IR geometric conversion factors pi^(1/3) and (8 pi/3)^(1/4)
-check("Paper III Lambda_S = pi^(1/3) * 59.83 MeV", 59.83 * (math.pi**(1.0 / 3.0)), 87.64, tol=1e-3)
-check("Paper III Lambda_E = (8 pi/3)^(1/4) * 2.462 meV", 2.462 * ((8 * math.pi / 3.0)**0.25), 4.19, tol=2e-3)
+# Verify related-fields UV-IR geometric conversion factors pi^(1/3) and (8 pi/3)^(1/4) dynamically at Planck 2018 H_0 = 67.36
+E_lbr_p18_MeV = (HBAR_SI * C_SI / ((LP_SI**2 * RH_p18)**(1.0 / 3.0))) / (E_CHG * 1e6)
+E_sph_p18_meV = (HBAR_SI * C_SI / ((8.0 * math.pi / 3.0)**0.25 * math.sqrt(LP_SI * RH_p18))) / (E_CHG * 1e-3)
+check("Fields Lambda_S = pi^(1/3) * E_lbr(Planck18) [MeV]", E_lbr_p18_MeV * (math.pi**(1.0 / 3.0)), 87.63, tol=1e-3)
+check("Fields Lambda_E = (8 pi/3)^(1/4) * E_sph(Planck18) [meV]", E_sph_p18_meV * ((8.0 * math.pi / 3.0)**0.25), 4.189, tol=1e-3)
 boolcheck("strict 5-step hierarchy", Nb_p18 < SCMB_nu < Srad_p18 < SSMBH < SBH_p18)
 boolcheck("mutant caught: SMBH exceeds non-collapsed S_rad^max", not (SSMBH < Srad_p18))
 
-# eq:conditional_H0_Lambda (sgm_horizons.tex L630)
+# eq:conditional_H0_Lambda (sgm_horizons.tex L632)
 # States: Conditional Hypothesis H1 closure for R_H*, H_0* = 68.7505 +/- 0.0015 km/s/Mpc, Lambda_dS* = (12/pi^2) l_P^4 / r_e^6.
 # Derived from: hyp:em_bridge, eq:planck_scales_recap, CODATA2022Constants, Beck2009Axiomatic
 # Test: Exact symbolic equivalence + CODATA 2022 evaluation + error propagation + convention table audit.
 # Mutant: Beck coefficient 1 instead of 12/pi^2 gives 62.35 != 68.7505.
-eq("eq:conditional_H0_Lambda", 630, "Conditional EM holographic bridge H_0* and Lambda_dS*")
+eq("eq:conditional_H0_Lambda", 632, "Conditional EM holographic bridge H_0* and Lambda_dS*")
 a_fs_s, m_e_s = sp.symbols("a_fs_s m_e_s", positive=True)
 re_s = a_fs_s * hbar / (m_e_s * c)
 k_h_s = (sp.pi / 2)**sp.Rational(1, 3)
@@ -905,7 +936,8 @@ S_sph_coeff = math.pi          # 4 pi / 4
 S_cube6_coeff = 6.0 / 4.0      # 6 L^2 / (4 l_P^2)
 kspace_pref = n_pol * V_ball * (4.0 * math.pi / 3.0) / (2.0 * math.pi)**3  # n_pol * V_ball * (4pi/3)/(2pi)^3
 conv_rows = [
-    ("Ball/ball", S_sph_coeff / (n_pol * (V_ball / V_ball)), 68.75),
+    ("Ball/ball (1 nat)", S_sph_coeff / (n_pol * (V_ball / V_ball)), 68.75),
+    ("Ball/ball (1 bit)", (S_sph_coeff / math.log(2.0)) / (n_pol * (V_ball / V_ball)), 47.65),
     ("Ball/cube", S_sph_coeff / (n_pol * (V_ball / 1.0)), 287.98),
     ("Cube/ball", S_sph_coeff / (n_pol * (1.0 / V_ball)), 16.41),
     ("Cube/cube 6-face", S_cube6_coeff / (n_pol * 1.0), 143.99),
@@ -919,21 +951,50 @@ for cname, k3_val, h_exp in conv_rows:
     h_vals_conv.append(h_imp)
     check(f"Tab3 {cname} H_0", h_imp, h_exp, tol=2e-3)
 check("Tab3 total span 248x", max(h_vals_conv) / min(h_vals_conv), 248.0, tol=5e-3)
+check("Combined HST+JWST TRGB residual (-0.85 sigma)", (H0_star_km - 70.39) / 1.93, -0.8495, tol=2e-2)
 check("JWST TRGB residual (-0.03 sigma)", (H0_star_km - 68.81) / 2.22, -0.0268, tol=2e-2)
 check("Planck18 residual (+2.6 sigma)", (H0_star_km - 67.36) / 0.54, 2.575, tol=2e-2)
 check("DESI DR2+CMB residual (+2.1 sigma)", (H0_star_km - 68.17) / 0.28, 2.073, tol=2e-2)
 check("SH0ES residual (-4.1 sigma)", (H0_star_km - 73.04) / 1.04, -4.125, tol=2e-2)
 Lam_LCDM_P18 = 3.0 * 0.6847 * H0_p18**2 / C_SI**2
+check("Lambda_Beck / Lambda_LCDM_P18", Lam_Beck / Lam_LCDM_P18, 1.251, tol=2e-3)
 check("Lambda_dS* / Lambda_LCDM_P18", Lam_dS_SI / Lam_LCDM_P18, 1.521, tol=2e-3)
 check("H_infty = sqrt(Omega_L) H0_p18", math.sqrt(0.6847) * 67.36, 55.74, tol=1e-3)
+# Moresco et al. (2022) Table 1 (32 cosmic chronometer points) diagonal chi^2 against constant H(z) = H0*
+moresco_pts = [
+    (0.07, 69.0, 19.6), (0.09, 69.0, 12.0), (0.12, 68.6, 26.2), (0.17, 83.0, 8.0),
+    (0.179, 75.0, 4.0), (0.199, 75.0, 5.0), (0.2, 72.9, 29.6), (0.27, 77.0, 14.0),
+    (0.28, 88.8, 36.6), (0.352, 83.0, 14.0), (0.3802, 83.0, 13.5), (0.4, 95.0, 17.0),
+    (0.4004, 77.0, 10.2), (0.4247, 87.1, 11.2), (0.4497, 92.8, 12.9), (0.47, 89.0, 49.6),
+    (0.4783, 80.9, 9.0), (0.48, 97.0, 62.0), (0.593, 104.0, 13.0), (0.68, 92.0, 8.0),
+    (0.75, 98.8, 33.6), (0.781, 105.0, 12.0), (0.875, 125.0, 17.0), (0.88, 90.0, 40.0),
+    (0.9, 117.0, 23.0), (1.037, 154.0, 20.0), (1.3, 168.0, 17.0), (1.363, 160.0, 33.6),
+    (1.43, 177.0, 18.0), (1.53, 140.0, 14.0), (1.75, 202.0, 40.0), (1.965, 186.5, 50.4),
+]
+chi2_mor_H0star = sum(((hi - H0_star_km) / si) ** 2 for _, hi, si in moresco_pts)
+chi2_mor_best = sum(((hi - (sum(h / s**2 for _, h, s in moresco_pts) / sum(1.0 / s**2 for _, _, s in moresco_pts))) / si) ** 2 for _, hi, si in moresco_pts)
+check("Moresco 32-pt diagonal chi^2 (best-fit const H)", chi2_mor_best, 122.69, tol=1e-2)
+check("Moresco 32-pt diagonal chi^2 (const H = H_0*)", chi2_mor_H0star, 200.99, tol=1e-2)
+# DESI DR2 Table IV Alcock-Paczynski D_M/D_H (F_AP = z for pure de Sitter) vs observations
+desi_dr2_fap = [
+    ("LRG1", 0.510, 0.622, 0.017), ("LRG2", 0.706, 0.892, 0.021),
+    ("LRG3+ELG1", 0.934, 1.223, 0.019), ("ELG2", 1.321, 1.948, 0.045),
+    ("QSO", 1.484, 2.386, 0.136), ("Lya", 2.330, 4.518, 0.097),
+]
+desi_ds_sigmas = [abs(f_obs - z_eff) / df for _, z_eff, f_obs, df in desi_dr2_fap]
+boolcheck("DESI DR2 D_M/D_H excludes eternal pure de Sitter by 6--23 sigma across z=0.51..2.33",
+          min(desi_ds_sigmas) > 6.0 and max(desi_ds_sigmas) > 22.0)
+# Coasting F_AP = (1+z) ln(1+z) vs DESI DR2 Lya at z = 2.330 -> ~5.3 sigma
+f_ap_coast_lya = (1.0 + 2.330) * math.log(1.0 + 2.330)
+check("DESI DR2 Lya coasting tension (~5.3 sigma)", abs(4.518 - f_ap_coast_lya) / 0.097, 5.29, tol=5e-2)
 numutant("Beck coeff-1 differs from H_0*", H0_Beck, H0_star_km, tol=1e-2)
 
-# eq:N_hierarchy (sgm_horizons.tex L639)
-# States: alpha_G(m_e) = (k_holo alpha_fs)^2 / N_holo = (k_holo alpha_fs)^3 eps_H and u_P/(rho_c c^2) = (8 pi/3) N_holo^3.
+# eq:N_hierarchy (sgm_horizons.tex L641)
+# States: alpha_G(m_e) = (k_holo alpha_fs)^2 / N_holo = (k_holo alpha_fs)^3 eps_H and u_P/(rho_c* c^2) = (8 pi/3) N_holo^3.
 # Derived from: eq:conditional_H0_Lambda, eq:uP_rho_c_cells
 # Test: Exact symbolic identities and factor equality R_H*/l_P = (re_holo/l_P)^3 = N_holo^(3/2).
 # Mutant: Wrong power N_holo^2 instead of N_holo^3 in density ratio.
-eq("eq:N_hierarchy", 639, "Single-number hierarchy alpha_G and two-factor N_holo^3 density ratio")
+eq("eq:N_hierarchy", 641, "Single-number hierarchy alpha_G and two-factor N_holo^3 density ratio")
 N_holo_s = re_holo_s**2 / lP**2
 lC_e_s = hbar / (m_e_s * c)
 eps_H_s = lC_e_s / RH_star_s
@@ -947,23 +1008,23 @@ check("N_holo numerical", N_num, 4.10762e40, tol=1e-4)
 check("u_P/(rho_c c^2) at H_0*", (8 * math.pi / 3.0) * N_num**3, 5.806e122, tol=1e-3)
 mutant("wrong N_holo^2 power in density ratio", (RH_star_s / lP) * (re_holo_s / lP)**3 - N_holo_s**2)
 
-# eq:holographic_bridge_extracted (sgm_horizons.tex L651)
+# eq:holographic_bridge_extracted (sgm_horizons.tex L653)
 # States: Extracted 3D/2D/1D holographic bridge re_holo^3 = l_P^2 R_H*.
 # Derived from: eq:conditional_H0_Lambda
 # Test: Symbolic equivalence, 2D-to-1D ratio equality, and 2:1 log-space weighted geometric mean.
 # Mutant: Wrong exponent l_P R_H*^2 fails dimensional and numerical match.
-eq("eq:holographic_bridge_extracted", 651, "Extracted 3D/2D/1D holographic bridge re_holo^3 = l_P^2 R_H*")
+eq("eq:holographic_bridge_extracted", 653, "Extracted 3D/2D/1D holographic bridge re_holo^3 = l_P^2 R_H*")
 symcheck("re_holo^3 = l_P^2 R_H*", re_holo_s**3 - lP**2 * RH_star_s)
 symcheck("2D/1D ratio re_holo^2/l_P^2 = R_H*/re_holo", re_holo_s**2 / lP**2 - RH_star_s / re_holo_s)
 check("log-space 2:1 weighted geometric mean", math.log(re_holo_SI), (2.0 * math.log(LP_SI) + math.log(RH_star_SI)) / 3.0, tol=1e-14)
 mutant("wrong exponent l_P R_H*^2", re_holo_s**3 - lP * RH_star_s**2)
 
-# eq:qci_fundamental (sgm_horizons.tex L696)
+# eq:qci_fundamental (sgm_horizons.tex L699)
 # States: Quantum-cosmological identity hbar G = H_0* c^2 re_holo^3 and its four physical dimensional partitions (specific power c^2 H_0*, rest-energy volume c^2 re_holo^3 = hbar G t_H*, volumetric flow H_0* re_holo^3 = Phi_vac).
 # Derived from: eq:holographic_bridge_extracted, eq:hubble_planck_power
 # Test: Symbolic equivalence of all four partitions, SI dimensions, and numerical values.
 # Mutant: Missing factor c^2 on RHS fails QCI.
-eq("eq:qci_fundamental", 696, "Quantum-cosmological identity and four dimensional partitions")
+eq("eq:qci_fundamental", 699, "Quantum-cosmological identity and four dimensional partitions")
 symcheck("QCI hbar G = H_0* c^2 re_holo^3", hbar * G - H0_star_s * c**2 * re_holo_s**3)
 MH_star_s = c**3 / (2 * G * H0_star_s)
 tH_star_s = 1 / H0_star_s
@@ -977,12 +1038,12 @@ check("H_0* re_holo^3 = Phi_vac [m^3/s]", H0_star_SI * re_holo_SI**3, LP_SI**2 *
 check("c H_0* [m/s^2]", C_SI * H0_star_SI, 6.6795e-10, tol=1e-4)
 mutant("dropping c^2 breaks QCI", hbar * G - H0_star_s * re_holo_s**3)
 
-# eq:zitter_hubble_bridge (sgm_horizons.tex L703)
+# eq:zitter_hubble_bridge (sgm_horizons.tex L706)
 # States: Exact Zitterbewegung-to-Hubble relation omega_Z / H_0* = 2 k_holo alpha_fs N_holo = 2 / epsilon_H.
 # Derived from: eq:conditional_H0_Lambda, eq:N_hierarchy, HutchisonWavefn2026
 # Test: Exact symbolic identity and numerical evaluation 6.9688e38.
 # Mutant: Dropping factor 2 from omega_Z = 2 m_e c^2 / hbar misses 2 / epsilon_H.
-eq("eq:zitter_hubble_bridge", 703, "Zitterbewegung-to-Hubble frequency ratio omega_Z / H_0*")
+eq("eq:zitter_hubble_bridge", 706, "Zitterbewegung-to-Hubble frequency ratio omega_Z / H_0*")
 omega_Z_s = 2 * m_e_s * c**2 / hbar
 symcheck("omega_Z / H_0* = 2 k_holo alpha_fs N_holo", omega_Z_s / H0_star_s - 2 * k_h_s * a_fs_s * N_holo_s)
 symcheck("omega_Z / H_0* = 2 / epsilon_H", omega_Z_s / H0_star_s - 2 * RH_star_s / lC_e_s)
@@ -991,12 +1052,12 @@ check("omega_Z [rad/s]", omega_Z_SI, 1.5527e21, tol=1e-4)
 check("omega_Z / H_0*", omega_Z_SI / H0_star_SI, 6.9688e38, tol=1e-4)
 mutant("dropping factor 2 from omega_Z breaks bridge", (m_e_s * c**2 / hbar) / H0_star_s - 2 * k_h_s * a_fs_s * N_holo_s)
 
-# eq:alpha_from_bridge (sgm_horizons.tex L712)
+# eq:alpha_from_bridge (sgm_horizons.tex L715)
 # States: Closed-form geometric fine-structure constant alpha_fs = (1/k_holo)(l_P/lbar_Ce)^(2/3)(R_H*/lbar_Ce)^(1/3) = (2 G m_e^3 c/(pi hbar^2 H_0*))^(1/3) = (1/k_holo)(m_e/m_S(R_H*)).
 # Derived from: eq:holographic_bridge_extracted, eq:qci_fundamental, eq:bridge_freq_mass_cubic, Freedman2025Status, DESI2025DR2, Planck2020Cosmology, Feynman1985QED, Weinberg1972Gravitation
 # Test: Exact symbolic equivalence of all four closed forms, decade cancellation across 60.920 decades, log coordinates (1/3 and 0.3684), Weinberg m_S(R_H*), Beck 1/sqrt(3) contrast, delta R_H*, and independent TRGB/DESI/Planck checks.
 # Mutant: Swapping exponents (1/3, 2/3) destroys alpha_fs.
-eq("eq:alpha_from_bridge", 712, "Closed-form geometric fine-structure constant from holographic bridge")
+eq("eq:alpha_from_bridge", 715, "Closed-form geometric fine-structure constant from holographic bridge")
 lC_holo_s = k_h_s * lC_e_s
 mS_RH_star_s = (hbar**2 * H0_star_s / (G * c))**sp.Rational(1, 3)
 symcheck("alpha_fs = (l_P/lC_holo)^(2/3)(R_H*/lC_holo)^(1/3)", a_fs_s - (lP / lC_holo_s)**sp.Rational(2, 3) * (RH_star_s / lC_holo_s)**sp.Rational(1, 3))
@@ -1035,6 +1096,7 @@ check("2/pi vs Beck 1/sqrt(3) prefactors", 2.0 / math.pi, 0.6366, tol=2e-4)
 check("Beck prefactor 1/sqrt(3)", 1.0 / math.sqrt(3.0), 0.5774, tol=2e-4)
 check("delta R_H* [m]", RH_star_SI * dH0_rel, 3.03e21, tol=5e-3)
 for obs_name, h_obs, dh_obs, ainv_exp, sig_exp in [
+    ("Combined HST+JWST TRGB", 70.39, 1.93, 138.12, 0.85),
     ("JWST TRGB", 68.81, 2.22, 137.08, 0.03),
     ("DESI DR2+CMB", 68.17, 0.28, 136.65, -2.07),
     ("Planck 2018", 67.36, 0.54, 136.11, -2.56),
@@ -1046,12 +1108,12 @@ for obs_name, h_obs, dh_obs, ainv_exp, sig_exp in [
     check(f"alpha^-1 sigma ({obs_name})", (a_inv_obs - 1.0 / ALPHA_FS) / da_inv_obs, sig_exp, tol=0.15)
 mutant("swapping 2/3 and 1/3 exponents fails alpha_fs", a_fs_s - (1 / k_h_s) * (lP / lC_e_s)**sp.Rational(1, 3) * (RH_star_s / lC_e_s)**sp.Rational(2, 3))
 
-# eq:N_power_ladder_identities (sgm_horizons.tex L748)
+# eq:N_power_ladder_identities (sgm_horizons.tex L751)
 # States: Unified N_holo-power ladder (N^(1/2), N^1, N^(3/2), N^2) including the Kepler planetoid-rounding scale R_K = sqrt(r_e_holo R_H*) = l_P N_holo and Weyl-Eddington-Dirac 10^40/10^80 hierarchies.
 # Derived from: eq:holographic_bridge_extracted, eq:N_hierarchy, eq:alpha_from_bridge, eq:cosmic_potential_census, LineweaverNorman2010Potato, Weyl1919Erweiterung, Eddington1931Preliminary, Dirac1937Cosmological, Dicke1961Cosmology, CarrRees1979Anthropic
 # Test: Symbolic identities for every rung of Eq. (eq:N_power_ladder_identities) and Table tab:N_power_ladder + Kepler scale R_K hydrostatic-rounding dimensional scaling + exact CODATA 2022 and flat-LCDM particle-horizon baryon census.
 # Mutant: Wrong exponent N_holo^1 instead of N_holo^2 in 2 M_H* / m_S(R_H*).
-eq("eq:N_power_ladder_identities", 748, "Kepler scale and Weyl-Eddington-Dirac 10^40 / 10^80 power ladder from N_holo")
+eq("eq:N_power_ladder_identities", 751, "Kepler scale and Weyl-Eddington-Dirac 10^40 / 10^80 power ladder from N_holo")
 mP_s = sp.sqrt(hbar * c / G)
 mp_s, Ob_s = sp.symbols("mp_s Ob_s", positive=True)
 RK_s = sp.sqrt(re_holo_s * RH_star_s)
@@ -1105,12 +1167,12 @@ check("N_holo^(9/4)", N_num**2.25, 2.402e91, tol=1e-3)
 check("S_rad^max(R_H*, g*=2)/k_B via N^(9/4)", (2.0 / 3.0) * (8.0 * math.pi**3 / 45.0)**0.25 * N_num**2.25, 2.454e91, tol=1e-3)
 mutant("wrong N_holo^1 instead of N_holo^2 for 2 M_H*/m_S", 2 * MH_star_s / mS_RH_star_s - N_holo_s)
 
-# eq:vacuum_catastrophe_N3 (sgm_horizons.tex L762)
+# eq:vacuum_catastrophe_N3 (sgm_horizons.tex L765)
 # States: Unconditional Hubble-to-Planck area-ratio two-factor decomposition u_P/(rho_c c^2) = ((V_H/l_P^3)/N_cells)(E_P/(hbar H)) = (8 pi/3)(R_H/l_P)^2 = (8/3) S_BH/k_B and conditional N_holo^3 horizon-state-count identities.
 # Derived from: eq:uP_rho_c_cells, eq:ng_ml_horizon_refresh, eq:ckn_pi_free_ceiling, eq:N_power_ladder_identities, Weinberg1989Cosmological, Adler1995Vacuum
 # Test: Unconditional symbolic factorization for arbitrary H > 0 + conditional N^3 identities + numerical checks for area ratio, square root, fourth root, and 3D cutoff suppression factors.
 # Mutant: Wrong coefficient 4/3 instead of 8/3, and linear R_H/l_P instead of squared (R_H/l_P)^2 misses u_P/(rho_c c^2) by 61 decades.
-eq("eq:vacuum_catastrophe_N3", 762, "Vacuum catastrophe as Hubble-to-Planck area ratio (R_H/l_P)^2 = N_holo^3 and two-factor overcount")
+eq("eq:vacuum_catastrophe_N3", 765, "Vacuum catastrophe as Hubble-to-Planck area ratio (R_H/l_P)^2 = N_holo^3 and two-factor overcount")
 RH_arb_s = c / H
 VH_arb_s = sp.Rational(4, 3) * sp.pi * RH_arb_s**3
 AH_arb_s = 4 * sp.pi * RH_arb_s**2
@@ -1146,8 +1208,8 @@ check("N_holo^3 = (R_H*/l_P)^2", N_num**3, 6.931e121, tol=1e-3)
 check("S_BH(R_H*)/k_B = pi N^3", math.pi * N_num**3, 2.177e122, tol=1e-3)
 check("N_ops^ML(R_H*) = N^3/pi", N_num**3 / math.pi, 2.206e121, tol=1e-3)
 check("1/(Lambda_dS* l_P^2) = (1/3) N^3", N_num**3 / 3.0, 2.310e121, tol=1e-3)
-symcheck("Paper III action S_Lambda* / hbar = (1/3) N_holo^3", (c**3 / (G * Lam_dS_s)) / hbar - N_holo_s**3 / 3)
-check("Paper III S_Lambda(obs)/hbar at Planck 2018", (C_SI**3 / (G_SI * (3.0 * 0.6847 * H0_p18**2 / C_SI**2))) / HBAR_SI, 3.515e121, tol=2e-3)
+symcheck("Fields action S_Lambda* / hbar = (1/3) N_holo^3", (c**3 / (G * Lam_dS_s)) / hbar - N_holo_s**3 / 3)
+check("Fields S_Lambda(obs)/hbar at Planck 2018", (C_SI**3 / (G_SI * (3.0 * 0.6847 * H0_p18**2 / C_SI**2))) / HBAR_SI, 3.515e121, tol=2e-3)
 check("Lambda_dS* l_P^2 = 3 N^(-3)", 3.0 / N_num**3, 4.329e-122, tol=1e-3)
 check("fourth-root energy ratio (8 pi/3)^(1/4) N^(3/4)", (8.0 * math.pi / 3.0)**0.25 * N_num**0.75, 4.91e30, tol=2e-3)
 check("(l_P/r_e_holo)^4 = N^(-2)", N_num**(-2), 5.93e-82, tol=2e-3)
@@ -1191,12 +1253,12 @@ t_s = sp.Symbol("t_s", real=True)
 tp = sp.Function("tp")(t_s)
 c0_s = sp.Symbol("c0_s", positive=True)
 
-# eq:weyl_flrw_metric (sgm_horizons.tex L818)
+# eq:weyl_flrw_metric (sgm_horizons.tex L821)
 # States: Exact Weyl-rescaled flat FLRW metric d s_tilde^2 = tau'^2 (-c0^2 dt^2 + dx^2) = -c0^2 d tau^2 + a^2 dx^2.
 # Derived from: Wetterich2014Eternal
 # Test: Substitute d tau = tau' dt and a = tau' into metric components.
 # Mutant: Scaling time alone (without spatial ruler contraction) breaks FLRW metric.
-eq("eq:weyl_flrw_metric", 818, "Exact Weyl-frame equivalence to spatially flat FLRW")
+eq("eq:weyl_flrw_metric", 821, "Exact Weyl-frame equivalence to spatially flat FLRW")
 dt_s, dx_s = sp.symbols("dt_s dx_s", real=True)
 dtau_s = tp * dt_s
 ds2_weyl = tp**2 * (-c0_s**2 * dt_s**2 + dx_s**2)
@@ -1204,12 +1266,12 @@ ds2_flrw = -c0_s**2 * dtau_s**2 + tp**2 * dx_s**2
 symcheck("Weyl metric = flat FLRW metric", ds2_weyl - ds2_flrw)
 mutant("scaling time without ruler contraction breaks FLRW", (-c0_s**2 * dtau_s**2 + dx_s**2) - ds2_flrw)
 
-# eq:weyl_observables (sgm_horizons.tex L832)
+# eq:weyl_observables (sgm_horizons.tex L835)
 # States: Exact kinematic observables 1+z, D_C, D_A, D_L = (1+z)^2 D_A, H = tau''/tau'^2, q = 1 - tau''' tau'/tau''^2.
 # Derived from: eq:weyl_flrw_metric, Etherington1933, Alcock1979Evolution
 # Test: Verify Etherington duality, H, q, de Sitter q = -1, and coasting q = 0.
 # Mutant: Wrong sign q = -1 + tau''' tau' / tau''^2 gives +1 for de Sitter.
-eq("eq:weyl_observables", 832, "All-orders Weyl cosmological observables (H, q, Etherington)")
+eq("eq:weyl_observables", 835, "All-orders Weyl cosmological observables (H, q, Etherington)")
 z_s, DC_s = sp.symbols("z_s DC_s", positive=True)
 DA_s = DC_s / (1 + z_s)
 DL_s = (1 + z_s) * DC_s
@@ -1234,12 +1296,12 @@ z_minus = (1 + z_weyl_s) * (1 - dv_s / (2 * c)) - 1
 symcheck("disk skew Delta z / (1+z) = Delta v / c", (z_plus - z_minus) / (1 + z_weyl_s) - dv_s / c)
 mutant("wrong sign in q gives +1 for de Sitter", sp.simplify(-1 + sp.diff(tp_dS, t_s, 2) * tp_dS / sp.diff(tp_dS, t_s)**2) + 1)
 
-# eq:weyl_momentum_redshift (sgm_horizons.tex L839)
+# eq:weyl_momentum_redshift (sgm_horizons.tex L842)
 # States: Free-particle momentum redshift gamma v ~ 1/tau' and matter temperature T_matter ~ 1/tau'^2.
 # Derived from: eq:weyl_flrw_metric
 # Test: Derive canonical momentum p = dL/dv from L = -m tau' c0^2 sqrt(1 - v^2/c0^2) and check scaling.
 # Mutant: Omitting tau' from rest mass gives constant gamma v (no redshift).
-eq("eq:weyl_momentum_redshift", 839, "Free-particle momentum redshift from Weyl action")
+eq("eq:weyl_momentum_redshift", 842, "Free-particle momentum redshift from Weyl action")
 v_s = sp.Symbol("v_s", positive=True)
 L_free = -m * tp * c0_s**2 * sp.sqrt(1 - v_s**2 / c0_s**2)
 p_can = sp.simplify(sp.diff(L_free, v_s))
@@ -1250,12 +1312,12 @@ p0_s = sp.Symbol("p0_s", positive=True)
 symcheck("p_phys = p0 / tau'", (p0_s / tp) * tp - p0_s)
 mutant("dropping tau' eliminates redshift", sp.simplify(sp.diff(-m * c0_s**2 * sp.sqrt(1 - v_s**2 / c0_s**2), v_s)) - m * tp * gam_s * v_s)
 
-# eq:propagation_deceleration (sgm_horizons.tex L845)
+# eq:propagation_deceleration (sgm_horizons.tex L848)
 # States: Propagation-deceleration gauge dc/dtau = -c H, dc/dr = -H, Unruh-Davies T_U(c0 H0) = T_GH.
 # Derived from: eq:weyl_observables, Unruh1976Notes, Gibbons1977Cosmological
 # Test: Differentiate c(tau) = c0 / tau'(t) via d/dtau = (1/tau') d/dt.
 # Mutant: Missing minus sign gives +H instead of -H.
-eq("eq:propagation_deceleration", 845, "Propagation-deceleration gauge dc/dr = -H and T_U = T_GH")
+eq("eq:propagation_deceleration", 848, "Propagation-deceleration gauge dc/dr = -H and T_U = T_GH")
 c_tau = c0_s / tp
 dc_dtau = sp.simplify(sp.diff(c_tau, t_s) / tp)
 symcheck("dc/dtau = -c(tau) H(tau)", dc_dtau + c_tau * H_weyl)
@@ -1271,21 +1333,21 @@ check("2 H_0(Planck18) / Mars (1.6e-13/yr) = 861x", two_H0_p18_yr / 1.6e-13, 861
 check("2 H_0(SH0ES) / Mars (1.6e-13/yr) = 934x", two_H0_sh_yr / 1.6e-13, 933.7, tol=2e-3)
 mutant("wrong sign +H", sp.simplify(dc_dtau / c_tau - H_weyl))
 
-# eq:weyl_q_derivation (sgm_horizons.tex L858)
+# eq:weyl_q_derivation (sgm_horizons.tex L861)
 # States: Explicit derivative identity dH/dtau = (tau''' tau' - 2 tau''^2)/tau'^4.
 # Derived from: eq:weyl_observables
 # Test: Direct symbolic differentiation check.
 # Mutant: Wrong coefficient -1 instead of -2 in numerator.
-eq("eq:weyl_q_derivation", 858, "Explicit dH/dtau derivative chain")
+eq("eq:weyl_q_derivation", 861, "Explicit dH/dtau derivative chain")
 symcheck("dH/dtau explicit", dH_dtau - (sp.diff(tp, t_s, 2) * tp - 2 * sp.diff(tp, t_s)**2) / tp**4)
 mutant("wrong coeff -1 in dH/dtau", dH_dtau - (sp.diff(tp, t_s, 2) * tp - sp.diff(tp, t_s)**2) / tp**4)
 
-# eq:weyl_drift_age (sgm_horizons.tex L875)
+# eq:weyl_drift_age (sgm_horizons.tex L878)
 # States: Exact Sandage-Loeb redshift drift dz/dt_o = (1+z)[tau''(t_o)/tau'(t_o) - tau''(t_e)/tau'(t_e)] <=> dz/dtau_o = (1+z) H_0 - H(z), and proper age tau(z).
 # Derived from: eq:weyl_observables, Sandage1962Change, Loeb1998Direct
 # Test: Differentiate ln(1+z) = ln tau'(t_o) - ln tau'(t_e) with dt_e = dt_o, check coasting zero drift and de Sitter drift = z H_0.
 # Mutant: Adding instead of subtracting the emission-epoch rate breaks zero drift for coasting.
-eq("eq:weyl_drift_age", 875, "Sandage-Loeb redshift drift, proper age, and reading-vs-history separation")
+eq("eq:weyl_drift_age", 878, "Sandage-Loeb redshift drift, proper age, and reading-vs-history separation")
 tpo_s, tpe_s, tppo_s, tppe_s = sp.symbols("tpo_s tpe_s tppo_s tppe_s", positive=True)
 z_sl = tpo_s / tpe_s - 1
 H_o_sl = tppo_s / tpo_s**2
@@ -1301,16 +1363,23 @@ ln_rate_coast_e = sp.diff(sp.log(sp.exp(H * t_e_s)), t_e_s)
 symcheck("coasting history has identically zero redshift drift", ln_rate_coast_o - ln_rate_coast_e)
 # de Sitter tau'(t) = -1/(H t) (t < 0): H(z) = H_0 => dz/dtau_o = z H_0
 symcheck("de Sitter redshift drift = z H_0", (1 + z_s) * H - H - z_s * H)
-# Spatial 3-Ricci scalar of purely time-dependent h_ij = tau'(t)^2 delta_ij vanishes identically
-symcheck("purely temporal conformal 3-metric has zero spatial derivatives", sp.diff(tp**2, x_s := sp.Symbol("x_s", real=True)))
+# 3D conformal Ricci scalar R^(3) = -4 Omega^(-3) Laplacian(Omega) + 2 Omega^(-4) |grad Omega|^2 on h_ij = Omega^2 delta_ij:
+# (a) purely temporal Omega = tau'(t) has R^(3) = 0; (b) isotropic k = +/-1 slice Omega(r) = a/(1 + k r^2/4) has R^(3) = 6 k / a^2 != 0
+r_iso_s, k_curv_s, a_sl_s = sp.symbols("r_iso_s k_curv_s a_sl_s", real=True, positive=True)
+k_s_real = sp.Symbol("k_s_real", real=True)
+Om_curv = a_sl_s / (1 + k_s_real * r_iso_s**2 / 4)
+lap_Om = sp.simplify(sp.diff(r_iso_s**2 * sp.diff(Om_curv, r_iso_s), r_iso_s) / r_iso_s**2)
+R3_curv = sp.simplify(-4 * lap_Om / Om_curv**3 + 2 * sp.diff(Om_curv, r_iso_s)**2 / Om_curv**4)
+symcheck("curved isotropic 3-slice Omega = a/(1 + k r^2/4) gives R^(3) = 6 k / a^2", R3_curv - 6 * k_s_real / a_sl_s**2)
+symcheck("purely temporal conformal 3-slice (k = 0) gives R^(3) = 0", R3_curv.subs(k_s_real, 0))
 mutant("wrong plus sign in Sandage-Loeb breaks coasting null drift", ln_rate_coast_o + ln_rate_coast_e)
 
-# eq:conformal_friedmann_clock (sgm_horizons.tex L881)
+# eq:conformal_friedmann_clock (sgm_horizons.tex L884)
 # States: Conformal-frame flat Friedmann clock-rate ODE (tau'')^2 = (8 pi G / 3)(rho_{r,0} + rho_{m,0} tau') + (Lambda c_0^2 / 3) (tau')^4.
 # Derived from: eq:weyl_observables, Flanagan2004Conformal, Faraoni2007Pseudoissue, Wetterich2014Eternal
 # Test: Multiply H^2 = (tau''/tau'^2)^2 = (8 pi G/3)(rho_{r,0} tau'^-4 + rho_{m,0} tau'^-3) + Lambda c_0^2 / 3 by tau'^4; verify pure-Lambda de Sitter solution tau' = -1/(H t).
 # Mutant: Wrong power tau'^2 instead of tau'^4 for the Lambda term breaks de Sitter closure.
-eq("eq:conformal_friedmann_clock", 881, "Conformal-frame Friedmann clock-rate ODE and quartic Lambda map")
+eq("eq:conformal_friedmann_clock", 884, "Conformal-frame Friedmann clock-rate ODE and quartic Lambda map")
 rhor0_s, rhom0_s, Lam_s = sp.symbols("rhor0_s rhom0_s Lam_s", positive=True)
 tpp_sym = sp.Symbol("tpp_sym", positive=True)
 fried_atomic = (tpp_sym / tp**2)**2 - (8 * sp.pi * G / 3 * (rhor0_s / tp**4 + rhom0_s / tp**3) + Lam_s * c0_s**2 / 3)
@@ -1322,12 +1391,12 @@ symcheck("pure-Lambda de Sitter solves conformal Friedmann",
 mutant("wrong tau'^2 power fails de Sitter closure",
        sp.simplify(sp.diff(tp_dS, t_s)**2 - (3 * H**2 / c0_s**2) * c0_s**2 / 3 * tp_dS**2))
 
-# eq:horizon_bl_first_law (sgm_horizons.tex L890)
+# eq:horizon_bl_first_law (sgm_horizons.tex L893)
 # States: Horizon Bekenstein-Landauer break-even ODE dU_cell/dtau = hbar H^2 - H U_cell => U_cell* = hbar H = T_GH S_min, U_tot* = S_BH T_GH = (hbar H / 2)(R_H/l_P)^2 = c^5/(2 G H) = M_H c^2 (= (1/2) N_holo^3 hbar H_0* under H1).
 # Derived from: eq:kugelblitz_hubble_bridge, eq:hubble_planck_power, eq:vacuum_catastrophe_N3
 # Test: Verify cell fixed point, total horizon first law, and N_holo^3 identity from qci.tex.
 # Mutant: Wrong factor 1/4 instead of 1/2 in (hbar H / 2)(R_H/l_P)^2 breaks M_H c^2 match.
-eq("eq:horizon_bl_first_law", 890, "Horizon-scale Bekenstein-Landauer equilibrium and integrated horizon first law")
+eq("eq:horizon_bl_first_law", 893, "Horizon-scale Bekenstein-Landauer equilibrium and integrated horizon first law")
 U_cell_star = hbar * H
 symcheck("cell BL ODE stationary at U_cell* = hbar H", hbar * H**2 - H * U_cell_star)
 symcheck("U_cell* = T_GH S_min", U_cell_star - TGH * (2 * sp.pi * kB))
@@ -1343,12 +1412,12 @@ symcheck("H1 N_holo^3 first law: pi N^3 kB * (hbar H / (2 pi kB)) = (1/2) N^3 hb
          (sp.pi * N_h_sym**3 * kB) * (hbar * H / (2 * sp.pi * kB)) - sp.Rational(1, 2) * N_h_sym**3 * hbar * H)
 mutant("wrong factor 1/4 breaks M_H c^2", (hbar * H / 4) * (RH / lP)**2 - MH_sym * c**2)
 
-# eq:bulk_relaxation_firas (sgm_horizons.tex L901)
+# eq:bulk_relaxation_firas (sgm_horizons.tex L904)
 # States: Exact volume-consistent comoving bulk-erasure relaxation U_gamma(tau) = U_gamma* + (U_gamma(tau_0) - U_gamma*)/a(tau), T(z)^4 = T_0^4 (1+z)^3 [f + (1-f)(1+z)], Noterdaeme CO bound f < 0.288, COBE/FIRAS 253-527x exclusion.
 # Derived from: eq:weyl_observables, eq:horizon_bl_first_law, Noterdaeme2011Evolution, Fixsen1996Spectrum
 # Test: Verify exact ODE integration for arbitrary a(tau), H-cancellation, T_{*,0}, f, Noterdaeme 5-point chi^2, and FIRAS ratio.
 # Mutant: Wrong (1+z)^2 prefactor instead of (1+z)^3 fails adiabatic T(z) = T_0(1+z) at f = 0.
-eq("eq:bulk_relaxation_firas", 901, "Volume-consistent bulk Landauer relaxation ODE and COBE/FIRAS audit")
+eq("eq:bulk_relaxation_firas", 904, "Volume-consistent bulk Landauer relaxation ODE and COBE/FIRAS audit")
 a_fn = sp.Function("a_fn", positive=True)(t_s)
 U_star_s, U_0_s, f_s, T0_s, Ne_s, th_bit_s = sp.symbols("U_star_s U_0_s f_s T0_s Ne_s th_bit_s", positive=True)
 U_sol = U_star_s + (U_0_s - U_star_s) / a_fn
@@ -1397,12 +1466,12 @@ mutant("wrong (1+z)^2 factor breaks adiabatic limit at f=0", (1 + z_s)**2 * (0 +
 part("SECTION 6: THERMODYNAMIC, INFORMATION-FLUX & MULTI-PARTICLE RADIATIVE BOUNDARY")
 # ============================================================================
 
-# eq:reeb_wolf_boundary (sgm_horizons.tex L935)
+# eq:reeb_wolf_boundary (sgm_horizons.tex L938)
 # States: Exact Reeb-Wolf finite-size Landauer equality beta Delta Q_B = -Delta S_A + I(A':B') + D(rho_B' || rho_B).
 # Derived from: Landauer1961Irreversibility, ArakiLieb1970, ReebWolf2014Improved
 # Test: Exact numerical verification on an explicit 2-qubit unitary swap/partial-swap with Gibbs bath.
 # Mutant: Flip sign of -Delta S_A -> +Delta S_A violates equality on non-trivial erasure.
-eq("eq:reeb_wolf_boundary", 935, "Exact Reeb-Wolf Landauer equality on concrete 2-qubit unitary")
+eq("eq:reeb_wolf_boundary", 938, "Exact Reeb-Wolf Landauer equality on concrete 2-qubit unitary")
 def vN_entropy(rho):
     evs = np.linalg.eigvalsh(rho)
     evs = evs[evs > 1e-15]
@@ -1441,12 +1510,12 @@ check("Reeb-Wolf beta Delta Q_B = -Delta S_A + I + D", beta_num * dQ_B, -dS_A + 
 boolcheck("erasure regime dS_A < 0 forces beta dQ_B >= -dS_A > 0", dS_A < -0.1 and beta_num * dQ_B >= -dS_A)
 numutant("flipped sign +dS_A breaks Reeb-Wolf", beta_num * dQ_B, +dS_A + I_AB_f + D_B, tol=1e-2)
 
-# eq:isentropic_redshift (sgm_horizons.tex L947)
+# eq:isentropic_redshift (sgm_horizons.tex L950)
 # States: Free-streaming blackbody photon entropy S_gamma = (4/3) a_rad T^3 V is strictly invariant (dS_gamma/dt = 0).
 # Derived from: eq:weyl_flrw_metric, Fixsen1996Spectrum
 # Test: Differentiate S_gamma(t) with T(t) = T0/tau'(t), V(t) = V0 tau'(t)^3, and check s/n = 2 pi^4/(45 zeta(3)).
 # Mutant: T ~ 1/tau'^2 (non-adiabatic cooling) fails dS/dt = 0.
-eq("eq:isentropic_redshift", 947, "Strict isentropicity of free-streaming cosmological redshift")
+eq("eq:isentropic_redshift", 950, "Strict isentropicity of free-streaming cosmological redshift")
 T0_s, V0_s, arad_s = sp.symbols("T0_s V0_s arad_s", positive=True)
 S_gam = sp.Rational(4, 3) * arad_s * (T0_s / tp)**3 * (V0_s * tp**3)
 symcheck("dS_gamma/dt = 0", sp.diff(S_gam, t_s))
@@ -1456,65 +1525,117 @@ check("COBE/FIRAS 4|y| ceiling", 4 * 1.5e-5, 6e-5, tol=1e-14)
 check("COBE/FIRAS equiv blackbody temp [K]", 2.7255 * (6e-5) ** 0.25, 0.24, tol=1e-2)
 mutant("wrong scaling T ~ 1/tau'^2 violates isentropicity", sp.diff(sp.Rational(4, 3) * arad_s * (T0_s / tp**2)**3 * (V0_s * tp**3), t_s))
 
-# eq:landauer_content_indep (sgm_horizons.tex L965)
+# eq:landauer_content_indep (sgm_horizons.tex L968)
 # States: Merged-bijection SBNI coproduct and content-independent Landauer optimum Q_bar/(k_B T) = -Delta S_A + chi_fib + D(rho_B_bar || rho_B_i) -> Q(x) = k_B T ln m_y.
 # Derived from: eq:reeb_wolf_boundary, Lindblad1975Completely, ReebWolf2014Improved
 # Test: Explicit finite-set SBNI coproduct check + exact numerical verification of double mixing identity and AM-GM pinch on a 3-to-2 unbalanced SBNI map (m_0 = 2, m_1 = 1) with orthogonal conditional bath states.
 # Mutant: Non-uniform fiber Gibbs weights w_x != 1/m_y strictly increase fiber-average heat above ln m_y.
-eq("eq:landauer_content_indep", 965, "Merged-bijection SBNI coproduct and content-independent Landauer optimum")
+eq("eq:landauer_content_indep", 968, "Merged-bijection SBNI coproduct and content-independent Landauer optimum")
 # (i) Coproduct SBNI check on X1={0,1}, X2={2,3}, Y={a,b}
 f1_map = {0: "a", 1: "b"}
 f2_map = {2: "a", 3: "b"}
 h_coprod = {**f1_map, **f2_map}
 boolcheck("coproduct h is surjective onto Y", set(h_coprod.values()) == {"a", "b"})
 boolcheck("coproduct h is non-injective (|X1 u X2| > |Y|)", len(h_coprod) > len(set(h_coprod.values())))
-# (ii) Exact numerical check of double mixing identity on unbalanced 3-input SBNI map:
-# Inputs x in {0, 1, 2} with f(0)=f(1)=y0 (m0=2, q0=2/3), f(2)=y1 (m1=1, q1=1/3).
-# Bath has 4 orthogonal levels split into blocks {0,1} (for x=0), {2,3} (for x=1) inside y0, and {0..3} for x=2.
-# Wait: use 2-level Gibbs spectrum embedded on 2 orthogonal subspaces of dim 4 for y0 (w0, w1 summing to 1):
-w0_g, w1_g = 0.65, 0.35
-p_gibbs = np.array([0.7, 0.3])
-# Construct rho_B^(i) with weights w0_g * p_gibbs on block 0 and w1_g * p_gibbs on block 1
-rho_Bi = np.diag(np.concatenate([w0_g * p_gibbs, w1_g * p_gibbs]))
-# Conditional bath states with SAME spectrum as rho_Bi? Use exact 2-state Gibbs spectrum on orthogonal subspaces for exact optimal & non-optimal test:
-# Let bath have 2 blocks of dim 2, Gibbs weights (w0_g, w1_g) across blocks and identical internal thermal state p_gibbs within each block.
-# Conditional states for x=0,1 live on block 0 and block 1 with internal state p_gibbs; for x=2 lives on block 0 with weight 0.5 and block 1 with weight 0.5:
-rho_x0 = np.diag(np.concatenate([p_gibbs, np.zeros(2)]))
-rho_x1 = np.diag(np.concatenate([np.zeros(2), p_gibbs]))
-rho_x2 = np.diag(np.concatenate([0.5 * p_gibbs, 0.5 * p_gibbs]))
-rho_y0 = 0.5 * (rho_x0 + rho_x1)
-rho_y1 = rho_x2
-rho_bar = (2.0 / 3.0) * rho_y0 + (1.0 / 3.0) * rho_y1
-Q_x0 = rel_entropy(rho_x0, rho_Bi)
-Q_x1 = rel_entropy(rho_x1, rho_Bi)
-Q_x2 = rel_entropy(rho_x2, rho_Bi)
-Q_bar_num = (Q_x0 + Q_x1 + Q_x2) / 3.0
-# Notice conditional entropies: S(rho_x0)=S(rho_x1)=S(p_gibbs), S(rho_x2)=S(p_gibbs)+ln 2 -> keep equal spectra for exact unitary!
-# Use dim-4 bath with 4 orthogonal 1D projectors (trivial spectrum {1}, or 2-level spectrum replicated on 2 orthogonal blocks of dim 2 for balanced 2->1 erasure!):
-# Balanced 2-to-1 reset (m=2, -Delta S_A = ln 2): exact unitary sends |0> to block 0, |1> to block 1 (each carrying p_gibbs spectrum? Wait: in dim 4, rho_Bi has rank 4; exact unitary preserving spectrum requires infinite/large bath, whereas eq:mixing_identity holds for ANY orthogonal states!).
-# Verify exact identity eq:landauer_content_indep directly using the exact mixing-identity terms:
-D_y0_Bi = rel_entropy(rho_y0, rho_Bi)
-D_y1_Bi = rel_entropy(rho_y1, rho_Bi)
-chi_fib_num = (2.0 / 3.0) * rel_entropy(rho_y0, rho_bar) + (1.0 / 3.0) * rel_entropy(rho_y1, rho_bar)
-D_bar_Bi = rel_entropy(rho_bar, rho_Bi)
-# Within fiber y0 (orthogonal states rho_x0, rho_x1), chi_y0 = ln 2; within y1 (m1=1), chi_y1 = 0
-neg_dSA_num = (2.0 / 3.0) * math.log(2.0) + (1.0 / 3.0) * math.log(1.0)
-check("within-fiber average y0 = ln 2 + D(rho_y0 || rho_Bi)", 0.5 * (Q_x0 + Q_x1), math.log(2.0) + D_y0_Bi, tol=1e-13)
-check("double mixing identity Q_bar/(kT) = -Delta S_A + chi_fib + D(rho_bar || rho_Bi)", Q_bar_num, neg_dSA_num + chi_fib_num + D_bar_Bi, tol=1e-13)
-check("Lindblad monotonicity bound Q(x0) >= ln(1/w0)", Q_x0, math.log(1.0 / w0_g), tol=1e-13)
-check("Lindblad monotonicity bound Q(x1) >= ln(1/w1)", Q_x1, math.log(1.0 / w1_g), tol=1e-13)
-# At Landauer optimum w0 = w1 = 1/2:
-rho_Bi_opt = np.diag(np.concatenate([0.5 * p_gibbs, 0.5 * p_gibbs]))
-check("at Landauer optimum Q(x0) = ln 2", rel_entropy(rho_x0, rho_Bi_opt), math.log(2.0), tol=1e-13)
-check("at Landauer optimum Q(x1) = ln 2", rel_entropy(rho_x1, rho_Bi_opt), math.log(2.0), tol=1e-13)
-boolcheck("mutant caught: non-uniform Gibbs weights strictly exceed Landauer minimum", 0.5 * (Q_x0 + Q_x1) > math.log(2.0) + 1e-3)
+# (ii) Genuine finite-dimensional unitary N-step swap ladder on C^3 x (C^2)^N realizing the unbalanced
+# 3-to-2 SBNI map f(0)=f(1)=y0 (m0=2, q0=2/3), f(2)=y1 (m1=1, q1=1/3) asymptotically exactly (Reeb-Wolf Sec. 6):
+# On the |2> subspace (m1=1), U acts as identity -> zero heat; on the 2D fiber {|0>, |1>}, step k=1..N
+# swaps the fiber qubit with thermal bath qubit B_k of ground-state weight q_k ramping from 1/2 to 1-eps.
+# First build an EXACT explicit 96x96 unitary matrix for N=5 (dim = 3 * 2^5 = 96) and verify U^dag U = I,
+# global entropy conservation, and exact Reeb-Wolf + double-mixing identities on the true physical heat!
+N_exact = 5
+q_ramp_5 = np.linspace(0.5 + 0.45 / N_exact, 0.95, N_exact)
+E_ramp_5 = np.log(q_ramp_5 / (1.0 - q_ramp_5))  # beta * E_k (beta = 1)
+dim_B5 = 2**N_exact
+dim_tot5 = 3 * dim_B5
 
-# eq:rad_export_bounds (sgm_horizons.tex L994)
+def _build_fiber_swap_unitary(N_steps):
+    dB = 2**N_steps
+    U_tot = np.eye(3 * dB, dtype=complex)
+    for k in range(N_steps):
+        Uk = np.zeros((3 * dB, 3 * dB), dtype=complex)
+        bit_mask = 1 << (N_steps - 1 - k)
+        for a in range(3):
+            for b in range(dB):
+                idx_in = a * dB + b
+                if a == 2:
+                    idx_out = idx_in
+                else:
+                    bk = 1 if (b & bit_mask) else 0
+                    b_new = (b | bit_mask) if a == 1 else (b & ~bit_mask)
+                    idx_out = bk * dB + b_new
+                Uk[idx_out, idx_in] = 1.0
+        U_tot = Uk @ U_tot
+    return U_tot
+
+U_ladder5 = _build_fiber_swap_unitary(N_exact)
+check("N=5 swap ladder is strictly unitary ||U^dag U - I||_F = 0",
+      float(np.linalg.norm(U_ladder5.conj().T @ U_ladder5 - np.eye(dim_tot5))), 0.0, tol=1e-13, scale=1.0)
+# Build exact thermal Gibbs bath state rho_Bi5 and bath Hamiltonian H_B5 on (C^2)^5
+rho_Bi5 = np.array([[1.0]], dtype=complex)
+H_B5_diag = np.zeros(dim_B5)
+for k in range(N_exact):
+    rho_k = np.diag([q_ramp_5[k], 1.0 - q_ramp_5[k]])
+    rho_Bi5 = np.kron(rho_Bi5, rho_k)
+    bit_mask = 1 << (N_exact - 1 - k)
+    for b in range(dim_B5):
+        if b & bit_mask:
+            H_B5_diag[b] += E_ramp_5[k]
+H_B5 = np.diag(H_B5_diag)
+# Compute exact conditional post-unitary bath states rho_B^(f)(x) and physical heats beta Q(x)
+rho_Bf_x = []
+Q_phys_x = []
+for x_in in range(3):
+    rho_Ax = np.zeros((3, 3), dtype=complex)
+    rho_Ax[x_in, x_in] = 1.0
+    rho_AB_f = U_ladder5 @ np.kron(rho_Ax, rho_Bi5) @ U_ladder5.conj().T
+    rho_Bx = np.trace(rho_AB_f.reshape(3, dim_B5, 3, dim_B5), axis1=0, axis2=2)
+    rho_Bf_x.append(rho_Bx)
+    Q_phys_x.append(float(np.real(np.trace(H_B5 @ (rho_Bx - rho_Bi5)))))
+# Verify exact Reeb-Wolf identity on uniform input rho_A^(i) = I_3 / 3
+rho_A_unif = np.eye(3, dtype=complex) / 3.0
+rho_AB_unif_f = U_ladder5 @ np.kron(rho_A_unif, rho_Bi5) @ U_ladder5.conj().T
+rho_A_unif_f = np.trace(rho_AB_unif_f.reshape(3, dim_B5, 3, dim_B5), axis1=1, axis2=3)
+rho_B_unif_f = np.trace(rho_AB_unif_f.reshape(3, dim_B5, 3, dim_B5), axis1=0, axis2=2)
+dSA_5 = vN_entropy(rho_A_unif_f) - vN_entropy(rho_A_unif)
+I_AB_5 = vN_entropy(rho_A_unif_f) + vN_entropy(rho_B_unif_f) - vN_entropy(rho_AB_unif_f)
+D_B_5 = rel_entropy(rho_B_unif_f, rho_Bi5)
+Q_bar_5 = sum(Q_phys_x) / 3.0
+check("N=5 exact unitary Reeb-Wolf beta Q_bar = -dS_A + I(A':B') + D(rho_B_f || rho_B_i)",
+      Q_bar_5, -dSA_5 + I_AB_5 + D_B_5, tol=1e-12)
+check("N=5 injective branch x=2 has identically zero physical heat", Q_phys_x[2], 0.0, tol=1e-13, scale=1.0)
+# Exact product-state tracking of the same unitary swap ladder up to N = 4000 (asymptotically exact reset eps -> 0):
+def _swap_ladder_heats(N_steps, q_start, q_end):
+    qs = np.linspace(q_start, q_end, N_steps)
+    bEs = np.log(qs / (1.0 - qs))
+    # After N swaps: B_1 receives |x>, B_k (k>=2) receives rho_{B_{k-1}}^(i), and A receives rho_{B_N}^(i)
+    q_tail = float(np.sum(bEs[1:] * (qs[1:] - qs[:-1])))
+    Q0 = float(bEs[0] * (0.0 - (1.0 - qs[0])) + q_tail)
+    Q1 = float(bEs[0] * (1.0 - (1.0 - qs[0])) + q_tail)
+    Q2 = 0.0
+    return Q0, Q1, Q2
+
+# Cross-check product-state formula against exact 96x96 unitary matrix at N = 5
+Q0_f5, Q1_f5, Q2_f5 = _swap_ladder_heats(N_exact, q_ramp_5[0], q_ramp_5[-1])
+check("product-state heat matches 96x96 exact unitary for x=0", Q0_f5, Q_phys_x[0], tol=1e-13)
+check("product-state heat matches 96x96 exact unitary for x=1", Q1_f5, Q_phys_x[1], tol=1e-13)
+# Asymptotically exact Landauer optimum at N = 4000 (reset error eps = 1e-4, q_1 = 0.5 + 1e-4):
+Q0_opt, Q1_opt, Q2_opt = _swap_ladder_heats(4000, 0.5 + 1e-4, 1.0 - 1e-4)
+check("asymptotic unitary Landauer optimum beta Q(x=0) -> ln 2", Q0_opt, math.log(2.0), tol=3e-3)
+check("asymptotic unitary Landauer optimum beta Q(x=1) -> ln 2", Q1_opt, math.log(2.0), tol=3e-3)
+check("asymptotic content independence |Q(1) - Q(0)| -> 0", abs(Q1_opt - Q0_opt), 0.0, tol=1e-3, scale=math.log(2.0))
+check("asymptotic fiber-average matches -Delta S_A = (2/3) ln 2", (Q0_opt + Q1_opt + Q2_opt) / 3.0, (2.0 / 3.0) * math.log(2.0), tol=3e-3)
+# Mutant: starting the first bath qubit at biased Gibbs weight q_1 = 0.75 != 0.5 strictly exceeds ln 2 and leaks x into Q(x)
+Q0_bad, Q1_bad, _ = _swap_ladder_heats(4000, 0.75, 1.0 - 1e-4)
+boolcheck("mutant caught: biased initial bath weight q_1 = 0.75 strictly exceeds Landauer minimum and breaks content independence",
+          0.5 * (Q0_bad + Q1_bad) > math.log(2.0) + 0.05 and abs(Q1_bad - Q0_bad) > 1.0)
+
+# eq:rad_export_bounds (sgm_horizons.tex L997)
 # States: Continuum radiative entropy-export ceilings N_er^out <= (4/(3 ln 2))(...) Rtil^(5/4) Ttil^(1/4) and Rtil^(1/2) Ttil.
 # Derived from: eq:planck_scales_recap, Pendry1983, Bekenstein1984, BekensteinMayo2001
 # Test: Re-derive directly from outgoing hemispherical Stefan-Boltzmann flux and check both bounds match at Ttil=Rtil, a_lum=1/2.
 # Mutant: Wrong Stefan-Boltzmann denominator 60 instead of 120 breaks hemispherical factor 1/4.
-eq("eq:rad_export_bounds", 994, "Two spacing-free continuum radiative entropy-export ceilings")
+eq("eq:rad_export_bounds", 997, "Two spacing-free continuum radiative entropy-export ceilings")
 Rtil, Ttil, alum = sp.symbols("Rtil Ttil alum", positive=True)
 A_R = 4 * sp.pi * (Rtil * lP)**2
 P_lum = alum * c**5 / G
@@ -1528,24 +1649,24 @@ check("strong-field photon-sphere factor (27/4)^(1/4)", (27.0 / 4.0)**0.25, 1.61
 mutant("wrong SB denominator 60 instead of 120",
        sp.simplify(sp.Rational(4, 3) * (sp.pi**2 * g_s * A_R / (60 * hbar**3 * c**2))**sp.Rational(1, 4) * P_lum**sp.Rational(3, 4) * (Ttil * tP) / sp.log(2)) - N_er_P_paper)
 
-# eq:rad_ckn_ratio (sgm_horizons.tex L999)
+# eq:rad_ckn_ratio (sgm_horizons.tex L1002)
 # States: Exact parameter-free ratio N_er^out,max(Ttil=Rtil) / N_CKN = (3/4)^(1/4) ~ 0.930605.
 # Derived from: eq:rad_export_bounds, eq:ckn_pi_free_ceiling
 # Test: Exact symbolic ratio cancellation of g_*, pi, ln 2, Rtil.
 # Mutant: Wrong ratio (1/2)^(1/4).
-eq("eq:rad_ckn_ratio", 999, "Exact (3/4)^(1/4) ratio of radiative export to CKN thermal cap")
+eq("eq:rad_ckn_ratio", 1002, "Exact (3/4)^(1/4) ratio of radiative export to CKN thermal cap")
 N_CKN_sym = sp.Rational(2, 3) / sp.log(2) * (4 * sp.pi**3 * g_s / 45)**sp.Rational(1, 4) * Rtil**sp.Rational(3, 2)
 symcheck("N_er_E(Ttil=Rtil) / N_CKN = (3/4)^(1/4)", sp.simplify(N_er_E_paper.subs(Ttil, Rtil) / N_CKN_sym) - sp.Rational(3, 4)**sp.Rational(1, 4))
 symcheck("N_er_P(Ttil=Rtil, alum=1/2) / N_CKN = (3/4)^(1/4)", sp.simplify(N_er_P_paper.subs({Ttil: Rtil, alum: sp.Rational(1, 2)}) / N_CKN_sym) - sp.Rational(3, 4)**sp.Rational(1, 4))
 check("(3/4)^(1/4) numerical", (3.0 / 4.0)**0.25, 0.930604859, tol=1e-6)
 mutant("wrong ratio (1/2)^(1/4)", sp.simplify(N_er_E_paper.subs(Ttil, Rtil) / N_CKN_sym) - sp.Rational(1, 2)**sp.Rational(1, 4))
 
-# eq:mandatory_asymptotic_rev (sgm_horizons.tex L1007)
+# eq:mandatory_asymptotic_rev (sgm_horizons.tex L1010)
 # States: Mandatory asymptotic logical reversibility ceiling eta_er_bar <= (pi^2/(f_ML ln 2))(Rtil/Ttil) + ... Rtil^(-1/2).
 # Derived from: eq:rad_export_bounds, eq:ng_ml_horizon_refresh
 # Test: Divide N_BH + N_er_P by N_ops = (f_ML/pi) Rtil Ttil and check R=1 m numbers for g_*=2 and g_*=4.
 # Mutant: Missing factor pi from N_ops = (f_ML/pi) Rtil Ttil.
-eq("eq:mandatory_asymptotic_rev", 1007, "Mandatory asymptotic logical reversibility ceiling")
+eq("eq:mandatory_asymptotic_rev", 1010, "Mandatory asymptotic logical reversibility ceiling")
 f_ML = sp.Symbol("f_ML", positive=True)
 N_BH_til = sp.pi * Rtil**2 / sp.log(2)
 N_ops_til = (f_ML / sp.pi) * Rtil * Ttil
@@ -1559,23 +1680,23 @@ check("R=1m g*=2 bits/op", asymp_g2, 1.73215e-17, tol=1e-4)
 check("R=1m g*=4 bits/op", asymp_g4, 2.05988e-17, tol=1e-4)
 mutant("dropping pi from N_ops", (N_BH_til + N_er_P_paper) / (f_ML * Rtil * Ttil) - eta_bar_paper)
 
-# eq:rad_lum_step (sgm_horizons.tex L1019)
+# eq:rad_lum_step (sgm_horizons.tex L1022)
 # States: Intermediate algebra step canceling hbar, c, l_P/t_P into Rtil^(1/2) Ttil.
 # Derived from: eq:rad_export_bounds
 # Test: Direct symbolic cancellation check.
 # Mutant: Wrong exponent t_P^5 instead of t_P^6 in denominator.
-eq("eq:rad_lum_step", 1019, "Intermediate Stefan-Boltzmann Planck-unit cancellation step")
+eq("eq:rad_lum_step", 1022, "Intermediate Stefan-Boltzmann Planck-unit cancellation step")
 step_expr = sp.Rational(4, 3) / sp.log(2) * ((sp.pi**3 * g_s * Rtil**2 * lP**2) / (30 * hbar**3 * c**2) * (alum**3 * hbar**3 / tP**6))**sp.Rational(1, 4) * Ttil * tP
 symcheck("intermediate step equals N_er_P", step_expr - N_er_P_paper)
 mutant("wrong t_P^5 breaks cancellation",
        sp.Rational(4, 3) / sp.log(2) * ((sp.pi**3 * g_s * Rtil**2 * lP**2) / (30 * hbar**3 * c**2) * (alum**3 * hbar**3 / tP**5))**sp.Rational(1, 4) * Ttil * tP - N_er_P_paper)
 
-# eq:grav_backpressure_ceilings (sgm_horizons.tex L1040)
+# eq:grav_backpressure_ceilings (sgm_horizons.tex L1043)
 # States: Exact GR gravitational back-pressure ceilings: Israel thin shell <= 1/2 (x=3/4, w=1/4), photon-sphere clock <= 2/(3 sqrt 3) (x=2/3), Buchdahl constant-density fluid I_alpha < 1 and peaks 0.436608, 0.334633, 0.280502 (exact x_ctr = (52 - 4 sqrt 7)/81).
 # Derived from: eq:ng_ml_horizon_refresh, Israel1966, Buchdahl1959
 # Test: Exact symbolic calculus for shell, test-clock, and central-clock extrema + numerical optimization and strict 6-tier ordering on (0, 8/9).
 # Mutant: Omitting redshift factor sqrt(1-x) lets Israel shell reach 2 > 1.
-eq("eq:grav_backpressure_ceilings", 1040, "Exact GR gravitational back-pressure ceilings (Israel shell, photon sphere, Buchdahl)")
+eq("eq:grav_backpressure_ceilings", 1043, "Exact GR gravitational back-pressure ceilings (Israel shell, photon sphere, Buchdahl)")
 x_bp = sp.Symbol("x_bp", positive=True)
 f_shell = 2 * sp.sqrt(1 - x_bp) * (1 - sp.sqrt(1 - x_bp))
 w_shell_s = (1 - sp.sqrt(1 - x_bp)) / (4 * sp.sqrt(1 - x_bp))
@@ -1591,9 +1712,21 @@ symcheck("surface test clock peak = 2/(3 sqrt 3)", sp.simplify(f_test.subs(x_bp,
 check("2/(3 sqrt 3) numerical", 2.0 / (3.0 * math.sqrt(3.0)), 0.38490018, tol=1e-6)
 f_ctr_s = x_bp * (sp.Rational(3, 2) * sp.sqrt(1 - x_bp) - sp.Rational(1, 2))
 x_ctr_exact = (52 - 4 * sp.sqrt(7)) / 81
-symcheck("Buchdahl central clock d/dx = 0 at (52 - 4 sqrt 7)/81", sp.simplify(sp.diff(f_ctr_s, x_bp).subs(x_bp, x_ctr_exact)))
-check("Buchdahl x*_ctr numerical", float(x_ctr_exact), 0.511321, tol=1e-5)
-check("Buchdahl central peak numerical", float(f_ctr_s.subs(x_bp, x_ctr_exact)), 0.280502, tol=1e-5)
+x_ctr_ext = (52 + 4 * sp.sqrt(7)) / 81
+symcheck("Schwarzschild-interior central clock d/dx = 0 at (52 - 4 sqrt 7)/81", sp.simplify(sp.diff(f_ctr_s, x_bp).subs(x_bp, x_ctr_exact)))
+symcheck("unsquared condition 3(2 - 3x) = 2 sqrt(1-x) holds at x*_ctr", sp.simplify(3 * (2 - 3 * x_ctr_exact) - 2 * sp.sqrt(1 - x_ctr_exact)))
+boolcheck("second quadratic root (52 + 4 sqrt 7)/81 lies in (2/3, 8/9) and is extraneous (d/dx = -1 != 0)",
+          2.0 / 3.0 < float(x_ctr_ext) < 8.0 / 9.0 and abs(float(sp.diff(f_ctr_s, x_bp).subs(x_bp, x_ctr_ext)) + 1.0) < 1e-14)
+# Exact analytic proof of the entire 6-tier ordering on (0, 8/9): h_V'(theta) > 0 and G_ord'(theta) > 0
+th_bp = sp.Symbol("th_bp", positive=True)
+h_V_sym = 3 * (th_bp - sp.cos(th_bp) * sp.sin(th_bp)) - 2 * sp.sin(th_bp)**3
+G_ord_sym = (2 / sp.cos(th_bp) + 8 - sp.cos(th_bp)) * sp.sin(th_bp) - 9 * th_bp
+symcheck("analytic h_V'(theta) = 6 sin^2(theta) (1 - cos(theta))",
+         sp.trigsimp(sp.diff(h_V_sym, th_bp) - 6 * sp.sin(th_bp)**2 * (1 - sp.cos(th_bp))))
+symcheck("analytic G_ord'(theta) = 2 (1 - cos)^2 (1 + 2 cos - cos^2) / cos^2",
+         sp.trigsimp(sp.diff(G_ord_sym, th_bp) - 2 * (1 - sp.cos(th_bp))**2 * (1 + 2 * sp.cos(th_bp) - sp.cos(th_bp)**2) / sp.cos(th_bp)**2))
+check("Schwarzschild-interior x*_ctr numerical", float(x_ctr_exact), 0.511321, tol=1e-5)
+check("Schwarzschild-interior central peak numerical", float(f_ctr_s.subs(x_bp, x_ctr_exact)), 0.280502, tol=1e-5)
 def _gamma_V(xv):
     return 1.5 / (xv**1.5) * (math.asin(math.sqrt(xv)) - math.sqrt(xv * (1.0 - xv)))
 def _I_alpha(xv):
@@ -1610,12 +1743,12 @@ boolcheck("strict ordering ctr < avg < prop < shell < ADM < 1 on (0, 8/9)",
           all((xv * (1.5 * math.sqrt(1 - xv) - 0.5) < xv * _I_alpha(xv) / _gamma_V(xv) < xv * _I_alpha(xv) < 2 * math.sqrt(1 - xv) * (1 - math.sqrt(1 - xv)) < xv < 1.0) and (_I_alpha(xv) < 1.0) for xv in xs_grid))
 boolcheck("mutant caught: unredshifted shell energy 2(1-sqrt(1-x)) exceeds 1 at x = 0.9", 2 * (1 - math.sqrt(0.1)) > 1.0)
 
-# eq:hawking_ml_budget (sgm_horizons.tex L1053)
+# eq:hawking_ml_budget (sgm_horizons.tex L1056)
 # States: Evaporation-integrated Hawking-lifetime ML budget N_ops^ML,Haw = (3/4) nu_max t_Haw^BB = 480 (R/l_P)^4 = (480 (ln 2)^2 / pi^2) N_BH^2 ~ 23.3664 N_BH^2.
 # Derived from: eq:ng_ml_horizon_refresh, Hawking1975Particle, Page1976
 # Test: Exact integral int_0^1 (1-u)^(1/3) du = 3/4, symbolic Hawking lifetime 640 pi R^3/(c l_P^2), and N_BH^2 prefactor 23.3664.
 # Mutant: Constant-mass product omits 3/4 factor and gives 640 instead of 480.
-eq("eq:hawking_ml_budget", 1053, "Evaporation-integrated Hawking-lifetime Margolus-Levitin budget")
+eq("eq:hawking_ml_budget", 1056, "Evaporation-integrated Hawking-lifetime Margolus-Levitin budget")
 u_evap = sp.Symbol("u_evap", positive=True)
 int_mass_loss = sp.integrate((1 - u_evap)**sp.Rational(1, 3), (u_evap, 0, 1))
 symcheck("int_0^1 (1-u)^(1/3) du = 3/4", int_mass_loss - sp.Rational(3, 4))
@@ -1628,12 +1761,12 @@ symcheck("N_ops^ML,Haw = (480 (ln 2)^2 / pi^2) N_BH^2", N_ops_Haw - (480 * sp.lo
 check("480 (ln 2)^2 / pi^2 numerical", 480.0 * math.log(2)**2 / math.pi**2, 23.366433, tol=1e-5)
 mutant("omitting 3/4 factor gives 640 instead of 480", sp.simplify(nu_max_R * t_Haw_BB - 480 * (R / lP)**4))
 
-# eq:huygens_shell_conservation (sgm_horizons.tex L1098)
+# eq:huygens_shell_conservation (sgm_horizons.tex L1103)
 # States: Outgoing massless Huygens carrier Psi = (r0/r) chi(t - r/c) obeys wave PDE and 4 pi r^2 |Psi|^2 = const.
 # Derived from: Jackson1999Classical
 # Test: Direct substitution into spherical 3+1 wave equation and spherical-shell flux identity.
 # Mutant: 1/r^2 decay violates massless 3+1 wave PDE.
-eq("eq:huygens_shell_conservation", 1098, "Huygens retarded carrier PDE and spherical-shell flux conservation")
+eq("eq:huygens_shell_conservation", 1103, "Huygens retarded carrier PDE and spherical-shell flux conservation")
 r0_s = sp.Symbol("r0_s", positive=True)
 chi_fn = sp.Function("chi")
 tau_ret = t_s - r / c
@@ -1662,12 +1795,12 @@ check("lensing global sup at R -> R_s^+", (27.0 / 4.0)**0.25, 1.611854898, tol=1
 Psi_bad = (r0_s / r)**2 * chi_fn(tau_ret)
 mutant("1/r^2 decay violates wave PDE", sp.simplify(sp.diff(Psi_bad, t_s, 2) / c**2 - sp.diff(r**2 * sp.diff(Psi_bad, r), r) / r**2))
 
-# eq:bell_chsh_local_ceiling (sgm_horizons.tex L1106)
+# eq:bell_chsh_local_ceiling (sgm_horizons.tex L1111)
 # States: Exhaustive local hidden-variable Bell-CHSH ceiling |S_CHSH| <= 2 < 2 sqrt(2) vs BMV Bell state attaining 2 sqrt(2).
 # Derived from: Bell1964EPR, Clauser1969Proposed, Fine1982, Tsirelson1980Quantum, Bose2017Spin
 # Test: Exhaustive check over all 16 deterministic assignments {-1, +1}^4 AND explicit 2-qubit BMV controlled-phase gate U_grav(pi) -> S = 2 sqrt(2).
 # Mutant: Unconstrained PR-box achieves 4 > 2 sqrt(2).
-eq("eq:bell_chsh_local_ceiling", 1106, "Exhaustive local CHSH <= 2 vs BMV shared-phase 2 sqrt(2)")
+eq("eq:bell_chsh_local_ceiling", 1111, "Exhaustive local CHSH <= 2 vs BMV shared-phase 2 sqrt(2)")
 vals_16 = [
     abs(a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1)
     for a0 in (-1, 1) for a1 in (-1, 1) for b0 in (-1, 1) for b1 in (-1, 1)
@@ -1693,32 +1826,35 @@ B0, B1 = (sz + sx) / math.sqrt(2.0), (sz - sx) / math.sqrt(2.0)
 S_op = np.kron(A0, B0) + np.kron(A0, B1) + np.kron(A1, B0) - np.kron(A1, B1)
 S_bmv = float(np.real(psi_bell.conj() @ S_op @ psi_bell))
 check("BMV shared-phase state attains Tsirelson 2 sqrt(2)", S_bmv, 2.0 * math.sqrt(2.0), tol=1e-14)
-numutant("local ceiling 2 fails to reach Tsirelson 2 sqrt(2)", 2.0, S_bmv, tol=0.1)
+numutant("exhaustively computed local CHSH ceiling fails to reach Tsirelson 2 sqrt(2)", float(max(vals_16)), S_bmv, tol=0.1)
 
 
 # ============================================================================
 part("APPENDIX A: SACHS RICCATI BARRIER & YOUNG-HOLDER PROOF")
 # ============================================================================
 
-# eq:sachs_system (sgm_horizons.tex L1232)
-# States: Sachs optical equations and Riccati barrier Y'(s) = (3/2) Y^2 + 2 K -> Y(s) = sqrt(4K/3) tan(sqrt(3K) s).
+# eq:sachs_system (sgm_horizons.tex L1237)
+# States: Sachs optical equations and shifted Riccati barrier Y'(s) = (3/2) Y^2 + 2 K -> Y(s) = sqrt(4K/3) tan(sqrt(3K) s + arctan(sqrt(3/(4K)) y0)).
 # Derived from: Wald1984General
-# Test: Exact ODE differentiation of Riccati barrier Y(s) and Taylor expansion 2 K s + O(K^2 s^3).
+# Test: Exact ODE differentiation of shifted Riccati barrier Y(s) and zero-initial-shear Taylor expansion 2 K s + O(K^2 s^3).
 # Mutant: Wrong barrier coefficient 2 instead of 3/2 breaks ODE.
-eq("eq:sachs_system", 1232, "Sachs optical equations and Riccati Gronwall barrier")
-K_curv = sp.Symbol("K_curv", positive=True)
+eq("eq:sachs_system", 1237, "Sachs optical equations and shifted Riccati Gronwall barrier")
+K_curv, y0_sh = sp.symbols("K_curv y0_sh", positive=True)
 Y_bar = sp.sqrt(4 * K_curv / 3) * sp.tan(sp.sqrt(3 * K_curv) * s_var)
+Y_bar_shift = sp.sqrt(4 * K_curv / 3) * sp.tan(sp.sqrt(3 * K_curv) * s_var + sp.atan(sp.sqrt(3 / (4 * K_curv)) * y0_sh))
 symcheck("Y'(s) = (3/2) Y^2 + 2 K", sp.simplify(sp.diff(Y_bar, s_var) - (sp.Rational(3, 2) * Y_bar**2 + 2 * K_curv)))
+symcheck("shifted Y_shift'(s) = (3/2) Y_shift^2 + 2 K", sp.simplify(sp.diff(Y_bar_shift, s_var) - (sp.Rational(3, 2) * Y_bar_shift**2 + 2 * K_curv)))
+symcheck("shifted Y_shift(0) = y0", sp.simplify(Y_bar_shift.subs(s_var, 0) - y0_sh))
 symcheck("Y(0) = 0", Y_bar.subs(s_var, 0))
 symcheck("Y(s) = 2 K s + 2 K^2 s^3 + O(s^5)", sp.series(Y_bar, s_var, 0, 4).removeO() - (2 * K_curv * s_var + 2 * K_curv**2 * s_var**3))
 mutant("wrong coeff 2 Y^2 breaks Riccati barrier", sp.simplify(sp.diff(Y_bar, s_var) - (2 * Y_bar**2 + 2 * K_curv)))
 
-# eq:young_holder_explicit (sgm_horizons.tex L1247)
+# eq:young_holder_explicit (sgm_horizons.tex L1252)
 # States: Explicit Young-Holder inequality sum a_j b_j <= (1/4) sum a_j^4 + (3/4) sum b_j^(4/3) = 1.
-# Derived from: eq:holder_subadditivity
+# Derived from: eq:ckn_pi_free_ceiling
 # Test: Verify pointwise Young inequality x y <= (1/4) x^4 + (3/4) y^(4/3) with strict minimum at x^4 = y^(4/3).
-# Mutant: Swap weights (3/4) x^4 + (1/4) y^(4/3) violates Young's inequality at x = 2, y = 1.
-eq("eq:young_holder_explicit", 1247, "Pointwise Young inequality behind Holder subadditivity")
+# Mutant: Swap weights (3/4) x^4 + (1/4) y^(4/3) violates Young's inequality at x = 0.5, y = 2.0.
+eq("eq:young_holder_explicit", 1252, "Pointwise Young inequality behind Holder subadditivity")
 x_y, y_y = sp.symbols("x_y y_y", positive=True)
 # Substitute u = x^4, v = y^(4/3) => f(u,v) = u/4 + 3v/4 - u^(1/4) v^(3/4) >= 0 by AM-GM
 # Check explicitly for v = 1 and t = x > 0: g(t) = t^4/4 + 3/4 - t = (t - 1)^2 (t^2 + 2t + 3)/4

@@ -5,10 +5,10 @@ import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Holographic Gauss--Komar Unification, Discrete Cell-Relay Uniqueness & Stretched Horizon
-(Paper IV: `papers/sgm_horizons.tex` — `thm:holo_gauss_unification`, `def:cell_relay`,
+(`papers/sgm_horizons.tex` — `thm:holo_gauss_unification`, `def:cell_relay`,
 `thm:cell_relay_uniqueness`, `tab:relay_uniqueness`)
 
-Formalizes Section II of SGM Paper IV:
+Formalizes Section II of `papers/sgm_horizons.tex`:
 1. **Planck Scales & Minimal Kugelblitz Floor (`eq:planck_scales_recap`, `eq:kugelblitz_recap`)**:
    - Exact Planck time, energy, temperature, luminosity, energy density, and minimal kugelblitz
      horizon floor `R_{s,min} = √2 ℓ_P`, `A_min = 8π ℓ_P²`, `C_{holo,min} = 2π`, `S_min = 2π k_B`.
@@ -288,22 +288,42 @@ theorem four_way_gauss_bekenstein_unification {ℏ G c M r : ℝ}
   exact ⟨h1, h2, h3, h4, h5⟩
 
 /-- **Stored Capacity vs. Transient Causal Aperture Throughput (`thm:holo_gauss_unification`(ii))**:
-Maximum surface information flux density `i_max = η c = c² / (4 Φ_vac)` integrates over `A(r)` to
-`π c r² / ℓ_P²`. -/
+At one nat per four Planck areas per Planck time `t_P = ℓ_P / c`, the maximum surface information
+flux density `i_max = η / t_P = c / (4 ℓ_P³) = c² / (4 Φ_vac ℓ_P)` (SI units `m⁻² s⁻¹`)
+integrates over `A(r)` to `π c r² / ℓ_P³` (SI units `s⁻¹`). -/
 theorem causal_aperture_throughput_identity {ℏ G c : ℝ} (r : ℝ)
     (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) :
-    SGM.Fields.holoCapacityDensity ℏ G c * c = c ^ 2 / (4 * SGM.Fields.vacThroughput ℏ G c) ∧
-      (SGM.Fields.holoCapacityDensity ℏ G c * c) * sphereArea r =
-        Real.pi * c * r ^ 2 / (SGM.Fields.planckLength ℏ G c) ^ 2 := by
-  refine ⟨?_, ?_⟩
-  · dsimp only [SGM.Fields.holoCapacityDensity]
-    ring
-  · dsimp only [SGM.Fields.holoCapacityDensity, SGM.Fields.vacThroughput, sphereArea,
-      SGM.Fields.planckLength]
-    rw [Real.sq_sqrt (by positivity)]
-    have hℏ0 : ℏ ≠ 0 := hℏ.ne'
-    have hG0 : G ≠ 0 := hG.ne'
-    have hc0 : c ≠ 0 := hc.ne'
+    SGM.Fields.holoCapacityDensity ℏ G c / planckTime ℏ G c =
+        c / (4 * (SGM.Fields.planckLength ℏ G c) ^ 3) ∧
+      SGM.Fields.holoCapacityDensity ℏ G c / planckTime ℏ G c =
+        c ^ 2 / (4 * SGM.Fields.vacThroughput ℏ G c * SGM.Fields.planckLength ℏ G c) ∧
+      (SGM.Fields.holoCapacityDensity ℏ G c / planckTime ℏ G c) * sphereArea r =
+        Real.pi * c * r ^ 2 / (SGM.Fields.planckLength ℏ G c) ^ 3 := by
+  have hlP_pos : 0 < SGM.Fields.planckLength ℏ G c := by
+    dsimp only [SGM.Fields.planckLength]
+    exact Real.sqrt_pos.mpr (by positivity)
+  have hlP_sq : (SGM.Fields.planckLength ℏ G c) ^ 2 = ℏ * G / c ^ 3 := by
+    dsimp only [SGM.Fields.planckLength]
+    exact Real.sq_sqrt (by positivity)
+  have hlP0 : SGM.Fields.planckLength ℏ G c ≠ 0 := hlP_pos.ne'
+  have hℏ0 : ℏ ≠ 0 := hℏ.ne'
+  have hG0 : G ≠ 0 := hG.ne'
+  have hc0 : c ≠ 0 := hc.ne'
+  have h_eta : SGM.Fields.holoCapacityDensity ℏ G c =
+      1 / (4 * (SGM.Fields.planckLength ℏ G c) ^ 2) := by
+    dsimp only [SGM.Fields.holoCapacityDensity, SGM.Fields.vacThroughput]
+    rw [hlP_sq]
+    field_simp
+  have h1 : SGM.Fields.holoCapacityDensity ℏ G c / planckTime ℏ G c =
+      c / (4 * (SGM.Fields.planckLength ℏ G c) ^ 3) := by
+    rw [h_eta]
+    dsimp only [planckTime]
+    field_simp
+  refine ⟨h1, ?_, ?_⟩
+  · dsimp only [SGM.Fields.holoCapacityDensity, planckTime]
+    field_simp
+  · rw [h1]
+    dsimp only [sphereArea]
     field_simp
 
 /-- **Holographic Weak-Gravity Accessibility Bounds (`thm:holo_gauss_unification`(iii),

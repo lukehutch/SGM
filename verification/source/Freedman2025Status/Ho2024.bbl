@@ -1,0 +1,529 @@
+\begin{thebibliography}{}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\href{#1}{#1}}
+\providecommand{\dodoi}[1]{doi:~\href{http://doi.org/#1}{\nolinkurl{#1}}}
+\providecommand{\doeprint}[1]{\href{http://ascl.net/#1}{\nolinkurl{http://ascl.net/#1}}}
+\providecommand{\doarXiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{https://arxiv.org/abs/#1}}}
+
+\bibitem[{{Anand} {et~al.}(2022){Anand}, {Tully}, {Rizzi}, {Riess}, \& {Yuan}}]{anand_2022}
+{Anand}, G.~S., {Tully}, R.~B., {Rizzi}, L., {Riess}, A.~G., \& {Yuan}, W. 2022, \apj, 932, 15, \dodoi{10.3847/1538-4357/ac68df}
+
+\bibitem[{{Anand} {et~al.}(2024{\natexlab{a}}){Anand}, {Riess}, {Yuan}, {Beaton}, {Casertano}, {Li}, {Makarov}, {Makarova}, {Tully}, {Anderson}, {Breuval}, {Dolphin}, {Karachentsev}, {Macri}, \& {Scolnic}}]{anand_2024a}
+{Anand}, G.~S., {Riess}, A.~G., {Yuan}, W., {et~al.} 2024{\natexlab{a}}, \apj, 966, 89, \dodoi{10.3847/1538-4357/ad2e0a}
+
+\bibitem[{{Anand} {et~al.}(2024{\natexlab{b}}){Anand}, {Tully}, {Cohen}, {Makarov}, {Makarova}, {Jensen}, {Blakeslee}, {Cantiello}, {Kourkchi}, \& {Raimondo}}]{anand_2024b}
+{Anand}, G.~S., {Tully}, R.~B., {Cohen}, Y., {et~al.} 2024{\natexlab{b}}, arXiv e-prints, arXiv:2405.03743, \dodoi{10.48550/arXiv.2405.03743}
+
+\bibitem[{{Asplund} {et~al.}(2009){Asplund}, {Grevesse}, {Sauval}, \& {Scott}}]{asplund_2009}
+{Asplund}, M., {Grevesse}, N., {Sauval}, A.~J., \& {Scott}, P. 2009, \araa, 47, 481, \dodoi{10.1146/annurev.astro.46.060407.145222}
+
+\bibitem[{{Astropy Collaboration} {et~al.}(2022){Astropy Collaboration}, {Price-Whelan}, {Lim}, {Earl}, {Starkman}, {Bradley}, {Shupe}, {Patil}, {Corrales}, {Brasseur}, {N{"o}the}, {Donath}, {Tollerud}, {Morris}, {Ginsburg}, {Vaher}, {Weaver}, {Tocknell}, {Jamieson}, {van Kerkwijk}, {Robitaille}, {Merry}, {Bachetti}, {G{"u}nther}, {Aldcroft}, {Alvarado-Montes}, {Archibald}, {B{'o}di}, {Bapat}, {Barentsen}, {Baz{'a}n}, {Biswas}, {Boquien}, {Burke}, {Cara}, {Cara}, {Conroy}, {Conseil}, {Craig}, {Cross}, {Cruz}, {D'Eugenio}, {Dencheva}, {Devillepoix}, {Dietrich}, {Eigenbrot}, {Erben}, {Ferreira}, {Foreman-Mackey}, {Fox}, {Freij}, {Garg}, {Geda}, {Glattly}, {Gondhalekar}, {Gordon}, {Grant}, {Greenfield}, {Groener}, {Guest}, {Gurovich}, {Handberg}, {Hart}, {Hatfield-Dodds}, {Homeier}, {Hosseinzadeh}, {Jenness}, {Jones}, {Joseph}, {Kalmbach}, {Karamehmetoglu}, {Ka{l}uszy{'n}ski}, {Kelley}, {Kern}, {Kerzendorf}, {Koch}, {Kulumani}, {Lee}, {Ly}, {Ma}, {MacBride}, {Maljaars}, {Muna}, {Murphy}, {Norman}, {O'Steen},
+  {Oman}, {Pacifici}, {Pascual}, {Pascual-Granado}, {Patil}, {Perren}, {Pickering}, {Rastogi}, {Roulston}, {Ryan}, {Rykoff}, {Sabater}, {Sakurikar}, {Salgado}, {Sanghi}, {Saunders}, {Savchenko}, {Schwardt}, {Seifert-Eckert}, {Shih}, {Jain}, {Shukla}, {Sick}, {Simpson}, {Singanamalla}, {Singer}, {Singhal}, {Sinha}, {Sip{H{o}}cz}, {Spitler}, {Stansby}, {Streicher}, {{{S}}umak}, {Swinbank}, {Taranu}, {Tewary}, {Tremblay}, {Val-Borro}, {Van Kooten}, {Vasovi{'c}}, {Verma}, {de Miranda Cardoso}, {Williams}, {Wilson}, {Winkel}, {Wood-Vasey}, {Xue}, {Yoachim}, {Zhang}, {Zonca}, \& {Astropy Project Contributors}}]{astropy_2022}
+{Astropy Collaboration}, {Price-Whelan}, A.~M., {Lim}, P.~L., {et~al.} 2022, apj, 935, 167, \dodoi{10.3847/1538-4357/ac7c74}
+
+\bibitem[{{Balkenhol} {et~al.}(2023){Balkenhol}, {Dutcher}, {Spurio Mancini}, {Doussot}, {Benabed}, {Galli}, {Ade}, {Anderson}, {Ansarinejad}, {Archipley}, {Bender}, {Benson}, {Bianchini}, {Bleem}, {Bouchet}, {Bryant}, {Camphuis}, {Carlstrom}, {Cecil}, {Chang}, {Chaubal}, {Chichura}, {Chou}, {Coerver}, {Crawford}, {Cukierman}, {Daley}, {de Haan}, {Dibert}, {Dobbs}, {Everett}, {Feng}, {Ferguson}, {Foster}, {Gambrel}, {Gardner}, {Goeckner-Wald}, {Gualtieri}, {Guidi}, {Guns}, {Halverson}, {Hivon}, {Holder}, {Holzapfel}, {Hood}, {Huang}, {Knox}, {Korman}, {Kuo}, {Lee}, {Lowitz}, {Lu}, {Millea}, {Montgomery}, {Nakato}, {Natoli}, {Noble}, {Novosad}, {Omori}, {Padin}, {Pan}, {Paschos}, {Prabhu}, {Quan}, {Rahimi}, {Rahlin}, {Reichardt}, {Rouble}, {Ruhl}, {Schiappucci}, {Smecher}, {Sobrin}, {Stark}, {Stephen}, {Suzuki}, {Tandoi}, {Thompson}, {Thorne}, {Tucker}, {Umilta}, {Vieira}, {Wang}, {Whitehorn}, {Wu}, {Yefremenko}, {Young}, {Zebrowski}, \& {SPT-3G Collaboration}}]{Balkenhol_2023}
+{Balkenhol}, L., {Dutcher}, D., {Spurio Mancini}, A., {et~al.} 2023, \prd, 108, 023510, \dodoi{10.1103/PhysRevD.108.023510}
+
+\bibitem[{{Beaton} {et~al.}(2019){Beaton}, {Bono}, {Braga}, {Dall'Ora}, {Fiorentino}, {Jang}, {Mart{\'\i}nez-V{\'a}zquez}, {Matsunaga}, {Monelli}, {Neeley}, \& {Salaris}}]{beaton_2019b}
+{Beaton}, R.~L., {Bono}, G., {Braga}, V.~F., {et~al.} 2019, in Astronomical Distance Determination in the Space Age, ed. R.~{de Grijs} \& M.~{Falanga}, Vol.~66, 89--181, \dodoi{10.1007/978-94-024-1631-2_4}
+
+\bibitem[{{Betoule} {et~al.}(2014){Betoule}, {Kessler}, {Guy}, {Mosher}, {Hardin}, {Biswas}, {Astier}, {El-Hage}, {Konig}, {Kuhlmann}, {Marriner}, {Pain}, {Regnault}, {Balland}, {Bassett}, {Brown}, {Campbell}, {Carlberg}, {Cellier-Holzem}, {Cinabro}, {Conley}, {D'Andrea}, {DePoy}, {Doi}, {Ellis}, {Fabbro}, {Filippenko}, {Foley}, {Frieman}, {Fouchez}, {Galbany}, {Goobar}, {Gupta}, {Hill}, {Hlozek}, {Hogan}, {Hook}, {Howell}, {Jha}, {Le Guillou}, {Leloudas}, {Lidman}, {Marshall}, {M{\"o}ller}, {Mour{\~a}o}, {Neveu}, {Nichol}, {Olmstead}, {Palanque-Delabrouille}, {Perlmutter}, {Prieto}, {Pritchet}, {Richmond}, {Riess}, {Ruhlmann-Kleider}, {Sako}, {Schahmaneche}, {Schneider}, {Smith}, {Sollerman}, {Sullivan}, {Walton}, \& {Wheeler}}]{betoule_2014}
+{Betoule}, M., {Kessler}, R., {Guy}, J., {et~al.} 2014, \aap, 568, A22, \dodoi{10.1051/0004-6361/201423413}
+
+\bibitem[{{Bildsten} {et~al.}(2012){Bildsten}, {Paxton}, {Moore}, \& {Macias}}]{bildsten_2012}
+{Bildsten}, L., {Paxton}, B., {Moore}, K., \& {Macias}, P.~J. 2012, \apjl, 744, L6, \dodoi{10.1088/2041-8205/744/1/L6}
+
+\bibitem[{{Boone} {et~al.}(2021){Boone}, {Aldering}, {Antilogus}, {Aragon}, {Bailey}, {Baltay}, {Bongard}, {Buton}, {Copin}, {Dixon}, {Fouchez}, {Gangler}, {Gupta}, {Hayden}, {Hillebrandt}, {Kim}, {Kowalski}, {K{\"u}sters}, {L{\'e}get}, {Mondon}, {Nordin}, {Pain}, {Pecontal}, {Pereira}, {Perlmutter}, {Ponder}, {Rabinowitz}, {Rigault}, {Rubin}, {Runge}, {Saunders}, {Smadja}, {Suzuki}, {Tao}, {Taubenberger}, {Thomas}, \& {Vincenzi}}]{boone_2021}
+{Boone}, K., {Aldering}, G., {Antilogus}, P., {et~al.} 2021, \apj, 912, 71, \dodoi{10.3847/1538-4357/abec3b}
+
+\bibitem[{{Boothroyd} {et~al.}(1993){Boothroyd}, {Sackmann}, \& {Ahern}}]{boothroyd_1993}
+{Boothroyd}, A.~I., {Sackmann}, I.~J., \& {Ahern}, S.~C. 1993, \apj, 416, 762, \dodoi{10.1086/173275}
+
+\bibitem[{{Brout} {et~al.}(2022){Brout}, {Scolnic}, {Popovic}, {Riess}, {Carr}, {Zuntz}, {Kessler}, {Davis}, {Hinton}, {Jones}, {Kenworthy}, {Peterson}, {Said}, {Taylor}, {Ali}, {Armstrong}, {Charvu}, {Dwomoh}, {Meldorf}, {Palmese}, {Qu}, {Rose}, {Sanchez}, {Stubbs}, {Vincenzi}, {Wood}, {Brown}, {Chen}, {Chambers}, {Coulter}, {Dai}, {Dimitriadis}, {Filippenko}, {Foley}, {Jha}, {Kelsey}, {Kirshner}, {M{\"o}ller}, {Muir}, {Nadathur}, {Pan}, {Rest}, {Rojas-Bravo}, {Sako}, {Siebert}, {Smith}, {Stahl}, \& {Wiseman}}]{brout_2022}
+{Brout}, D., {Scolnic}, D., {Popovic}, B., {et~al.} 2022, \apj, 938, 110, \dodoi{10.3847/1538-4357/ac8e04}
+
+\bibitem[{{Burns} {et~al.}(2014){Burns}, {Stritzinger}, {Phillips}, {Hsiao}, {Contreras}, {Persson}, {Folatelli}, {Boldt}, {Campillay}, {Castell{\'o}n}, {Freedman}, {Madore}, {Morrell}, {Salgado}, \& {Suntzeff}}]{burns_2014}
+{Burns}, C.~R., {Stritzinger}, M., {Phillips}, M.~M., {et~al.} 2014, \apj, 789, 32, \dodoi{10.1088/0004-637X/789/1/32}
+
+\bibitem[{{Burns} {et~al.}(2018){Burns}, {Parent}, {Phillips}, {Stritzinger}, {Krisciunas}, {Suntzeff}, {Hsiao}, {Contreras}, {Anais}, {Boldt}, {Busta}, {Campillay}, {Castell{\'o}n}, {Folatelli}, {Freedman}, {Gonz{\'a}lez}, {Hamuy}, {Heoflich}, {Krzeminski}, {Madore}, {Morrell}, {Persson}, {Roth}, {Salgado}, {Ser{\'o}n}, \& {Torres}}]{burns_2018}
+{Burns}, C.~R., {Parent}, E., {Phillips}, M.~M., {et~al.} 2018, \apj, 869, 56, \dodoi{10.3847/1538-4357/aae51c}
+
+\bibitem[{{Burns} {et~al.}(2020){Burns}, {Ashall}, {Contreras}, {Brown}, {Stritzinger}, {Phillips}, {Flores}, {Suntzeff}, {Hsiao}, {Uddin}, {Simon}, {Krisciunas}, {Campillay}, {Foley}, {Freedman}, {Galbany}, {Gonz{\'a}lez}, {Hoeflich}, {Holmbo}, {Kilpatrick}, {Kirshner}, {Morrell}, {Mu{\~n}oz-Elgueta}, {Piro}, {Rojas-Bravo}, {Sand}, {Vargas-Gonz{\'a}lez}, {Ulloa}, \& {Vilchez}}]{burns_2020}
+{Burns}, C.~R., {Ashall}, C., {Contreras}, C., {et~al.} 2020, \apj, 895, 118, \dodoi{10.3847/1538-4357/ab8e3e}
+
+\bibitem[{Bushouse {et~al.}(2023)Bushouse, Eisenhamer, Dencheva, Davies, Greenfield, Morrison, Hodge, Simon, Grumm, Droettboom, Slavich, Sosey, Pauly, Miller, Jedrzejewski, Hack, Davis, Crawford, Law, Gordon, Regan, Cara, MacDonald, Bradley, Shanahan, Jamieson, Teodoro, \& Williams}]{bushouse_2023}
+Bushouse, H., Eisenhamer, J., Dencheva, N., {et~al.} 2023, {JWST Calibration Pipeline}, 1.9.6, \dodoi{10.5281/zenodo.7038885}
+
+\bibitem[{{Cardelli} {et~al.}(1989){Cardelli}, {Clayton}, \& {Mathis}}]{cardelli_1989}
+{Cardelli}, J.~A., {Clayton}, G.~C., \& {Mathis}, J.~S. 1989, \apj, 345, 245, \dodoi{10.1086/167900}
+
+\bibitem[{{Carretta} \& {Bragaglia}(1998)}]{carretta_bragaglia_1998}
+{Carretta}, E., \& {Bragaglia}, A. 1998, \aap, 329, 937.
+\newblock \doarXiv{astro-ph/9708249}
+
+\bibitem[{{Carrick} {et~al.}(2015){Carrick}, {Turnbull}, {Lavaux}, \& {Hudson}}]{carrick_2015}
+{Carrick}, J., {Turnbull}, S.~J., {Lavaux}, G., \& {Hudson}, M.~J. 2015, \mnras, 450, 317, \dodoi{10.1093/mnras/stv547}
+
+\bibitem[{{Cerny} {et~al.}(2020){Cerny}, {Freedman}, {Madore}, {Ashmead}, {Hoyt}, {Oakes}, {Quang Hoang Tran}, \& {Moss}}]{cerny_2021a}
+{Cerny}, W., {Freedman}, W.~L., {Madore}, B.~F., {et~al.} 2020, arXiv e-prints, arXiv:2012.09701.
+\newblock \doarXiv{2012.09701}
+
+\bibitem[{{Chen} {et~al.}(2018){Chen}, {Fishbach}, \& {Holz}}]{chen_fishbach_holz_2018}
+{Chen}, H.-Y., {Fishbach}, M., \& {Holz}, D.~E. 2018, \nat, 562, 545, \dodoi{10.1038/s41586-018-0606-0}
+
+\bibitem[{{Chen} {et~al.}(2024){Chen}, {Kumar}, {Ratra}, \& {Xu}}]{chen_2024}
+{Chen}, Y., {Kumar}, S., {Ratra}, B., \& {Xu}, T. 2024, \apjl, 964, L4, \dodoi{10.3847/2041-8213/ad2e97}
+
+\bibitem[{{Contreras} {et~al.}(2010){Contreras}, {Hamuy}, {Phillips}, {Folatelli}, {Suntzeff}, {Persson}, {Stritzinger}, {Boldt}, {Gonz{\'a}lez}, {Krzeminski}, {Morrell}, {Roth}, {Salgado}, {Jos{\'e} Maureira}, {Burns}, {Freedman}, {Madore}, {Murphy}, {Wyatt}, {Li}, \& {Filippenko}}]{contreras_2010}
+{Contreras}, C., {Hamuy}, M., {Phillips}, M.~M., {et~al.} 2010, \aj, 139, 519, \dodoi{10.1088/0004-6256/139/2/519}
+
+\bibitem[{{Da Costa} \& {Armandroff}(1990)}]{da_costa_armandroff_1990}
+{Da Costa}, G.~S., \& {Armandroff}, T.~E. 1990, \aj, 100, 162, \dodoi{10.1086/115500}
+
+\bibitem[{{Dainotti} {et~al.}(2025){Dainotti}, {De Simone}, {Mondal}, {Kohri}, {Pedreira}, {Bashyal}, {Dejrah}, {Nagataki}, {Montani}, {Singh}, {Garg}, {Parakh}, {Fraija}, {Mandal}, {Sarkar}, {Jareen}, {Jarial}, \& {Lambiase}}]{dainotti_2025}
+{Dainotti}, M.~G., {De Simone}, B., {Mondal}, A., {et~al.} 2025, arXiv e-prints, arXiv:2501.11772.
+\newblock \doarXiv{2501.11772}
+
+\bibitem[{{Dalcanton} {et~al.}(2012){Dalcanton}, {Williams}, {Melbourne}, {Girardi}, {Dolphin}, {Rosenfield}, {Boyer}, {de Jong}, {Gilbert}, {Marigo}, {Olsen}, {Seth}, \& {Skillman}}]{dalcanton_2012}
+{Dalcanton}, J.~J., {Williams}, B.~F., {Melbourne}, J.~L., {et~al.} 2012, \apjs, 198, 6, \dodoi{10.1088/0067-0049/198/1/6}
+
+\bibitem[{{DESI Collaboration} {et~al.}(2024){DESI Collaboration}, {Adame}, {Aguilar}, {Ahlen}, {Alam}, {Alexander}, {Alvarez}, {Alves}, {Anand}, {Andrade}, {Armengaud}, {Avila}, {Aviles}, {Awan}, {Bahr-Kalus}, {Bailey}, {Baltay}, {Bault}, {Behera}, {BenZvi}, {Bera}, {Beutler}, {Bianchi}, {Blake}, {Blum}, {Brieden}, {Brodzeller}, {Brooks}, {Buckley-Geer}, {Burtin}, {Calderon}, {Canning}, {Carnero Rosell}, {Cereskaite}, {Cervantes-Cota}, {Chabanier}, {Chaussidon}, {Chaves-Montero}, {Chen}, {Chen}, {Claybaugh}, {Cole}, {Cuceu}, {Davis}, {Dawson}, {de la Macorra}, {de Mattia}, {Deiosso}, {Dey}, {Dey}, {Ding}, {Doel}, {Edelstein}, {Eftekharzadeh}, {Eisenstein}, {Elliott}, {Fagrelius}, {Fanning}, {Ferraro}, {Ereza}, {Findlay}, {Flaugher}, {Font-Ribera}, {Forero-S{\'a}nchez}, {Forero-Romero}, {Frenk}, {Garcia-Quintero}, {Gazta{\~n}aga}, {Gil-Mar{\'\i}n}, {Gontcho}, {Gonzalez-Morales}, {Gonzalez-Perez}, {Gordon}, {Green}, {Gruen}, {Gsponer}, {Gutierrez}, {Guy}, {Hadzhiyska}, {Hahn}, {Hanif}, {Herrera-Alcantar},
+  {Honscheid}, {Howlett}, {Huterer}, {Ir{\v{s}}i{\v{c}}}, {Ishak}, {Juneau}, {Kara{\c{c}}ayl{\i}}, {Kehoe}, {Kent}, {Kirkby}, {Kremin}, {Krolewski}, {Lai}, {Lan}, {Landriau}, {Lang}, {Lasker}, {Le Goff}, {Le Guillou}, {Leauthaud}, {Levi}, {Li}, {Linder}, {Lodha}, {Magneville}, {Manera}, {Margala}, {Martini}, {Maus}, {McDonald}, {Medina-Varela}, {Meisner}, {Mena-Fern{\'a}ndez}, {Miquel}, {Moon}, {Moore}, {Moustakas}, {Mudur}, {Mueller}, {Mu{\~n}oz-Guti{\'e}rrez}, {Myers}, {Nadathur}, {Napolitano}, {Neveux}, {Newman}, {Nguyen}, {Nie}, {Niz}, {Noriega}, {Padmanabhan}, {Paillas}, {Palanque-Delabrouille}, {Pan}, {Penmetsa}, {Percival}, {Pieri}, {Pinon}, {Poppett}, {Porredon}, {Prada}, {P{\'e}rez-Fern{\'a}ndez}, {P{\'e}rez-R{\`a}fols}, {Rabinowitz}, {Raichoor}, {Ram{\'\i}rez-P{\'e}rez}, {Ramirez-Solano}, {Ravoux}, {Rashkovetskyi}, {Rezaie}, {Rich}, {Rocher}, {Rockosi}, {Roe}, {Rosado-Marin}, {Ross}, {Rossi}, {Ruggeri}, {Ruhlmann-Kleider}, {Samushia}, {Sanchez}, {Saulder}, {Schlafly}, {Schlegel}, {Schubnell}, {Seo},
+  {Shafieloo}, {Sharples}, {Silber}, {Slosar}, {Smith}, {Sprayberry}, {Tan}, {Tarl{\'e}}, {Taylor}, {Trusov}, {Ure{\~n}a-L{\'o}pez}, {Vaisakh}, {Valcin}, {Valdes}, {Vargas-Maga{\~n}a}, {Verde}, {Walther}, {Wang}, {Wang}, {Weaver}, {Weaverdyck}, {Wechsler}, {Weinberg}, {White}, {Yu}, {Yu}, {Yuan}, {Y{\`e}che}, {Zaborowski}, {Zarrouk}, {Zhang}, {Zhao}, {Zhao}, {Zhou}, {Zhuang}, \& {Zou}}]{DESI_2024}
+{DESI Collaboration}, {Adame}, A.~G., {Aguilar}, J., {et~al.} 2024, arXiv e-prints, arXiv:2404.03002, \dodoi{10.48550/arXiv.2404.03002}
+
+\bibitem[{{Di Valentino} {et~al.}(2021){Di Valentino}, {Mena}, {Pan}, {Visinelli}, {Yang}, {Melchiorri}, {Mota}, {Riess}, \& {Silk}}]{divalentino_2021c}
+{Di Valentino}, E., {Mena}, O., {Pan}, S., {et~al.} 2021, Classical and Quantum Gravity, 38, 153001, \dodoi{10.1088/1361-6382/ac086d}
+
+\bibitem[{{Dinda} \& {Banerjee}(2023)}]{dinda_banerjee_2023}
+{Dinda}, B.~R., \& {Banerjee}, N. 2023, \prd, 107, 063513, \dodoi{10.1103/PhysRevD.107.063513}
+
+\bibitem[{{Dolphin}(2016)}]{dolphot_software}
+{Dolphin}, A. 2016, {DOLPHOT: Stellar photometry}, Astrophysics Source Code Library.
+\newblock \doeprint{1608.013}
+
+\bibitem[{{Durbin} {et~al.}(2020){Durbin}, {Beaton}, {Dalcanton}, {Williams}, \& {Boyer}}]{durbin_2020}
+{Durbin}, M.~J., {Beaton}, R.~L., {Dalcanton}, J.~J., {Williams}, B.~F., \& {Boyer}, M.~L. 2020, \apj, 898, 57, \dodoi{10.3847/1538-4357/ab9cbb}
+
+\bibitem[{{Efstathiou}(2021)}]{efstathiou_2021}
+{Efstathiou}, G. 2021, \mnras, 505, 3866, \dodoi{10.1093/mnras/stab1588}
+
+\bibitem[{{Folatelli} {et~al.}(2010){Folatelli}, {Phillips}, {Burns}, {Contreras}, {Hamuy}, {Freedman}, {Persson}, {Stritzinger}, {Suntzeff}, {Krisciunas}, {Boldt}, {Gonz{\'a}lez}, {Krzeminski}, {Morrell}, {Roth}, {Salgado}, {Madore}, {Murphy}, {Wyatt}, {Li}, {Filippenko}, \& {Miller}}]{folatelli_2010}
+{Folatelli}, G., {Phillips}, M.~M., {Burns}, C.~R., {et~al.} 2010, \aj, 139, 120, \dodoi{10.1088/0004-6256/139/1/120}
+
+\bibitem[{{Folatelli} {et~al.}(2013){Folatelli}, {Morrell}, {Phillips}, {Hsiao}, {Campillay}, {Contreras}, {Castell{\'o}n}, {Hamuy}, {Krzeminski}, {Roth}, {Stritzinger}, {Burns}, {Freedman}, {Madore}, {Murphy}, {Persson}, {Prieto}, {Suntzeff}, {Krisciunas}, {Anderson}, {F{\"o}rster}, {Maza}, {Pignata}, {Rojas}, {Boldt}, {Salgado}, {Wyatt}, {Olivares E.}, {Gal-Yam}, \& {Sako}}]{folatelli_2013}
+{Folatelli}, G., {Morrell}, N., {Phillips}, M.~M., {et~al.} 2013, \apj, 773, 53, \dodoi{10.1088/0004-637X/773/1/53}
+
+\bibitem[{{Foreman-Mackey} {et~al.}(2013){Foreman-Mackey}, {Hogg}, {Lang}, \& {Goodman}}]{foreman-mackey_2013}
+{Foreman-Mackey}, D., {Hogg}, D.~W., {Lang}, D., \& {Goodman}, J. 2013, \pasp, 125, 306, \dodoi{10.1086/670067}
+
+\bibitem[{{Freedman}(2021)}]{freedman_2021}
+{Freedman}, W.~L. 2021, \apj, 919, 16, \dodoi{10.3847/1538-4357/ac0e95}
+
+\bibitem[{{Freedman} {et~al.}(1985){Freedman}, {Grieve}, \& {Madore}}]{freedman_grieve_madore_1985}
+{Freedman}, W.~L., {Grieve}, G.~R., \& {Madore}, B.~F. 1985, \apjs, 59, 311, \dodoi{10.1086/191074}
+
+\bibitem[{{Freedman} \& {Madore}(2010)}]{freedman_madore_2010}
+{Freedman}, W.~L., \& {Madore}, B.~F. 2010, \araa, 48, 673, \dodoi{10.1146/annurev-astro-082708-101829}
+
+\bibitem[{{Freedman} \& {Madore}(2020)}]{freedman_madore_2020}
+---. 2020, \apj, 899, 67, \dodoi{10.3847/1538-4357/aba9d8}
+
+\bibitem[{{Freedman} \& {Madore}(2023{\natexlab{a}})}]{freedman_madore_2023a}
+---. 2023{\natexlab{a}}, arXiv e-prints, arXiv:2308.02474, \dodoi{10.48550/arXiv.2308.02474}
+
+\bibitem[{{Freedman} \& {Madore}(2023{\natexlab{b}})}]{freedman_madore_2023b}
+---. 2023{\natexlab{b}}, \jcap, 2023, 050, \dodoi{10.1088/1475-7516/2023/11/050}
+
+\bibitem[{Freedman {et~al.}(2025)Freedman, Madore, Hoyt, Jang, Lee, \& Owens}]{freedman_2025}
+Freedman, W.~L., Madore, B.~F., Hoyt, T.~J., {et~al.} 2025, The I-band Asymptotic Giant Branch (IAGB) Stars: II. A First Estimate of Their Precision and a Differential Zero Point
+
+\bibitem[{{Freedman} {et~al.}(2012){Freedman}, {Madore}, {Scowcroft}, {Burns}, {Monson}, {Persson}, {Seibert}, \& {Rigby}}]{freedman_2012}
+{Freedman}, W.~L., {Madore}, B.~F., {Scowcroft}, V., {et~al.} 2012, \apj, 758, 24, \dodoi{10.1088/0004-637X/758/1/24}
+
+\bibitem[{{Freedman} {et~al.}(1991){Freedman}, {Wilson}, \& {Madore}}]{freedman_wilson_madore_1991}
+{Freedman}, W.~L., {Wilson}, C.~D., \& {Madore}, B.~F. 1991, \apj, 372, 455, \dodoi{10.1086/169991}
+
+\bibitem[{{Freedman} {et~al.}(2001){Freedman}, {Madore}, {Gibson}, {Ferrarese}, {Kelson}, {Sakai}, {Mould}, {Kennicutt}, {Ford}, {Graham}, {Huchra}, {Hughes}, {Illingworth}, {Macri}, \& {Stetson}}]{freedman_2001}
+{Freedman}, W.~L., {Madore}, B.~F., {Gibson}, B.~K., {et~al.} 2001, \apj, 553, 47, \dodoi{10.1086/320638}
+
+\bibitem[{{Freedman} {et~al.}(2019){Freedman}, {Madore}, {Hatt}, {Hoyt}, {Jang}, {Beaton}, {Burns}, {Lee}, {Monson}, {Neeley}, {Phillips}, {Rich}, \& {Seibert}}]{freedman_2019}
+{Freedman}, W.~L., {Madore}, B.~F., {Hatt}, D., {et~al.} 2019, \apj, 882, 34, (F19), \dodoi{10.3847/1538-4357/ab2f73}
+
+\bibitem[{{Freedman} {et~al.}(2020){Freedman}, {Madore}, {Hoyt}, {Jang}, {Beaton}, {Lee}, {Monson}, {Neeley}, \& {Rich}}]{freedman_2020}
+{Freedman}, W.~L., {Madore}, B.~F., {Hoyt}, T., {et~al.} 2020, \apj, 891, 57, (F20), \dodoi{10.3847/1538-4357/ab7339}
+
+\bibitem[{{Ge} {et~al.}(2024){Ge}, {Millea}, {Camphuis}, {Daley}, {Huang}, {Omori}, {Quan}, {Anderes}, {Anderson}, {Ansarinejad}, {Archipley}, {Balkenhol}, {Benabed}, {Bender}, {Benson}, {Bianchini}, {Bleem}, {Bouchet}, {Bryant}, {Carlstrom}, {Chang}, {Chaubal}, {Chen}, {Chichura}, {Chokshi}, {Chou}, {Coerver}, {Crawford}, {de Haan}, {Dibert}, {Dobbs}, {Doohan}, {Doussot}, {Dutcher}, {Everett}, {Feng}, {Ferguson}, {Fichman}, {Foster}, {Galli}, {Gambrel}, {Gardner}, {Goeckner-Wald}, {Gualtieri}, {Guidi}, {Guns}, {Halverson}, {Hivon}, {Holder}, {Holzapfel}, {Hood}, {Howe}, {Hryciuk}, {K{\'e}ruzor{\'e}}, {Khalife}, {Knox}, {Korman}, {Kornoelje}, {Kuo}, {Lee}, {Levy}, {Lowitz}, {Lu}, {Maniyar}, {Martsen}, {Menanteau}, {Montgomery}, {Nakato}, {Natoli}, {Noble}, {Pan}, {Paschos}, {Phadke}, {Pollak}, {Prabhu}, {Rahimi}, {Rahlin}, {Reichardt}, {Riebel}, {Rouble}, {Ruhl}, {Schiappucci}, {Sobrin}, {Stark}, {Stephen}, {Tandoi}, {Thorne}, {Trendafilova}, {Umilta}, {Vieira}, {Vitrier}, {Wan}, {Whitehorn}, {Wu}, {Young},
+  \& {Zebrowski}}]{ge_2024}
+{Ge}, F., {Millea}, M., {Camphuis}, E., {et~al.} 2024, arXiv e-prints, arXiv:2411.06000, \dodoi{10.48550/arXiv.2411.06000}
+
+\bibitem[{Gelman {et~al.}(1996)Gelman, Roberts, \& Gilks}]{gelman_1996}
+Gelman, A., Roberts, G.~O., \& Gilks, W.~R. 1996, in Bayesian Statistics, ed. J.~M. Bernardo, J.~O. Berger, A.~P. Dawid, \& A.~F.~M. Smith (Oxford University Press, Oxford), 599--608
+
+\bibitem[{{Gordon} {et~al.}(2022){Gordon}, {Bohlin}, {Sloan}, {Rieke}, {Volk}, {Boyer}, {Muzerolle}, {Schlawin}, {Deustua}, {Hines}, {Kraemer}, {Mullally}, \& {Su}}]{gordon_2022}
+{Gordon}, K.~D., {Bohlin}, R., {Sloan}, G.~C., {et~al.} 2022, \aj, 163, 267, \dodoi{10.3847/1538-3881/ac66dc}
+
+\bibitem[{{Graczyk} {et~al.}(2020){Graczyk}, {Pietrzy{\'n}ski}, {Thompson}, {Gieren}, {Zgirski}, {Villanova}, {G{\'o}rski}, {Wielg{\'o}rski}, {Karczmarek}, {Narloch}, {Pilecki}, {Taormina}, {Smolec}, {Suchomska}, {Gallenne}, {Nardetto}, {Storm}, {Kudritzki}, {Ka{\l}uszy{\'n}ski}, \& {Pych}}]{graczyk_2020}
+{Graczyk}, D., {Pietrzy{\'n}ski}, G., {Thompson}, I.~B., {et~al.} 2020, \apj, 904, 13, \dodoi{10.3847/1538-4357/abbb2b}
+
+\bibitem[{{Grillo} {et~al.}(2024){Grillo}, {Pagano}, {Rosati}, \& {Suyu}}]{grillo_2024}
+{Grillo}, C., {Pagano}, L., {Rosati}, P., \& {Suyu}, S.~H. 2024, \aap, 684, L23, \dodoi{10.1051/0004-6361/202449278}
+
+\bibitem[{{Groenewegen}(2021)}]{groenewegen_2021}
+{Groenewegen}, M.~A.~T. 2021, \aap, 654, A20, \dodoi{10.1051/0004-6361/202140862}
+
+\bibitem[{{Habing} \& {Olofsson}(2004)}]{habing_olofsson_2004}
+{Habing}, H.~J., \& {Olofsson}, H. 2004, in Asymptotic Giant Branch Stars, 1--21, \dodoi{10.1007/978-1-4757-3876-6_1}
+
+\bibitem[{{Harris} {et~al.}(2020){Harris}, {Millman}, {van der Walt}, {Gommers}, {Virtanen}, {Cournapeau}, {Wieser}, {Taylor}, {Berg}, {Smith}, {Kern}, {Picus}, {Hoyer}, {van Kerkwijk}, {Brett}, {Haldane}, {del R{\'\i}o}, {Wiebe}, {Peterson}, {G{\'e}rard-Marchant}, {Sheppard}, {Reddy}, {Weckesser}, {Abbasi}, {Gohlke}, \& {Oliphant}}]{harris_numpy_2020}
+{Harris}, C.~R., {Millman}, K.~J., {van der Walt}, S.~J., {et~al.} 2020, \nat, 585, 357, \dodoi{10.1038/s41586-020-2649-2}
+
+\bibitem[{{Herwig}(2013)}]{herwig_2013}
+{Herwig}, F. 2013, in Planets, Stars and Stellar Systems. Volume 4: Stellar Structure and Evolution, ed. T.~D. {Oswalt} \& M.~A. {Barstow}, Vol.~4, 397, \dodoi{10.1007/978-94-007-5615-1_8}
+
+\bibitem[{{Hogg} \& {Foreman-Mackey}(2018)}]{hogg_foreman-mackey_2018}
+{Hogg}, D.~W., \& {Foreman-Mackey}, D. 2018, \apjs, 236, 11, \dodoi{10.3847/1538-4365/aab76e}
+
+\bibitem[{{H{\"o}g{\r{a}}s} \& {M{\"o}rtsell}(2024)}]{hogras_mortsell_2024}
+{H{\"o}g{\r{a}}s}, M., \& {M{\"o}rtsell}, E. 2024, arXiv e-prints, arXiv:2412.07840, \dodoi{10.48550/arXiv.2412.07840}
+
+\bibitem[{{Hoyt}(2023)}]{hoyt_2023a}
+{Hoyt}, T.~J. 2023, Nature Astronomy, 7, 590, \dodoi{10.1038/s41550-023-01913-1}
+
+\bibitem[{{Hoyt} {et~al.}(2024){Hoyt}, {Jang}, {Freedman}, {Madore}, {Lee}, \& {Owens}}]{hoyt_2025a}
+{Hoyt}, T.~J., {Jang}, I.~S., {Freedman}, W.~L., {et~al.} 2024, \apj, 975, 111, \dodoi{10.3847/1538-4357/ad7952}
+
+\bibitem[{Hoyt {et~al.}(2025)Hoyt, Jang, Freedman, Madore, Owens, \& Lee}]{hoyt_2025b}
+Hoyt, T.~J., Jang, I.~S., Freedman, W.~L., {et~al.} 2025, The Chicago Carnegie Hubble Program: Improving the Calibration of SNe~Ia with JWST Measurements of the Tip of the Red Giant Branch
+
+\bibitem[{{Hoyt} {et~al.}(2018){Hoyt}, {Freedman}, {Madore}, {Seibert}, {Beaton}, {Hatt}, {Jang}, {Lee}, {Monson}, \& {Rich}}]{hoyt_2018}
+{Hoyt}, T.~J., {Freedman}, W.~L., {Madore}, B.~F., {et~al.} 2018, \apj, 858, 12, \dodoi{10.3847/1538-4357/aab7ed}
+
+\bibitem[{{Hoyt} {et~al.}(2019){Hoyt}, {Freedman}, {Madore}, {Beaton}, {Hatt}, {Jang}, {Lee}, {Monson}, {Neeley}, {Rich}, \& {Mager}}]{hoyt_2019}
+---. 2019, arXiv e-prints, arXiv:1907.05891.
+\newblock \doarXiv{1907.05891}
+
+\bibitem[{{Hoyt} {et~al.}(2021){Hoyt}, {Beaton}, {Freedman}, {Jang}, {Lee}, {Madore}, {Monson}, {Neeley}, {Rich}, \& {Seibert}}]{hoyt_2021a}
+{Hoyt}, T.~J., {Beaton}, R.~L., {Freedman}, W.~L., {et~al.} 2021, arXiv e-prints, arXiv:2101.12232.
+\newblock \doarXiv{2101.12232}
+
+\bibitem[{{Hsiao} {et~al.}(2019){Hsiao}, {Phillips}, {Marion}, {Kirshner}, {Morrell}, {Sand}, {Burns}, {Contreras}, {Hoeflich}, {Stritzinger}, {Valenti}, {Anderson}, {Ashall}, {Baltay}, {Baron}, {Banerjee}, {Davis}, {Diamond}, {Folatelli}, {Freedman}, {F{\"o}rster}, {Galbany}, {Gall}, {Gonz{\'a}lez-Gait{\'a}n}, {Goobar}, {Hamuy}, {Holmbo}, {Kasliwal}, {Krisciunas}, {Kumar}, {Lidman}, {Lu}, {Nugent}, {Perlmutter}, {Persson}, {Piro}, {Rabinowitz}, {Roth}, {Ryder}, {Schmidt}, {Shahbandeh}, {Suntzeff}, {Taddia}, {Uddin}, \& {Wang}}]{hsiao_2019}
+{Hsiao}, E.~Y., {Phillips}, M.~M., {Marion}, G.~H., {et~al.} 2019, \pasp, 131, 014002, \dodoi{10.1088/1538-3873/aae961}
+
+\bibitem[{{Hubble}(1929)}]{hubble_1929}
+{Hubble}, E. 1929, Proceedings of the National Academy of Science, 15, 168, \dodoi{10.1073/pnas.15.3.168}
+
+\bibitem[{{Hubble}(1925)}]{hubble_1925}
+{Hubble}, E.~P. 1925, \apj, 62, 409, \dodoi{10.1086/142943}
+
+\bibitem[{{Humphreys} {et~al.}(2013){Humphreys}, {Reid}, {Moran}, {Greenhill}, \& {Argon}}]{humphreys_2013}
+{Humphreys}, E.~M.~L., {Reid}, M.~J., {Moran}, J.~M., {Greenhill}, L.~J., \& {Argon}, A.~L. 2013, \apj, 775, 13, \dodoi{10.1088/0004-637X/775/1/13}
+
+\bibitem[{{Hunt} {et~al.}(2024){Hunt}, {Annibali}, {Cuillandre}, {Ferguson}, {Jablonka}, {Larsen}, {Marleau}, {Schinnerer}, {Schirmer}, {Stone}, {Tortora}, {Saifollahi}, {Lan{\c{c}}on}, {Bolzonella}, {Gwyn}, {Kluge}, {Laureijs}, {Carollo}, {Collins}, {Dimauro}, {Duc}, {Erkal}, {Howell}, {Nally}, {Saremi}, {Scaramella}, {Belokurov}, {Conselice}, {Knapen}, {McConnachie}, {McDonald}, {Miro Carretero}, {Roman}, {Sauvage}, {Sola}, {Aghanim}, {Altieri}, {Andreon}, {Auricchio}, {Awan}, {Azzollini}, {Baldi}, {Balestra}, {Bardelli}, {Basset}, {Bender}, {Bonino}, {Branchini}, {Brescia}, {Brinchmann}, {Camera}, {Candini}, {Capobianco}, {Carbone}, {Carretero}, {Casas}, {Castellano}, {Cavuoti}, {Cimatti}, {Congedo}, {Conversi}, {Copin}, {Corcione}, {Courbin}, {Courtois}, {Cropper}, {Da Silva}, {Degaudenzi}, {Di Giorgio}, {Dinis}, {Dubath}, {Dupac}, {Dusini}, {Farina}, {Farrens}, {Ferriol}, {Fosalba}, {Frailis}, {Franceschi}, {Fumana}, {Galeotta}, {Garilli}, {Gillard}, {Gillis}, {Giocoli}, {G{\'o}mez-Alvarez}, {Granett},
+  {Grazian}, {Grupp}, {Guzzo}, {Haugan}, {Hoar}, {Hoekstra}, {Holliman}, {Holmes}, {Hook}, {Hormuth}, {Hornstrup}, {Hudelot}, {Jahnke}, {Keih{\"a}nen}, {Kermiche}, {Kiessling}, {Kilbinger}, {Kitching}, {Kohley}, {Kubik}, {Kuijken}, {K{\"u}mmel}, {Kunz}, {Kurki-Suonio}, {Lahav}, {Le Mignant}, {Lilje}, {Lindholm}, {Lloro}, {Maiorano}, {Mansutti}, {Marggraf}, {Markovic}, {Martinet}, {Marulli}, {Massey}, {Maurogordato}, {McCracken}, {Medinaceli}, {Mei}, {Mellier}, {Meneghetti}, {Merlin}, {Meylan}, {Moresco}, {Moscardini}, {Munari}, {Nakajima}, {Nichol}, {Niemi}, {Nightingale}, {Padilla}, {Paltani}, {Pasian}, {Pedersen}, {Percival}, {Pettorino}, {Pires}, {Polenta}, {Poncet}, {Popa}, {Pozzetti}, {Racca}, {Raison}, {Rebolo}, {Refregier}, {Renzi}, {Rhodes}, {Riccio}, {Romelli}, {Roncarelli}, {Rossetti}, {Saglia}, {Sapone}, {Sartoris}, {Schneider}, {Schrabback}, {Scodeggio}, {Secroun}, {Seidel}, {Serrano}, {Sirignano}, {Sirri}, {Skottfelt}, {Stanco}, {Tallada-Cresp{\'\i}}, {Tavagnacco}, {Taylor}, {Teplitz}, {Tereno},
+  {Toledo-Moreo}, {Torradeflot}, {Tutusaus}, {Valentijn}, {Valenziano}, {Vassallo}, {Verdoes Kleijn}, {Veropalumbo}, {Wang}, {Weller}, {Williams}, {Zamorani}, {Zucca}, {Burigana}, {De Lucia}, {George}, {Scottez}, {Miluzio}, {Simon}, {Mora}, {Mart{\'\i}n-Fleitas}, \& {Scott}}]{hunt_2024}
+{Hunt}, L.~K., {Annibali}, F., {Cuillandre}, J.~C., {et~al.} 2024, arXiv e-prints, arXiv:2405.13499, \dodoi{10.48550/arXiv.2405.13499}
+
+\bibitem[{{Iben} \& {Renzini}(1983)}]{iben_renzini_1983}
+{Iben}, Jr., I., \& {Renzini}, A. 1983, \araa, 21, 271, \dodoi{10.1146/annurev.aa.21.090183.001415}
+
+\bibitem[{{Indebetouw} {et~al.}(2005){Indebetouw}, {Mathis}, {Babler}, {Meade}, {Watson}, {Whitney}, {Wolff}, {Wolfire}, {Cohen}, {Bania}, {Benjamin}, {Clemens}, {Dickey}, {Jackson}, {Kobulnicky}, {Marston}, {Mercer}, {Stauffer}, {Stolovy}, \& {Churchwell}}]{indebetouw_2005}
+{Indebetouw}, R., {Mathis}, J.~S., {Babler}, B.~L., {et~al.} 2005, \apj, 619, 931, \dodoi{10.1086/426679}
+
+\bibitem[{Jang {et~al.}(2025)Jang, Hoyt, Jang, Freedman, Madore, Owens, \& Lee}]{jang_2025}
+Jang, I.~S., Hoyt, T.~J., Jang, I.~S., {et~al.} 2025
+
+\bibitem[{{Jang} {et~al.}(2021){Jang}, {Hoyt}, {Beaton}, {Freedman}, {Madore}, {Lee}, {Neeley}, {Monson}, {Rich}, \& {Seibert}}]{jang_2021}
+{Jang}, I.~S., {Hoyt}, T.~J., {Beaton}, R.~L., {et~al.} 2021, \apj, 906, 125, \dodoi{10.3847/1538-4357/abc8e9}
+
+\bibitem[{{Javadi} {et~al.}(2017){Javadi}, {van Loon}, {Khosroshahi}, {Tabatabaei}, {Hamedani Golshan}, \& {Rashidi}}]{Javadi_2017}
+{Javadi}, A., {van Loon}, J.~T., {Khosroshahi}, H.~G., {et~al.} 2017, \mnras, 464, 2103, \dodoi{10.1093/mnras/stw2463}
+
+\bibitem[{{Kelly} {et~al.}(2023){Kelly}, {Rodney}, {Treu}, {Oguri}, {Chen}, {Zitrin}, {Birrer}, {Bonvin}, {Dessart}, {Diego}, {Filippenko}, {Foley}, {Gilman}, {Hjorth}, {Jauzac}, {Mandel}, {Millon}, {Pierel}, {Sharon}, {Thorp}, {Williams}, {Broadhurst}, {Dressler}, {Graur}, {Jha}, {McCully}, {Postman}, {Schmidt}, {Tucker}, \& {von der Linden}}]{kelly_2023}
+{Kelly}, P.~L., {Rodney}, S., {Treu}, T., {et~al.} 2023, Science, 380, abh1322, \dodoi{10.1126/science.abh1322}
+
+\bibitem[{{Kippenhahn} {et~al.}(2013){Kippenhahn}, {Weigert}, \& {Weiss}}]{kippenhahn_2013}
+{Kippenhahn}, R., {Weigert}, A., \& {Weiss}, A. 2013, {Stellar Structure and Evolution}, \dodoi{10.1007/978-3-642-30304-3}
+
+\bibitem[{Kluyver {et~al.}(2016)Kluyver, Ragan-Kelley, P{\'e}rez, Granger, Bussonnier, Frederic, Kelley, Hamrick, Grout, Corlay, Ivanov, Avila, Abdalla, \& Willing}]{kluyver_jupyter_2016}
+Kluyver, T., Ragan-Kelley, B., P{\'e}rez, F., {et~al.} 2016, in Positioning and Power in Academic Publishing: Players, Agents and Agendas, ed. F.~Loizides \& B.~Schmidt, IOS Press, 87 -- 90
+
+\bibitem[{{Krisciunas} {et~al.}(2017){Krisciunas}, {Contreras}, {Burns}, {Phillips}, {Stritzinger}, {Morrell}, {Hamuy}, {Anais}, {Boldt}, {Busta}, {Campillay}, {Castell{\'o}n}, {Folatelli}, {Freedman}, {Gonz{\'a}lez}, {Hsiao}, {Krzeminski}, {Persson}, {Roth}, {Salgado}, {Ser{\'o}n}, {Suntzeff}, {Torres}, {Filippenko}, {Li}, {Madore}, {DePoy}, {Marshall}, {Rheault}, \& {Villanueva}}]{krisciunas_2017}
+{Krisciunas}, K., {Contreras}, C., {Burns}, C.~R., {et~al.} 2017, \aj, 154, 211, \dodoi{10.3847/1538-3881/aa8df0}
+
+\bibitem[{{Leavitt}(1907)}]{leavitt_1907}
+{Leavitt}, H.~S. 1907, Annals of Harvard College Observatory, 60, 87
+
+\bibitem[{{Lee}(2023)}]{lee_2023a}
+{Lee}, A.~J. 2023, arXiv e-prints, arXiv:2305.02453, \dodoi{10.48550/arXiv.2305.02453}
+
+\bibitem[{{Lee} {et~al.}(2024{\natexlab{a}}){Lee}, {Freedman}, {Jang}, {Madore}, \& {Owens}}]{lee_2024a}
+{Lee}, A.~J., {Freedman}, W.~L., {Jang}, I.~S., {Madore}, B.~F., \& {Owens}, K.~A. 2024{\natexlab{a}}, \apj, 961, 132, \dodoi{10.3847/1538-4357/ad12c7}
+
+\bibitem[{{Lee} {et~al.}(2024{\natexlab{b}}){Lee}, {Freedman}, {Madore}, {Jang}, {Owens}, \& {Hoyt}}]{lee_2024c}
+{Lee}, A.~J., {Freedman}, W.~L., {Madore}, B.~F., {et~al.} 2024{\natexlab{b}}, arXiv e-prints, arXiv:2408.03474, \dodoi{10.48550/arXiv.2408.03474}
+
+\bibitem[{{Lee} {et~al.}(2021){Lee}, {Freedman}, {Madore}, {Owens}, {Monson}, \& {Hoyt}}]{lee_2021}
+---. 2021, \apj, 907, 112, \dodoi{10.3847/1538-4357/abd253}
+
+\bibitem[{{Lee} {et~al.}(2022){Lee}, {Rousseau-Nepton}, {Freedman}, {Madore}, {Cioni}, {Hoyt}, {Jang}, {Javadi}, \& {Owens}}]{lee_2022}
+{Lee}, A.~J., {Rousseau-Nepton}, L., {Freedman}, W.~L., {et~al.} 2022, \apj, 933, 201, \dodoi{10.3847/1538-4357/ac7321}
+
+\bibitem[{{Lee} {et~al.}(2024{\natexlab{c}}){Lee}, {Monson}, {Freedman}, {Madore}, {Owens}, {Beaton}, {Espinoza}, {Ren}, \& {Ren}}]{lee_2024b}
+{Lee}, A.~J., {Monson}, A.~J., {Freedman}, W.~L., {et~al.} 2024{\natexlab{c}}, \apj, 967, 22, \dodoi{10.3847/1538-4357/ad32c7}
+
+\bibitem[{{Lee} {et~al.}(1993){Lee}, {Freedman}, \& {Madore}}]{lee_1993}
+{Lee}, M.~G., {Freedman}, W.~L., \& {Madore}, B.~F. 1993, \apj, 417, 553, \dodoi{10.1086/173334}
+
+\bibitem[{{Li} {et~al.}(2025){Li}, {Riess}, {Scolnic}, {Casertano}, \& {Anand}}]{li_2025}
+{Li}, S., {Riess}, A.~G., {Scolnic}, D., {Casertano}, S., \& {Anand}, G.~S. 2025, arXiv e-prints, arXiv:2502.05259, \dodoi{10.48550/arXiv.2502.05259}
+
+\bibitem[{{Li} {et~al.}(2024){Li}, {Anand}, {Riess}, {Casertano}, {Yuan}, {Breuval}, {Macri}, {Scolnic}, {Beaton}, \& {Anderson}}]{li_2024}
+{Li}, S., {Anand}, G.~S., {Riess}, A.~G., {et~al.} 2024, \apj, 976, 177, \dodoi{10.3847/1538-4357/ad84f3}
+
+\bibitem[{{Liddle}(2009)}]{liddle_2009}
+{Liddle}, A.~R. 2009, Annual Review of Nuclear and Particle Science, 59, 95, \dodoi{10.1146/annurev.nucl.010909.083706}
+
+\bibitem[{{Lu} {et~al.}(2023){Lu}, {Hsiao}, {Phillips}, {Burns}, {Ashall}, {Morrell}, {Ng}, {Kumar}, {Shahbandeh}, {Hoeflich}, {Baron}, {Uddin}, {Stritzinger}, {Suntzeff}, {Baltay}, {Davis}, {Diamond}, {Folatelli}, {F{\"o}rster}, {Gagn{\'e}}, {Galbany}, {Gall}, {Gonz{\'a}lez-Gait{\'a}n}, {Holmbo}, {Kirshner}, {Krisciunas}, {Marion}, {Perlmutter}, {Pessi}, {Piro}, {Rabinowitz}, {Ryder}, \& {Sand}}]{lu_2023}
+{Lu}, J., {Hsiao}, E.~Y., {Phillips}, M.~M., {et~al.} 2023, \apj, 948, 27, \dodoi{10.3847/1538-4357/acc100}
+
+\bibitem[{{Madhavacheril} {et~al.}(2024){Madhavacheril}, {Qu}, {Sherwin}, {MacCrann}, {Li}, {Abril-Cabezas}, {Ade}, {Aiola}, {Alford}, {Amiri}, {Amodeo}, {An}, {Atkins}, {Austermann}, {Battaglia}, {Battistelli}, {Beall}, {Bean}, {Beringue}, {Bhandarkar}, {Biermann}, {Bolliet}, {Bond}, {Cai}, {Calabrese}, {Calafut}, {Capalbo}, {Carrero}, {Challinor}, {Chesmore}, {Cho}, {Choi}, {Clark}, {Rosado}, {Cothard}, {Coughlin}, {Coulton}, {Crowley}, {Dalal}, {Darwish}, {Devlin}, {Dicker}, {Doze}, {Duell}, {Duff}, {Duivenvoorden}, {Dunkley}, {D{\"u}nner}, {Fanfani}, {Fankhanel}, {Farren}, {Ferraro}, {Freundt}, {Fuzia}, {Gallardo}, {Garrido}, {Givans}, {Gluscevic}, {Golec}, {Guan}, {Hall}, {Halpern}, {Han}, {Harrison}, {Hasselfield}, {Healy}, {Henderson}, {Hensley}, {Herv{\'\i}as-Caimapo}, {Hill}, {Hilton}, {Hilton}, {Hincks}, {Hlo{\v{z}}ek}, {Ho}, {Huber}, {Hubmayr}, {Huffenberger}, {Hughes}, {Irwin}, {Isopi}, {Jense}, {Keller}, {Kim}, {Knowles}, {Koopman}, {Kosowsky}, {Kramer}, {Kusiak}, {La Posta}, {Lague}, {Lakey},
+  {Lee}, {Li}, {Limon}, {Lokken}, {Louis}, {Lungu}, {MacInnis}, {Maldonado}, {Maldonado}, {Mallaby-Kay}, {Marques}, {McMahon}, {Mehta}, {Menanteau}, {Moodley}, {Morris}, {Mroczkowski}, {Naess}, {Namikawa}, {Nati}, {Newburgh}, {Nicola}, {Niemack}, {Nolta}, {Orlowski-Scherer}, {Page}, {Pandey}, {Partridge}, {Prince}, {Puddu}, {Radiconi}, {Robertson}, {Rojas}, {Sakuma}, {Salatino}, {Schaan}, {Schmitt}, {Sehgal}, {Shaikh}, {Sierra}, {Sievers}, {Sif{\'o}n}, {Simon}, {Sonka}, {Spergel}, {Staggs}, {Storer}, {Switzer}, {Tampier}, {Thornton}, {Trac}, {Treu}, {Tucker}, {Ullom}, {Vale}, {Van Engelen}, {Van Lanen}, {van Marrewijk}, {Vargas}, {Vavagiakis}, {Wagoner}, {Wang}, {Wenzl}, {Wollack}, {Xu}, {Zago}, \& {Zheng}}]{ACT_2024}
+{Madhavacheril}, M.~S., {Qu}, F.~J., {Sherwin}, B.~D., {et~al.} 2024, \apj, 962, 113, \dodoi{10.3847/1538-4357/acff5f}
+
+\bibitem[{{Madore} \& {Freedman}(1999)}]{madore_freedman_1999}
+{Madore}, B.~F., \& {Freedman}, W.~L. 1999, in Astronomical Society of the Pacific Conference Series, Vol. 167, Harmonizing Cosmic Distance Scales in a Post-HIPPARCOS Era, ed. D.~{Egret} \& A.~{Heck}, 161--174
+
+\bibitem[{{Madore} \& {Freedman}(2020)}]{madore_freedman_2020}
+{Madore}, B.~F., \& {Freedman}, W.~L. 2020, \apj, 899, 66, \dodoi{10.3847/1538-4357/aba045}
+
+\bibitem[{{Madore} \& {Freedman}(2023)}]{madore_freedman_2023}
+---. 2023, arXiv e-prints, arXiv:2305.19437, \dodoi{10.48550/arXiv.2305.19437}
+
+\bibitem[{{Madore} {et~al.}(2022{\natexlab{a}}){Madore}, {Freedman}, \& {Lee}}]{madore_freedman_lee_2022}
+{Madore}, B.~F., {Freedman}, W.~L., \& {Lee}, A.~J. 2022{\natexlab{a}}, \apj, 926, 153, \dodoi{10.3847/1538-4357/ac426a}
+
+\bibitem[{{Madore} {et~al.}(2022{\natexlab{b}}){Madore}, {Freedman}, {Lee}, \& {Owens}}]{madore_2022}
+{Madore}, B.~F., {Freedman}, W.~L., {Lee}, A.~J., \& {Owens}, K. 2022{\natexlab{b}}, \apj, 938, 125, \dodoi{10.3847/1538-4357/ac92fd}
+
+\bibitem[{{Madore} {et~al.}(2009){Madore}, {Mager}, \& {Freedman}}]{madore_2009}
+{Madore}, B.~F., {Mager}, V., \& {Freedman}, W.~L. 2009, \apj, 690, 389, \dodoi{10.1088/0004-637X/690/1/389}
+
+\bibitem[{{Madore} {et~al.}(2018){Madore}, {Freedman}, {Hatt}, {Hoyt}, {Monson}, {Beaton}, {Rich}, {Jang}, {Lee}, {Scowcroft}, \& {Seibert}}]{madore_2018}
+{Madore}, B.~F., {Freedman}, W.~L., {Hatt}, D., {et~al.} 2018, \apj, 858, 11, \dodoi{10.3847/1538-4357/aab7f4}
+
+\bibitem[{{Magnus} {et~al.}(2024){Magnus}, {Groenewegen}, {Girardi}, {Pastorelli}, {Marigo}, \& {Boyer}}]{magnus_2024}
+{Magnus}, E., {Groenewegen}, M.~A.~T., {Girardi}, L., {et~al.} 2024, \aap, 691, A350, \dodoi{10.1051/0004-6361/202450677}
+
+\bibitem[{{Ma{\'\i}z Apell{\'a}niz} {et~al.}(2021){Ma{\'\i}z Apell{\'a}niz}, {Pantaleoni Gonz{\'a}lez}, \& {Barb{\'a}}}]{maiz_apellaniz_2021}
+{Ma{\'\i}z Apell{\'a}niz}, J., {Pantaleoni Gonz{\'a}lez}, M., \& {Barb{\'a}}, R.~H. 2021, \aap, 649, A13, \dodoi{10.1051/0004-6361/202140418}
+
+\bibitem[{{Marigo} {et~al.}(2017){Marigo}, {Girardi}, {Bressan}, {Rosenfield}, {Aringer}, {Chen}, {Dussin}, {Nanni}, {Pastorelli}, {Rodrigues}, {Trabucchi}, {Bladh}, {Dalcanton}, {Groenewegen}, {Montalb{\'a}n}, \& {Wood}}]{marigo_2017}
+{Marigo}, P., {Girardi}, L., {Bressan}, A., {et~al.} 2017, \apj, 835, 77, \dodoi{10.3847/1538-4357/835/1/77}
+
+\bibitem[{{McGonegal} {et~al.}(1982){McGonegal}, {McAlary}, {Madore}, \& {McLaren}}]{mcgonegal_1982}
+{McGonegal}, R., {McAlary}, C.~W., {Madore}, B.~F., \& {McLaren}, R.~A. 1982, \apjl, 257, L33, \dodoi{10.1086/183803}
+
+\bibitem[{{McQuinn} {et~al.}(2019){McQuinn}, {Boyer}, {Skillman}, \& {Dolphin}}]{mcquinn_2019}
+{McQuinn}, K. B.~W., {Boyer}, M., {Skillman}, E.~D., \& {Dolphin}, A.~E. 2019, \apj, 880, 63, \dodoi{10.3847/1538-4357/ab2627}
+
+\bibitem[{{M{\'e}nard} {et~al.}(2010){M{\'e}nard}, {Scranton}, {Fukugita}, \& {Richards}}]{menard_2010}
+{M{\'e}nard}, B., {Scranton}, R., {Fukugita}, M., \& {Richards}, G. 2010, \mnras, 405, 1025, \dodoi{10.1111/j.1365-2966.2010.16486.x}
+
+\bibitem[{{Monson} {et~al.}(2012){Monson}, {Freedman}, {Madore}, {Persson}, {Scowcroft}, {Seibert}, \& {Rigby}}]{monson_2012}
+{Monson}, A.~J., {Freedman}, W.~L., {Madore}, B.~F., {et~al.} 2012, \apj, 759, 146, \dodoi{10.1088/0004-637X/759/2/146}
+
+\bibitem[{{Morrell} {et~al.}(2024){Morrell}, {Phillips}, {Folatelli}, {Stritzinger}, {Hamuy}, {Suntzeff}, {Hsiao}, {Taddia}, {Burns}, {Hoeflich}, {Ashall}, {Contreras}, {Galbany}, {Lu}, {Piro}, {Anais}, {Baron}, {Burrow}, {Busta}, {Campillay}, {Castell{\'o}n}, {Corco}, {Diamond}, {Freedman}, {Gonzalez}, {Krisciunas}, {Kumar}, {Persson}, {Ser{\'o}n}, {Shahbandeh}, {Torres}, {Uddin}, {Anderson}, {Baltay}, {Gall}, {Goobar}, {Hadjiyska}, {Holmbo}, {Kasliwal}, {Lidman}, {Marion}, {Mazzali}, {Nugent}, {Perlmutter}, {Pignata}, {Rabinowitz}, {Roth}, {Ryder}, {Shappee}, {Vink{\'o}}, {Wheeler}, {de Jaeger}, {Lira}, {Ruiz}, {Rich}, {Prieto}, {Di Mille}, {Osip}, {Blanc}, \& {Palunas}}]{morrell_2024}
+{Morrell}, N., {Phillips}, M.~M., {Folatelli}, G., {et~al.} 2024, \apj, 967, 20, \dodoi{10.3847/1538-4357/ad38af}
+
+\bibitem[{{Mould} \& {Kristian}(1986)}]{mould_kristian_1986}
+{Mould}, J., \& {Kristian}, J. 1986, \apj, 305, 591, \dodoi{10.1086/164273}
+
+\bibitem[{{Newman} {et~al.}(2024){Newman}, {McQuinn}, {Skillman}, {Boyer}, {Cohen}, {Dolphin}, \& {Telford}}]{newman_2024b}
+{Newman}, M. J.~B., {McQuinn}, K. B.~W., {Skillman}, E.~D., {et~al.} 2024, \apj, 975, 195, \dodoi{10.3847/1538-4357/ad79f8}
+
+\bibitem[{{Nikolaev} \& {Weinberg}(2000)}]{nikolaev_weinberg_2000}
+{Nikolaev}, S., \& {Weinberg}, M.~D. 2000, \apj, 542, 804, \dodoi{10.1086/317048}
+
+\bibitem[{Oriol {et~al.}(2023)Oriol, Virgile, Colin, Larry, J., Maxim, Ravin, Jupeng, C., A., Michael, Ricardo, Thomas, \& Robert}]{pymc_2023}
+Oriol, A.-P., Virgile, A., Colin, C., {et~al.} 2023, {PeerJ} Computer Science, 9, e1516, \dodoi{10.7717/peerj-cs.1516}
+
+\bibitem[{{Owens} {et~al.}(2022){Owens}, {Freedman}, {Madore}, \& {Lee}}]{owens_2022}
+{Owens}, K.~A., {Freedman}, W.~L., {Madore}, B.~F., \& {Lee}, A.~J. 2022, \apj, 927, 8, \dodoi{10.3847/1538-4357/ac479e}
+
+\bibitem[{Owens {et~al.}(2025{\natexlab{a}})Owens, Freedman, Madore, Lee, Jang, \& Hoyt}]{owens_2025a}
+Owens, K.~A., Freedman, W.~L., Madore, B.~F., {et~al.} 2025{\natexlab{a}}, Resolving the Extragalactic Distance Scale with JWST: Cepheids in NGC~7250
+
+\bibitem[{Owens {et~al.}(2025{\natexlab{b}})Owens, Freedman, Madore, Lee, Jang, \& Hoyt}]{owens_2025b}
+---. 2025{\natexlab{b}}, JWST Observations of Cepheids
+
+\bibitem[{{Parada} {et~al.}(2021){Parada}, {Heyl}, {Richer}, {Ripoche}, \& {Rousseau-Nepton}}]{parada_2021}
+{Parada}, J., {Heyl}, J., {Richer}, H., {Ripoche}, P., \& {Rousseau-Nepton}, L. 2021, \mnras, 501, 933, \dodoi{10.1093/mnras/staa3750}
+
+\bibitem[{{Pascale} {et~al.}(2025){Pascale}, {Frye}, {Pierel}, {Chen}, {Kelly}, {Cohen}, {Windhorst}, {Riess}, {Kamieneski}, {Diego}, {Meena}, {Cha}, {Oguri}, {Zitrin}, {Jee}, {Foo}, {Leimbach}, {Koekemoer}, {Conselice}, {Dai}, {Goobar}, {Siebert}, {Strolger}, \& {Willner}}]{pascale_2025}
+{Pascale}, M., {Frye}, B.~L., {Pierel}, J. D.~R., {et~al.} 2025, \apj, 979, 13, \dodoi{10.3847/1538-4357/ad9928}
+
+\bibitem[{{Pastorelli} {et~al.}(2020){Pastorelli}, {Marigo}, {Girardi}, {Aringer}, {Chen}, {Rubele}, {Trabucchi}, {Bladh}, {Boyer}, {Bressan}, {Dalcanton}, {Groenewegen}, {Lebzelter}, {Mowlavi}, {Chubb}, {Cioni}, {de Grijs}, {Ivanov}, {Nanni}, {van Loon}, \& {Zaggia}}]{pastorelli_2020}
+{Pastorelli}, G., {Marigo}, P., {Girardi}, L., {et~al.} 2020, \mnras, 498, 3283, \dodoi{10.1093/mnras/staa2565}
+
+\bibitem[{{Persson} {et~al.}(2004){Persson}, {Madore}, {Krzemi{\'n}ski}, {Freedman}, {Roth}, \& {Murphy}}]{persson_2004}
+{Persson}, S.~E., {Madore}, B.~F., {Krzemi{\'n}ski}, W., {et~al.} 2004, \aj, 128, 2239, \dodoi{10.1086/424934}
+
+\bibitem[{{Phillips} {et~al.}(2019){Phillips}, {Contreras}, {Hsiao}, {Morrell}, {Burns}, {Stritzinger}, {Ashall}, {Freedman}, {Hoeflich}, {Persson}, {Piro}, {Suntzeff}, {Uddin}, {Anais}, {Baron}, {Busta}, {Campillay}, {Castell{\'o}n}, {Corco}, {Diamond}, {Gall}, {Gonzalez}, {Holmbo}, {Krisciunas}, {Roth}, {Ser{\'o}n}, {Taddia}, {Torres}, {Anderson}, {Baltay}, {Folatelli}, {Galbany}, {Goobar}, {Hadjiyska}, {Hamuy}, {Kasliwal}, {Lidman}, {Nugent}, {Perlmutter}, {Rabinowitz}, {Ryder}, {Schmidt}, {Shappee}, \& {Walker}}]{phillips_2019}
+{Phillips}, M.~M., {Contreras}, C., {Hsiao}, E.~Y., {et~al.} 2019, \pasp, 131, 014001, \dodoi{10.1088/1538-3873/aae8bd}
+
+\bibitem[{{Pietrzy{\'n}ski}(2019)}]{pietrzynski_2019}
+{Pietrzy{\'n}ski}, G. 2019, \nat, 567, 200
+
+\bibitem[{{Pietrzy{\'n}ski} {et~al.}(2013){Pietrzy{\'n}ski}, {Graczyk}, {Gieren}, {Thompson}, {Pilecki}, {Udalski}, {Soszy{\'n}ski}, {Koz{\l}owski}, {Konorski}, {Suchomska}, {Bono}, {Moroni}, {Villanova}, {Nardetto}, {Bresolin}, {Kudritzki}, {Storm}, {Gallenne}, {Smolec}, {Minniti}, {Kubiak}, {Szyma{\'n}ski}, {Poleski}, {Wyrzykowski}, {Ulaczyk}, {Pietrukowicz}, {G{\'o}rski}, \& {Karczmarek}}]{pietrzynski_2013}
+{Pietrzy{\'n}ski}, G., {Graczyk}, D., {Gieren}, W., {et~al.} 2013, \nat, 495, 76, \dodoi{10.1038/nature11878}
+
+\bibitem[{{Planck Collaboration} {et~al.}(2020){Planck Collaboration}, {Aghanim}, {Akrami}, {Ashdown}, {Aumont}, {Baccigalupi}, {Ballardini}, {Banday}, {Barreiro}, {Bartolo}, {Basak}, {Battye}, {Benabed}, {Bernard}, {Bersanelli}, {Bielewicz}, {Bock}, {Bond}, {Borrill}, {Bouchet}, {Boulanger}, {Bucher}, {Burigana}, {Butler}, {Calabrese}, {Cardoso}, {Carron}, {Challinor}, {Chiang}, {Chluba}, {Colombo}, {Combet}, {Contreras}, {Crill}, {Cuttaia}, {de Bernardis}, {de Zotti}, {Delabrouille}, {Delouis}, {Di Valentino}, {Diego}, {Dor{\'e}}, {Douspis}, {Ducout}, {Dupac}, {Dusini}, {Efstathiou}, {Elsner}, {En{\ss}lin}, {Eriksen}, {Fantaye}, {Farhang}, {Fergusson}, {Fernandez-Cobos}, {Finelli}, {Forastieri}, {Frailis}, {Fraisse}, {Franceschi}, {Frolov}, {Galeotta}, {Galli}, {Ganga}, {G{\'e}nova-Santos}, {Gerbino}, {Ghosh}, {Gonz{\'a}lez-Nuevo}, {G{\'o}rski}, {Gratton}, {Gruppuso}, {Gudmundsson}, {Hamann}, {Handley}, {Hansen}, {Herranz}, {Hildebrandt}, {Hivon}, {Huang}, {Jaffe}, {Jones}, {Karakci}, {Keih{\"a}nen},
+  {Keskitalo}, {Kiiveri}, {Kim}, {Kisner}, {Knox}, {Krachmalnicoff}, {Kunz}, {Kurki-Suonio}, {Lagache}, {Lamarre}, {Lasenby}, {Lattanzi}, {Lawrence}, {Le Jeune}, {Lemos}, {Lesgourgues}, {Levrier}, {Lewis}, {Liguori}, {Lilje}, {Lilley}, {Lindholm}, {L{\'o}pez-Caniego}, {Lubin}, {Ma}, {Mac{\'\i}as-P{\'e}rez}, {Maggio}, {Maino}, {Mandolesi}, {Mangilli}, {Marcos-Caballero}, {Maris}, {Martin}, {Martinelli}, {Mart{\'\i}nez-Gonz{\'a}lez}, {Matarrese}, {Mauri}, {McEwen}, {Meinhold}, {Melchiorri}, {Mennella}, {Migliaccio}, {Millea}, {Mitra}, {Miville-Desch{\^e}nes}, {Molinari}, {Montier}, {Morgante}, {Moss}, {Natoli}, {N{\o}rgaard-Nielsen}, {Pagano}, {Paoletti}, {Partridge}, {Patanchon}, {Peiris}, {Perrotta}, {Pettorino}, {Piacentini}, {Polastri}, {Polenta}, {Puget}, {Rachen}, {Reinecke}, {Remazeilles}, {Renzi}, {Rocha}, {Rosset}, {Roudier}, {Rubi{\~n}o-Mart{\'\i}n}, {Ruiz-Granados}, {Salvati}, {Sandri}, {Savelainen}, {Scott}, {Shellard}, {Sirignano}, {Sirri}, {Spencer}, {Sunyaev}, {Suur-Uski}, {Tauber}, {Tavagnacco},
+  {Tenti}, {Toffolatti}, {Tomasi}, {Trombetti}, {Valenziano}, {Valiviita}, {Van Tent}, {Vibert}, {Vielva}, {Villa}, {Vittorio}, {Wand elt}, {Wehus}, {White}, {White}, {Zacchei}, \& {Zonca}}]{planck_2018}
+{Planck Collaboration}, {Aghanim}, N., {Akrami}, Y., {et~al.} 2020, \aap, 641, A6, \dodoi{10.1051/0004-6361/201833910}
+
+\bibitem[{{Reid} {et~al.}(2019){Reid}, {Pesce}, \& {Riess}}]{reid_2019}
+{Reid}, M.~J., {Pesce}, D.~W., \& {Riess}, A.~G. 2019, \apjl, 886, L27, \dodoi{10.3847/2041-8213/ab552d}
+
+\bibitem[{{Rieke} {et~al.}(2023){Rieke}, {Kelly}, {Misselt}, {Stansberry}, {Boyer}, {Beatty}, {Egami}, {Florian}, {Greene}, {Hainline}, {Leisenring}, {Roellig}, {Schlawin}, {Sun}, {Tinnin}, {Williams}, {Willmer}, {Wilson}, {Clark}, {Rohrbach}, {Brooks}, {Canipe}, {Correnti}, {DiFelice}, {Gennaro}, {Girard}, {Hartig}, {Hilbert}, {Koekemoer}, {Nikolov}, {Pirzkal}, {Rest}, {Robberto}, {Sunnquist}, {Telfer}, {Wu}, {Ferry}, {Lewis}, {Baum}, {Beichman}, {Doyon}, {Dressler}, {Eisenstein}, {Ferrarese}, {Hodapp}, {Horner}, {Jaffe}, {Johnstone}, {Krist}, {Martin}, {McCarthy}, {Meyer}, {Rieke}, {Trauger}, \& {Young}}]{rieke_2023}
+{Rieke}, M.~J., {Kelly}, D.~M., {Misselt}, K., {et~al.} 2023, \pasp, 135, 028001, \dodoi{10.1088/1538-3873/acac53}
+
+\bibitem[{{Riess} {et~al.}(2019){Riess}, {Casertano}, {Yuan}, {Macri}, \& {Scolnic}}]{riess_2019}
+{Riess}, A.~G., {Casertano}, S., {Yuan}, W., {Macri}, L.~M., \& {Scolnic}, D. 2019, \apj, 876, 85, (R19), \dodoi{10.3847/1538-4357/ab1422}
+
+\bibitem[{{Riess} {et~al.}(2009){Riess}, {Macri}, {Casertano}, {Sosey}, {Lampeitl}, {Ferguson}, {Filippenko}, {Jha}, {Li}, {Chornock}, \& {Sarkar}}]{riess_2009}
+{Riess}, A.~G., {Macri}, L., {Casertano}, S., {et~al.} 2009, \apj, 699, 539, \dodoi{10.1088/0004-637X/699/1/539}
+
+\bibitem[{{Riess} {et~al.}(2016){Riess}, {Macri}, {Hoffmann}, {Scolnic}, {Casertano}, {Filippenko}, {Tucker}, {Reid}, {Jones}, {Silverman}, {Chornock}, {Challis}, {Yuan}, {Brown}, \& {Foley}}]{riess_2016}
+{Riess}, A.~G., {Macri}, L.~M., {Hoffmann}, S.~L., {et~al.} 2016, \apj, 826, 56, (R16), \dodoi{10.3847/0004-637X/826/1/56}
+
+\bibitem[{{Riess} {et~al.}(2022){Riess}, {Yuan}, {Macri}, {Scolnic}, {Brout}, {Casertano}, {Jones}, {Murakami}, {Anand}, {Breuval}, {Brink}, {Filippenko}, {Hoffmann}, {Jha}, {D'arcy Kenworthy}, {Mackenty}, {Stahl}, \& {Zheng}}]{riess_2022}
+{Riess}, A.~G., {Yuan}, W., {Macri}, L.~M., {et~al.} 2022, \apjl, 934, L7, \dodoi{10.3847/2041-8213/ac5c5b}
+
+\bibitem[{{Riess} {et~al.}(2023){Riess}, {Anand}, {Yuan}, {Casertano}, {Dolphin}, {Macri}, {Breuval}, {Scolnic}, {Perrin}, \& {Anderson}}]{riess_2023}
+{Riess}, A.~G., {Anand}, G.~S., {Yuan}, W., {et~al.} 2023, \apjl, 956, L18, \dodoi{10.3847/2041-8213/acf769}
+
+\bibitem[{{Riess} {et~al.}(2024{\natexlab{a}}){Riess}, {Anand}, {Yuan}, {Macri}, {Casertano}, {Dolphin}, {Breuval}, {Scolnic}, {Perrin}, \& {Anderson}}]{riess_2024a}
+---. 2024{\natexlab{a}}, arXiv e-prints, arXiv:2401.04773, \dodoi{10.48550/arXiv.2401.04773}
+
+\bibitem[{{Riess} {et~al.}(2024{\natexlab{b}}){Riess}, {Scolnic}, {Anand}, {Breuval}, {Casertano}, {Macri}, {Li}, {Yuan}, {Huang}, {Jha}, {Murakami}, {Beaton}, {Brout}, {Wu}, {Addison}, {Bennett}, {Anderson}, {Filippenko}, \& {Carr}}]{riess_2024b}
+{Riess}, A.~G., {Scolnic}, D., {Anand}, G.~S., {et~al.} 2024{\natexlab{b}}, arXiv e-prints, arXiv:2408.11770, \dodoi{10.48550/arXiv.2408.11770}
+
+\bibitem[{{Rigby} {et~al.}(2022){Rigby}, {Perrin}, {McElwain}, {Kimble}, {Friedman}, {Lallo}, {Doyon}, {Feinberg}, {Ferruit}, {Glasse}, {Rieke}, {Rieke}, {Wright}, {Willott}, {Colon}, {Milam}, {Neff}, {Stark}, {Valenti}, {Abell}, {Abney}, {Abul-Huda}, {Acton}, {Adams}, {Adler}, {Aguilar}, {Ahmed}, {Albert}, {Alberts}, {Aldridge}, {Allen}, {Altenburg}, {Alvarez Marquez}, {Alves de Oliveira}, {Andersen}, {Anderson}, {Anderson}, {Argyriou}, {Armstrong}, {Arribas}, {Artigau}, {Arvai}, {Atkinson}, {Bacon}, {Bair}, {Banks}, {Barrientes}, {Barringer}, {Bartosik}, {Bast}, {Baudoz}, {Beatty}, {Bechtold}, {Beck}, {Bergeron}, {Bergkoetter}, {Bhatawdekar}, {Birkmann}, {Blazek}, {Blome}, {Boccaletti}, {Boeker}, {Boia}, {Bonaventura}, {Bond}, {Bosley}, {Boucarut}, {Bourque}, {Bouwman}, {Bower}, {Bowers}, {Boyer}, {Bradley}, {Brady}, {Braun}, {Breda}, {Bresnahan}, {Bright}, {Britt}, {Bromenschenkel}, {Brooks}, {Brooks}, {Brown}, {Brown}, {Brown}, {Bunker}, {Burger}, {Bushouse}, {Cale}, {Cameron}, {Cameron}, {Canipe},
+  {Caplinger}, {Caputo}, {Cara}, {Carey}, {Carniani}, {Carrasquilla}, {Carruthers}, {Case}, {Catherine}, {Chance}, {Chapman}, {Charlot}, {Charlow}, {Chayer}, {Chen}, {Cherinka}, {Chichester}, {Chilton}, {Chonis}, {Clampin}, {Clark}, {Clark}, {Coe}, {Coleman}, {Comber}, {Comeau}, {Connolly}, {Cooper}, {Cooper}, {Coppock}, {Correnti}, {Cossou}, {Coulais}, {Coyle}, {Cracraft}, {Curti}, {Cuturic}, {Davis}, {Davis}, {Dean}, {DeLisa}, {deMeester}, {Dencheva}, {Dencheva}, {DePasquale}, {Deschenes}, {Hunor Detre}, {Diaz}, {Dicken}, {DiFelice}, {Dillman}, {Dixon}, {Doggett}, {Donaldson}, {Douglas}, {DuPrie}, {Dupuis}, {Durning}, {Easmin}, {Eck}, {Edeani}, {Egami}, {Ehrenwinkler}, {Eisenhamer}, {Eisenhower}, {Elie}, {Elliott}, {Elliott}, {Ellis}, {Engesser}, {Espinoza}, {Etienne}, {Etxaluze}, {Falini}, {Feeney}, {Ferry}, {Filippazzo}, {Fincham}, {Fix}, {Flagey}, {Florian}, {Flynn}, {Fontanella}, {Ford}, {Forshay}, {Fox}, {Franz}, {Fu}, {Fullerton}, {Galkin}, {Galyer}, {Garcia Marin}, {Gardner}, {Gardner}, {Garland},
+  {Garrett}, {Gasman}, {Gaspar}, {Gaudreau}, {Gauthier}, {Geers}, {Geithner}, {Gennaro}, {Giardino}, {Girard}, {Giuliano}, {Glassmire}, {Glauser}, {Glazer}, {Godfrey}, {Golimowski}, {Gollnitz}, {Gong}, {Gonzaga}, {Gordon}, {Gordon}, {Goudfrooij}, {Greene}, {Greenhouse}, {Grimaldi}, {Groebner}, {Grundy}, {Guillard}, {Gutman}, {Ha}, {Haderlein}, {Hagedorn}, {Hainline}, {Haley}, {Hami}, {Hamilton}, {Hammel}, {Hansen}, {Harkins}, {Harr}, {Hart}, {Hart}, {Hartig}, {Hashimoto}, {Haskins}, {Hathaway}, {Havey}, {Hayden}, {Hecht}, {Heller-Boyer}, {Henriques}, {Henry}, {Hermann}, {Hernandez}, {Hesman}, {Hicks}, {Hilbert}, {Hines}, {Hoffman}, {Holfeltz}, {Holler}, {Hoppa}, {Hott}, {Howard}, {Howard}, {Hunter}, {Hunter}, {Hurst}, {Husemann}, {Hustak}, {Ilinca Ignat}, {Illingworth}, {Irish}, {Jackson}, {Jahromi}, {Jakobsen}, {James}, {James}, {Januszewski}, {Jenkins}, {Jirdeh}, {Johnson}, {Johnson}, {Jones}, {Jones}, {Jones}, {Jones}, {Jordan}, {Jordan}, {Jurczyk}, {Jurling}, {Kaleida}, {Kalmanson}, {Kammerer}, {Kang},
+  {Kao}, {Karakla}, {Kavanagh}, {Kelly}, {Kendrew}, {Kennedy}, {Kenny}, {Keski-kuha}, {Keyes}, {Kidwell}, {Kinzel}, {Kirk}, {Kirkpatrick}, {Kirshenblat}, {Klaassen}, {Knapp}, {Knight}, {Knollenberg}, {Koehler}, {Koekemoer}, {Kovacs}, {Kulp}, {Kumari}, {Kyprianou}, {La Massa}, {Labador}, {Labiano Ortega}, {Lagage}, {Lajoie}, {Lallo}, {Lam}, {Lamb}, {Lambros}, {Lampenfield}, {Langston}, {Larson}, {Law}, {Lawrence}, {Lee}, {Leisenring}, {Lepo}, {Leveille}, {Levenson}, {Levine}, {Levy}, {Lewis}, {Lewis}, {Libralato}, {Lightsey}, {Link}, {Liu}, {Lo}, {Lockwood}, {Logue}, {Long}, {Long}, {Loomis}, {Lopez-Caniego}, {Alvarez}, {Love-Pruitt}, {Lucy}, {Luetzgendorf}, {Maghami}, {Maiolino}, {Major}, {Malla}, {Malumuth}, {Manjavacas}, {Mannfolk}, {Marrione}, {Marston}, {Martel}, {Maschmann}, {Masci}, {Masciarelli}, {Maszkiewicz}, {Mather}, {McKenzie}, {McLean}, {McMaster}, {Melbourne}, {Mel{\'e}ndez}, {Menzel}, {Merz}, {Meyett}, {Meza}, {Miskey}, {Misselt}, {Moller}, {Morrison}, {Morse}, {Moseley}, {Mosier}, {Mountain},
+  {Mueckay}, {Mueller}, {Mullally}, {Murphy}, {Murray}, {Murray}, {Mustelier}, {Muzerolle}, {Mycroft}, {Myers}, {Myrick}, {Nanavati}, {Nance}, {Nayak}, {Naylor}, {Nelan}, {Nickson}, {Nielson}, {Nieto-Santisteban}, {Nikolov}, {Noriega-Crespo}, {O'Shaughnessy}, {O'Sullivan}, {Ochs}, {Ogle}, {Oleszczuk}, {Olmsted}, {Osborne}, {Ottens}, {Owens}, {Pacifici}, {Pagan}, {Page}, {Park}, {Parrish}, {Patapis}, {Paul}, {Pauly}, {Pavlovsky}, {Pedder}, {Peek}, {Pena-Guerrero}, {Pennanen}, {Perez}, {Perna}, {Perriello}, {Phillips}, {Pietraszkiewicz}, {Pinaud}, {Pirzkal}, {Pitman}, {Piwowar}, {Platais}, {Player}, {Plesha}, {Pollizi}, {Polster}, {Pontoppidan}, {Porterfield}, {Proffitt}, {Pueyo}, {Pulliam}, {Quirt}, {Quispe Neira}, {Ramos Alarcon}, {Ramsay}, {Rapp}, {Rapp}, {Rauscher}, {Ravindranath}, {Rawle}, {Regan}, {Reichard}, {Reis}, {Ressler}, {Rest}, {Reynolds}, {Rhue}, {Richon}, {Rickman}, {Ridgaway}, {Ritchie}, {Rix}, {Robberto}, {Robinson}, {Robinson}, {Robinson}, {Rock}, {Rodriguez}, {Rodriguez Del Pino}, {Roellig},
+  {Rohrbach}, {Roman}, {Romelfanger}, {Rose}, {Roteliuk}, {Roth}, {Rothwell}, {Rowlands}, {Roy}, {Royer}, {Royle}, {Rui}, {Rumler}, {Runnels}, {Russ}, {Rustamkulov}, {Ryden}, {Ryer}, {Sabata}, {Sabatke}, {Sabbi}, {Samuelson}, {Sapp}, {Sappington}, {Sargent}, {Sauer}, {Scheithauer}, {Schlawin}, {Schlitz}, {Schmitz}, {Schneider}, {Schreiber}, {Schulze}, {Schwab}, {Scott}, {Sembach}, {Shanahan}, {Shaughnessy}, {Shaw}, {Shawger}, {Shay}, {Sheehan}, {Shen}, {Sherman}, {Shiao}, {Shih}, {Shivaei}, {Sienkiewicz}, {Sing}, {Sirianni}, {Sivaramakrishnan}, {Skipper}, {Sloan}, {Slocum}, {Slowinski}, {Smith}, {Smith}, {Smith}, {Smith}, {Snyder}, {Soh}, {Sohn}, {Soto}, {Spencer}, {Stallcup}, {Stansberry}, {Starr}, {Starr}, {Stewart}, {Stiavelli}, {Straughn}, {Strickland}, {Stys}, {Summers}, {Sun}, {Sunnquist}, {Swade}, {Swam}, {Swaters}, {Swoish}, {Taylor}, {Taylor}, {Te Plate}, {Tea}, {Teague}, {Telfer}, {Temim}, {Thatte}, {Thompson}, {Thompson}, {Thomson}, {Tikkanen}, {Tippet}, {Todd}, {Toolan}, {Tran}, {Trejo}, {Truong},
+  {Tsukamoto}, {Tustain}, {Tyra}, {Ubeda}, {Underwood}, {Uzzo}, {Van Campen}, {Vandal}, {Vandenbussche}, {Vila}, {Volk}, {Wahlgren}, {Waldman}, {Walker}, {Wander}, {Warfield}, {Warner}, {Wasiak}, {Watkins}, {Weaver}, {Weilert}, {Weiser}, {Weiss}, {Weissman}, {Welty}, {West}, {Wheate}, {Wheatley}, {Wheeler}, {White}, {Whiteaker}, {Whitehouse}, {Whiteleather}, {Whitman}, {Williams}, {Willmer}, {Willoughby}, {Wilson}, {Wirth}, {Wislowski}, {Wolf}, {Wolfe}, {Wolff}, {Workman}, {Wright}, {Wu}, {Wu}, {Wymer}, {Yates}, {Yeager}, {Yeates}, {Yerger}, {Yoon}, {Young}, {Yu}, {Zak}, {Zeidler}, {Zhou}, {Zielinski}, {Zincke}, \& {Zonak}}]{rigby_2022}
+{Rigby}, J., {Perrin}, M., {McElwain}, M., {et~al.} 2022, arXiv e-prints, arXiv:2207.05632.
+\newblock \doarXiv{2207.05632}
+
+\bibitem[{{Ripoche} {et~al.}(2020){Ripoche}, {Heyl}, {Parada}, \& {Richer}}]{ripoche_2020}
+{Ripoche}, P., {Heyl}, J., {Parada}, J., \& {Richer}, H. 2020, \mnras, 495, 2858, \dodoi{10.1093/mnras/staa1346}
+
+\bibitem[{{Rizzi} {et~al.}(2007){Rizzi}, {Tully}, {Makarov}, {Makarova}, {Dolphin}, {Sakai}, \& {Shaya}}]{rizzi_2007}
+{Rizzi}, L., {Tully}, R.~B., {Makarov}, D., {et~al.} 2007, \apj, 661, 815, \dodoi{10.1086/516566}
+
+\bibitem[{{Said} {et~al.}(2024){Said}, {Howlett}, {Davis}, {Lucey}, {Saulder}, {Douglass}, {Kim}, {Kremin}, {Ross}, {Aldering}, {Aguilar}, {Ahlen}, {BenZvi}, {Bianchi}, {Brooks}, {Claybaugh}, {Dawson}, {de la Macorra}, {Dey}, {Doel}, {Fanning}, {Ferraro}, {Font-Ribera}, {Forero-Romero}, {Gazta{\~n}aga}, {Gontcho}, {Guy}, {Honscheid}, {Kehoe}, {Kisner}, {Lambert}, {Landriau}, {Le Guillou}, {Manera}, {Meisner}, {Miquel}, {Moustakas}, {Mu{\~n}oz-Guti{\'e}rrez}, {Myers}, {Nie}, {Palanque-Delabrouille}, {Percival}, {Prada}, {Rossi}, {Sanchez}, {Schlegel}, {Schubnell}, {Silber}, {Sprayberry}, {Tarl{\'e}}, {Vargas Magana}, {Weaver}, {Wechsler}, {Zhou}, \& {Zou}}]{said_2024}
+{Said}, K., {Howlett}, C., {Davis}, T., {et~al.} 2024, arXiv e-prints, arXiv:2408.13842, \dodoi{10.48550/arXiv.2408.13842}
+
+\bibitem[{{Salaris} \& {Cassisi}(1997)}]{salaris_1997}
+{Salaris}, M., \& {Cassisi}, S. 1997, \mnras, 289, 406
+
+\bibitem[{{Salaris} \& {Cassisi}(2005)}]{Salaris_2005}
+---. 2005, {Evolution of Stars and Stellar Populations}
+
+\bibitem[{{Salaris} {et~al.}(2002){Salaris}, {Cassisi}, \& {Weiss}}]{salaris_2002}
+{Salaris}, M., {Cassisi}, S., \& {Weiss}, A. 2002, \pasp, 114, 375, \dodoi{10.1086/342498}
+
+\bibitem[{{Salaris} {et~al.}(2014){Salaris}, {Weiss}, {Cassar{\`a}}, {Piovan}, \& {Chiosi}}]{salaris_2014}
+{Salaris}, M., {Weiss}, A., {Cassar{\`a}}, L.~P., {Piovan}, L., \& {Chiosi}, C. 2014, \aap, 565, A9, \dodoi{10.1051/0004-6361/201423542}
+
+\bibitem[{{Saltas} \& {Tognelli}(2022)}]{saltas_tognelli_2022}
+{Saltas}, I.~D., \& {Tognelli}, E. 2022, \mnras, 514, 3058, \dodoi{10.1093/mnras/stac1546}
+
+\bibitem[{{Schlegel} {et~al.}(1998){Schlegel}, {Finkbeiner}, \& {Davis}}]{schlegel_1998}
+{Schlegel}, D.~J., {Finkbeiner}, D.~P., \& {Davis}, M. 1998, \apj, 500, 525, \dodoi{10.1086/305772}
+
+\bibitem[{{Scolnic} {et~al.}(2015){Scolnic}, {Casertano}, {Riess}, {Rest}, {Schlafly}, {Foley}, {Finkbeiner}, {Tang}, {Burgett}, {Chambers}, {Draper}, {Flewelling}, {Hodapp}, {Huber}, {Kaiser}, {Kudritzki}, {Magnier}, {Metcalfe}, \& {Stubbs}}]{scolnic_2015}
+{Scolnic}, D., {Casertano}, S., {Riess}, A., {et~al.} 2015, \apj, 815, 117, \dodoi{10.1088/0004-637X/815/2/117}
+
+\bibitem[{{Scolnic} {et~al.}(2022){Scolnic}, {Brout}, {Carr}, {Riess}, {Davis}, {Dwomoh}, {Jones}, {Ali}, {Charvu}, {Chen}, {Peterson}, {Popovic}, {Rose}, {Wood}, {Brown}, {Chambers}, {Coulter}, {Dettman}, {Dimitriadis}, {Filippenko}, {Foley}, {Jha}, {Kilpatrick}, {Kirshner}, {Pan}, {Rest}, {Rojas-Bravo}, {Siebert}, {Stahl}, \& {Zheng}}]{scolnic_2022}
+{Scolnic}, D., {Brout}, D., {Carr}, A., {et~al.} 2022, \apj, 938, 113, \dodoi{10.3847/1538-4357/ac8b7a}
+
+\bibitem[{{Scolnic} {et~al.}(2023){Scolnic}, {Riess}, {Wu}, {Li}, {Anand}, {Beaton}, {Casertano}, {Anderson}, {Dhawan}, \& {Ke}}]{scolnic_2023}
+{Scolnic}, D., {Riess}, A.~G., {Wu}, J., {et~al.} 2023, arXiv e-prints, arXiv:2304.06693, \dodoi{10.48550/arXiv.2304.06693}
+
+\bibitem[{{Scolnic} {et~al.}(2018){Scolnic}, {Jones}, {Rest}, {Pan}, {Chornock}, {Foley}, {Huber}, {Kessler}, {Narayan}, {Riess}, {Rodney}, {Berger}, {Brout}, {Challis}, {Drout}, {Finkbeiner}, {Lunnan}, {Kirshner}, {Sanders}, {Schlafly}, {Smartt}, {Stubbs}, {Tonry}, {Wood-Vasey}, {Foley}, {Hand}, {Johnson}, {Burgett}, {Chambers}, {Draper}, {Hodapp}, {Kaiser}, {Kudritzki}, {Magnier}, {Metcalfe}, {Bresolin}, {Gall}, {Kotak}, {McCrum}, \& {Smith}}]{scolnic_2018}
+{Scolnic}, D.~M., {Jones}, D.~O., {Rest}, A., {et~al.} 2018, \apj, 859, 101, \dodoi{10.3847/1538-4357/aab9bb}
+
+\bibitem[{{Scowcroft} {et~al.}(2016{\natexlab{a}}){Scowcroft}, {Freedman}, {Madore}, {Monson}, {Persson}, {Rich}, {Seibert}, \& {Rigby}}]{scowcroft_2016a}
+{Scowcroft}, V., {Freedman}, W.~L., {Madore}, B.~F., {et~al.} 2016{\natexlab{a}}, \apj, 816, 49, \dodoi{10.3847/0004-637X/816/2/49}
+
+\bibitem[{{Scowcroft} {et~al.}(2013){Scowcroft}, {Freedman}, {Madore}, {Monson}, {Persson}, {Seibert}, {Rigby}, \& {Melbourne}}]{scowcroft_2013}
+---. 2013, \apj, 773, 106, \dodoi{10.1088/0004-637X/773/2/106}
+
+\bibitem[{{Scowcroft} {et~al.}(2011){Scowcroft}, {Freedman}, {Madore}, {Monson}, {Persson}, {Seibert}, {Rigby}, \& {Sturch}}]{scowcroft_2011}
+---. 2011, \apj, 743, 76, \dodoi{10.1088/0004-637X/743/1/76}
+
+\bibitem[{{Scowcroft} {et~al.}(2016{\natexlab{b}}){Scowcroft}, {Seibert}, {Freedman}, {Beaton}, {Madore}, {Monson}, {Rich}, \& {Rigby}}]{scowcroft_2016b}
+{Scowcroft}, V., {Seibert}, M., {Freedman}, W.~L., {et~al.} 2016{\natexlab{b}}, \mnras, \dodoi{10.1093/mnras/stw628}
+
+\bibitem[{{Serenelli} {et~al.}(2017){Serenelli}, {Weiss}, {Cassisi}, {Salaris}, \& {Pietrinferni}}]{serenelli_2017}
+{Serenelli}, A., {Weiss}, A., {Cassisi}, S., {Salaris}, M., \& {Pietrinferni}, A. 2017, \aap, 606, A33, \dodoi{10.1051/0004-6361/201731004}
+
+\bibitem[{{Shapley}(1918)}]{shapley_1918}
+{Shapley}, H. 1918, \apj, 48, 89, \dodoi{10.1086/142419}
+
+\bibitem[{{Steer}(2020)}]{steer_2020}
+{Steer}, I. 2020, \aj, 160, 199, \dodoi{10.3847/1538-3881/abafba}
+
+\bibitem[{{Stein} {et~al.}(2022){Stein}, {Seljak}, {B{\"o}hm}, {Aldering}, {Antilogus}, {Aragon}, {Bailey}, {Baltay}, {Bongard}, {Boone}, {Buton}, {Copin}, {Dixon}, {Fouchez}, {Gangler}, {Gupta}, {Hayden}, {Hillebrandt}, {Karmen}, {Kim}, {Kowalski}, {K{\"u}sters}, {L{\'e}get}, {Mondon}, {Nordin}, {Pain}, {Pecontal}, {Pereira}, {Perlmutter}, {Ponder}, {Rabinowitz}, {Rigault}, {Rubin}, {Runge}, {Saunders}, {Smadja}, {Suzuki}, {Tao}, {Taubenberger}, {Thomas}, {Vincenzi}, \& {Nearby Supernova Factory}}]{stein_2022}
+{Stein}, G., {Seljak}, U., {B{\"o}hm}, V., {et~al.} 2022, \apj, 935, 5, \dodoi{10.3847/1538-4357/ac7c08}
+
+\bibitem[{{Stetson}(1987)}]{stetson_1987}
+{Stetson}, P.~B. 1987, \pasp, 99, 191, \dodoi{10.1086/131977}
+
+\bibitem[{{Uddin} {et~al.}(2024){Uddin}, {Burns}, {Phillips}, {Suntzeff}, {Freedman}, {Brown}, {Morrell}, {Hamuy}, {Krisciunas}, {Wang}, {Hsiao}, {Goobar}, {Perlmutter}, {Lu}, {Stritzinger}, {Anderson}, {Ashall}, {Hoeflich}, {Shappee}, {Persson}, {Piro}, {Baron}, {Contreras}, {Galbany}, {Kumar}, {Shahbandeh}, {Davis}, {Anais}, {Busta}, {Campillay}, {Castell{\'o}n}, {Corco}, {Diamond}, {Gall}, {Gonzalez}, {Holmbo}, {Roth}, {Ser{\'o}n}, {Taddia}, {Torres}, {Baltay}, {Folatelli}, {Hadjiyska}, {Kasliwal}, {Nugent}, {Rabinowitz}, \& {Ryder}}]{uddin_2024}
+{Uddin}, S.~A., {Burns}, C.~R., {Phillips}, M.~M., {et~al.} 2024, \apj, 970, 72, \dodoi{10.3847/1538-4357/ad3e63}
+
+\bibitem[{{Vasiliev} \& {Baumgardt}(2021)}]{vasiliev_baumgardt_2021}
+{Vasiliev}, E., \& {Baumgardt}, H. 2021, arXiv e-prints, arXiv:2102.09568.
+\newblock \doarXiv{2102.09568}
+
+\bibitem[{{Vincenzi} {et~al.}(2025){Vincenzi}, {Kessler}, {Shah}, {Lee}, {Davis}, {Scolnic}, {Armstrong}, {Brout}, {Camilleri}, {Chen}, {Galbany}, {Lidman}, {M{\"o}ller}, {Popovic}, {Rose}, {Sako}, {S{\'a}nchez}, {Smith}, {Sullivan}, {Wiseman}, {Abbott}, {Aguena}, {Allam}, {Andrade-Oliveira}, {Bocquet}, {Brooks}, {Carnero Rosell}, {Carretero}, {da Costa}, {Pereira}, {Diehl}, {Doel}, {Everett}, {Flaugher}, {Frieman}, {Garc{\'\i}a-Bellido}, {Gaztanaga}, {Gruen}, {Gruendl}, {Gutierrez}, {Hinton}, {Hollowood}, {Honscheid}, {James}, {Kuehn}, {Lahav}, {Lee}, {Marshall}, {Mena-Fern{\'a}ndez}, {Miquel}, {Muir}, {Myles}, {Palmese}, {Plazas Malag{\'o}n}, {Porredon}, {Samuroff}, {Sanchez}, {Sanchez Cid}, {Sevilla-Noarbe}, {Suchyta}, {Tarle}, {To}, {Tucker}, {Vikram}, {Walker}, {Weaverdyck}, {Weller}, \& {DES Collaboration}}]{vincenzi_2025}
+{Vincenzi}, M., {Kessler}, R., {Shah}, P., {et~al.} 2025, arXiv e-prints, arXiv:2501.06664, \dodoi{10.48550/arXiv.2501.06664}
+
+\bibitem[{{Virtanen} {et~al.}(2020){Virtanen}, {Gommers}, {Oliphant}, {Haberland}, {Reddy}, {Cournapeau}, {Burovski}, {Peterson}, {Weckesser}, {Bright}, {van der Walt}, {Brett}, {Wilson}, {Millman}, {Mayorov}, {Nelson}, {Jones}, {Kern}, {Larson}, {Carey}, {Polat}, {Feng}, {Moore}, {VanderPlas}, {Laxalde}, {Perktold}, {Cimrman}, {Henriksen}, {Quintero}, {Harris}, {Archibald}, {Ribeiro}, {Pedregosa}, {van Mulbregt}, \& {SciPy 1. 0 Contributors}}]{virtanen_scipy_2020}
+{Virtanen}, P., {Gommers}, R., {Oliphant}, T.~E., {et~al.} 2020, Nature Methods, 17, 261, \dodoi{10.1038/s41592-019-0686-2}
+
+\bibitem[{{Weinberg} \& {Nikolaev}(2001)}]{weinberg_nikolaev_2001}
+{Weinberg}, M.~D., \& {Nikolaev}, S. 2001, \apj, 548, 712, \dodoi{10.1086/319001}
+
+\bibitem[{Weisz {et~al.}(2023)Weisz, McQuinn, Savino, Kallivayalil, Anderson, Boyer, Correnti, Geha, Dolphin, Sandstrom, Cole, Williams, Skillman, Cohen, Newman, Beaton, Bressan, Bolatto, Boylan-Kolchin, Brooks, Bullock, Conroy, Cooper, Dalcanton, Dotter, Fritz, Garling, Gennaro, Gilbert, Girardi, Johnson, Johnson, Kalirai, Kirby, Lang, Marigo, Richstein, Schlafly, Schmidt, Tollerud, Warfield, \& Wetzel}]{weisz_2023}
+Weisz, D.~R., McQuinn, K. B.~W., Savino, A., {et~al.} 2023, arXiv, arXiv:2301.04659, \dodoi{10.48550/ARXIV.2301.04659}
+
+\bibitem[{{Weisz} {et~al.}(2024){Weisz}, {Dolphin}, {Savino}, {McQuinn}, {Newman}, {Williams}, {Kallivayalil}, {Anderson}, {Boyer}, {Correnti}, {Geha}, {Sandstrom}, {Cole}, {Warfield}, {Skillman}, {Cohen}, {Beaton}, {Bressan}, {Bolatto}, {Boylan-Kolchin}, {Brooks}, {Bullock}, {Conroy}, {Cooper}, {Dalcanton}, {Dotter}, {Fritz}, {Garling}, {Gennaro}, {Gilbert}, {Girardi}, {Johnson}, {Johnson}, {Kalirai}, {Kirby}, {Lang}, {Marigo}, {Richstein}, {Schlafly}, {Tollerud}, \& {Wetzel}}]{weisz_2024}
+{Weisz}, D.~R., {Dolphin}, A.~E., {Savino}, A., {et~al.} 2024, arXiv e-prints, arXiv:2402.03504, \dodoi{10.48550/arXiv.2402.03504}
+
+\bibitem[{{W}es {M}c{K}inney(2010)}]{mckinney_pandas_2010}
+{W}es {M}c{K}inney. 2010, in {P}roceedings of the 9th {P}ython in {S}cience {C}onference, ed. {S}t\'efan van~der {W}alt \& {J}arrod {M}illman, 56 -- 61, \dodoi{10.25080/Majora-92bf1922-00a}
+
+\bibitem[{{Williams} {et~al.}(2021){Williams}, {Durbin}, {Dalcanton}, {Lang}, {Girardi}, {Smercina}, {Dolphin}, {Weisz}, {Choi}, {Bell}, {Rosolowsky}, {Skillman}, {Koch}, {Lindberg}, {Hagen}, {Gordon}, {Seth}, {Gilbert}, {Guhathakurta}, {Lauer}, \& {Bianchi}}]{Williams_2021}
+{Williams}, B.~F., {Durbin}, M.~J., {Dalcanton}, J.~J., {et~al.} 2021, \apjs, 253, 53, \dodoi{10.3847/1538-4365/abdf4e}
+
+\bibitem[{{Wu} {et~al.}(2014){Wu}, {Tully}, {Rizzi}, {Dolphin}, {Jacobs}, \& {Karachentsev}}]{wu_2014}
+{Wu}, P.-F., {Tully}, R.~B., {Rizzi}, L., {et~al.} 2014, \aj, 148, 7, \dodoi{10.1088/0004-6256/148/1/7}
+
+\bibitem[{{Yuan} {et~al.}(2022){Yuan}, {Riess}, {Casertano}, \& {Macri}}]{yuan_2022}
+{Yuan}, W., {Riess}, A.~G., {Casertano}, S., \& {Macri}, L.~M. 2022, \apjl, 940, L17, \dodoi{10.3847/2041-8213/ac9b27}
+
+\bibitem[{{Zaborowski} {et~al.}(2024){Zaborowski}, {Taylor}, {Honscheid}, {Cuceu}, {de Mattia}, {Huterer}, {Krolewski}, {Martini}, {Ross}, {To}, {Torres}, {Ahlen}, {Bianchi}, {Brooks}, {Buckley-Geer}, {Burtin}, {Claybaugh}, {Cole}, {de la Macorra}, {Dey}, {Dey}, {Doel}, {Ferraro}, {Font-Ribera}, {Forero-Romero}, {Gazta{\~n}aga}, {Gil-Mar{\'\i}n}, {Gutierrez}, {Guy}, {Hahn}, {Howlett}, {Juneau}, {Kehoe}, {Kirkby}, {Kisner}, {Kremin}, {Landriau}, {Le Guillou}, {Levi}, {Magneville}, {Meisner}, {Miquel}, {Moustakas}, {Palanque-Delabrouille}, {Percival}, {Prada}, {P{\'e}rez-R{\`a}fols}, {Rossi}, {Sanchez}, {Schlegel}, {Schubnell}, {Seo}, {Sprayberry}, {Tarl{\'e}}, {Weaver}, \& {Wechsler}}]{zaborowski_2024}
+{Zaborowski}, E.~A., {Taylor}, P., {Honscheid}, K., {et~al.} 2024, arXiv e-prints, arXiv:2411.16677, \dodoi{10.48550/arXiv.2411.16677}
+
+\bibitem[{{Zgirski} {et~al.}(2021){Zgirski}, {Pietrzy{\'n}ski}, {Gieren}, {G{\'o}rski}, {Wielg{\'o}rski}, {Karczmarek}, {Bresolin}, {Kervella}, {Kudritzki}, {Storm}, {Graczyk}, {Hajdu}, {Narloch}, {Pilecki}, {Suchomska}, \& {Taormina}}]{zgirski_2021}
+{Zgirski}, B., {Pietrzy{\'n}ski}, G., {Gieren}, W., {et~al.} 2021, \apj, 916, 19, \dodoi{10.3847/1538-4357/ac04b2}
+
+\end{thebibliography}

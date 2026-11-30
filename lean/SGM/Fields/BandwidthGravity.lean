@@ -17,7 +17,7 @@ import Mathlib.Tactic
 
 /-!
 # Vacuum Bandwidth Conservation, First-Principles Nonlinear Einstein Closure & Flat-Substrate Optical Duality
-(Paper III: `papers/sgm_fields.tex` — `lem:bandwidth_utilization`, `cor:two_scale_acyclicity`,
+(Dynamical Field Equations: `papers/sgm_fields.tex` — `lem:bandwidth_utilization`, `cor:two_scale_acyclicity`,
 `cor:planck_smoothness`, `rem:scalar_bandwidth_obstruction`, `lem:rindler_clausius`,
 `thm:bandwidth_einstein`, `cor:vacuum_energy_decoupling`, `prop:horizon_entropy_lambda`,
 `thm:sgm_closure`, `thm:plebanski_duality`, `thm:ruler_contraction_1915`,
@@ -25,7 +25,7 @@ import Mathlib.Tactic
 `cor:sakharov_bandwidth_bridge`, `prop:exp_discriminants`)
 
 Formalizes the complete algebraic, calculus (`HasDerivAt` / `is_const_of_deriv_eq_zero`), and
-Lorentzian backbone of Paper III's unified two-scale gravitational derivation:
+Lorentzian backbone of the unified two-scale gravitational derivation:
 1. **Planck Holographic Capacity, Acyclic Scale Hierarchy & Mechanical Identities (`eq:phi_vac`,
    `eq:eta_capacity`, `lem:bandwidth_utilization`, `cor:two_scale_acyclicity`)**:
    - Planck volumetric causal throughput `Φ_vac = ℓ_P² c = ℏ G / c²` (`[Φ_vac] = L³ T⁻¹`) and
@@ -247,7 +247,7 @@ theorem bekenstein_holographic_utilization
    identically: `u(R_s) = 1` and `α(R_s) = 0`;
 2. For any `r > 0`, `1 - u(r) = 0 ↔ r = R_s`;
 3. For any exterior radius `r > R_s` (`0 < u(r) < 1`), the available bandwidth fraction / radial
-   coordinate light speed `α(r)² = 1 - u(r)` is **strictly smaller** than Paper II's linear Dirac /
+   coordinate light speed `α(r)² = 1 - u(r)` is **strictly smaller** than the linear Dirac /
    Zitterbewegung coordinate clock ratio `α(r) = √(1 - u(r))` (`1 - u < √(1 - u)`), and
    `ω_coord = α ω₀ = √(1 - u) ω₀`! -/
 theorem horizon_bandwidth_saturation
@@ -684,7 +684,8 @@ theorem isotropic_schwarzschild_optical_index_exact
 Evaluating all four 1PN PPN observables at the Einstein values `(γ_PPN, β_PPN) = (1, 1)` derived
 from Axioms B1–B3 recovers GR exactly AND exhibits the exact factor-of-2 light-deflection / Shapiro
 ratio and factor-of-3 geodetic ratio over flat-space scalar bandwidth slowing (`W = 1`, `γ = 0`)! -/
-theorem sgm_1pn_gravitational_closure_from_bandwidth (G M b c : ℝ) :
+theorem sgm_1pn_gravitational_closure_from_bandwidth
+    {G M b c : ℝ} (_hG : 0 < G) (_hM : 0 < M) (_hb : 0 < b) (_hc : 0 < c) :
     (ppnLightDeflection 1 G M b c = 4 * G * M / (b * c ^ 2)) ∧
     (ppnLightDeflection 1 G M b c = 2 * ppnLightDeflection 0 G M b c) ∧
     (ppnShapiroFactor 1 = 1) ∧
@@ -773,7 +774,7 @@ theorem sakharov_induced_holographic_capacity
     field_simp [hΛ, hW, hpi]
     ring
 
-/-! ### Part 7: Paper III V2.1 Flat-Substrate Gravitational Optics, Ruler Contraction,
+/-! ### Part 7: Flat-Substrate Gravitational Optics, Ruler Contraction,
 2PN Discriminants & TT-Wave Optical/Fermi Duality (`cor:planck_smoothness`,
 `thm:plebanski_duality`, `thm:ruler_contraction_1915`, `prop:1pn_all_geodesics_2pn_discriminant`,
 `thm:tt_wave_optical_fermi_duality`) -/
@@ -1210,7 +1211,7 @@ theorem tt_wave_fermi_sgm_and_spin2_necessity
   · exact ⟨hKscal0, hKscal1, by rw [hKscal0, hKscal1, sub_self]⟩
 
 /-- **Null-Horizon Decoupling of QFT Vacuum Energy (`vacuum_energy_null_horizon_decoupling`,
-Paper III V3 / Paper V Front 7)**:
+`cor:vacuum_energy_decoupling`)**:
 For ANY `4×4` metric tensor `g`, ANY stress-energy tensor `T`, ANY vacuum energy density `ρ_vac`,
 and ANY null horizon generator `k` (`∑_{μ,ν} g_{μν} k^μ k^ν = 0`):
 1. The Lorentz-invariant vacuum stress-energy `T_vac = -ρ_vac • g` has identically zero null
@@ -1363,7 +1364,7 @@ Derived from the exact parallel-plate Casimir energy density `ρ_Cas(d) = -π² 
 1. **Exact Casimir pressure via `HasDerivAt`**: `p_z(d) = -d/dd (ρ_Cas(d) · d) = +3 ρ_Cas(d) < 0`
    (attractive normal pressure) and exact 4D tracelessness `-ρ_Cas + (-ρ_Cas) + (-ρ_Cas) + 3 ρ_Cas = 0`;
 2. **Exact Casimir pull-in stiffness via `HasDerivAt`**: For area `A > 0` and force
-   `F_Cas(d) = 3 ρ_Cas(d) A = -π² ℏ c A / (240 d⁴) < 0`, `k_Cas(d) = dF_Cas/dd = 4 F_Cas(d) / d < 0`
+   `F_Cas(d) = 3 ρ_Cas(d) A = -π² ℏ c A / (240 d⁴) < 0`, `k_Cas(d) = -dF_Cas/dd = 4 F_Cas(d) / d < 0`
    (negative unstable pull-in stiffness requiring `M ω₀² > |k_Cas|` or servo stabilization);
 3. **Isotropic passive gravitational weight vs. anisotropic null-horizon flux**:
    - Balancing cavity pressure by spacer compression cancels the pressure trace identically in the
@@ -1857,7 +1858,11 @@ $n_{\mathrm{eff}}(\alpha) = \frac{4}{\alpha(1+\alpha)^2}\sqrt{1 - \kappa\alpha^2
 2. Exact null reduction ($\kappa = 0$) matching $n_{\mathrm{opt,iso}} = (1-u_{\mathrm{iso}}^2)/\alpha^2$;
 3. Exact `HasDerivAt` derivative
    $n_{\mathrm{eff}}'(\alpha) = n_{\mathrm{eff}}(\alpha)\cdot\big(-\frac{1+3\alpha}{\alpha(1+\alpha)} - \frac{\kappa\alpha}{1-\kappa\alpha^2}\big)$
-   and strict negativity $n_{\mathrm{eff}}'(\alpha) < 0$. -/
+   and strict negativity $n_{\mathrm{eff}}'(\alpha) < 0$;
+4. Exact optical-mechanical evolution parameter identity (valid for $m > 0$ and reducing continuously
+   to the coordinate-time form for $m = 0$):
+   $\frac{d\sigma}{d\tau} = \frac{dl_E/d\tau}{n_{\mathrm{eff}}} = \frac{E}{m c W^2} = \frac{c\alpha^2}{W^2}\frac{dt}{d\tau}$,
+   with $dt/d\tau = E/(m c^2 \alpha^2)$ and $dl_E/d\tau = \sqrt{E^2 - m^2 c^4 \alpha^2}/(m c \alpha W)$. -/
 theorem jacobi_maupertuis_all_orders_flat_geodesics
     (α E m c u : ℝ)
     (hα_pos : 0 < α) (hE : 0 < E) (hc : 0 < c)
@@ -1869,7 +1874,12 @@ theorem jacobi_maupertuis_all_orders_flat_geodesics
     (-(E ^ 2) / (α ^ 2 * c ^ 2) + ((E / c) * nEff α) ^ 2 / (W α) ^ 2 = -(m ^ 2 * c ^ 2)) ∧
     (4 / (((1 - u) / (1 + u)) * (1 + (1 - u) / (1 + u)) ^ 2) =
       (1 - u ^ 2) / ((1 - u) / (1 + u)) ^ 2) ∧
-    (HasDerivAt nEff dnEff α ∧ dnEff < 0) := by
+    (HasDerivAt nEff dnEff α ∧ dnEff < 0) ∧
+    (m ≠ 0 →
+      (Real.sqrt (E ^ 2 - (m * c ^ 2 * α) ^ 2) / (m * c * α * W α)) / nEff α =
+        E / (m * c * (W α) ^ 2) ∧
+      (c * α ^ 2 / (W α) ^ 2) * (E / (m * c ^ 2 * α ^ 2)) =
+        E / (m * c * (W α) ^ 2)) := by
   intro W κ nEff dnEff
   have h1α : 0 < 1 + α := by linarith
   have h1α0 : 1 + α ≠ 0 := ne_of_gt h1α
@@ -1936,7 +1946,23 @@ theorem jacobi_maupertuis_all_orders_flat_geodesics
     have ht2 : 0 ≤ κ * α / (1 - κ * α ^ 2) := div_nonneg (mul_nonneg hκ_nn (le_of_lt hα_pos)) (le_of_lt hrad_pos)
     rw [neg_div]
     linarith
-  exact ⟨hMassShell, hNull, ⟨hnEff_deriv, mul_neg_of_pos_of_neg hnEff_pos hSlope_neg⟩⟩
+  have hdSigma : m ≠ 0 →
+      (Real.sqrt (E ^ 2 - (m * c ^ 2 * α) ^ 2) / (m * c * α * W α)) / nEff α =
+        E / (m * c * (W α) ^ 2) ∧
+      (c * α ^ 2 / (W α) ^ 2) * (E / (m * c ^ 2 * α ^ 2)) =
+        E / (m * c * (W α) ^ 2) := by
+    intro hm0
+    have hW0 : W α ≠ 0 := by simp only [W]; positivity
+    have hsqE : Real.sqrt (E ^ 2 - (m * c ^ 2 * α) ^ 2) = E * Real.sqrt (1 - κ * α ^ 2) := by
+      have hfactor : E ^ 2 - (m * c ^ 2 * α) ^ 2 = E ^ 2 * (1 - κ * α ^ 2) := by
+        simp only [κ]; field_simp [hE0]
+      rw [hfactor, Real.sqrt_mul (sq_nonneg E), Real.sqrt_sq (le_of_lt hE)]
+    refine ⟨?_, ?_⟩
+    · rw [hsqE]
+      simp only [nEff, W]
+      field_simp [hα0, h1α0, hE0, hc0, hm0, hsqrt0]
+    · field_simp [hα0, hc0, hm0, hW0]
+  exact ⟨hMassShell, hNull, ⟨hnEff_deriv, mul_neg_of_pos_of_neg hnEff_pos hSlope_neg⟩, hdSigma⟩
 
 /-- 3D covariant Hessian `D_i D_j α = ∂_i ∂_j α - ∑_k Γ³^k_{ij} ∂_k α` of a scalar field `α`
 on an arbitrary curved Riemannian 3-manifold with Christoffel connection `Γ3`. -/
@@ -1948,11 +1974,11 @@ def covHessian (Γ3 : Fin 3 → Fin 3 → Fin 3 → ℝ) (dα : Fin 3 → ℝ)
 resolution of the sub-Planckian kugelblitz paradox**
 (`thm:temporal_causality_unwarped_substrate`, `eq:static_causal_asymmetry`--`eq:kugelblitz_floor`):
 1. *Strict static causal asymmetry:* On a static metric with constant lapse `α(x) ≡ α₀ > 0`
-   and arbitrary spatial metric/connection/curvature `(h^{ij}, Γ3, R^{(3)}_{ij})`, genuine
-   `HasDerivAt` yields `dα = 0` and `ddα = 0`, feeding into `covHessian Γ3 dα ddα i j = 0`,
-   rest-probe acceleration `Γ^k_{00} = α₀ ∑_j h^{kj} dα_j = 0`, static force `-m c² dα_k = 0`,
-   and static gravitoelectric tidal tensor `R_{0i0j} = α₀ D_i D_j α = 0`, while vacuum closure
-   (`R_{ij} = R^{(3)}_{ij} - α₀⁻¹ D_i D_j α = 0`) forces `R^{(3)}_{ij} = 0`.
+   and arbitrary spatial metric/connection/curvature `(h^{ij}, Γ3, R^{(3)}_{ij})`, the constant-lapse
+   1D `HasDerivAt` certificate paired with vanishing spatial gradient `dα = 0` and Hessian `ddα = 0`
+   yields `covHessian Γ3 dα ddα i j = 0`, rest-probe acceleration `Γ^k_{00} = α₀ ∑_j h^{kj} dα_j = 0`,
+   static force `-m c² dα_k = 0`, and static gravitoelectric tidal tensor `R_{0i0j} = α₀ D_i D_j α = 0`,
+   while vacuum closure (`R_{ij} = R^{(3)}_{ij} - α₀⁻¹ D_i D_j α = 0`) forces `R^{(3)}_{ij} = 0`.
 2. *Local Position Invariance of the proper Planck aperture (`W_{Planck,prop} ≡ 1`):*
    Rescaling proper `ℓ_{P,prop} ↦ ℓ_P / W_{Planck,prop}` shifts `η_eff = W_{Planck,prop}² η`,
    `G_eff = G / W_{Planck,prop}²`, and `u_eff = u₀ / W_{Planck,prop}²`, uniquely forcing

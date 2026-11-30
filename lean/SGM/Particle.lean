@@ -6,8 +6,8 @@ import SGM.Particle.Octonionic7D
 import SGM.Particle.PhotonAndLocalization
 
 /-!
-# SGM Paper V: Comprehensive Particle Model — Umbrella Module
+# SGM Comprehensive Particle Model — Umbrella Module
 
-Root module importing all Paper V Lean 4 formalizations under `SGM/Particle/`.
-Build Paper V alone via `lake build SGM.Particle`.
+Root module importing all SGM Particle Model Lean 4 formalizations under `SGM/Particle/`.
+Build the particle sector alone via `lake build SGM.Particle`.
 -/

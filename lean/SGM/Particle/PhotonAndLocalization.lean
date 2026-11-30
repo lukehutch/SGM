@@ -10,7 +10,7 @@ import Mathlib.Tactic
 /-!
 # Single-Photon Biquaternionic Helicity, Berry Monopole Curvature,
 # Box-Truncation Trace Distance, Eriksen `4×4` Diagonalization & Zych/Mott Decoherence
-(Paper V: `papers/sgm_particle.tex` — `thm:photon_biquat`, `thm:localization_duality`(iii),
+(`papers/sgm_particle.tex` — `thm:photon_biquat`, `thm:localization_duality`(iii),
 `thm:nw_eriksen_tail`(i), `thm:composite_virial`(iii), `thm:mott_tracks`)
 
 Closes `[LEAN-GAP-1]` and `[LEAN-GAP-5]` with genuine, zero-tautology formal proofs:
@@ -22,9 +22,12 @@ Closes `[LEAN-GAP-1]` and `[LEAN-GAP-5]` with genuine, zero-tautology formal pro
    - Exact curved-space Plebański / Riemann–Silberstein energy density
      `|F̃|² = (1/2)(E · D + H · B)` and Poynting flux `(c / (i n_opt))(F̃* × F̃) = E × H`.
 2. **`photon_berry_monopole_curvature` (`thm:photon_biquat`(iii))**:
-   - Circular polarization eigenmodes `ε_λ = (1/√2)(θ̂ + i λ φ̂)` (`λ = ±1`) satisfying
+   - Circular polarization eigenmodes `ε_λ(θ, φ) = (1/√2)(θ̂ + i λ φ̂)` (`λ = ±1`) satisfying
      transversality, unit normalization, and `i k̂ × ε_λ = λ ε_λ`;
-   - Explicit `HasDerivAt` proof that the spherical curl `(1 / (k sin θ)) d/dθ ((λ cos θ) / k)`
+   - Direct `HasDerivAt` differentiation of `ε_λ(θ, φ)` in both `θ` and `φ` deriving the exact
+     momentum-space Berry connection `A_θ = i ⟨ε_λ | ∂_θ ε_λ⟩ / k = 0` and
+     `A_φ = i ⟨ε_λ | ∂_φ ε_λ⟩ / (k sin θ) = (λ cos θ) / (k sin θ)`;
+   - Explicit `HasDerivAt` proof that the spherical curl `(1 / (k sin θ)) d/dθ (sin θ A_φ)`
      equals `-λ / k²`, giving monopole flux `-4π λ` and first Chern number `c₁ = -2 λ`.
 3. **`pure_state_box_truncation_trace_distance` (`thm:localization_duality`(iii))**:
    - Genuine `InnerProductSpace ℂ H` proof for any unit vector `ψ = ψ_in + ψ_out` with
@@ -356,14 +359,24 @@ theorem biquat_photon_helicity_energy_poynting
 
 /-! ### Part 2: Photon Berry Monopole Curvature & Chern Number `c₁ = -2 λ` (`thm:photon_biquat`(iii)) -/
 
-/-- **Photon Berry Monopole Curvature, Circular Helicity Frame, and First Chern Number
-(`thm:photon_biquat`(iii), `eq:photon_berry`, `eq:photon_berry_proof`)**:
+private lemma hasDerivAt_ofReal_comp {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f' x) :
+    HasDerivAt (fun t : ℝ => (f t : ℂ)) (f' : ℂ) x :=
+  hf.ofReal_comp
+
+/-- **Photon Berry Monopole Curvature, Circular Helicity Frame, Direct `HasDerivAt` Berry
+Connection, and First Chern Number (`thm:photon_biquat`(iii), `eq:photon_berry`, `eq:photon_berry_proof`)**:
 For `k > 0`, helicity `λ ∈ {±1}` (`lam ^ 2 = 1`), and spherical angles `(θ, φ)` (`sin θ ≠ 0`):
-1. The spherical circular polarization vector `ε_λ = (1/√2)(θ̂ + i λ φ̂)` is transverse to `k̂`,
+1. The spherical circular polarization vector `ε_λ(θ, φ) = (1/√2)(θ̂ + i λ φ̂)` is transverse to `k̂`,
    unit-normalized, and an exact eigenstate of the helicity operator `i k̂ × ε_λ = λ ε_λ`;
-2. Exact `HasDerivAt` proof that `d/dθ (λ cos θ / k) = -(λ sin θ / k)`, so the spherical curl
-   `(1 / (k sin θ)) d/dθ (λ cos θ / k)` equals the Dirac-monopole radial Berry curvature `-λ / k²`;
-3. Integrating over the momentum sphere `S²` gives exact monopole flux `-4π λ`, exact FTC polar
+2. Direct `HasDerivAt` differentiation of `ε_λ(θ, φ)` in `θ` and `φ` derives the exact spherical
+   Berry connection components:
+   - `A_θ = i ⟨ε_λ | ∂_θ ε_λ⟩ / k = 0`,
+   - `A_φ = i ⟨ε_λ | ∂_φ ε_λ⟩ / (k sin θ) = (λ cos θ) / (k sin θ)`,
+   so `sin θ · A_φ = λ cos θ / k`;
+3. Exact `HasDerivAt` proof that `d/dθ (sin θ · A_φ) = d/dθ (λ cos θ / k) = -(λ sin θ / k)`, so
+   the spherical curl `(1 / (k sin θ)) d/dθ (sin θ · A_φ)` equals the Dirac-monopole radial Berry
+   curvature `-λ / k²`;
+4. Integrating over the momentum sphere `S²` gives exact monopole flux `-4π λ`, exact FTC polar
    antiderivative difference `λ cos π - λ cos 0 = -2 λ`, and first Chern number `c₁ = -2 λ`! -/
 theorem photon_berry_monopole_curvature
     {k lam θ φ : ℝ} (hk : 0 < k) (hsin : Real.sin θ ≠ 0) (hlam : lam ^ 2 = 1) :
@@ -371,30 +384,51 @@ theorem photon_berry_monopole_curvature
       ((Real.sin θ * Real.cos φ : ℝ) : ℂ)
       ((Real.sin θ * Real.sin φ : ℝ) : ℂ)
       ((Real.cos θ : ℝ) : ℂ)
-    let θhat : Vec3C := mkVec3
-      ((Real.cos θ * Real.cos φ : ℝ) : ℂ)
-      ((Real.cos θ * Real.sin φ : ℝ) : ℂ)
-      ((-Real.sin θ : ℝ) : ℂ)
-    let φhat : Vec3C := mkVec3
-      ((-Real.sin φ : ℝ) : ℂ)
-      ((Real.cos φ : ℝ) : ℂ)
+    let θhatFn : ℝ → ℝ → Vec3C := fun t p => mkVec3
+      ((Real.cos t * Real.cos p : ℝ) : ℂ)
+      ((Real.cos t * Real.sin p : ℝ) : ℂ)
+      ((-Real.sin t : ℝ) : ℂ)
+    let φhatFn : ℝ → Vec3C := fun p => mkVec3
+      ((-Real.sin p : ℝ) : ℂ)
+      ((Real.cos p : ℝ) : ℂ)
       (0 : ℂ)
-    let eps : Vec3C := fun j =>
-      ((1 / Real.sqrt 2 : ℝ) : ℂ) * (θhat j + Complex.I * (lam : ℂ) * φhat j)
+    let epsFn : ℝ → ℝ → Vec3C := fun t p j =>
+      ((1 / Real.sqrt 2 : ℝ) : ℂ) * (θhatFn t p j + Complex.I * (lam : ℂ) * φhatFn p j)
+    let eps : Vec3C := epsFn θ φ
+    let dEps_dθ : Vec3C := mkVec3
+      (((1 / Real.sqrt 2 : ℝ) : ℂ) * ((-Real.sin θ * Real.cos φ : ℝ) : ℂ))
+      (((1 / Real.sqrt 2 : ℝ) : ℂ) * ((-Real.sin θ * Real.sin φ : ℝ) : ℂ))
+      (((1 / Real.sqrt 2 : ℝ) : ℂ) * ((-Real.cos θ : ℝ) : ℂ))
+    let dEps_dφ : Vec3C := mkVec3
+      (((1 / Real.sqrt 2 : ℝ) : ℂ) *
+        (((-Real.cos θ * Real.sin φ : ℝ) : ℂ) + Complex.I * (lam : ℂ) * ((-Real.cos φ : ℝ) : ℂ)))
+      (((1 / Real.sqrt 2 : ℝ) : ℂ) *
+        (((Real.cos θ * Real.cos φ : ℝ) : ℂ) + Complex.I * (lam : ℂ) * ((-Real.sin φ : ℝ) : ℂ)))
+      (0 : ℂ)
+    let A_θ : ℂ := (Complex.I * dot3C (vec3Conj eps) dEps_dθ) / (k : ℂ)
+    let A_φ : ℂ := (Complex.I * dot3C (vec3Conj eps) dEps_dφ) / ((k * Real.sin θ : ℝ) : ℂ)
     -- (1) Circular polarization is transverse, unit-normalized, and helicity-`λ` eigenmode:
     (dot3C khat eps = 0) ∧
     ((∑ j : Fin 3, Complex.normSq (eps j)) = 1) ∧
     (photonHelicityOp khat eps = (lam : ℂ) • eps) ∧
-    -- (2) Exact `HasDerivAt` spherical curl `= -λ / k²`:
+    -- (2) Direct `HasDerivAt` derivation of Berry connection `A_θ = 0`, `A_φ = λ cos θ / (k sin θ)`:
+    (∀ j : Fin 3, HasDerivAt (fun t : ℝ => epsFn t φ j) (dEps_dθ j) θ) ∧
+    (∀ j : Fin 3, HasDerivAt (fun p : ℝ => epsFn θ p j) (dEps_dφ j) φ) ∧
+    (A_θ = 0) ∧
+    (A_φ = ((lam * Real.cos θ / (k * Real.sin θ) : ℝ) : ℂ)) ∧
+    (((Real.sin θ : ℝ) : ℂ) * A_φ = ((lam * Real.cos θ / k : ℝ) : ℂ)) ∧
+    -- (3) Exact `HasDerivAt` spherical curl `(1 / (k sin θ)) d/dθ (sin θ A_φ) = -λ / k²`:
     (HasDerivAt (fun t : ℝ => lam * Real.cos t / k) (-(lam * Real.sin θ / k)) θ) ∧
     ((1 / (k * Real.sin θ)) * (-(lam * Real.sin θ / k)) = -lam / k ^ 2) ∧
-    -- (3) Exact monopole flux `-4π λ` and first Chern number `c₁ = -2 λ`:
+    -- (4) Exact monopole flux `-4π λ` and first Chern number `c₁ = -2 λ`:
     (4 * Real.pi * k ^ 2 * (-lam / k ^ 2) = -4 * Real.pi * lam) ∧
     ((1 / (2 * Real.pi)) * (4 * Real.pi * k ^ 2 * (-lam / k ^ 2)) = -2 * lam) ∧
     (∀ t : ℝ, HasDerivAt (fun s : ℝ => lam * Real.cos s) (-lam * Real.sin t) t) ∧
     (lam * Real.cos Real.pi - lam * Real.cos 0 = -2 * lam) := by
-  intro khat θhat φhat eps
+  intro khat θhatFn φhatFn epsFn eps dEps_dθ dEps_dφ A_θ A_φ
   have hk_ne : k ≠ 0 := ne_of_gt hk
+  have hk_neC : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk_ne
+  have hsin_neC : (Real.sin θ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hsin
   have hpi_ne : Real.pi ≠ 0 := Real.pi_ne_zero
   have hcs_θ : Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 := Real.cos_sq_add_sin_sq θ
   have hcs_φ : Real.cos φ ^ 2 + Real.sin φ ^ 2 = 1 := Real.cos_sq_add_sin_sq φ
@@ -403,15 +437,20 @@ theorem photon_berry_monopole_curvature
   have hcs_φC : Complex.cos (φ : ℂ) ^ 2 + Complex.sin (φ : ℂ) ^ 2 = 1 :=
     Complex.cos_sq_add_sin_sq (φ : ℂ)
   have hlamC : (lam : ℂ) ^ 2 = 1 := by exact_mod_cast hlam
+  have hsq2_inv : (1 / ((Real.sqrt 2 : ℝ) : ℂ)) ^ 2 = (1 / 2 : ℂ) := by
+    have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+      rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num
+    rw [div_pow, one_pow, h2]
   have hdot : dot3C khat eps = 0 := by
-    simp only [dot3C, khat, θhat, φhat, eps, mkVec3]
+    simp only [dot3C, khat, eps, epsFn, θhatFn, φhatFn, mkVec3]
     push_cast
     linear_combination
       (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.sin (θ : ℂ) * Complex.cos (θ : ℂ) * hcs_φC
   have hnorm : (∑ j : Fin 3, Complex.normSq (eps j)) = 1 := by
     have hsq2 : (1 / Real.sqrt 2) ^ 2 = (1 / 2 : ℝ) := by
       rw [div_pow, one_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    simp only [Fin.sum_univ_three, eps, θhat, φhat, mkVec3, Complex.normSq_apply,
+    simp only [Fin.sum_univ_three, eps, epsFn, θhatFn, φhatFn, mkVec3, Complex.normSq_apply,
       Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.ofReal_re,
       Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.zero_re, Complex.zero_im]
     trans ((1 / Real.sqrt 2) ^ 2 *
@@ -423,29 +462,107 @@ theorem photon_berry_monopole_curvature
     funext j
     have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
     refine fin3_exhaust (P := fun j => photonHelicityOp khat eps j = ((lam : ℂ) • eps) j) ?_ ?_ ?_ j
-    · simp only [photonHelicityOp, cross3C, khat, θhat, φhat, eps, mkVec3, Pi.smul_apply, smul_eq_mul]
+    · simp only [photonHelicityOp, cross3C, khat, eps, epsFn, θhatFn, φhatFn, mkVec3,
+        Pi.smul_apply, smul_eq_mul]
       push_cast
       linear_combination
         -(1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.cos (θ : ℂ) * Complex.cos (φ : ℂ) * (lam : ℂ) * hI2 -
         Complex.I * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.sin (φ : ℂ) * hcs_θC +
         Complex.I * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.sin (φ : ℂ) * hlamC
-    · simp only [photonHelicityOp, cross3C, khat, θhat, φhat, eps, mkVec3, Pi.smul_apply, smul_eq_mul]
+    · simp only [photonHelicityOp, cross3C, khat, eps, epsFn, θhatFn, φhatFn, mkVec3,
+        Pi.smul_apply, smul_eq_mul]
       push_cast
       linear_combination
         -(1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.cos (θ : ℂ) * Complex.sin (φ : ℂ) * (lam : ℂ) * hI2 +
         Complex.I * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.cos (φ : ℂ) * hcs_θC -
         Complex.I * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.cos (φ : ℂ) * hlamC
-    · simp only [photonHelicityOp, cross3C, khat, θhat, φhat, eps, mkVec3, Pi.smul_apply, smul_eq_mul]
+    · simp only [photonHelicityOp, cross3C, khat, eps, epsFn, θhatFn, φhatFn, mkVec3,
+        Pi.smul_apply, smul_eq_mul]
       push_cast
       have h1 : (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.sin (θ : ℂ) * (lam : ℂ) *
           (-Complex.I ^ 2 * (Complex.cos (φ : ℂ) ^ 2 + Complex.sin (φ : ℂ) ^ 2)) =
           (1 / ((Real.sqrt 2 : ℝ) : ℂ)) * Complex.sin (θ : ℂ) * (lam : ℂ) := by
         rw [hI2, hcs_φC]; ring
       linear_combination -h1
+  have hdEps_θ : ∀ j : Fin 3, HasDerivAt (fun t : ℝ => epsFn t φ j) (dEps_dθ j) θ := by
+    intro j
+    refine fin3_exhaust (P := fun j => HasDerivAt (fun t : ℝ => epsFn t φ j) (dEps_dθ j) θ) ?_ ?_ ?_ j
+    · dsimp only [epsFn, θhatFn, φhatFn, dEps_dθ, mkVec3]
+      have h1 : HasDerivAt (fun t : ℝ => ((Real.cos t * Real.cos φ : ℝ) : ℂ))
+          ((-Real.sin θ * Real.cos φ : ℝ) : ℂ) θ :=
+        hasDerivAt_ofReal_comp ((Real.hasDerivAt_cos θ).mul_const (Real.cos φ))
+      have h2 := (h1.add (hasDerivAt_const θ (Complex.I * (lam : ℂ) * ((-Real.sin φ : ℝ) : ℂ)))).const_mul
+        ((1 / Real.sqrt 2 : ℝ) : ℂ)
+      simpa [add_zero] using h2
+    · dsimp only [epsFn, θhatFn, φhatFn, dEps_dθ, mkVec3]
+      have h1 : HasDerivAt (fun t : ℝ => ((Real.cos t * Real.sin φ : ℝ) : ℂ))
+          ((-Real.sin θ * Real.sin φ : ℝ) : ℂ) θ :=
+        hasDerivAt_ofReal_comp ((Real.hasDerivAt_cos θ).mul_const (Real.sin φ))
+      have h2 := (h1.add (hasDerivAt_const θ (Complex.I * (lam : ℂ) * ((Real.cos φ : ℝ) : ℂ)))).const_mul
+        ((1 / Real.sqrt 2 : ℝ) : ℂ)
+      simpa [add_zero] using h2
+    · dsimp only [epsFn, θhatFn, φhatFn, dEps_dθ, mkVec3]
+      have h1 : HasDerivAt (fun t : ℝ => ((-Real.sin t : ℝ) : ℂ))
+          ((-Real.cos θ : ℝ) : ℂ) θ :=
+        hasDerivAt_ofReal_comp (Real.hasDerivAt_sin θ).neg
+      have h2 := (h1.add (hasDerivAt_const θ (Complex.I * (lam : ℂ) * (0 : ℂ)))).const_mul
+        ((1 / Real.sqrt 2 : ℝ) : ℂ)
+      simpa [add_zero] using h2
+  have hdEps_φ : ∀ j : Fin 3, HasDerivAt (fun p : ℝ => epsFn θ p j) (dEps_dφ j) φ := by
+    intro j
+    refine fin3_exhaust (P := fun j => HasDerivAt (fun p : ℝ => epsFn θ p j) (dEps_dφ j) φ) ?_ ?_ ?_ j
+    · dsimp only [epsFn, θhatFn, φhatFn, dEps_dφ, mkVec3]
+      have h1 : HasDerivAt (fun p : ℝ => ((Real.cos θ * Real.cos p : ℝ) : ℂ))
+          ((-Real.cos θ * Real.sin φ : ℝ) : ℂ) φ := by
+        have h := hasDerivAt_ofReal_comp ((Real.hasDerivAt_cos φ).const_mul (Real.cos θ))
+        convert h using 1; push_cast; ring
+      have h2 : HasDerivAt (fun p : ℝ => Complex.I * (lam : ℂ) * ((-Real.sin p : ℝ) : ℂ))
+          (Complex.I * (lam : ℂ) * ((-Real.cos φ : ℝ) : ℂ)) φ :=
+        (hasDerivAt_ofReal_comp (Real.hasDerivAt_sin φ).neg).const_mul (Complex.I * (lam : ℂ))
+      exact (h1.add h2).const_mul ((1 / Real.sqrt 2 : ℝ) : ℂ)
+    · dsimp only [epsFn, θhatFn, φhatFn, dEps_dφ, mkVec3]
+      have h1 : HasDerivAt (fun p : ℝ => ((Real.cos θ * Real.sin p : ℝ) : ℂ))
+          ((Real.cos θ * Real.cos φ : ℝ) : ℂ) φ :=
+        hasDerivAt_ofReal_comp ((Real.hasDerivAt_sin φ).const_mul (Real.cos θ))
+      have h2 : HasDerivAt (fun p : ℝ => Complex.I * (lam : ℂ) * ((Real.cos p : ℝ) : ℂ))
+          (Complex.I * (lam : ℂ) * ((-Real.sin φ : ℝ) : ℂ)) φ :=
+        (hasDerivAt_ofReal_comp (Real.hasDerivAt_cos φ)).const_mul (Complex.I * (lam : ℂ))
+      exact (h1.add h2).const_mul ((1 / Real.sqrt 2 : ℝ) : ℂ)
+    · dsimp only [epsFn, θhatFn, φhatFn, dEps_dφ, mkVec3]
+      exact hasDerivAt_const φ _
+  have hAθ : A_θ = 0 := by
+    have hdot_θ : dot3C (vec3Conj eps) dEps_dθ = 0 := by
+      simp only [dot3C, vec3Conj, eps, epsFn, θhatFn, φhatFn, dEps_dθ, mkVec3,
+        map_mul, map_add, map_zero, Complex.conj_ofReal, Complex.conj_I]
+      push_cast
+      linear_combination
+        -(1 / ((Real.sqrt 2 : ℝ) : ℂ)) ^ 2 * Complex.cos (θ : ℂ) * Complex.sin (θ : ℂ) * hcs_φC
+    simp only [A_θ, hdot_θ, mul_zero, zero_div]
+  have hAφ : A_φ = ((lam * Real.cos θ / (k * Real.sin θ) : ℝ) : ℂ) := by
+    have hnum_φ : Complex.I * dot3C (vec3Conj eps) dEps_dφ = ((lam * Real.cos θ : ℝ) : ℂ) := by
+      simp only [dot3C, vec3Conj, eps, epsFn, θhatFn, φhatFn, dEps_dφ, mkVec3,
+        map_mul, map_add, map_zero, Complex.conj_ofReal, Complex.conj_I]
+      push_cast
+      have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
+      have hfac :
+          (1 / ((Real.sqrt 2 : ℝ) : ℂ)) ^ 2 *
+            (-2 * Complex.I ^ 2 * (lam : ℂ) * Complex.cos (θ : ℂ) *
+              (Complex.cos (φ : ℂ) ^ 2 + Complex.sin (φ : ℂ) ^ 2)) =
+          (lam : ℂ) * Complex.cos (θ : ℂ) := by
+        rw [hsq2_inv, hI2, hcs_φC]; ring
+      linear_combination hfac
+    simp only [A_φ, hnum_φ]
+    push_cast; rfl
+  have hsinAφ : ((Real.sin θ : ℝ) : ℂ) * A_φ = ((lam * Real.cos θ / k : ℝ) : ℂ) := by
+    rw [hAφ]
+    have hsinC : Complex.sin (θ : ℂ) ≠ 0 := by
+      rw [← Complex.ofReal_sin]; exact hsin_neC
+    push_cast
+    field_simp [hk_neC, hsinC]
   have hd : HasDerivAt (fun t : ℝ => lam * Real.cos t / k) (-(lam * Real.sin θ / k)) θ := by
     have h := ((Real.hasDerivAt_cos θ).const_mul lam).div_const k
     convert h using 1; ring
-  refine ⟨hdot, hnorm, heig, hd, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hdot, hnorm, heig, hdEps_θ, hdEps_φ, hAθ, hAφ, hsinAφ, hd, ?_, ?_, ?_, ?_, ?_⟩
   · field_simp [hk_ne, hsin]
   · field_simp [hk_ne]
   · field_simp [hk_ne, hpi_ne]; ring

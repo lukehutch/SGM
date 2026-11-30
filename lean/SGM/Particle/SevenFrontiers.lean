@@ -20,12 +20,12 @@ import Mathlib.Tactic
 
 /-!
 # Extending the Quaternionic Framework Across the Seven Standard Model Frontiers
-(Paper V V3: `papers/sgm_particle.tex` Section VII `sec:seven_frontiers` —
+(`papers/sgm_particle.tex` — `sec:seven_frontiers`,
 `thm:albert_three_gen_bracket`, `thm:quaternionic_axion`, `prop:vissani_hierarchy_bound`,
 `prop:leptogenesis_dm`, `thm:vacuum_decoupling_measurement`)
 
-Formalizes all core algebraic, Jordan-algebraic, analytic, and chemical-equilibrium theorems of
-Paper V V3 directly on Paper II's Fano octonions `SGM.Algebra.Oct` and Paper III's
+Formalizes all core algebraic, Jordan-algebraic, analytic, and chemical-equilibrium theorems
+directly on the canonical Fano octonions `SGM.Algebra.Oct` and the field-sector gravity module
 `SGM.Fields.BandwidthGravity`:
 1. **Albert's Exceptional Octonionic Jordan Algebra `J₃(𝕆)` (`thm:albert_three_gen_bracket`(1))**:
    - Full 27-variable Freudenthal cubic identity `(X² ∘ X) - tr(X) X² + S₂(X) X - det(X) I₃ = 0`
@@ -34,14 +34,16 @@ Paper V V3 directly on Paper II's Fano octonions `SGM.Algebra.Oct` and Paper III
      (`albert_j3_oct_jordan_identity`), proved algebraically via Moufang & polarized alternative
      identities and cyclic symmetry on `J₃(𝕆)`, plus `dim_ℝ J_n(𝕆) = n(4n - 3) = 27` and
      `Spin(8)` triality decomposition `3 + 8 + 8 + 8 = 27`.
-2. **Constructive `J₄(𝕆)` Jordan Obstruction & Unique `N_g = 3` Bracket (`thm:albert_three_gen_bracket`(2)–(3))**:
-   - Explicit sparse zero-diagonal Hermitian pair `(X, Y) ∈ J₄(𝕆)` on Paper II's Fano triples
+2. **Constructive `J_n(𝕆)` (`n ≥ 4`) Jordan Obstruction & Unique `N_g = 3` Bracket (`thm:albert_three_gen_bracket`(2)–(3))**:
+   - Explicit sparse zero-diagonal Hermitian pair `(X, Y) ∈ J₄(𝕆)` on the canonical Fano triples
      (`X_{01} = e₁, X_{12} = e₂, Y_{23} = e₄`): exact Jordan associator
      `((X² ∘ Y) ∘ X - X² ∘ (Y ∘ X)) 1 3 = (1/4) [e₁, e₃, e₄] = -(1/2) e₆ ≠ 0`, proving
      `J₄(𝕆)` strictly fails the Jordan identity (`albert_j4_oct_jordan_obstruction`), while the
      associative quaternionic control `Y_{23} = e₃` gives zero associator identically!
-   - Combining Albert's algebraic ceiling `n ≤ 3` with Kobayashi–Maskawa's CP floor `N_g ≥ 3`
-     (`km_cp_phase_count`) uniquely brackets `N_g = 3` (`three_generation_bracket`).
+   - Block-embedding construction for ALL `n ≥ 4` on `HermOct n` (`albert_jn_oct_jordan_obstruction`),
+     coupled with `hermOct3_jordan_zero` and Kobayashi–Maskawa's CP floor `N_g ≥ 3`
+     (`km_cp_phase_count`) to uniquely bracket `N_g = 3` (`three_generation_bracket`,
+     `three_generation_bracket_iff`).
 3. **Dynamical Quaternionic QCD Axion & Vafa–Witten Global Minimum (`thm:quaternionic_axion`)**:
    - Exact leading-order ChPT potential `V_LO(θ)` and cosine potential `V_cos(θ)`:
      `V_LO(0) = 0`, global minimum `0 ≤ V_LO(θ)`, exact `HasDerivAt`, critical points
@@ -61,8 +63,8 @@ Paper V V3 directly on Paper II's Fano octonions `SGM.Algebra.Oct` and Paper III
 6. **Front 2 Gravitational-to-EM Bandwidth Ratio & Front 7 Null-Horizon Vacuum-Energy Decoupling
    (`sec:front2_gravity`, `thm:vacuum_decoupling_measurement`)**:
    - Exact ratio `G m² / (α_fs ℏ c) = u_self(m) / (2 α_fs)` and general curved-metric null-horizon
-     decoupling `(T_{μν} - ρ_vac g_{μν}) k^μ k^ν = T_{μν} k^μ k^ν` linked directly to Paper III's
-     `SGM.Fields.vacuum_energy_null_horizon_decoupling` (`grav_to_em_bandwidth_ratio_and_vacuum_decoupling`).
+     decoupling `(T_{μν} - ρ_vac g_{μν}) k^μ k^ν = T_{μν} k^μ k^ν` linked directly to field-sector
+     gravity's `SGM.Fields.vacuum_energy_null_horizon_decoupling` (`grav_to_em_bandwidth_ratio_and_vacuum_decoupling`).
 -/
 
 namespace SGM.Particle
@@ -71,7 +73,7 @@ open SGM.Algebra SGM.Fields
 
 /-! ### Part 1: Octonion Conjugation, Moufang Identities, and Albert's `J₃(𝕆)` Algebra (`thm:albert_three_gen_bracket`(1)) -/
 
-/-- Octonion conjugation `x̄ = (c₀, -c₁, -c₂, -c₃, -c₄, -c₅, -c₆, -c₇)` on Paper II's `Oct`. -/
+/-- Octonion conjugation `x̄ = (c₀, -c₁, -c₂, -c₃, -c₄, -c₅, -c₆, -c₇)` on the canonical `Oct`. -/
 def octConj (x : Oct) : Oct :=
   ⟨x.c0, -x.c1, -x.c2, -x.c3, -x.c4, -x.c5, -x.c6, -x.c7⟩
 
@@ -410,7 +412,7 @@ private lemma oct_j3_x3_identity (x1 x2 x3 y : Oct) :
   exact h
 
 /-- Albert's 27-dimensional exceptional Jordan algebra `J₃(𝕆)` of `3×3` Hermitian octonion matrices
-`[[d₁, x₃, x̄₂], [x̄₃, d₂, x₁], [x₂, x̄₁, d₃]]` built on Paper II's Fano `Oct`. -/
+`[[d₁, x₃, x̄₂], [x̄₃, d₂, x₁], [x₂, x̄₁, d₃]]` built on the canonical Fano `Oct`. -/
 @[ext]
 structure J3Oct where
   d1 : ℝ
@@ -966,7 +968,7 @@ private lemma j4_quat_control : ∀ i j : Fin 4,
   all_goals norm_num
 
 /-- **Constructive Albert `J₄(𝕆)` Obstruction (`thm:albert_three_gen_bracket`(2))**:
-On Paper II's Fano octonions `SGM.Algebra.Oct`, construct the sparse zero-diagonal `4×4` Hermitian
+On the canonical Fano octonions `SGM.Algebra.Oct`, construct the sparse zero-diagonal `4×4` Hermitian
 pair `X` (`X_{01} = e₁, X_{12} = e₂`) and `Y` (`Y_{23} = e₄`):
 1. Both `X` and `Y` are strictly Hermitian (`X† = X`, `Y† = Y`);
 2. The Jordan associator `𝒥(X, Y) = (X² ∘ Y) ∘ X - X² ∘ (Y ∘ X)` has exact entry
@@ -1043,20 +1045,257 @@ theorem albert_j4_oct_jordan_obstruction :
     rw [j4_X2_eq, j4_X2Yq_eq, j4_YqX_eq]
     exact j4_quat_control i j
 
+/-- `n × n` octonionic Hermitian matrix (`A† = A`, i.e. `∀ i j, octConj (A j i) = A i j`) in `J_n(𝕆)`. -/
+structure HermOct (n : ℕ) where
+  val : Fin n → Fin n → Oct
+  herm : ∀ i j : Fin n, octConj (val j i) = val i j
+
+/-- General `n × n` octonionic matrix multiplication `(A * B)_{ij} = ∑_k A_{ik} B_{kj}`. -/
+def octMatMul {n : ℕ} (A B : Fin n → Fin n → Oct) : Fin n → Fin n → Oct :=
+  fun i j => ∑ k : Fin n, A i k * B k j
+
+/-- Symmetric Jordan product `(A ∘ B)_{ij} = (1/2) (A B + B A)_{ij}` on `n × n` octonionic matrices. -/
+noncomputable def octMatJMul {n : ℕ} (A B : Fin n → Fin n → Oct) : Fin n → Fin n → Oct :=
+  fun i j => (1 / 2 : ℝ) • (octMatMul A B i j + octMatMul B A i j)
+
+/-- Jordan associator `𝒥(X, Y) = (X² ∘ Y) ∘ X - X² ∘ (Y ∘ X)` on `HermOct n`. -/
+noncomputable def jordanAssoc {n : ℕ} (X Y : HermOct n) : Fin n → Fin n → Oct :=
+  let X2 := octMatJMul X.val X.val
+  fun i j =>
+    octMatJMul (octMatJMul X2 Y.val) X.val i j -
+      octMatJMul X2 (octMatJMul Y.val X.val) i j
+
+/-- Top-left `4 × 4` block embedding into `n × n` octonionic matrices (zero-padded elsewhere) for `4 ≤ n`. -/
+def embed4 {n : ℕ} (A : Fin 4 → Fin 4 → Oct) : Fin n → Fin n → Oct :=
+  fun i j =>
+    if hi : i.val < 4 then
+      if hj : j.val < 4 then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0
+    else 0
+
+private lemma octMatMul_embed4 {n : ℕ} (hn : 4 ≤ n) (A B : Fin 4 → Fin 4 → Oct) :
+    octMatMul (embed4 (n := n) A) (embed4 (n := n) B) = embed4 (n := n) (octMat4Mul A B) := by
+  funext i j
+  dsimp only [octMatMul, embed4]
+  by_cases hi : i.val < 4
+  · simp only [hi, ↓reduceDIte]
+    by_cases hj : j.val < 4
+    · simp only [hj, ↓reduceDIte, octMat4Mul]
+      let S : Finset (Fin n) := Finset.univ.filter (fun k : Fin n => k.val < 4)
+      have hsub : (∑ k : Fin n,
+            (if hk : k.val < 4 then A ⟨i.val, hi⟩ ⟨k.val, hk⟩ else 0) *
+            (if hk : k.val < 4 then B ⟨k.val, hk⟩ ⟨j.val, hj⟩ else 0)) =
+          ∑ k ∈ S,
+            (if hk : k.val < 4 then A ⟨i.val, hi⟩ ⟨k.val, hk⟩ else 0) *
+            (if hk : k.val < 4 then B ⟨k.val, hk⟩ ⟨j.val, hj⟩ else 0) := by
+        symm
+        apply Finset.sum_subset (Finset.filter_subset _ _)
+        intro k _ hnot
+        have hk : ¬ k.val < 4 := by
+          intro hlt
+          exact hnot (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hlt⟩)
+        simp [hk, oct_zero_mul]
+      rw [hsub]
+      symm
+      refine Finset.sum_bij (fun (k : Fin 4) _ => (Fin.castLE hn k : Fin n)) ?_ ?_ ?_ ?_
+      · intro k _; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, k.isLt⟩
+      · intro k₁ _ k₂ _ heq; exact Fin.ext (congr_arg (Fin.val : Fin n → ℕ) heq)
+      · intro k hk
+        have hlt : k.val < 4 := (Finset.mem_filter.mp hk).2
+        exact ⟨⟨k.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩
+      · intro k _
+        have hlt : (Fin.castLE hn k).val < 4 := k.isLt
+        simp only [hlt, ↓reduceDIte]
+        rfl
+    · simp only [hj, ↓reduceDIte]
+      refine Finset.sum_eq_zero fun k _ => ?_
+      by_cases hk : k.val < 4 <;> simp [hk, oct_mul_zero]
+  · simp only [hi, ↓reduceDIte, oct_zero_mul, Finset.sum_const_zero]
+
+private lemma octMatJMul_embed4 {n : ℕ} (hn : 4 ≤ n) (A B : Fin 4 → Fin 4 → Oct) :
+    octMatJMul (embed4 (n := n) A) (embed4 (n := n) B) = embed4 (n := n) (octMat4JMul A B) := by
+  funext i j
+  simp only [octMatJMul, octMatMul_embed4 hn]
+  dsimp only [embed4, octMat4JMul]
+  by_cases hi : i.val < 4
+  · by_cases hj : j.val < 4
+    · simp [hi, hj]
+    · simp [hi, hj]
+  · simp [hi]
+
+private lemma embed4_herm {n : ℕ} {A : Fin 4 → Fin 4 → Oct} (hA : isOctHerm4 A) :
+    ∀ i j : Fin n, octConj (embed4 (n := n) A j i) = embed4 (n := n) A i j := by
+  intro i j
+  dsimp only [embed4]
+  by_cases hi : i.val < 4 <;> by_cases hj : j.val < 4
+  · simp only [hi, hj, ↓reduceDIte]; exact hA ⟨i.val, hi⟩ ⟨j.val, hj⟩
+  · simp [hi, hj, octConj_zero]
+  · simp [hi, hj, octConj_zero]
+  · simp [hi, hj, octConj_zero]
+
+/-- **Constructive Albert `J_n(𝕆)` Jordan Obstruction for ALL `n ≥ 4` (`thm:albert_three_gen_bracket`(2))**:
+For EVERY `n : ℕ` with `4 ≤ n`, embedding the explicit `4 × 4` Hermitian witness `(j4X, j4Y)` into
+the top-left `4 × 4` block of `HermOct n` yields a Hermitian pair `(X, Y) ∈ HermOct n` whose
+Jordan associator satisfies `jordanAssoc X Y 1 3 = -(1/2) • e₆ ≠ 0`, proving `jordanAssoc X Y ≠ 0`! -/
+theorem albert_jn_oct_jordan_obstruction (n : ℕ) (hn : 4 ≤ n) :
+    ∃ X Y : HermOct n, jordanAssoc X Y ≠ 0 := by
+  have h4 := albert_j4_oct_jordan_obstruction
+  let X : HermOct n := ⟨embed4 j4X, embed4_herm h4.1⟩
+  let Y : HermOct n := ⟨embed4 j4Y, embed4_herm h4.2.1⟩
+  refine ⟨X, Y, ?_⟩
+  intro hzero
+  have h13_zero : jordanAssoc X Y ⟨1, by omega⟩ ⟨3, by omega⟩ = 0 :=
+    congr_fun (congr_fun hzero ⟨1, by omega⟩) ⟨3, by omega⟩
+  have h13_val : jordanAssoc X Y ⟨1, by omega⟩ ⟨3, by omega⟩ = (-(1 / 2 : ℝ)) • Oct.oe6 := by
+    dsimp only [jordanAssoc, X, Y]
+    rw [octMatJMul_embed4 hn, octMatJMul_embed4 hn, octMatJMul_embed4 hn,
+        octMatJMul_embed4 hn, octMatJMul_embed4 hn]
+    have h1 : (1 : ℕ) < 4 := by decide
+    have h3 : (3 : ℕ) < 4 := by decide
+    simp only [embed4, h1, h3, ↓reduceDIte]
+    exact h4.2.2.2.1
+  rw [h13_val] at h13_zero
+  have hc6 := congr_arg Oct.c6 h13_zero
+  simp [Oct.oe6] at hc6
+
+private def ofJ3Val (M : J3Oct) : Fin 3 → Fin 3 → Oct := fun i j =>
+  match i, j with
+  | 0, 0 => M.d1 • (1 : Oct)
+  | 0, 1 => M.x3
+  | 0, 2 => octConj M.x2
+  | 1, 0 => octConj M.x3
+  | 1, 1 => M.d2 • (1 : Oct)
+  | 1, 2 => M.x1
+  | 2, 0 => M.x2
+  | 2, 1 => octConj M.x1
+  | 2, 2 => M.d3 • (1 : Oct)
+
+private def toJ3 (X : HermOct 3) : J3Oct :=
+  ⟨(X.val 0 0).c0, (X.val 1 1).c0, (X.val 2 2).c0, X.val 1 2, X.val 2 0, X.val 0 1⟩
+
+private lemma octConj_eq_self_real (x : Oct) (hx : octConj x = x) : x = x.c0 • (1 : Oct) := by
+  have h1 : x.c1 = 0 := by have := congr_arg Oct.c1 hx; simp at this; linarith
+  have h2 : x.c2 = 0 := by have := congr_arg Oct.c2 hx; simp at this; linarith
+  have h3 : x.c3 = 0 := by have := congr_arg Oct.c3 hx; simp at this; linarith
+  have h4 : x.c4 = 0 := by have := congr_arg Oct.c4 hx; simp at this; linarith
+  have h5 : x.c5 = 0 := by have := congr_arg Oct.c5 hx; simp at this; linarith
+  have h6 : x.c6 = 0 := by have := congr_arg Oct.c6 hx; simp at this; linarith
+  have h7 : x.c7 = 0 := by have := congr_arg Oct.c7 hx; simp at this; linarith
+  ext <;> simp [h1, h2, h3, h4, h5, h6, h7]
+
+private lemma ofJ3Val_toJ3 (X : HermOct 3) : ofJ3Val (toJ3 X) = X.val := by
+  funext i j
+  fin_cases i <;> fin_cases j
+  · exact (octConj_eq_self_real _ (X.herm 0 0)).symm
+  · rfl
+  · exact X.herm 0 2
+  · exact X.herm 1 0
+  · exact (octConj_eq_self_real _ (X.herm 1 1)).symm
+  · rfl
+  · rfl
+  · exact X.herm 2 1
+  · exact (octConj_eq_self_real _ (X.herm 2 2)).symm
+
+private lemma oct_mul_conj_add (x y : Oct) :
+    x * octConj y + y * octConj x = (2 * octDot x y) • (1 : Oct) := by
+  ext <;> simp [octDot] <;> ring
+
+private lemma oct_conj_mul_add (x y : Oct) :
+    octConj x * y + octConj y * x = (2 * octDot x y) • (1 : Oct) := by
+  ext <;> simp [octDot] <;> ring
+
+private lemma octMatJMul_ofJ3Val (A B : J3Oct) :
+    octMatJMul (ofJ3Val A) (ofJ3Val B) = ofJ3Val (J3Oct.jMul A B) := by
+  funext i j
+  fin_cases i <;> fin_cases j
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul]
+    have h1 := oct_mul_conj_add A.x3 B.x3
+    have h2 := oct_conj_mul_add A.x2 B.x2
+    trans ((1 / 2 : ℝ) • ((2 * (A.d1 * B.d1)) • (1 : Oct) +
+      (A.x3 * octConj B.x3 + B.x3 * octConj A.x3) + (octConj A.x2 * B.x2 + octConj B.x2 * A.x2)))
+    · module
+    · rw [h1, h2]; module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul, oct_mul_one, ← octConj_mul, octConj_add]
+    module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul, oct_mul_one, octConj_smul, octConj_add,
+      octConj_conj, octConj_mul]
+    module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul, oct_mul_one, octConj_smul, octConj_add,
+      octConj_conj, octConj_mul]
+    module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul]
+    have h1 := oct_conj_mul_add A.x3 B.x3
+    have h2 := oct_mul_conj_add A.x1 B.x1
+    trans ((1 / 2 : ℝ) • ((2 * (A.d2 * B.d2)) • (1 : Oct) +
+      (octConj A.x3 * B.x3 + octConj B.x3 * A.x3) + (A.x1 * octConj B.x1 + B.x1 * octConj A.x1)))
+    · module
+    · rw [h1, h2]; module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul, oct_mul_one, ← octConj_mul, octConj_add]
+    module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul, oct_mul_one, ← octConj_mul, octConj_add]
+    module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul, oct_mul_one, octConj_smul, octConj_add,
+      octConj_conj, octConj_mul]
+    module
+  · simp only [octMatJMul, octMatMul, Fin.sum_univ_three, ofJ3Val, J3Oct.jMul,
+      oct_smul_mul, oct_mul_smul, oct_one_mul]
+    have h1 := oct_mul_conj_add A.x2 B.x2
+    have h2 := oct_conj_mul_add A.x1 B.x1
+    trans ((1 / 2 : ℝ) • ((2 * (A.d3 * B.d3)) • (1 : Oct) +
+      (A.x2 * octConj B.x2 + B.x2 * octConj A.x2) + (octConj A.x1 * B.x1 + octConj B.x1 * A.x1)))
+    · module
+    · rw [h1, h2]; module
+
+/-- **Exact Jordan Identity on `HermOct 3`**: translating `HermOct 3 ≃ J3Oct` proves
+`jordanAssoc X Y = 0` identically for ALL `X, Y ∈ HermOct 3` directly from
+`albert_j3_oct_jordan_identity`. -/
+theorem hermOct3_jordan_zero (X Y : HermOct 3) : jordanAssoc X Y = 0 := by
+  funext i j
+  dsimp only [jordanAssoc]
+  rw [← ofJ3Val_toJ3 X, ← ofJ3Val_toJ3 Y, octMatJMul_ofJ3Val, octMatJMul_ofJ3Val,
+      octMatJMul_ofJ3Val, octMatJMul_ofJ3Val, octMatJMul_ofJ3Val, J3Oct.jMul_self]
+  rw [(albert_j3_oct_jordan_identity (toJ3 X) (toJ3 Y)).1, sub_self]
+  rfl
+
 /-- **Algebraic–Dynamical Three-Generation Bracket (`thm:albert_three_gen_bracket`(3))**:
-Combining Albert's octonionic Jordan upper bound (`n ≤ 3`) with Kobayashi–Maskawa's CP-violation
-lower bound (`N_CP(n) = (n - 1)(n - 2)/2 > 0 ↔ 3 ≤ n`, `km_cp_phase_count`) uniquely brackets
-`N_g = 3`! -/
+Coupling the constructive `n ≥ 4` octonionic Jordan obstruction (`albert_jn_oct_jordan_obstruction`:
+`∀ X Y : HermOct n, jordanAssoc X Y = 0` forces `n ≤ 3`) directly with Kobayashi–Maskawa's
+CP-violation lower bound (`N_CP(n) = (n - 1)(n - 2)/2 > 0 ↔ 3 ≤ n`, `km_cp_phase_count`)
+uniquely brackets `N_g = 3`! -/
 theorem three_generation_bracket (n : ℕ) (hn : 1 ≤ n)
-    (hAlbert : n ≤ 3)
+    (hJordan : ∀ X Y : HermOct n, jordanAssoc X Y = 0)
     (hKM : (0 : ℚ) < ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2) :
     n = 3 := by
+  have hle3 : n ≤ 3 := by
+    by_contra hgt
+    have hge4 : 4 ≤ n := by omega
+    obtain ⟨X, Y, hne⟩ := albert_jn_oct_jordan_obstruction n hge4
+    exact hne (hJordan X Y)
   have hge3 : 3 ≤ n := by
     have hkm := (km_cp_phase_count (n : ℚ) n hn).2.2.2.2
     have hform : ((n : ℚ) ^ 2 - (2 * (n : ℚ) - 1) - (n : ℚ) * ((n : ℚ) - 1) / 2) =
         ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2 := by ring
     exact hkm.mp (by simpa [hform] using hKM)
   omega
+
+/-- **Biconditional Characterization of `N_g = 3`**:
+`n = 3` is the UNIQUE positive integer for which `J_n(𝕆)` obeys the Jordan identity
+(`∀ X Y : HermOct n, jordanAssoc X Y = 0`) AND Kobayashi–Maskawa admits CP violation (`N_CP(n) > 0`). -/
+theorem three_generation_bracket_iff (n : ℕ) :
+    (1 ≤ n ∧ (∀ X Y : HermOct n, jordanAssoc X Y = 0) ∧
+      (0 : ℚ) < ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2) ↔ n = 3 := by
+  constructor
+  · rintro ⟨hn, hJ, hKM⟩
+    exact three_generation_bracket n hn hJ hKM
+  · rintro rfl
+    exact ⟨by decide, hermOct3_jordan_zero, by norm_num⟩
 
 /-! ### Part 3: Dynamical Quaternionic QCD Axion & Vafa–Witten Minimum (`thm:quaternionic_axion`) -/
 
@@ -1078,7 +1317,7 @@ and topological susceptibility `χ_top = (m_u m_d / (m_u + m_d)²) f_π² (m_π 
 theorem quaternionic_axion_vafa_witten_minimum
     {mu md fpi mpi_c2 ℏ c fa ma q m : ℝ}
     (hmu : 0 < mu) (hmd : 0 < md) (hfpi : 0 < fpi) (hmpi : 0 < mpi_c2)
-    (hℏ : 0 < ℏ) (hc : 0 < c) (hfa : 0 < fa) (φR : Quat) :
+    (hℏ : 0 < ℏ) (hc : 0 < c) (hfa : 0 < fa) (hm : 0 < m) (φR : Quat) :
     let C := fpi ^ 2 * mpi_c2 ^ 2 / (ℏ * c) ^ 3
     let χ_top := (mu * md / (mu + md) ^ 2) * fpi ^ 2 * mpi_c2 ^ 2
     let rad := fun θ : ℝ => mu ^ 2 + md ^ 2 + 2 * mu * md * Real.cos θ
@@ -1178,7 +1417,7 @@ theorem quaternionic_axion_vafa_witten_minimum
     · intro h
       field_simp [hℏ0, hc0, hfa0] at h ⊢
       linarith
-  · exact (chiral_mass_phase_rest_edm q ℏ m c 0 φR).2.2.2.2
+  · exact (chiral_mass_phase_rest_edm q ℏ m c 0 hm hc φR).2.2.2.2
 
 /-! ### Part 4: Vissani Seesaw–Higgs Hierarchy Threshold Bound (`prop:vissani_hierarchy_bound`) -/
 
@@ -1273,11 +1512,11 @@ theorem ew_sphaleron_baryon_conversion_ratio
 Vacuum-Energy Decoupling (`sec:front2_gravity`, `thm:vacuum_decoupling_measurement`)**:
 1. For two identical particles of mass `m > 0` (at fine-structure constant `α_fs ≠ 0`), the exact
    gravitational-to-electrostatic coupling ratio equals `u_self(m) / (2 α_fs)` directly from
-   Paper III's `bandwidthUtilization`;
+   field-sector gravity's `bandwidthUtilization`;
 2. For ANY symmetric `4×4` curved metric `g`, stress-energy `T`, vacuum energy shift `ρ_vac`,
    and null vector `k` (`∑_{μ,ν} g_{μν} k^μ k^ν = 0`), shifting `T ↦ T - ρ_vac • g` leaves
-   the horizon contraction `T_{μν} k^μ k^ν` identically invariant (synchronized with Paper III's
-   `SGM.Fields.vacuum_energy_null_horizon_decoupling`)! -/
+   the horizon contraction `T_{μν} k^μ k^ν` identically invariant (synchronized with field-sector
+   gravity's `SGM.Fields.vacuum_energy_null_horizon_decoupling`)! -/
 theorem grav_to_em_bandwidth_ratio_and_vacuum_decoupling
     {ℏ G c m α_fs ρ_vac : ℝ}
     (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hm : 0 < m) (hα : α_fs ≠ 0)
@@ -1626,6 +1865,399 @@ theorem koide_frobenius_and_f4_stationarity (Y : J3Oct) (y1 y2 y3 f1 f2 f3 la lb
         simp only [H]; ring
       rw [hminor, hv2, hv1]; ring
   exact ⟨htr2_eq, htr_Yt, hfrob, hS2, hcos, hpos_cone, htheta_pi, hstat, hamgm, hcoerc, hv4_lb, hhess⟩
+
+/-- Exact chain-rule `3 × 3` spectral Hessian of a general `F₄`-invariant potential
+`V(x₁, x₂, x₃) = F(T₁, T₂, D)` with `T₁ = x₁ + x₂ + x₃`, `T₂ = x₁² + x₂² + x₃²`, `D = x₁ x₂ x₃`,
+first partials `(f₁, f₂, f₃)`, and second partials `(f₁₁, f₁₂, f₂₂, f₁₃, f₂₃, f₃₃)` with respect
+to `(T₁, T₂, D)`. -/
+def f4SpectralHessian (x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 f33 : ℝ) :
+    Fin 3 → Fin 3 → ℝ := fun i j =>
+  let g1 : Fin 3 → ℝ := ![1, 1, 1]
+  let g2 : Fin 3 → ℝ := ![2 * x1, 2 * x2, 2 * x3]
+  let g3 : Fin 3 → ℝ := ![x2 * x3, x3 * x1, x1 * x2]
+  let hD : Fin 3 → Fin 3 → ℝ := fun a b =>
+    match a.val, b.val with
+    | 0, 1 | 1, 0 => x3
+    | 0, 2 | 2, 0 => x2
+    | 1, 2 | 2, 1 => x1
+    | _, _ => 0
+  f11 * (g1 i * g1 j) +
+  f12 * (g1 i * g2 j + g2 i * g1 j) +
+  f22 * (g2 i * g2 j) +
+  f13 * (g1 i * g3 j + g3 i * g1 j) +
+  f23 * (g2 i * g3 j + g3 i * g2 j) +
+  f33 * (g3 i * g3 j) +
+  f2 * (if i = j then 2 else 0) +
+  f3 * hD i j
+
+/-- **Exact Koide Fixed-`(T₁, T₂)`-Slice Obstruction for ALL Degree-`< 6` `F₄`-Invariant Potentials
+& Common-Sign Cone Equivalence (`thm:flavor_koide_u3_obstruction`)**:
+1. **Common-sign cone equivalence**: `(|x₁| + |x₂| + |x₃|)² = (x₁ + x₂ + x₃)²` holds if and only if
+   `(x₁, x₂, x₃)` all share a common sign (`≥ 0` or `≤ 0`). On the algebraic Koide cone
+   `Q_alg = (x₁² + x₂² + x₃²) / (x₁ + x₂ + x₃)² = 2/3` (`T₁ ≠ 0`), `Q_phys = 2/3` holds if and only
+   if eigenvalues share a common sign, and the positive cone `x₁, x₂, x₃ ≥ 0` holds if and only if
+   `Q_phys = 2/3 ∧ T₁ > 0`;
+2. **Tangent geometry of the constant-`(T₁, T₂)` curve**: `v = (x₂ - x₃, x₃ - x₁, x₁ - x₂)` is
+   orthogonal to `∇T₁` and `∇T₂`, satisfies `v · ∇D = -(x₁ - x₂)(x₂ - x₃)(x₃ - x₁)`, and is
+   nonzero whenever the spectrum is simple (`x₁ ≠ x₂`, `x₂ ≠ x₃`, `x₃ ≠ x₁`);
+3. **Exact chain-rule Hessian obstruction (`deg < 6`) & `deg ≥ 6` necessity**: at ANY simple
+   critical point (`∇V = 0`), `f₁ = f₂ = f₃ = 0` and
+   `vᵀ H_V v = f₃₃ · ((x₁ - x₂)(x₂ - x₃)(x₃ - x₁))²`. For EVERY degree-`< 6` `F₄`-invariant
+   polynomial `V(T₁, T₂, D) = P(T₁, T₂) + L(T₁, T₂) D` (`f₃₃ = 0`), `vᵀ H_V v = 0`, so `H_V` is
+   NEVER positive definite (no isolated/second-order-stable interior spectral minimum exists);
+   conversely, positive definiteness at a simple critical point forces `f₃₃ > 0` (`deg ≥ 6` via `D²`);
+4. **Global constant-`(T₁, T₂)`-circle flatness & direct `HasDerivAt` 1D slice vanishing**:
+   at any simple critical point of `V = P(T₁, T₂) + L(T₁, T₂) D`, `L(T₁, T₂) = 0`, so `V` is
+   identically constant on the entire fixed-`(T₁, T₂)` circle (`z₁+z₂+z₃ = T₁, z₁²+z₂²+z₃² = T₂`),
+   and along the tangent line `x + t v` any `C²` slice `g(t) = p(T₂(x+tv)) + l(T₂(x+tv)) D(x+tv)`
+   satisfies `HasDerivAt g 0 0` and `HasDerivAt g' 0 0`! -/
+theorem koide_f4_deg_lt_6_slice_obstruction_and_cone_equiv
+    (x1 x2 x3 : ℝ) :
+    let v : Fin 3 → ℝ := ![x2 - x3, x3 - x1, x1 - x2]
+    let T1 : ℝ := x1 + x2 + x3
+    let T2 : ℝ := x1 ^ 2 + x2 ^ 2 + x3 ^ 2
+    let D : ℝ := x1 * x2 * x3
+    -- (1) Common-sign cone equivalence & positive cone iff `T₁ > 0`:
+    (((|x1| + |x2| + |x3|) ^ 2 = T1 ^ 2 ↔
+        (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3) ∨ (x1 ≤ 0 ∧ x2 ≤ 0 ∧ x3 ≤ 0)) ∧
+     (T1 ≠ 0 → T2 / T1 ^ 2 = 2 / 3 →
+        (T2 / (|x1| + |x2| + |x3|) ^ 2 = 2 / 3 ↔
+          (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3) ∨ (x1 ≤ 0 ∧ x2 ≤ 0 ∧ x3 ≤ 0)) ∧
+        ((T2 / (|x1| + |x2| + |x3|) ^ 2 = 2 / 3 ∧ 0 < T1) ↔
+          (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3)))) ∧
+    -- (2) Constant-`(T₁, T₂)` tangent vector geometry:
+    ((v 0 + v 1 + v 2 = 0) ∧
+     (2 * x1 * v 0 + 2 * x2 * v 1 + 2 * x3 * v 2 = 0) ∧
+     (x2 * x3 * v 0 + x3 * x1 * v 1 + x1 * x2 * v 2 = -((x1 - x2) * (x2 - x3) * (x3 - x1))) ∧
+     (x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+       v ≠ 0 ∧ x2 * x3 * v 0 + x3 * x1 * v 1 + x1 * x2 * v 2 ≠ 0)) ∧
+    -- (3) Exact chain-rule Hessian identity, `deg < 6` obstruction (`f₃₃ = 0`), & `deg ≥ 6` necessity:
+    (∀ f1 f2 f3 f11 f12 f22 f13 f23 f33 : ℝ,
+      x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+      f1 + 2 * f2 * x1 + f3 * (x2 * x3) = 0 →
+      f1 + 2 * f2 * x2 + f3 * (x3 * x1) = 0 →
+      f1 + 2 * f2 * x3 + f3 * (x1 * x2) = 0 →
+      (f1 = 0 ∧ f2 = 0 ∧ f3 = 0) ∧
+      ((∑ i : Fin 3, ∑ j : Fin 3,
+          v i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 f33 i j * v j) =
+        f33 * ((x1 - x2) * (x2 - x3) * (x3 - x1)) ^ 2) ∧
+      ((∑ i : Fin 3, ∑ j : Fin 3,
+          v i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 0 i j * v j) = 0) ∧
+      (¬ (∀ w : Fin 3 → ℝ, w ≠ 0 →
+          0 < ∑ i : Fin 3, ∑ j : Fin 3,
+            w i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 0 i j * w j)) ∧
+      ((∀ w : Fin 3 → ℝ, w ≠ 0 →
+          0 < ∑ i : Fin 3, ∑ j : Fin 3,
+            w i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 f33 i j * w j) →
+        0 < f33)) ∧
+    -- (4) Global fixed-`(T₁, T₂)`-circle flatness & direct `HasDerivAt` 1D slice vanishing:
+    ((∀ (P L : ℝ → ℝ → ℝ) (P1 P2 L1 L2 : ℝ),
+        x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+        (P1 + L1 * D) + 2 * (P2 + L2 * D) * x1 + L T1 T2 * (x2 * x3) = 0 →
+        (P1 + L1 * D) + 2 * (P2 + L2 * D) * x2 + L T1 T2 * (x3 * x1) = 0 →
+        (P1 + L1 * D) + 2 * (P2 + L2 * D) * x3 + L T1 T2 * (x1 * x2) = 0 →
+        L T1 T2 = 0 ∧
+        ∀ z1 z2 z3 : ℝ,
+          z1 + z2 + z3 = T1 → z1 ^ 2 + z2 ^ 2 + z3 ^ 2 = T2 →
+          P (z1 + z2 + z3) (z1 ^ 2 + z2 ^ 2 + z3 ^ 2) +
+              L (z1 + z2 + z3) (z1 ^ 2 + z2 ^ 2 + z3 ^ 2) * (z1 * z2 * z3) =
+            P T1 T2 + L T1 T2 * D) ∧
+     (∀ (p l p' l' : ℝ → ℝ) (p'' l'' : ℝ),
+        (∀ s, HasDerivAt p (p' s) s) →
+        (∀ s, HasDerivAt l (l' s) s) →
+        HasDerivAt p' p'' T2 →
+        HasDerivAt l' l'' T2 →
+        p' T2 + l' T2 * D = 0 →
+        l T2 = 0 →
+        let s : ℝ → ℝ := fun t => (x1 + t * v 0) ^ 2 + (x2 + t * v 1) ^ 2 + (x3 + t * v 2) ^ 2
+        let d : ℝ → ℝ := fun t => (x1 + t * v 0) * (x2 + t * v 1) * (x3 + t * v 2)
+        let g : ℝ → ℝ := fun t => p (s t) + l (s t) * d t
+        ∃ g' : ℝ → ℝ,
+          (∀ t, HasDerivAt g (g' t) t) ∧
+          g' 0 = 0 ∧
+          HasDerivAt g 0 0 ∧
+          HasDerivAt g' 0 0)) := by
+  intro v T1 T2 D
+  -- (1) Common-sign cone equivalence
+  have hsign_iff :
+      (|x1| + |x2| + |x3|) ^ 2 = T1 ^ 2 ↔
+        (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3) ∨ (x1 ≤ 0 ∧ x2 ≤ 0 ∧ x3 ≤ 0) := by
+    have hdiff : (|x1| + |x2| + |x3|) ^ 2 - T1 ^ 2 =
+        2 * ((|x1| * |x2| - x1 * x2) + (|x2| * |x3| - x2 * x3) + (|x3| * |x1| - x3 * x1)) := by
+      dsimp only [T1]
+      have h1 : |x1| ^ 2 = x1 ^ 2 := sq_abs x1
+      have h2 : |x2| ^ 2 = x2 ^ 2 := sq_abs x2
+      have h3 : |x3| ^ 2 = x3 ^ 2 := sq_abs x3
+      linear_combination h1 + h2 + h3
+    have hnn12 : 0 ≤ |x1| * |x2| - x1 * x2 := by
+      have : x1 * x2 ≤ |x1 * x2| := le_abs_self _
+      rw [abs_mul] at this; linarith
+    have hnn23 : 0 ≤ |x2| * |x3| - x2 * x3 := by
+      have : x2 * x3 ≤ |x2 * x3| := le_abs_self _
+      rw [abs_mul] at this; linarith
+    have hnn31 : 0 ≤ |x3| * |x1| - x3 * x1 := by
+      have : x3 * x1 ≤ |x3 * x1| := le_abs_self _
+      rw [abs_mul] at this; linarith
+    constructor
+    · intro heq
+      have h12 : x1 * x2 = |x1| * |x2| := by linarith
+      have h23 : x2 * x3 = |x2| * |x3| := by linarith
+      have h31 : x3 * x1 = |x3| * |x1| := by linarith
+      have hp12 : 0 ≤ x1 * x2 := by rw [h12]; positivity
+      have hp23 : 0 ≤ x2 * x3 := by rw [h23]; positivity
+      have hp31 : 0 ≤ x3 * x1 := by rw [h31]; positivity
+      rcases lt_trichotomy x1 0 with h1n | rfl | h1p
+      · right; refine ⟨le_of_lt h1n, ?_, ?_⟩ <;> nlinarith
+      · rcases le_or_gt 0 x2 with h2p | h2n
+        · rcases eq_or_lt_of_le h2p with rfl | h2pos
+          · rcases le_or_gt 0 x3 with h3p | h3n
+            · exact Or.inl ⟨le_rfl, le_rfl, h3p⟩
+            · exact Or.inr ⟨le_rfl, le_rfl, le_of_lt h3n⟩
+          · exact Or.inl ⟨le_rfl, le_of_lt h2pos, by nlinarith⟩
+        · exact Or.inr ⟨le_rfl, le_of_lt h2n, by nlinarith⟩
+      · left; refine ⟨le_of_lt h1p, ?_, ?_⟩ <;> nlinarith
+    · rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
+      · dsimp only [T1]; rw [abs_of_nonneg h1, abs_of_nonneg h2, abs_of_nonneg h3]
+      · dsimp only [T1]; rw [abs_of_nonpos h1, abs_of_nonpos h2, abs_of_nonpos h3]; ring
+  have hcone_equiv :
+      T1 ≠ 0 → T2 / T1 ^ 2 = 2 / 3 →
+        (T2 / (|x1| + |x2| + |x3|) ^ 2 = 2 / 3 ↔
+          (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3) ∨ (x1 ≤ 0 ∧ x2 ≤ 0 ∧ x3 ≤ 0)) ∧
+        ((T2 / (|x1| + |x2| + |x3|) ^ 2 = 2 / 3 ∧ 0 < T1) ↔
+          (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3)) := by
+    intro hT1 hQalg
+    have hT1sq : T1 ^ 2 ≠ 0 := pow_ne_zero 2 hT1
+    have hT2_eq : T2 = (2 / 3 : ℝ) * T1 ^ 2 := by
+      field_simp [hT1sq] at hQalg ⊢; linarith
+    have hT2_pos : 0 < T2 := by
+      rw [hT2_eq]; have : 0 < T1 ^ 2 := sq_pos_of_ne_zero hT1; positivity
+    have habs_pos : 0 < |x1| + |x2| + |x3| := by
+      have h1 := abs_nonneg x1
+      have h2 := abs_nonneg x2
+      have h3 := abs_nonneg x3
+      by_contra hlt
+      have hle : |x1| + |x2| + |x3| ≤ 0 := not_lt.mp hlt
+      have hx1 : x1 = 0 := abs_eq_zero.mp (by linarith)
+      have hx2 : x2 = 0 := abs_eq_zero.mp (by linarith)
+      have hx3 : x3 = 0 := abs_eq_zero.mp (by linarith)
+      exact hT1 (by simp [T1, hx1, hx2, hx3])
+    have habs_sq : (|x1| + |x2| + |x3|) ^ 2 ≠ 0 := pow_ne_zero 2 (ne_of_gt habs_pos)
+    have hQphys_iff : T2 / (|x1| + |x2| + |x3|) ^ 2 = 2 / 3 ↔
+        (0 ≤ x1 ∧ 0 ≤ x2 ∧ 0 ≤ x3) ∨ (x1 ≤ 0 ∧ x2 ≤ 0 ∧ x3 ≤ 0) := by
+      rw [← hsign_iff]
+      constructor
+      · intro hQp
+        have h1 : T2 = (2 / 3 : ℝ) * (|x1| + |x2| + |x3|) ^ 2 := by
+          field_simp [habs_sq] at hQp ⊢; linarith
+        linarith
+      · intro hsq
+        rw [hsq, hQalg]
+    refine ⟨hQphys_iff, ?_⟩
+    constructor
+    · rintro ⟨hQp, hT1pos⟩
+      rcases hQphys_iff.mp hQp with hpos | hneg
+      · exact hpos
+      · exfalso; dsimp only [T1] at hT1pos; linarith
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨hQphys_iff.mpr (Or.inl ⟨h1, h2, h3⟩), ?_⟩
+      dsimp only [T1] at hT1 ⊢
+      have hge : 0 ≤ x1 + x2 + x3 := by linarith
+      exact lt_of_le_of_ne hge (Ne.symm hT1)
+  -- (2) Constant-`(T₁, T₂)` tangent vector geometry
+  have hv_T1 : v 0 + v 1 + v 2 = 0 := by simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; ring
+  have hv_T2 : 2 * x1 * v 0 + 2 * x2 * v 1 + 2 * x3 * v 2 = 0 := by
+    simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; ring
+  have hv_D : x2 * x3 * v 0 + x3 * x1 * v 1 + x1 * x2 * v 2 =
+      -((x1 - x2) * (x2 - x3) * (x3 - x1)) := by
+    simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; ring
+  have hv_nz : x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+      v ≠ 0 ∧ x2 * x3 * v 0 + x3 * x1 * v 1 + x1 * x2 * v 2 ≠ 0 := by
+    intro h12 h23 h31
+    refine ⟨?_, ?_⟩
+    · intro hv0
+      have h0 : v 0 = 0 := congr_fun hv0 0
+      simp only [v, Matrix.cons_val_zero] at h0
+      exact h23 (sub_eq_zero.mp h0)
+    · rw [hv_D]
+      exact neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr h12) (sub_ne_zero.mpr h23))
+        (sub_ne_zero.mpr h31))
+  -- Helper: simple critical point stationarity `f1 = f2 = f3 = 0`
+  have hstat_simple : ∀ f1 f2 f3 : ℝ,
+      x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+      f1 + 2 * f2 * x1 + f3 * (x2 * x3) = 0 →
+      f1 + 2 * f2 * x2 + f3 * (x3 * x1) = 0 →
+      f1 + 2 * f2 * x3 + f3 * (x1 * x2) = 0 →
+      f1 = 0 ∧ f2 = 0 ∧ f3 = 0 := by
+    intro f1 f2 f3 h12 h23 h31 e1 e2 e3
+    exact (koide_frobenius_and_f4_stationarity (1 : J3Oct) x1 x2 x3 f1 f2 f3 0 0 0).2.2.2.2.2.2.2.1
+      h12 (Ne.symm h31) h23 e1 e2 e3
+  -- (3) Exact chain-rule Hessian contraction & obstruction
+  have hhess_obs :
+      ∀ f1 f2 f3 f11 f12 f22 f13 f23 f33 : ℝ,
+        x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+        f1 + 2 * f2 * x1 + f3 * (x2 * x3) = 0 →
+        f1 + 2 * f2 * x2 + f3 * (x3 * x1) = 0 →
+        f1 + 2 * f2 * x3 + f3 * (x1 * x2) = 0 →
+        (f1 = 0 ∧ f2 = 0 ∧ f3 = 0) ∧
+        ((∑ i : Fin 3, ∑ j : Fin 3,
+            v i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 f33 i j * v j) =
+          f33 * ((x1 - x2) * (x2 - x3) * (x3 - x1)) ^ 2) ∧
+        ((∑ i : Fin 3, ∑ j : Fin 3,
+            v i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 0 i j * v j) = 0) ∧
+        (¬ (∀ w : Fin 3 → ℝ, w ≠ 0 →
+            0 < ∑ i : Fin 3, ∑ j : Fin 3,
+              w i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 0 i j * w j)) ∧
+        ((∀ w : Fin 3 → ℝ, w ≠ 0 →
+            0 < ∑ i : Fin 3, ∑ j : Fin 3,
+              w i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 f33 i j * w j) →
+          0 < f33) := by
+    intro f1 f2 f3 f11 f12 f22 f13 f23 f33 h12 h23 h31 e1 e2 e3
+    have hf := hstat_simple f1 f2 f3 h12 h23 h31 e1 e2 e3
+    have hqf : ∀ c : ℝ,
+        (∑ i : Fin 3, ∑ j : Fin 3,
+          v i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 c i j * v j) =
+        c * ((x1 - x2) * (x2 - x3) * (x3 - x1)) ^ 2 := by
+      intro c
+      rw [hf.2.1, hf.2.2]
+      simp only [Fin.sum_univ_three, f4SpectralHessian, v,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      ring
+    have hqf_f33 := hqf f33
+    have hqf_0 : (∑ i : Fin 3, ∑ j : Fin 3,
+        v i * f4SpectralHessian x1 x2 x3 f2 f3 f11 f12 f22 f13 f23 0 i j * v j) = 0 := by
+      rw [hqf 0, zero_mul]
+    have hvnz := (hv_nz h12 h23 h31).1
+    refine ⟨hf, hqf_f33, hqf_0, ?_, ?_⟩
+    · intro hpd
+      have hpos := hpd v hvnz
+      linarith
+    · intro hpd
+      have hpos := hpd v hvnz
+      rw [hqf_f33] at hpos
+      have hDelta_sq_pos : 0 < ((x1 - x2) * (x2 - x3) * (x3 - x1)) ^ 2 :=
+        sq_pos_of_ne_zero (mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr h12) (sub_ne_zero.mpr h23))
+          (sub_ne_zero.mpr h31))
+      nlinarith
+  -- (4a) Global constant-`(T₁, T₂)`-circle flatness
+  have hcircle_flat :
+      ∀ (P L : ℝ → ℝ → ℝ) (P1 P2 L1 L2 : ℝ),
+        x1 ≠ x2 → x2 ≠ x3 → x3 ≠ x1 →
+        (P1 + L1 * D) + 2 * (P2 + L2 * D) * x1 + L T1 T2 * (x2 * x3) = 0 →
+        (P1 + L1 * D) + 2 * (P2 + L2 * D) * x2 + L T1 T2 * (x3 * x1) = 0 →
+        (P1 + L1 * D) + 2 * (P2 + L2 * D) * x3 + L T1 T2 * (x1 * x2) = 0 →
+        L T1 T2 = 0 ∧
+        ∀ z1 z2 z3 : ℝ,
+          z1 + z2 + z3 = T1 → z1 ^ 2 + z2 ^ 2 + z3 ^ 2 = T2 →
+          P (z1 + z2 + z3) (z1 ^ 2 + z2 ^ 2 + z3 ^ 2) +
+              L (z1 + z2 + z3) (z1 ^ 2 + z2 ^ 2 + z3 ^ 2) * (z1 * z2 * z3) =
+            P T1 T2 + L T1 T2 * D := by
+    intro P L P1 P2 L1 L2 h12 h23 h31 e1 e2 e3
+    have hL0 : L T1 T2 = 0 := (hstat_simple _ _ _ h12 h23 h31 e1 e2 e3).2.2
+    refine ⟨hL0, ?_⟩
+    intro z1 z2 z3 hz1 hz2
+    rw [hz1, hz2, hL0]
+    ring
+  -- (4b) Direct `HasDerivAt` 1D tangent-line 1st & 2nd derivative vanishing
+  have hslice_deriv :
+      ∀ (p l p' l' : ℝ → ℝ) (p'' l'' : ℝ),
+        (∀ s, HasDerivAt p (p' s) s) →
+        (∀ s, HasDerivAt l (l' s) s) →
+        HasDerivAt p' p'' T2 →
+        HasDerivAt l' l'' T2 →
+        p' T2 + l' T2 * D = 0 →
+        l T2 = 0 →
+        let s : ℝ → ℝ := fun t => (x1 + t * v 0) ^ 2 + (x2 + t * v 1) ^ 2 + (x3 + t * v 2) ^ 2
+        let d : ℝ → ℝ := fun t => (x1 + t * v 0) * (x2 + t * v 1) * (x3 + t * v 2)
+        let g : ℝ → ℝ := fun t => p (s t) + l (s t) * d t
+        ∃ g' : ℝ → ℝ,
+          (∀ t, HasDerivAt g (g' t) t) ∧
+          g' 0 = 0 ∧
+          HasDerivAt g 0 0 ∧
+          HasDerivAt g' 0 0 := by
+    intro p l p' l' p'' l'' hp hl hp' hl' hf2 hf3 s d g
+    let nv2 : ℝ := (v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2
+    let d1 : ℝ := x2 * x3 * v 0 + x3 * x1 * v 1 + x1 * x2 * v 2
+    let d2 : ℝ := x1 * v 1 * v 2 + x2 * v 2 * v 0 + x3 * v 0 * v 1
+    let d3 : ℝ := v 0 * v 1 * v 2
+    have hs_eq : ∀ t : ℝ, s t = T2 + nv2 * t ^ 2 := by
+      intro t
+      dsimp only [s, T2, nv2, v]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      ring
+    have hd_eq : ∀ t : ℝ, d t = D + d1 * t + d2 * t ^ 2 + d3 * t ^ 3 := by
+      intro t
+      dsimp only [d, D, d1, d2, d3]
+      ring
+    have hs_deriv : ∀ t : ℝ, HasDerivAt s (2 * nv2 * t) t := by
+      intro t
+      have hfn : s = fun u => T2 + nv2 * u ^ 2 := funext hs_eq
+      rw [hfn]
+      have h1 : HasDerivAt (fun u : ℝ => u ^ 2) (2 * t ^ (2 - 1)) t := hasDerivAt_pow 2 t
+      have h2 : HasDerivAt (fun u : ℝ => T2 + nv2 * u ^ 2) (0 + nv2 * (2 * t ^ (2 - 1))) t :=
+        (hasDerivAt_const t T2).add (h1.const_mul nv2)
+      convert h2 using 1; ring
+    have hd_deriv : ∀ t : ℝ, HasDerivAt d (d1 + 2 * d2 * t + 3 * d3 * t ^ 2) t := by
+      intro t
+      have hfn : d = fun u => D + d1 * u + d2 * u ^ 2 + d3 * u ^ 3 := funext hd_eq
+      rw [hfn]
+      have hp2 : HasDerivAt (fun u : ℝ => u ^ 2) (2 * t ^ (2 - 1)) t := hasDerivAt_pow 2 t
+      have hp3 : HasDerivAt (fun u : ℝ => u ^ 3) (3 * t ^ (3 - 1)) t := hasDerivAt_pow 3 t
+      have h2 : HasDerivAt (fun u : ℝ => D + d1 * u + d2 * u ^ 2 + d3 * u ^ 3)
+          (0 + d1 * 1 + d2 * (2 * t ^ (2 - 1)) + d3 * (3 * t ^ (3 - 1))) t :=
+        (((hasDerivAt_const t D).add ((hasDerivAt_id t).const_mul d1)).add
+          (hp2.const_mul d2)).add (hp3.const_mul d3)
+      convert h2 using 1; ring
+    let g' : ℝ → ℝ := fun t =>
+      (p' (s t) + l' (s t) * d t) * (2 * nv2 * t) +
+      l (s t) * (d1 + 2 * d2 * t + 3 * d3 * t ^ 2)
+    have hg_deriv : ∀ t : ℝ, HasDerivAt g (g' t) t := by
+      intro t
+      have hp_s : HasDerivAt (fun u => p (s u)) (p' (s t) * (2 * nv2 * t)) t :=
+        (hp (s t)).comp t (hs_deriv t)
+      have hl_s : HasDerivAt (fun u => l (s u)) (l' (s t) * (2 * nv2 * t)) t :=
+        (hl (s t)).comp t (hs_deriv t)
+      have hprod := hl_s.mul (hd_deriv t)
+      have hsum := hp_s.add hprod
+      convert hsum using 1
+      dsimp only [g']; ring
+    have hs0 : s 0 = T2 := by rw [hs_eq]; ring
+    have hd0 : d 0 = D := by rw [hd_eq]; ring
+    have hg'0 : g' 0 = 0 := by
+      dsimp only [g']
+      rw [hs0, hf3]
+      ring
+    have hg_deriv0 : HasDerivAt g 0 0 := by
+      simpa [hg'0] using hg_deriv 0
+    have hg'_deriv0 : HasDerivAt g' 0 0 := by
+      have hs0_d : HasDerivAt s 0 0 := by simpa using hs_deriv 0
+      have hp'_s0 : HasDerivAt (fun u => p' (s u)) (p'' * 0) 0 := by
+        have h := hp'
+        rw [← hs0] at h
+        exact h.comp 0 hs0_d
+      have hl'_s0 : HasDerivAt (fun u => l' (s u)) (l'' * 0) 0 := by
+        have h := hl'
+        rw [← hs0] at h
+        exact h.comp 0 hs0_d
+      have hd0_d : HasDerivAt d d1 0 := by simpa using hd_deriv 0
+      have hA_d : HasDerivAt (fun u => p' (s u) + l' (s u) * d u)
+          (p'' * 0 + (l'' * 0 * d 0 + l' (s 0) * d1)) 0 :=
+        hp'_s0.add (hl'_s0.mul hd0_d)
+      have h2nv_d : HasDerivAt (fun u : ℝ => 2 * nv2 * u) (2 * nv2 * 1) 0 :=
+        (hasDerivAt_id 0).const_mul (2 * nv2)
+      have hterm1 := hA_d.mul h2nv_d
+      have hl_s0 : HasDerivAt (fun u => l (s u)) (l' (s 0) * 0) 0 :=
+        (hl (s 0)).comp 0 hs0_d
+      have hd'_d : HasDerivAt (fun u : ℝ => d1 + 2 * d2 * u + 3 * d3 * u ^ 2)
+          (0 + 2 * d2 * 1 + 3 * d3 * (2 * (0 : ℝ) ^ (2 - 1))) 0 :=
+        ((hasDerivAt_const 0 d1).add ((hasDerivAt_id 0).const_mul (2 * d2))).add
+          ((hasDerivAt_pow 2 0).const_mul (3 * d3))
+      have hterm2 := hl_s0.mul hd'_d
+      have htot := hterm1.add hterm2
+      convert htot using 1
+      rw [hs0, hd0, hf3]
+      linear_combination -(2 * nv2) * hf2
+    exact ⟨g', hg_deriv, hg'0, hg_deriv0, hg'_deriv0⟩
+  exact ⟨⟨hsign_iff, hcone_equiv⟩, ⟨hv_T1, hv_T2, hv_D, hv_nz⟩, hhess_obs, ⟨hcircle_flat, hslice_deriv⟩⟩
 
 /-- **`U(3)^6` Diagonal Phase Stabilizer Theorem (`U(1)_B`), Singh Charge-Dependent Koide Values,
 Exact TM1 Sum Rule & `0νββ` Inverted-Ordering Reverse-Triangle Floor (`eq:u3_6_flavor_count`,

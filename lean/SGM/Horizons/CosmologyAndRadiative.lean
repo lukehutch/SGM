@@ -2,11 +2,11 @@ import SGM.Horizons.HorizonThermodynamics
 
 /-!
 # Weyl-Frame Flat-Space Cosmology, Radiative Entropy-Export Ceilings & Operational Boundaries
-(Paper IV: `papers/sgm_horizons.tex` — `thm:weyl_flat_cosmology`,
+(`papers/sgm_horizons.tex` — `thm:weyl_flat_cosmology`,
 `thm:unitarity_sbni_redshift`, `thm:radiative_export_bottleneck`,
 `prop:graviton_mode_exclusion`, `thm:retarded_and_lifting_dichotomy`)
 
-Formalizes Sections V and VI of SGM Paper IV:
+Formalizes Sections V and VI of `papers/sgm_horizons.tex`:
 1. **All-Orders Weyl-Frame Flat-Space Cosmological Kinematics (`thm:weyl_flat_cosmology`,
    `eq:weyl_observables`, `eq:weyl_q_derivation`, `eq:propagation_deceleration`)**:
    - Genuine `HasDerivAt` proofs of `H = τ'' / (τ')²`, proper-time derivative `dH/dτ`, and
@@ -348,7 +348,7 @@ theorem photon_sphere_strong_field_radiative_factor {rg : ℝ} (hrg : 0 < rg) :
     norm_num
   · constructor
     · dsimp only [schwarzschildLensingFactor]
-      rw [if_pos le_rfl]
+      simp only [le_rfl, ↓reduceIte]
       field_simp
       ring
     · field_simp
@@ -374,7 +374,7 @@ theorem photon_sphere_strong_field_radiative_factor {rg : ℝ} (hrg : 0 < rg) :
           rw [inv_le_comm₀ h1m_pos (by norm_num)]
           linarith
         linarith
-    · push_neg at hge
+    · push Not at hge
       have hq_lt1 : Rs / R < 1 := (div_lt_one hR_pos).mpr hR
       have hq_gt : 2 / 3 < Rs / R := by
         rw [lt_div_iff₀ hR_pos]
@@ -753,5 +753,153 @@ theorem temporal_accel_drift_conformal_friedmann_bl_and_relaxation
     field_simp; ring
   · field_simp
   · ring
+
+/-- **Schwarzschild Constant-Density Interior Analytic Ordering & Unsquared Central Critical Root**
+(`prop:grav_backpressure_hawking`(i)):
+1. Unsquared critical condition `3(2 - 3x) = 2 √(1 - x)` holds uniquely at
+   `x*_ctr = (52 - 4 √7) / 81 ∈ (0, 2/3)`, whereas the second quadratic root
+   `x_ext = (52 + 4 √7) / 81` also lies in `(2/3, 8/9)` and fails `3(2 - 3x) ≥ 0` (spurious).
+2. Proper-volume factor excess `h_V(θ) = 3(θ - cos θ sin θ) - 2 sin³ θ` has exact derivative
+   `h_V'(θ) = 6 sin² θ (1 - cos θ) > 0` for `0 < θ` with `cos θ < 1`, hence `h_V(θ) > 0`
+   (`γ_V(x) > 1`) across `(0, arccos(1/3))`.
+3. Fluid-versus-shell ordering function `G_ord(θ) = (2 / cos θ + 8 - cos θ) sin θ - 9 θ` has exact
+   derivative `G_ord'(θ) = 2 (1 - cos θ)² (1 + 2 cos θ - cos² θ) / cos² θ > 0` across
+   `(0, arccos(1/3))`, proving `ν_coord^{fluid,prop}(x) < ν_coord^{shell}(x)` analytically on
+   `(0, 8/9)`. -/
+theorem schwarzschild_interior_analytic_ordering_and_unsquared_root :
+    (let x_ctr := (52 - 4 * Real.sqrt 7) / 81
+     let x_ext := (52 + 4 * Real.sqrt 7) / 81
+     0 < x_ctr ∧ x_ctr < 2 / 3 ∧
+       3 * (2 - 3 * x_ctr) = 2 * Real.sqrt (1 - x_ctr) ∧
+       2 / 3 < x_ext ∧ x_ext < 8 / 9 ∧
+       81 * x_ext ^ 2 - 104 * x_ext + 32 = 0 ∧
+       3 * (2 - 3 * x_ext) < 0) ∧
+    (∀ θ : ℝ, HasDerivAt (fun t => 3 * (t - Real.cos t * Real.sin t) - 2 * (Real.sin t) ^ 3)
+        (6 * (Real.sin θ) ^ 2 * (1 - Real.cos θ)) θ) ∧
+    (∀ θ : ℝ, 0 < Real.cos θ →
+      HasDerivAt (fun t => (2 / Real.cos t + 8 - Real.cos t) * Real.sin t - 9 * t)
+        (2 * (1 - Real.cos θ) ^ 2 * (1 + 2 * Real.cos θ - (Real.cos θ) ^ 2) /
+          (Real.cos θ) ^ 2) θ) ∧
+    (∀ θ : ℝ, 0 < θ → θ < Real.arccos (1 / 3) →
+      0 < 3 * (θ - Real.cos θ * Real.sin θ) - 2 * (Real.sin θ) ^ 3 ∧
+      0 < (2 / Real.cos θ + 8 - Real.cos θ) * Real.sin θ - 9 * θ) := by
+  have hsqrt7_sq : (Real.sqrt 7) ^ 2 = 7 := Real.sq_sqrt (by norm_num)
+  have hsqrt7_gt : (2.6 : ℝ) < Real.sqrt 7 := by
+    have hsq : (2.6 : ℝ) ^ 2 < (Real.sqrt 7) ^ 2 := by rw [hsqrt7_sq]; norm_num
+    nlinarith [Real.sqrt_nonneg 7]
+  have hsqrt7_lt : Real.sqrt 7 < (2.7 : ℝ) := by
+    have hsq : (Real.sqrt 7) ^ 2 < (2.7 : ℝ) ^ 2 := by rw [hsqrt7_sq]; norm_num
+    nlinarith [Real.sqrt_nonneg 7]
+  have h_hV_deriv : ∀ θ : ℝ,
+      HasDerivAt (fun t => 3 * (t - Real.cos t * Real.sin t) - 2 * (Real.sin t) ^ 3)
+        (6 * (Real.sin θ) ^ 2 * (1 - Real.cos θ)) θ := by
+    intro θ
+    have hcs : HasDerivAt (fun t => Real.cos t * Real.sin t)
+        (-Real.sin θ * Real.sin θ + Real.cos θ * Real.cos θ) θ :=
+      (Real.hasDerivAt_cos θ).mul (Real.hasDerivAt_sin θ)
+    have h1 : HasDerivAt (fun t => 3 * (t - Real.cos t * Real.sin t))
+        (3 * (1 - (-Real.sin θ * Real.sin θ + Real.cos θ * Real.cos θ))) θ :=
+      ((hasDerivAt_id θ).sub hcs).const_mul 3
+    have h2 : HasDerivAt (fun t => 2 * (Real.sin t) ^ 3)
+        (2 * (3 * (Real.sin θ) ^ 2 * Real.cos θ)) θ := by
+      have hp := ((Real.hasDerivAt_sin θ).pow 3).const_mul 2
+      exact hp.congr_deriv (by push_cast; ring)
+    refine (h1.sub h2).congr_deriv ?_
+    have hsc := Real.sin_sq_add_cos_sq θ
+    linear_combination -3 * hsc
+  have h_G_deriv : ∀ θ : ℝ, 0 < Real.cos θ →
+      HasDerivAt (fun t => (2 / Real.cos t + 8 - Real.cos t) * Real.sin t - 9 * t)
+        (2 * (1 - Real.cos θ) ^ 2 * (1 + 2 * Real.cos θ - (Real.cos θ) ^ 2) /
+          (Real.cos θ) ^ 2) θ := by
+    intro θ hcos
+    have hcos0 : Real.cos θ ≠ 0 := hcos.ne'
+    have hdiv : HasDerivAt (fun t => 2 / Real.cos t)
+        ((0 * Real.cos θ - 2 * (-Real.sin θ)) / (Real.cos θ) ^ 2) θ :=
+      (hasDerivAt_const θ (2 : ℝ)).div (Real.hasDerivAt_cos θ) hcos0
+    have hpre : HasDerivAt (fun t => 2 / Real.cos t + 8 - Real.cos t)
+        (((0 * Real.cos θ - 2 * (-Real.sin θ)) / (Real.cos θ) ^ 2 + 0) - (-Real.sin θ)) θ :=
+      (hdiv.add (hasDerivAt_const θ (8 : ℝ))).sub (Real.hasDerivAt_cos θ)
+    have hprod := hpre.mul (Real.hasDerivAt_sin θ)
+    have hlin : HasDerivAt (fun t => 9 * t) 9 θ := by
+      simpa using (hasDerivAt_id θ).const_mul (9 : ℝ)
+    refine (hprod.sub hlin).congr_deriv ?_
+    have hsc := Real.sin_sq_add_cos_sq θ
+    field_simp
+    linear_combination (2 + (Real.cos θ) ^ 2) * hsc
+  refine ⟨?_, h_hV_deriv, h_G_deriv, ?_⟩
+  · dsimp only
+    refine ⟨by linarith, by linarith, ?_, by linarith, by linarith,
+      by linear_combination (16 / 81 : ℝ) * hsqrt7_sq, by linarith⟩
+    have hlhs_nn : 0 ≤ 3 * (2 - 3 * ((52 - 4 * Real.sqrt 7) / 81)) := by linarith
+    have hrhs_nn : 0 ≤ 2 * Real.sqrt (1 - (52 - 4 * Real.sqrt 7) / 81) := by positivity
+    rw [← sq_eq_sq₀ hlhs_nn hrhs_nn]
+    rw [mul_pow, mul_pow, Real.sq_sqrt (by linarith)]
+    linear_combination (16 / 81 : ℝ) * hsqrt7_sq
+  · intro θ hθ0 hθ_lt
+    have harccos_lt : Real.arccos (1 / 3) < Real.pi / 2 := by
+      rw [← Real.arccos_zero]
+      exact Real.arccos_lt_arccos (by norm_num) (by norm_num) (by norm_num)
+    have hθ_pi2 : θ < Real.pi / 2 := lt_trans hθ_lt harccos_lt
+    -- For every t ∈ (0, θ), 0 < sin t and 1/3 < cos t < 1, so both derivatives are strictly > 0.
+    have h_pos_on : ∀ t ∈ Set.Ioo (0 : ℝ) θ,
+        0 < Real.sin t ∧ 1 / 3 < Real.cos t ∧ Real.cos t < 1 := by
+      intro t ht
+      have ht_pi : t < Real.pi := by linarith [Real.pi_pos, ht.2, hθ_pi2]
+      have hsin : 0 < Real.sin t := Real.sin_pos_of_pos_of_lt_pi ht.1 ht_pi
+      have ht_arc : t < Real.arccos (1 / 3) := lt_trans ht.2 hθ_lt
+      have hcos_gt : 1 / 3 < Real.cos t := by
+        have h1 : Real.cos (Real.arccos (1 / 3)) < Real.cos t :=
+          Real.strictAntiOn_cos (Set.mem_Icc.mpr ⟨ht.1.le, ht_pi.le⟩)
+            (Set.mem_Icc.mpr ⟨Real.arccos_nonneg _, Real.arccos_le_pi _⟩) ht_arc
+        rwa [Real.cos_arccos (by norm_num) (by norm_num)] at h1
+      have hcos_lt : Real.cos t < 1 := by
+        have h1 : Real.cos t < Real.cos 0 :=
+          Real.strictAntiOn_cos (Set.mem_Icc.mpr ⟨le_rfl, Real.pi_pos.le⟩)
+            (Set.mem_Icc.mpr ⟨ht.1.le, ht_pi.le⟩) ht.1
+        rwa [Real.cos_zero] at h1
+      exact ⟨hsin, hcos_gt, hcos_lt⟩
+    have h_cos_pos_Icc : ∀ t ∈ Set.Icc (0 : ℝ) θ, 0 < Real.cos t := by
+      intro t ht
+      have ht_pi2 : t < Real.pi / 2 := lt_of_le_of_lt ht.2 hθ_pi2
+      exact Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, ht.1], ht_pi2⟩
+    constructor
+    · let hV : ℝ → ℝ := fun t => 3 * (t - Real.cos t * Real.sin t) - 2 * (Real.sin t) ^ 3
+      have hcont : ContinuousOn hV (Set.Icc 0 θ) := by
+        intro t _
+        exact (h_hV_deriv t).continuousAt.continuousWithinAt
+      have hdiff : ∀ t ∈ Set.Ioo 0 θ, HasDerivAt hV (6 * (Real.sin t) ^ 2 * (1 - Real.cos t)) t :=
+        fun t _ => h_hV_deriv t
+      obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope hV _ hθ0 hcont hdiff
+      have ⟨hsin_c, _, hcos_lt_c⟩ := h_pos_on c hc_mem
+      have hd_pos : 0 < 6 * (Real.sin c) ^ 2 * (1 - Real.cos c) := by
+        have h1 : 0 < (Real.sin c) ^ 2 := sq_pos_of_pos hsin_c
+        have h2 : 0 < 1 - Real.cos c := by linarith
+        positivity
+      have h0 : hV 0 = 0 := by simp [hV]
+      rw [h0, sub_zero, sub_zero] at hc_eq
+      have : 0 < hV θ / θ := hc_eq ▸ hd_pos
+      exact (div_pos_iff_of_pos_right hθ0).mp this
+    · let G : ℝ → ℝ := fun t => (2 / Real.cos t + 8 - Real.cos t) * Real.sin t - 9 * t
+      have hcont : ContinuousOn G (Set.Icc 0 θ) := by
+        intro t ht
+        exact (h_G_deriv t (h_cos_pos_Icc t ht)).continuousAt.continuousWithinAt
+      have hdiff : ∀ t ∈ Set.Ioo 0 θ,
+          HasDerivAt G
+            (2 * (1 - Real.cos t) ^ 2 * (1 + 2 * Real.cos t - (Real.cos t) ^ 2) /
+              (Real.cos t) ^ 2) t :=
+        fun t ht => h_G_deriv t (h_cos_pos_Icc t ⟨ht.1.le, ht.2.le⟩)
+      obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope G _ hθ0 hcont hdiff
+      have ⟨_, hcos_gt_c, hcos_lt_c⟩ := h_pos_on c hc_mem
+      have hcos_pos_c : 0 < Real.cos c := by linarith
+      have hd_pos : 0 < 2 * (1 - Real.cos c) ^ 2 *
+          (1 + 2 * Real.cos c - (Real.cos c) ^ 2) / (Real.cos c) ^ 2 := by
+        have h1 : 0 < (1 - Real.cos c) ^ 2 := sq_pos_of_pos (by linarith)
+        have h2 : 0 < 1 + 2 * Real.cos c - (Real.cos c) ^ 2 := by nlinarith
+        have h3 : 0 < (Real.cos c) ^ 2 := sq_pos_of_pos hcos_pos_c
+        positivity
+      have h0 : G 0 = 0 := by simp [G]
+      rw [h0, sub_zero, sub_zero] at hc_eq
+      have : 0 < G θ / θ := hc_eq ▸ hd_pos
+      exact (div_pos_iff_of_pos_right hθ0).mp this
 
 end SGM.Horizons

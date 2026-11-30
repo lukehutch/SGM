@@ -3,10 +3,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Finite-Patch Raychaudhuri Control, Fixed-Volume MVEH Equilibrium & Hubble-Sphere Horizon Bridge
-(Paper IV: `papers/sgm_horizons.tex` — `thm:finite_patch_clausius`, `thm:mveh_causal_diamond`,
+(`papers/sgm_horizons.tex` — `thm:finite_patch_clausius`, `thm:mveh_causal_diamond`,
 `thm:hubble_horizon_identities`, `thm:dual_uv_ir_holder`, `prop:conditional_em_bridge`)
 
-Formalizes Sections III and IV of SGM Paper IV:
+Formalizes Sections III and IV of `papers/sgm_horizons.tex`:
 1. **Constant-Ricci Null Raychaudhuri Benchmark & Finite-Patch Clausius Mismatch
    (`thm:finite_patch_clausius`, `eq:raychaudhuri_exact_benchmark`, `eq:finite_patch_mismatch`)**:
    - Genuine `HasDerivAt` proof that `θ(lam) = 2 b tan(b (lam0 - lam))` satisfies the nonlinear null
@@ -1302,14 +1302,14 @@ theorem horizon_average_marginal_equipartition_and_tperp
   · rw [hlP_sq]; field_simp; norm_num
   · field_simp
 
-/-- **Four QCI Dimensional Partitions, Zitterbewegung-to-Hubble Identity, and Paper III
-Macroscopic Action Scale** (`prop:qci_alpha_bridge`, `prop:large_numbers_vacuum_catastrophe`,
+/-- **Four QCI Dimensional Partitions, Zitterbewegung-to-Hubble Identity, and Macroscopic Action
+Scale** (`prop:qci_alpha_bridge`, `prop:large_numbers_vacuum_catastrophe`,
 Eqs.~\eqref{eq:qci_fundamental}--\eqref{eq:zitter_hubble_bridge}):
 Under the holographic bridge `r_e_holo³ = ℓ_P² R_H*`:
 1. Four dimensional partitions: `ℏ G = H_0* c² r_e_holo³`, `c² H_0* = L_P/(2 M_H*)`,
    `c² r_e_holo³ = ℏ G t_H*`, and `H_0* r_e_holo³ = Φ_vac = ℓ_P² c`.
 2. Zitterbewegung-to-Hubble ratio: `ω_Z / H_0* = 2 k_holo α_fs N_holo = 2 / ε_H`.
-3. Paper III macroscopic action scale: `S_Λ* / ℏ = c³/(G Λ_dS* ℏ) = (1/3) N_holo³`. -/
+3. Macroscopic cosmological action scale: `S_Λ* / ℏ = c³/(G Λ_dS* ℏ) = (1/3) N_holo³`. -/
 theorem qci_four_partitions_zitterbewegung_and_action_scale
     {ℏ c G m_e α_fs k_holo : ℝ}
     (hℏ : 0 < ℏ) (hc : 0 < c) (hG : 0 < G) (hme : 0 < m_e) (hα : 0 < α_fs) (hk : 0 < k_holo) :

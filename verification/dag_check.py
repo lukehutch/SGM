@@ -25,12 +25,16 @@ STANDARDS.md (Sec. 4 and Sec. 8):
     matter/abstract/intro are flagged as violations.
   - With an optional check file (verification/<paper>_check.py), uses Python's
     AST to extract every eq(label, line, ...) call site and verifies:
-      (a) literal (label, line) arguments and in-range source line numbers,
-      (b) non-decreasing source line order across blocks, and
-      (c) every paper label or check-only block ID cited on a "# Derived from:"
-          comment line is defined, respects the Supplement Firewall, and does
-          not point forward (with the same main->appendix and same-side float
-          exemptions as the paper check).
+      (a) non-empty check suite, unique block IDs, literal (label, line)
+          arguments, in-range source line numbers, valid paper labels with exact
+          \\label{...} line match,
+      (b) non-decreasing source line order across blocks,
+      (c) every block carries a "# Derived from:" header, every paper label or
+          check-only block ID cited on it is defined, respects the Supplement
+          Firewall, and does not point forward (with the same main->appendix and
+          same-side float exemptions as the paper check), and
+      (d) the global "# Derived from:" dependency graph is strictly acyclic
+          (including across main <-> appendix edges).
 
 Exit status is 0 if no violation is found and 1 otherwise. Static linting is
 necessary, not sufficient: manual review of global logical acyclicity, block
@@ -46,10 +50,11 @@ REF = re.compile(r"\\(?:eqref|ref|cref|Cref|autoref|pageref)\*?\{([^}]*)\}")
 LABEL = re.compile(r"\\label\{([^}]*)\}")
 POINTER = re.compile(
     r"\b((?:see|shown|given|derived|discussed|treated|proved|defined|stated|"
-    r"computed|described|explained|listed|returned to)\s+(?:in detail\s+)?"
+    r"computed|described|explained|listed|analyzed|analysed|returned to)\s+"
+    r"(?:(?:in detail|separately)\s+)?"
     r"(?:below|later)|(?:next|following|subsequent|later)\s+"
     r"(?:section|subsection|appendix)|"
-    r"will be (?:shown|derived|proved|discussed|treated|given)|we will)\b",
+    r"will be (?:shown|derived|proved|discussed|treated|given|analyzed|analysed)|we will)\b",
     re.I,
 )
 COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
@@ -241,8 +246,21 @@ def check_checkfile(path, labels, text):
     in_float = lambda pos: any(a <= pos < b for a, b in floats)
 
     # Index both paper labels and check-only block IDs (e.g., chk:step_1).
+    paper_prefixes = {k.split(":")[0] for k in labels if ":" in k}
+    if not blocks:
+        bad.append(f"{path}: no equation blocks")
+    seen_ids = set()
     block_pos = {}
     for i, tex_line, label in blocks:
+        if label in seen_ids:
+            bad.append(f"{path}:{i}: duplicate block {label}")
+        seen_ids.add(label)
+        if label in labels:
+            actual = line_of(text, labels[label])
+            if actual != tex_line:
+                bad.append(f"{path}:{i}: {label} is on L{actual}, not L{tex_line}")
+        elif ":" in label and label.split(":")[0] in paper_prefixes:
+            bad.append(f"{path}:{i}: unknown paper label {label}")
         if 1 <= tex_line <= n_tex_lines:
             block_pos.setdefault(label, (tex_line, line_start[tex_line - 1]))
         else:
@@ -250,7 +268,6 @@ def check_checkfile(path, labels, text):
                 f"{path}:{i}: block {label} line {tex_line} is out of range (1..{n_tex_lines})"
             )
 
-    paper_prefixes = {k.split(":")[0] for k in labels if ":" in k}
     check_prefixes = {
         lbl.split(":")[0]
         for _, _, lbl in blocks
@@ -267,11 +284,14 @@ def check_checkfile(path, labels, text):
         else None
     )
 
+    deps = {}
     for k, (i, tex_line, label) in enumerate(blocks):
         if not (1 <= tex_line <= n_tex_lines):
             continue
         start = blocks[k - 1][0] if k else 0
         chunk = src[start:i]
+        if not any(row.lstrip().startswith("# Derived from:") for row in chunk):
+            bad.append(f"{path}:{i}: {label} has no '# Derived from:' header")
         derived = []
         on = False
         for ln in chunk:
@@ -285,6 +305,7 @@ def check_checkfile(path, labels, text):
 
         pos = line_start[tex_line - 1]
         src_reg = region(pos)
+        block_deps = deps.setdefault(label, [])
         for d in derived:
             d = d.rstrip(".:")
             if d == label:
@@ -297,6 +318,7 @@ def check_checkfile(path, labels, text):
             else:
                 bad.append(f"{path}:{i}: {label} cites unknown label {d}")
                 continue
+            block_deps.append(d)
 
             tgt_reg = region(tgt_pos)
             if src_reg != "supplement" and tgt_reg == "supplement":
@@ -314,6 +336,32 @@ def check_checkfile(path, labels, text):
                 bad.append(
                     f"{path}:{i}: {label} (L{tex_line}) is derived from later {d} (L{d_line})"
                 )
+
+    # Global cycle detection across all "# Derived from:" edges (including main <-> appendix).
+    state = {}  # 0/absent=unvisited, 1=visiting, 2=done
+    stack = []
+    reported_cycles = set()
+
+    def dfs(node):
+        state[node] = 1
+        stack.append(node)
+        for nxt in deps.get(node, ()):
+            st = state.get(nxt, 0)
+            if st == 1:
+                idx = stack.index(nxt)
+                cyc = stack[idx:] + [nxt]
+                key = tuple(sorted(cyc[:-1]))
+                if key not in reported_cycles:
+                    reported_cycles.add(key)
+                    bad.append(f"{path}: derivation cycle detected: {' -> '.join(cyc)}")
+            elif st == 0 and nxt in deps:
+                dfs(nxt)
+        stack.pop()
+        state[node] = 2
+
+    for node in deps:
+        if state.get(node, 0) == 0:
+            dfs(node)
 
     print(f"{path}: {len(blocks)} equation blocks checked for order and derivation sources")
     for b in bad:

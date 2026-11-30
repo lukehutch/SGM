@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # Polar Quaternionic Chiral Rotor, Double-Frequency Frame, Yvon--Takabayasi Invariants,
 # Majorana Obstructions, and Composite Binding-Energy Equivalence (`m_g = m_i`)
-(Paper V: `papers/sgm_particle.tex` — `thm:bichiral_rotor`, `thm:majorana_taxonomy`,
+(`papers/sgm_particle.tex` — `thm:bichiral_rotor`, `thm:majorana_taxonomy`,
 `thm:composite_virial`)
 
 Formalizes:
@@ -23,9 +23,9 @@ Formalizes:
 2. **Chiral Pair `(φ_R, φ_L)`, Zitterbewegung Mass Oscillation & Yvon--Takabayasi Identities**:
    - Rest-frame chiral mass oscillation: `|φ_R(t)|² + |φ_L(t)|²` is conserved while the chiral
      imbalance `|φ_R(t)|² - |φ_L(t)|²` oscillates at exact double frequency `2 ω₀`.
-   - Quaternionic Dirac bilinears `J⁰, J, K⁰, K, S = 2 (star φ_R * φ_L).re`,
-     `P = -2 (star φ_R * φ_L).imK` matching the complex 4-spinor bilinears `ψ̄ ψ`, `ψ̄ i γ⁵ ψ`
-     under `spinorToQuat`.
+   - Quaternionic Dirac bilinears `J⁰, J, K⁰, K, S = -2 (star φ_L * φ_R).re`,
+     `P = 2 (star φ_L * φ_R * e₃).re` matching the complex 4-spinor bilinears `ψ̄ ψ`, `ψ̄ i γ⁵ ψ`
+     under the canonical convention `φ_R = spinorToQuat ξ_R`, `φ_L = -spinorToQuat ξ_L`.
    - **Exact Yvon--Takabayasi / Fierz Identities**:
      `(J⁰)² - |J|² = S² + P²`, `|K|² - (K⁰)² = S² + P²`, and `-J⁰ K⁰ + J · K = 0`.
 3. **Majorana Conjugation `φ_L = ± φ_R e₂` & Exact Electromagnetic/Dipole Obstructions**:
@@ -133,7 +133,7 @@ theorem polar_quat_factorization (ψ : Quat) (hψ : ψ ≠ 0) :
 /-- Rotor-transported body-frame basis vector `u_k(R) = R * eUnit k * star R`. -/
 def rotorFrame (R : Quat) (k : Fin 3) : Quat := R * eUnit k * star R
 
-/-- The third frame axis `u₃(R)` coincides identically with Paper II's `spinQuat R`. -/
+/-- The third frame axis `u₃(R)` coincides identically with the wave-function `spinQuat R`. -/
 theorem rotorFrame_two_eq_spinQuat (R : Quat) : rotorFrame R 2 = spinQuat R := rfl
 
 /-- **Orthonormal Right-Handed Triad of a Unit Quaternion Rotor**:
@@ -283,27 +283,36 @@ theorem chiral_mass_oscillation_invariants (φp φm : Quat) (ω₀ t : ℝ) :
     simp only [φR, φL, qNormSq_smul, hs2]
     linarith [hpara_diff, hcross]
 
-/-- Quaternionic Dirac scalar bilinear `S = ψ̄ ψ = 2 (star φ_R * φ_L).re`. -/
-def diracScalar (φR φL : Quat) : ℝ := 2 * (star φR * φL).re
+/-- Quaternionic Dirac scalar bilinear `S_D = ψ̄ ψ = -2 Sc(star φ_L * φ_R)` in the canonical
+chiral convention `φ_R = ψ_R`, `φ_L = -ψ_L` (so positive-energy rest states `φ_L = -φ_R` have
+`S_D = +2 |φ_R|² = |φ_R|² + |φ_L|² > 0`). -/
+def diracScalar (φR φL : Quat) : ℝ := -2 * (star φL * φR).re
 
-/-- Quaternionic Dirac pseudoscalar bilinear `P = ψ̄ i γ⁵ ψ = -2 (star φ_R * φ_L).imK`. -/
-def diracPseudoscalar (φR φL : Quat) : ℝ := -2 * (star φR * φL).imK
+/-- Quaternionic Dirac pseudoscalar bilinear `P = ψ̄ i γ⁵ ψ = +2 Sc(star φ_L * φ_R * e₃)` in the
+canonical chiral convention `φ_R = ψ_R`, `φ_L = -ψ_L`. -/
+def diracPseudoscalar (φR φL : Quat) : ℝ := 2 * (star φL * φR * e3).re
 
 /-- Exact agreement of `diracScalar` and `diracPseudoscalar` with the complex 4-spinor bilinears
-`2 Re(ξ_R† ξ_L)` and `2 Im(ξ_R† ξ_L)` under `SGM.Algebra.spinorToQuat`. -/
+`ψ̄ ψ = 2 Re(ξ_R† ξ_L)` and `ψ̄ i γ⁵ ψ = 2 Im(ξ_R† ξ_L)` under `SGM.Algebra.spinorToQuat` in the
+canonical chiral convention `φ_R = spinorToQuat ξ_R`, `φ_L = -spinorToQuat ξ_L`, together with
+the positive-energy rest-state check (`φ_L = -φ_R ⟹ S_D = 2 |φ_R|², P = 0`). -/
 theorem dirac_bilinears_match_complex_spinor (ξR ξL : Spinor2) :
+    let φR := spinorToQuat ξR
+    let φL := -spinorToQuat ξL
     let ip : ℂ := starRingEnd ℂ ξR.1 * ξL.1 + starRingEnd ℂ ξR.2 * ξL.2
-    (diracScalar (spinorToQuat ξR) (spinorToQuat ξL) = 2 * ip.re) ∧
-    (diracPseudoscalar (spinorToQuat ξR) (spinorToQuat ξL) = 2 * ip.im) := by
-  intro ip
-  refine ⟨?_, ?_⟩ <;>
-    simp [diracScalar, diracPseudoscalar, spinorToQuat, ip] <;> ring
+    (diracScalar φR φL = 2 * ip.re) ∧
+    (diracPseudoscalar φR φL = 2 * ip.im) ∧
+    (diracScalar φR (-φR) = 2 * qNormSq φR) ∧
+    (diracPseudoscalar φR (-φR) = 0) := by
+  intro φR φL ip
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [diracScalar, diracPseudoscalar, φR, φL, spinorToQuat, ip, e3, qNormSq] <;> ring
 
 /-- **Exact Yvon--Takabayasi / Fierz Bilinear Identities in Quaternions**:
 For any Weyl-chiral Dirac pair `(φ_R, φ_L) ∈ ℍ × ℍ`:
 - Vector 4-current: `J⁰ = |φ_R|² + |φ_L|²`, `J = s_R - s_L` (where `s_χ = spinQuat φ_χ`);
 - Axial spin 4-vector: `K⁰ = |φ_R|² - |φ_L|²`, `K = s_R + s_L`;
-- Scalar & pseudoscalar invariants: `S = 2 (star φ_R * φ_L).re`, `P = -2 (star φ_R * φ_L).imK`.
+- Scalar & pseudoscalar invariants: `S = -2 (star φ_L * φ_R).re`, `P = 2 (star φ_L * φ_R * e₃).re`.
 Then identically:
 1. `(J⁰)² - |J|² = S² + P²` (i.e. `-J_μ J^μ = (ψ̄ ψ)² + (ψ̄ i γ⁵ ψ)² ≥ 0`, future-timelike/null);
 2. `|K|² - (K⁰)² = S² + P²` (axial spin 4-vector is spacelike/null with the same Lorentz norm);
@@ -336,10 +345,16 @@ theorem yvon_takabayasi_fierz_identities (φR φL : Quat) :
   have hqnorm : (star φR * φL).re ^ 2 + (star φR * φL).imI ^ 2 +
       (star φR * φL).imJ ^ 2 + (star φR * φL).imK ^ 2 = qNormSq φR * qNormSq φL := by
     simpa [qNormSq, qNormSq_star] using qNormSq_mul (star φR) φL
+  have hS_eq : S = -2 * (star φR * φL).re := by
+    simp [S, diracScalar]; ring
+  have hP_eq : P = 2 * (star φR * φL).imK := by
+    simp [P, diracPseudoscalar, e3]; ring
   refine ⟨?_, ?_, ?_⟩
-  · dsimp only [J0, Jsq, S, P, diracScalar, diracPseudoscalar]
+  · dsimp only [J0, Jsq]
+    rw [hS_eq, hP_eq]
     linarith [hsR_norm, hsL_norm, hdot, hqnorm]
-  · dsimp only [K0, Ksq, S, P, diracScalar, diracPseudoscalar]
+  · dsimp only [K0, Ksq]
+    rw [hS_eq, hP_eq]
     linarith [hsR_norm, hsL_norm, hdot, hqnorm]
   · dsimp only [J0, K0, JdotK]
     linarith [hsR_norm, hsL_norm]
@@ -575,7 +590,11 @@ Therefore:
 2. Whenever the virial theorem `2T = n U` holds, the `γ_PPN` spatial-curvature contribution
    cancels identically for ALL `γ ∈ ℝ`, yielding exact equivalence `M_g = M_i`;
 3. For a Coulomb bound state (`n = -1`, `2T + U = 0`), `M_g = M_i = M₀ - T / c²`, and the
-   composite Compton clock frequency shifts exactly as `ω_comp = M_i c² / ℏ = M₀ c² / ℏ + E_B / ℏ`. -/
+   composite Compton clock frequency shifts exactly as `ω_comp = M_i c² / ℏ = M₀ c² / ℏ + E_B / ℏ`.
+
+*Scope note*: The operator/PDE dilation-commutator derivation of the virial relation
+`2 T = n U` (from `⟨[H_int, D]⟩ = 0` on bound eigenstates) is external to this scalar algebraic
+formalization and enters here as an explicit hypothesis. -/
 theorem composite_virial_equivalence_general
     {M₀ T U n γ c ℏ : ℝ} (hc : c ≠ 0) (hℏ : ℏ ≠ 0) :
     let M_i := M₀ + (T + U) / c ^ 2
