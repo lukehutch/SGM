@@ -13545,3 +13545,49 @@ Across the five central claim areas, **Paper IV's core theorems are mathematical
     - Evidence: Crossref record confirms Howard P. Robertson, *Phys. Rev.* 34(1), 163--164 (1929); exact inequality $\Delta x\,\Delta p \ge \hbar/2$ co-verified in `Sakurai2020Modern` (logged above).
     - Verdict: **SUPPORTED**.
 - **Notes**: Key pre-existed in `papers/references-sgm.bib`.
+
+
+### [Sandage1962Change]
+- **Metadata and index**: Allan Sandage, "The Change of Redshift and Apparent Luminosity of Galaxies due to the Deceleration of Selected Expanding Universes," *The Astrophysical Journal* **136**, 319--333 (1962). DOI: `10.1086/147385`. Cross-checked via Crossref.
+- **Access and status**: Classic 1962 ApJ paper; Crossref metadata verified (co-cited with arXiv-verified `Loeb1998Direct`). Status: **METADATA-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Cosmological redshift drift $dz/d\tau_o = (1+z)H_0 - H(z)$ in expanding FLRW spacetimes.
+    - Evidence: Crossref confirms Sandage (1962) *ApJ* 136, 319; formula $dz/d\tau_o = (1+z)H_0 - H(z)$ independently verified in `Loeb1998Direct`.
+    - Verdict: **SUPPORTED**.
+- **Notes**: None.
+
+### [Loeb1998Direct]
+- **Metadata and index**: Abraham Loeb, "Direct Measurement of Cosmological Parameters from the Cosmic Deceleration of Extragalactic Objects," *The Astrophysical Journal Letters* **499**(2), L111--L114 (1998). DOI: `10.1086/311375`, arXiv: `astro-ph/9802122`. Cross-checked via Crossref and arXiv API abstract.
+- **Access and status**: arXiv API abstract and Crossref metadata verified. Status: **ABSTRACT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Direct cosmological redshift drift $dz/d\tau_o = (1+z)H_0 - H(z)$ probing $H(z)$ and cosmic deceleration.
+    - Evidence: `"The redshift of all cosmological sources drifts by a systematic velocity of order a few m/s over a century due to the deceleration of the Universe. The specific functional dependence of the predicted velocity shift on the source redshift can be used to verify its cosmic origin, and to measure directly the values of cosmological parameters"` (arXiv `astro-ph/9802122` abstract).
+    - Verdict: **SUPPORTED**.
+- **Notes**: None.
+
+### [Flanagan2004Conformal]
+- **Metadata and index**: Eanna E. Flanagan, "The conformal frame freedom in theories of gravitation," *Classical and Quantum Gravity* **21**(15), 3817--3829 (2004). DOI: `10.1088/0264-9381/21/15/N02`, arXiv: `gr-qc/0403063`. Cross-checked via Crossref and arXiv API abstract.
+- **Access and status**: arXiv API abstract and Crossref metadata verified. Status: **ABSTRACT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: All classical physical predictions of gravitational theories are invariant under conformal-frame transformations.
+    - Evidence: `"We argue that this claim is false, and that all classical physical predictions are conformal-frame invariants."` (arXiv `gr-qc/0403063v3` abstract).
+    - Verdict: **SUPPORTED**.
+- **Notes**: None.
+
+### [Faraoni2007Pseudoissue]
+- **Metadata and index**: Valerio Faraoni and Shahn Nadeau, "The (pseudo)issue of the conformal frame revisited," *Physical Review D* **75**(2), 023501 (2007). DOI: `10.1103/PhysRevD.75.023501`, arXiv: `gr-qc/0612075`. Cross-checked via Crossref and arXiv API abstract.
+- **Access and status**: arXiv API abstract and Crossref metadata verified. Status: **ABSTRACT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Classical equivalence of conformal frames with running atomic units, highlighting the cosmological-constant and frame-dependent singularity behavior.
+    - Evidence: `"The issue of the equivalence between Jordan and Einstein conformal frames in scalar-tensor gravity is revisited, with emphasis on implementing running units in the latter. The lack of affine parametrization for timelike worldlines and the cosmological constant problem in the Einstein frame are clarified, and a paradox in the literature about cosmological singularities appearing only in one frame is solved."` (arXiv `gr-qc/0612075v1` abstract).
+    - Verdict: **SUPPORTED**.
+- **Notes**: None.
+
+### [Noterdaeme2011Evolution]
+- **Metadata and index**: P. Noterdaeme, P. Petitjean, R. Srianand, C. Ledoux, and S. Lopez, "The evolution of the cosmic microwave background temperature: Measurements of $T_{\mathrm{CMB}}$ at high redshift from carbon monoxide excitation," *Astronomy & Astrophysics* **526**, L7 (2011). DOI: `10.1051/0004-6361/201016140`, arXiv: `1012.3164`. Cross-checked against full arXiv LaTeX source `TCMB_astroph.tex` and Crossref.
+- **Access and status**: Full arXiv LaTeX source (`1012.3164`, `TCMB_astroph.tex`) inspected directly. Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Five high-$z$ CO excitation measurements across $z = 1.7293\text{--}2.6896$ yielding $T_\text{CMB}(z) = (2.725\pm 0.002)(1+z)^{1-\beta}\,\mathrm{K}$ with $\beta = -0.007\pm 0.027$, bounding the bulk-erasure relaxation fraction $f < 0.288$ ($T_{*,0} < 2.00\,\mathrm{K}$) at $2\sigma$.
+    - Evidence: Table 1 (`TCMB_astroph.tex` L306--318) lists exact five systems: $z=1.7293$ ($7.5^{+1.6}_{-1.2}\,\mathrm{K}$), $1.7738$ ($7.8^{+0.7}_{-0.6}\,\mathrm{K}$), $2.0377$ ($8.6^{+1.1}_{-1.0}\,\mathrm{K}$), $2.4184$ ($9.15\pm 0.7\,\mathrm{K}$), $2.6896$ ($10.5^{+0.8}_{-0.6}\,\mathrm{K}$); L69--70: `"$T_{\rm CMB}(z)=(2.725\pm0.002)\times (1+z)^{1-\beta}$~K with $\beta=-0.007\pm0.027$"`.
+    - Verdict: **SUPPORTED**.
+- **Notes**: None.

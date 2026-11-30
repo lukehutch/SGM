@@ -666,4 +666,92 @@ theorem grav_backpressure_shell_test_central_and_hawking_budget
     · rw [div_pow R (Real.sqrt (ℏ * G / c ^ 3)) 4, hlP_4]; field_simp; ring
     · rw [div_pow (Real.pi * R ^ 2) _ 2, mul_pow, hlP_sq]; field_simp; ring
 
+/-- **Proposition `prop:temporal_accel_flatness_ledger` (Section V): Temporal acceleration vs.
+spatial expansion — Sandage–Loeb redshift drift, conformal-frame Friedmann clock-rate ODE,
+horizon-scale Bekenstein–Landauer first law (`S_BH * T_GH = M_H * c^2 = (1/2) N^3 ℏ H`), and
+exact volume-consistent bulk Landauer relaxation ODE.** -/
+theorem temporal_accel_drift_conformal_friedmann_bl_and_relaxation
+    {ℏ G c kB H τ'e τ''o τ''e ρr0 ρm0 Λ N Ustar U0 f z : ℝ}
+    (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hkB : 0 < kB) (hH : 0 < H)
+    (hτ'e : 0 < τ'e) (hN : 0 < N) (hU0 : 0 < U0) (hz : 0 < 1 + z) :
+    -- (i) Sandage–Loeb drift equivalence at τ'(t_o) = 1:
+    -- (1 + z) * (τ''_o / 1 - τ''_e / τ'_e) = (1 + z) * H_0 - H_e
+    (let onePlusZ := 1 / τ'e
+     let H0 := τ''o
+     let He := τ''e / τ'e ^ 2
+     onePlusZ * (τ''o / 1 - τ''e / τ'e) = onePlusZ * H0 - He) ∧
+    -- (ii) Conformal-frame Friedmann clock-rate equivalence (multiplying by τ'^4):
+    ((τ''e / τ'e ^ 2) ^ 2 =
+        (8 * Real.pi * G / 3) * (ρr0 / τ'e ^ 4 + ρm0 / τ'e ^ 3) + Λ * c ^ 2 / 3 ↔
+      τ''e ^ 2 =
+        (8 * Real.pi * G / 3) * (ρr0 + ρm0 * τ'e) + (Λ * c ^ 2 / 3) * τ'e ^ 4) ∧
+    -- (iii) Horizon-scale Bekenstein–Landauer break-even & integrated first law:
+    (let lP := Real.sqrt (ℏ * G / c ^ 3)
+     let RH := c / H
+     let TGH := ℏ * H / (2 * Real.pi * kB)
+     let Smin := 2 * Real.pi * kB
+     let Ncells := (1 / 2 : ℝ) * (RH / lP) ^ 2
+     let SBH := Real.pi * kB * (RH / lP) ^ 2
+     let MH := c ^ 3 / (2 * G * H)
+     ℏ * H ^ 2 - H * (ℏ * H) = 0 ∧
+     TGH * Smin = ℏ * H ∧
+     Ncells * (ℏ * H) = SBH * TGH ∧
+     SBH * TGH = (ℏ * H / 2) * (RH / lP) ^ 2 ∧
+     SBH * TGH = c ^ 5 / (2 * G * H) ∧
+     SBH * TGH = MH * c ^ 2 ∧
+     (Real.pi * N ^ 3 * kB) * TGH = (1 / 2 : ℝ) * N ^ 3 * ℏ * H) ∧
+    -- (iv) Exact bulk Landauer relaxation ODE solution & T(z)^4 scaling:
+    (∀ a : ℝ → ℝ, ∀ τ a' : ℝ,
+      a τ ≠ 0 → HasDerivAt a a' τ →
+      HasDerivAt (fun s => Ustar + (U0 - Ustar) / a s)
+        ((a' / a τ) * Ustar - (a' / a τ) * (Ustar + (U0 - Ustar) / a τ)) τ) ∧
+    ((Ustar + (U0 - Ustar) / (1 / (1 + z))) / (1 / (1 + z)) ^ 3 / U0 =
+      (1 + z) ^ 3 * (Ustar / U0 + (1 - Ustar / U0) * (1 + z))) ∧
+    ((1 + z) ^ 3 * (f + (1 - f) * (1 + z)) - (1 + z) ^ 4 =
+      f * (1 + z) ^ 3 * (1 - (1 + z))) := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hlP_sq : (Real.sqrt (ℏ * G / c ^ 3)) ^ 2 = ℏ * G / c ^ 3 :=
+    Real.sq_sqrt (by positivity)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · dsimp only; field_simp
+  · have hτ4 : τ'e ^ 4 ≠ 0 := by positivity
+    constructor
+    · intro h
+      have hmul := congrArg (fun x => τ'e ^ 4 * x) h
+      have hL : τ'e ^ 4 * (τ''e / τ'e ^ 2) ^ 2 = τ''e ^ 2 := by field_simp
+      have hR : τ'e ^ 4 * ((8 * Real.pi * G / 3) * (ρr0 / τ'e ^ 4 + ρm0 / τ'e ^ 3) +
+          Λ * c ^ 2 / 3) =
+          (8 * Real.pi * G / 3) * (ρr0 + ρm0 * τ'e) + (Λ * c ^ 2 / 3) * τ'e ^ 4 := by
+        field_simp
+      linarith
+    · intro h
+      have hdiv := congrArg (fun x => x / τ'e ^ 4) h
+      have hL : τ''e ^ 2 / τ'e ^ 4 = (τ''e / τ'e ^ 2) ^ 2 := by field_simp
+      have hR : ((8 * Real.pi * G / 3) * (ρr0 + ρm0 * τ'e) + (Λ * c ^ 2 / 3) * τ'e ^ 4) /
+          τ'e ^ 4 =
+          (8 * Real.pi * G / 3) * (ρr0 / τ'e ^ 4 + ρm0 / τ'e ^ 3) + Λ * c ^ 2 / 3 := by
+        field_simp
+      linarith
+  · dsimp only
+    refine ⟨by ring, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · field_simp
+    · field_simp
+    · field_simp
+    · rw [div_pow (c / H) _ 2, hlP_sq]; field_simp
+    · rw [div_pow (c / H) _ 2, hlP_sq]; field_simp
+    · field_simp
+  · intro a τ a' ha hda
+    have h1 : HasDerivAt (fun s => (U0 - Ustar) / a s)
+        (-((U0 - Ustar) * a' / a τ ^ 2)) τ := by
+      have hinv := hda.inv ha
+      have hmul := hinv.const_mul (U0 - Ustar)
+      convert hmul using 1
+      · funext s; simp [div_eq_mul_inv]
+      · field_simp
+    have h2 := h1.const_add Ustar
+    convert h2 using 1
+    field_simp; ring
+  · field_simp
+  · ring
+
 end SGM.Horizons
