@@ -50,14 +50,43 @@ def eq(label, line, statement):
 
 
 def _is_zero(expr):
+    if isinstance(expr, (bool, np.bool_, str, bytes)) or expr is None:
+        raise TypeError(f"symbolic check requires numeric/symbolic expression, got {type(expr).__name__}")
+    if isinstance(expr, sp.Basic) and not isinstance(expr, (sp.Expr, sp.MatrixBase, sp.NDimArray)):
+        raise TypeError(f"symbolic check requires numeric/symbolic expression, got {type(expr).__name__}")
+    if isinstance(expr, float):
+        if not math.isfinite(expr):
+            raise ValueError(f"Non-finite floating expression: {expr}")
+    elif isinstance(expr, complex):
+        if not (math.isfinite(expr.real) and math.isfinite(expr.imag)):
+            raise ValueError(f"Non-finite complex expression: {expr}")
     if isinstance(expr, (tuple, list)):
-        return all([_is_zero(x) for x in expr])
+        if len(expr) == 0:
+            raise ValueError("empty symbolic expression")
+        return all(_is_zero(x) for x in expr)
+    if isinstance(expr, sp.MatrixBase):
+        if expr.rows == 0 or expr.cols == 0:
+            raise ValueError("empty symbolic matrix")
+        return all(_is_zero(x) for x in expr)
+    if isinstance(expr, np.ndarray):
+        if expr.size == 0:
+            raise ValueError("empty array in symbolic expression")
+        if expr.ndim == 0:
+            return _is_zero(expr.item())
+        return all(_is_zero(x) for x in expr.flat)
+    if isinstance(expr, np.generic):
+        return _is_zero(expr.item())
     if hasattr(expr, "shape"):
-        return all([_is_zero(x) for x in expr])
-    val = sp.simplify(expr)
+        flat = list(expr)
+        if not flat:
+            raise ValueError("empty shaped symbolic expression")
+        return all(_is_zero(x) for x in flat)
+    val = sp.simplify(sp.sympify(expr))
+    if not isinstance(val, sp.Expr):
+        raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
     if val.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
         raise ValueError(f"Non-finite symbolic expression: {val}")
-    return val == 0
+    return val.is_zero is True
 
 
 def symcheck(name, expr):
@@ -69,21 +98,56 @@ def mutant(name, expr):
 
 
 def boolcheck(name, cond):
-    return _record(cond, name)
+    if not isinstance(cond, (bool, np.bool_)) and cond is not sp.true and cond is not sp.false:
+        raise TypeError(f"boolcheck requires a boolean, got {type(cond).__name__}")
+    return _record(bool(cond), name)
+
+
+def _validate_positive_real(val, label):
+    if isinstance(val, (bool, np.bool_, complex, np.complexfloating, str, bytes)) or val is None:
+        raise ValueError(f"{label} must be a finite positive real number")
+    if hasattr(val, "shape") and getattr(val, "shape") != ():
+        raise ValueError(f"{label} must be a scalar")
+    if isinstance(val, sp.Basic):
+        if not isinstance(val, sp.Expr) or val.has(sp.nan, sp.zoo, sp.oo, -sp.oo) or not val.is_real:
+            raise ValueError(f"{label} must be a finite positive real number")
+    fval = float(val)
+    if not (math.isfinite(fval) and fval > 0.0):
+        raise ValueError(f"{label} must be a finite positive real number")
+    return fval
+
+
+def _to_finite_complex(val, label):
+    if isinstance(val, (bool, np.bool_, str, bytes)) or val is None:
+        raise ValueError(f"{label} must be a finite scalar")
+    if isinstance(val, sp.Basic) and not isinstance(val, sp.Expr):
+        raise ValueError(f"{label} must be a finite scalar")
+    if hasattr(val, "shape") and getattr(val, "shape") != ():
+        raise ValueError(f"{label} must be a finite scalar")
+    cval = complex(val)
+    if not (math.isfinite(cval.real) and math.isfinite(cval.imag)):
+        raise ValueError(f"non-finite comparison operand for {label}")
+    return cval
+
+
+def validate_comparison(lhs, rhs, tol, scale):
+    ftol = _validate_positive_real(tol, "tolerance")
+    clhs = _to_finite_complex(lhs, "lhs")
+    crhs = _to_finite_complex(rhs, "rhs")
+    if crhs == 0:
+        if scale is None:
+            raise ValueError("zero target requires finite positive scale")
+        denom = _validate_positive_real(scale, "scale")
+    else:
+        if scale is not None:
+            raise ValueError("scale only applies to a zero target")
+        denom = abs(crhs)
+    return clhs, crhs, ftol, denom
 
 
 def check(name, lhs, rhs, tol=1e-9, scale=None):
-    lhs, rhs = complex(lhs), complex(rhs)
-    assert math.isfinite(lhs.real) and math.isfinite(lhs.imag)
-    assert math.isfinite(rhs.real) and math.isfinite(rhs.imag)
-    if rhs == 0:
-        if scale is None or not math.isfinite(scale) or not scale > 0:
-            return _record(False, name, "zero target needs finite positive scale=")
-        rel = abs(lhs) / scale
-    else:
-        if scale is not None:
-            return _record(False, name, "scale= is only for a zero target")
-        rel = abs(lhs - rhs) / abs(rhs)
+    lhs, rhs, tol, denom = validate_comparison(lhs, rhs, tol, scale)
+    rel = abs(lhs - rhs) / denom
     return _record(
         rel < tol,
         name,
@@ -92,18 +156,14 @@ def check(name, lhs, rhs, tol=1e-9, scale=None):
 
 
 def numutant(name, lhs, rhs, tol=1e-9, scale=None):
-    lhs, rhs = complex(lhs), complex(rhs)
-    assert math.isfinite(lhs.real) and math.isfinite(lhs.imag)
-    assert math.isfinite(rhs.real) and math.isfinite(rhs.imag)
-    if rhs == 0:
-        assert scale is not None and math.isfinite(scale) and scale > 0
-        rel = abs(lhs) / scale
-    else:
-        rel = abs(lhs - rhs) / abs(rhs)
+    lhs, rhs, tol, denom = validate_comparison(lhs, rhs, tol, scale)
+    rel = abs(lhs - rhs) / denom
     return _record(rel >= tol, "mutant caught: " + name, f"rel diff = {float(rel):.2e}")
 
 
 def summary():
+    if not results:
+        raise ValueError("no checks recorded")
     n, k = len(results), sum(results)
     print()
     print("=" * 78)
@@ -928,7 +988,7 @@ re_holo_SI = (math.pi / 2.0)**(1.0 / 3.0) * r_e_SI
 RH_star_SI = re_holo_SI**3 / LP_SI**2
 H0_star_SI = C_SI / RH_star_SI
 H0_star_km = H0_star_SI * MPC_M / 1000.0
-dH0_rel = math.sqrt(DG_REL**2 + (3 * DME_REL)**2 + (3 * DALPHA_REL)**2)
+dH0_rel = math.sqrt(DG_REL**2 + (3 * DME_REL)**2 + (3 * DALPHA_REL)**2 + 2 * 3 * (-3) * (-0.99999) * DME_REL * DALPHA_REL)
 dH0_km = H0_star_km * dH0_rel
 Lam_dS_SI = 3.0 * H0_star_SI**2 / C_SI**2
 check("R_H* numerical", RH_star_SI, 1.34554e26, tol=1e-4)
@@ -996,8 +1056,8 @@ desi_dr2_fap = [
 ]
 desi_ds_sigmas = [abs(f_obs - z_eff) / df for _, z_eff, f_obs, df in desi_dr2_fap]
 desi_exp_sigmas = [6.588, 8.857, 15.211, 13.933, 6.632, 22.557]
-for (tracer, _, _, _), sig_val, sig_exp in zip(desi_dr2_fap, desi_ds_sigmas, desi_exp_sigmas):
-    check(f"DESI DR2 {tracer} pure-dS tension", sig_val - sig_exp, 0.0, tol=0.05, scale=1.0)
+for (tracer, _, _, _), sig_val, sig_exp in zip(desi_dr2_fap, desi_ds_sigmas, desi_exp_sigmas, strict=True):
+    check(f"DESI DR2 {tracer} pure-dS tension", sig_val - sig_exp, 0.0, tol=0.0005, scale=1.0)
 # Coasting F_AP = (1+z) ln(1+z) vs DESI DR2 Lya at z = 2.330 -> ~5.3 sigma
 f_ap_coast_lya = (1.0 + 2.330) * math.log(1.0 + 2.330)
 check("DESI DR2 Lya coasting tension (~5.3 sigma)", abs(4.518 - f_ap_coast_lya) / 0.097, 5.29, tol=5e-2)
@@ -1488,7 +1548,12 @@ part("SECTION 6: THERMODYNAMIC, INFORMATION-FLUX & MULTI-PARTICLE RADIATIVE BOUN
 # Mutant: Flip sign of -Delta S_A -> +Delta S_A violates equality on non-trivial erasure.
 eq("eq:reeb_wolf_boundary", 938, "Exact Reeb-Wolf Landauer equality on concrete 2-qubit unitary")
 def vN_entropy(rho):
-    evs = np.linalg.eigvalsh(rho)
+    arr = np.asarray(rho)
+    if arr.size == 0 or arr.ndim != 2 or arr.shape[0] != arr.shape[1] or not np.all(np.isfinite(arr)):
+        raise ValueError("empty, non-square, or non-finite density matrix")
+    evs = np.linalg.eigvalsh(arr)
+    if evs.size == 0 or not np.all(np.isfinite(evs)):
+        raise ValueError("empty or non-finite eigenvalues")
     if np.any(evs < -32 * np.finfo(float).eps):
         raise ValueError("density matrix has a negative eigenvalue")
     pos = evs[evs > 0]
@@ -1496,11 +1561,17 @@ def vN_entropy(rho):
 
 def rel_entropy(rho, sig):
     # All Gibbs references in this finite-temperature experiment are faithful.
-    w_s, v_s = np.linalg.eigh(sig)
-    if np.any(w_s <= 0):
+    arr_r = np.asarray(rho)
+    arr_s = np.asarray(sig)
+    if arr_s.size == 0 or arr_s.ndim != 2 or arr_s.shape[0] != arr_s.shape[1] or not np.all(np.isfinite(arr_s)):
+        raise ValueError("empty, non-square, or non-finite reference")
+    if arr_r.shape != arr_s.shape or not np.all(np.isfinite(arr_r)):
+        raise ValueError("mismatched or non-finite density matrix")
+    w_s, v_s = np.linalg.eigh(arr_s)
+    if w_s.size == 0 or not np.all(np.isfinite(w_s)) or np.any(w_s <= 0):
         raise ValueError("relative entropy helper requires a faithful Gibbs reference")
-    weights = np.real(np.diag(v_s.conj().T @ rho @ v_s))
-    return float(-vN_entropy(rho) - np.dot(weights, np.log(w_s)))
+    weights = np.real(np.diag(v_s.conj().T @ arr_r @ v_s))
+    return float(-vN_entropy(arr_r) - np.dot(weights, np.log(w_s)))
 
 beta_num = 1.7
 H_B = np.diag([0.0, 1.0])
@@ -1545,7 +1616,7 @@ mutant("wrong scaling T ~ 1/tau'^2 violates isentropicity", sp.diff(sp.Rational(
 # eq:landauer_content_indep (sgm_horizons.tex L968)
 # States: Merged-bijection SBNI coproduct and content-independent Landauer optimum Q_bar/(k_B T) = -Delta S_A + chi_fib + D(rho_B_bar || rho_B_i) -> Q(x) = k_B T ln m_y.
 # Derived from: eq:reeb_wolf_boundary, Turgut2009Entropies, ReebWolf2014Improved
-# Test: Explicit finite-set SBNI coproduct check, exact Eq. (967) decomposition with chi_fib > 0, exact 96x96 unitary swap ladder, and finite-bath near-perfect reset U_n verifying uniform-in-d_B Araki-Lieb/Fannes/Gibbs bounds (ln Z_{n,y} <= e_n, decomp_err <= e_n) despite full-rank non-orthogonal bath outputs.
+# Test: Explicit finite-set SBNI coproduct check, exact eq:landauer_content_indep decomposition with chi_fib > 0 on a faithful 384-level infinite Gibbs isometry, exact 96x96 unitary swap ladder, and finite-bath near-perfect reset U_n verifying uniform-in-d_B Araki-Lieb/Fannes/Gibbs bounds (ln Z_{n,y} <= e_n, decomp_err <= e_n) despite full-rank non-orthogonal bath outputs.
 # Mutant: Biased initial bath weight q_1 = 0.75 strictly exceeds Landauer minimum and leaks input content into Q(x).
 eq("eq:landauer_content_indep", 968, "Merged-bijection SBNI coproduct and content-independent Landauer optimum")
 # (i) Coproduct SBNI check on X1={0,1}, X2={2,3}, Y={a,b}
@@ -1554,32 +1625,28 @@ f2_map = {2: "a", 3: "b"}
 h_coprod = {**f1_map, **f2_map}
 boolcheck("coproduct h is surjective onto Y", set(h_coprod.values()) == {"a", "b"})
 boolcheck("coproduct h is non-injective (|X1 u X2| > |Y|)", len(h_coprod) > len(set(h_coprod.values())))
-# (ia) Exact Eq. (967) double-mixing identity Q_bar/(k_B T) = -Delta S_A + chi_fib + D(rho_B_bar || rho_B_i)
-# on a 3-to-2 within-fiber orthogonal-support SBNI map (m0 = 2, m1 = 1) with chi_fib > 0 and S(rho_B^(f)(x)) = S(rho_B^(i))
-H_B_iso = np.diag([0.0, 1.5, 3.0, 4.5])
-rho_Bi_iso = np.diag(np.exp(-np.diag(H_B_iso)))
-rho_Bi_iso = rho_Bi_iso / np.trace(rho_Bi_iso)
-S_Bi_iso = vN_entropy(rho_Bi_iso)
-# Solve binary entropy h2(q_iso) = S_Bi_iso < ln 2 on (0.5, 1.0) so each 2D block matches S(rho_B^(i)) exactly
-q_iso = optimize.brentq(
-    lambda q: -(q * math.log(q) + (1.0 - q) * math.log(1.0 - q)) - S_Bi_iso,
-    0.5001, 0.9999, xtol=1e-15, rtol=4 * np.finfo(float).eps,
-)
-rho_Bf_iso = [
-    np.diag([q_iso, 1.0 - q_iso, 0.0, 0.0]),  # x = 0 in fiber y0 (orthogonal to x = 1)
-    np.diag([0.0, 0.0, q_iso, 1.0 - q_iso]),  # x = 1 in fiber y0
-    np.diag([q_iso, 0.0, 1.0 - q_iso, 0.0]),  # x = 2 in fiber y1 (distinct from rho_B_bar_y0 => chi_fib > 0)
-]
-rho_By0_iso = 0.5 * (rho_Bf_iso[0] + rho_Bf_iso[1])
-rho_By1_iso = rho_Bf_iso[2]
-rho_Bbar_iso = (2.0 / 3.0) * rho_By0_iso + (1.0 / 3.0) * rho_By1_iso
-chi_fib_iso = vN_entropy(rho_Bbar_iso) - (2.0 / 3.0) * vN_entropy(rho_By0_iso) - (1.0 / 3.0) * vN_entropy(rho_By1_iso)
-D_Bbar_iso = rel_entropy(rho_Bbar_iso, rho_Bi_iso)
-Q_iso_x = [float(np.real(np.trace(H_B_iso @ (rb - rho_Bi_iso)))) for rb in rho_Bf_iso]
-Q_bar_iso = sum(Q_iso_x) / 3.0
-neg_dSA_iso = (2.0 / 3.0) * math.log(2.0)
-boolcheck("Eq. (967) 3-to-2 within-fiber orthogonal example has strictly positive chi_fib > 0", chi_fib_iso > 0.05)
-check("Eq. (967) exact decomposition beta Q_bar = -Delta S_A + chi_fib + D(rho_B_bar || rho_B_i)",
+# (ia) Gibbs bath with p(n)=2^(-1-n), beta E(n)=n ln(2), n=0,1,...
+# V0|n>=|2n>, V1|n>=|2n+1>, V2=I. The exact model has orthogonal
+# isometric images within fiber {0,1}. Sum its first 384 output levels.
+# Omitted probability in each image is <= 2^-192, and its first
+# moment is <= 386 * 2^-192. Both are below floating-point precision here.
+level = np.arange(384)
+gibbs = np.exp2(-1.0 - level)
+conditional = np.zeros((3, len(level)))
+conditional[0, ::2] = gibbs[:192]
+conditional[1, 1::2] = gibbs[:192]
+conditional[2] = gibbs
+fiber = (conditional[0] + conditional[1]) / 2
+mean_bath = conditional.mean(axis=0)
+def diagonal_D(p, q):
+    occupied = p > 0
+    return float(np.dot(p[occupied], np.log(p[occupied] / q[occupied])))
+chi_fib_iso = (2 * diagonal_D(fiber, mean_bath) + diagonal_D(gibbs, mean_bath)) / 3
+D_Bbar_iso = diagonal_D(mean_bath, gibbs)
+Q_bar_iso = np.dot(mean_bath - gibbs, level * math.log(2))
+neg_dSA_iso = 2 * math.log(2) / 3
+boolcheck("distinct output-fiber mixtures have positive Holevo information", chi_fib_iso > 0.05)
+check("eq:landauer_content_indep physical isometries: heat equals logical loss plus both penalties",
       Q_bar_iso, neg_dSA_iso + chi_fib_iso + D_Bbar_iso, tol=1e-13)
 # (ib) Finite-bath near-perfect reset unitary U_n = cos(1/n) SWAP + i sin(1/n) I (d_A = d_B = 2):
 # proves orthogonal bath-support projectors fail (both rho_B^(f)(x) are full-rank), while the uniform-in-d_B
@@ -1820,7 +1887,7 @@ check("Schwarzschild interior peak_avg", -res_avg.fun, 0.334633, tol=1e-5)
 xs_grid = np.linspace(0.01, 8.0 / 9.0 - 1e-4, 200)
 boolcheck("strict ordering ctr < avg < prop < shell < ADM < 1 on (0, 8/9)",
           all((xv * (1.5 * math.sqrt(1 - xv) - 0.5) < xv * _I_alpha(xv) / _gamma_V(xv) < xv * _I_alpha(xv) < 2 * math.sqrt(1 - xv) * (1 - math.sqrt(1 - xv)) < xv < 1.0) and (_I_alpha(xv) < 1.0) for xv in xs_grid))
-numutant("unredshifted shell energy 2(1-sqrt(1-x)) exceeds 1 at x = 0.9", 2.0 * (1.0 - math.sqrt(0.1)), 1.0, tol=0.3)
+numutant("unredshifted shell energy 2(1-sqrt(1-x)) exceeds 1 at x = 0.9", max(0.0, 2.0 * (1.0 - math.sqrt(0.1)) - 1.0), 0.0, tol=0.3, scale=1.0)
 
 # eq:hawking_ml_budget (sgm_horizons.tex L1056)
 # States: Evaporation-integrated Hawking-lifetime ML budget N_ops^ML,Haw = (3/4) nu_max t_Haw^BB = 480 (R/l_P)^4 = (480 (ln 2)^2 / pi^2) N_BH^2 ~ 23.3664 N_BH^2.
@@ -1913,12 +1980,12 @@ part("APPENDIX A: SACHS RICCATI BARRIER & YOUNG-HOLDER PROOF")
 # ============================================================================
 
 # eq:sachs_system (sgm_horizons.tex L1237)
-# States: Sachs optical equations and shifted Riccati barrier Y'(s) = (3/2) Y^2 + 2 K_curv -> Y(s) = sqrt(4 K_curv/3) tan(sqrt(3 K_curv) s + arctan(sqrt(3/(4 K_curv)) y0)) with O(K_curv^2 (lam0 + d)^3) cubic remainder.
+# States: Sachs optical equations and shifted Riccati barrier Y'(s) = (3/2) Y^2 + 2 K_curv -> Y(s) = sqrt(4 K_curv/3) tan(sqrt(3 K_curv) s + arctan(sqrt(3/(4 K_curv)) y0)) with O((y0 + K_curv s)^2 s) cubic remainder.
 # Derived from: Wald1984General
-# Test: Exact ODE differentiation of shifted Riccati barrier Y(s), exact O(eps^3) expansion for y0 = c1 d K_curv, SI dimension m^-1, and K_curv -> 0^+ limit y0/(1 - (3/2) y0 s).
+# Test: Exact ODE differentiation of shifted Riccati barrier Y(s), exact O(eps^3) expansion for independent y0 and K_curv, SI dimension m^-1, and K_curv -> 0^+ limit y0/(1 - (3/2) y0 s) at fixed y0 > 0.
 # Mutant: Wrong barrier coefficient 2 instead of 3/2 breaks ODE.
 eq("eq:sachs_system", 1237, "Sachs optical equations and shifted Riccati Gronwall barrier")
-K_curv, y0_sh, c1_sh, d_sh, eps_sh = sp.symbols("K_curv y0_sh c1_sh d_sh eps_sh", positive=True)
+K_curv, y0_sh, eps_sh = sp.symbols("K_curv y0_sh eps_sh", positive=True)
 Y_bar = sp.sqrt(4 * K_curv / 3) * sp.tan(sp.sqrt(3 * K_curv) * s_var)
 Y_bar_shift = sp.sqrt(4 * K_curv / 3) * sp.tan(sp.sqrt(3 * K_curv) * s_var + sp.atan(sp.sqrt(3 / (4 * K_curv)) * y0_sh))
 symcheck("Y'(s) = (3/2) Y^2 + 2 K_curv", sp.simplify(sp.diff(Y_bar, s_var) - (sp.Rational(3, 2) * Y_bar**2 + 2 * K_curv)))
@@ -1926,13 +1993,13 @@ symcheck("shifted Y_shift'(s) = (3/2) Y_shift^2 + 2 K_curv", sp.simplify(sp.diff
 symcheck("shifted Y_shift(0) = y0", sp.simplify(Y_bar_shift.subs(s_var, 0) - y0_sh))
 symcheck("Y(0) = 0", Y_bar.subs(s_var, 0))
 symcheck("Y(s) = 2 K_curv s + 2 K_curv^2 s^3 + O(s^5)", sp.series(Y_bar, s_var, 0, 4).removeO() - (2 * K_curv * s_var + 2 * K_curv**2 * s_var**3))
-Y_shift_scaled = Y_bar_shift.subs({y0_sh: c1_sh * (eps_sh * d_sh) * K_curv, s_var: eps_sh * s_var})
+Y_shift_scaled = Y_bar_shift.subs({y0_sh: eps_sh * y0_sh, s_var: eps_sh * s_var})
 Y_shift_ser = sp.series(Y_shift_scaled, eps_sh, 0, 4).removeO()
-Y_shift_cubic = K_curv**2 * s_var * (sp.Rational(3, 2) * c1_sh**2 * d_sh**2 + 3 * c1_sh * d_sh * s_var + 2 * s_var**2)
-symcheck("shifted Y_shift O(eps^3) remainder = K_curv^2 s ((3/2) c1^2 d^2 + 3 c1 d s + 2 s^2)",
-         sp.simplify(Y_shift_ser - (c1_sh * d_sh * K_curv + 2 * K_curv * s_var) * eps_sh - Y_shift_cubic * eps_sh**3))
+Y_shift_cubic = s_var * (sp.Rational(3, 2) * y0_sh**2 + 3 * y0_sh * K_curv * s_var + 2 * K_curv**2 * s_var**2)
+symcheck("shifted Y_shift O(eps^3) remainder = s ((3/2) y0^2 + 3 y0 K_curv s + 2 K_curv^2 s^2)",
+         sp.simplify(Y_shift_ser - (y0_sh + 2 * K_curv * s_var) * eps_sh - Y_shift_cubic * eps_sh**3))
 symcheck("dim(shifted cubic remainder) = m^-1",
-         Y_shift_cubic.subs({K_curv: unit_m**(-2), s_var: unit_m, d_sh: unit_m, c1_sh: 1}) * unit_m - sp.Rational(13, 2))
+         Y_shift_cubic.subs({K_curv: unit_m**(-2), s_var: unit_m, y0_sh: unit_m**(-1)}) * unit_m - sp.Rational(13, 2))
 symcheck("K_curv -> 0^+ limit of Y_shift = y0 / (1 - (3/2) y0 s)",
          sp.limit(sp.expand_trig(Y_bar_shift), K_curv, 0, "+") - y0_sh / (1 - sp.Rational(3, 2) * y0_sh * s_var))
 mutant("wrong coeff 2 Y^2 breaks Riccati barrier", sp.simplify(sp.diff(Y_bar, s_var) - (2 * Y_bar**2 + 2 * K_curv)))
@@ -1953,6 +2020,7 @@ check("strict positivity at t = 2: g(2) = 11/4", 2.0**4 / 4.0 + 0.75 - 2.0, 2.75
 # Mutant: swapped weights (3/4) x^4 + (1/4) y^(4/3) < x y at x = 0.5, y = 2.0
 x_m, y_m = 0.5, 2.0
 numutant("swapped weights violate Young at (0.5, 2.0)",
-         0.75 * x_m**4 + 0.25 * y_m**(4.0 / 3.0), x_m * y_m, tol=0.3)
+         max(0.0, x_m * y_m - (0.75 * x_m**4 + 0.25 * y_m**(4.0 / 3.0))),
+         0.0, tol=0.3, scale=x_m * y_m)
 
 summary()

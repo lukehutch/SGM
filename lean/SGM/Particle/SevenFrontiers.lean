@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 /-!
 # Extending the Quaternionic Framework Across the Seven Standard Model Frontiers
-(`papers/sgm_particle.tex` — `sec:seven_frontiers`,
+(`papers/sgm_particle.tex`: `sec:bsm_predictions`,
 `thm:albert_three_gen_bracket`, `thm:quaternionic_axion`, `prop:vissani_hierarchy_bound`,
 `prop:leptogenesis_dm`, `thm:vacuum_decoupling_measurement`)
 
@@ -61,7 +61,7 @@ directly on the canonical Fano octonions `SGM.Algebra.Oct` and the field-sector 
      `B = ((8 N_g + 4 N_H) / (22 N_g + 13 N_H)) (B - L)`, specializing to `B = (28 / 79) (B - L)`
      at `(N_g, N_H) = (3, 1)` (`ew_sphaleron_baryon_conversion_ratio`).
 6. **Front 2 Gravitational-to-EM Bandwidth Ratio & Front 7 Null-Horizon Vacuum-Energy Decoupling
-   (`sec:front2_gravity`, `thm:vacuum_decoupling_measurement`)**:
+   (`sec:front5_hierarchy`, `sec:front7_cc_measurement`, `thm:vacuum_decoupling_measurement`)**:
    - Exact ratio `G m² / (α_fs ℏ c) = u_self(m) / (2 α_fs)` and general curved-metric null-horizon
      decoupling `(T_{μν} - ρ_vac g_{μν}) k^μ k^ν = T_{μν} k^μ k^ν` linked directly to field-sector
      gravity's `SGM.Fields.vacuum_energy_null_horizon_decoupling` (`grav_to_em_bandwidth_ratio_and_vacuum_decoupling`).
@@ -1509,7 +1509,7 @@ theorem ew_sphaleron_baryon_conversion_ratio
 /-! ### Part 6: Front 2 Gravity–EM Bandwidth Ratio & Front 7 Null-Horizon Vacuum Decoupling -/
 
 /-- **Front 2 Gravitational-to-EM Bandwidth Ratio & Front 7 General Curved-Metric Null-Horizon
-Vacuum-Energy Decoupling (`sec:front2_gravity`, `thm:vacuum_decoupling_measurement`)**:
+Vacuum-Energy Decoupling (`sec:front5_hierarchy`, `sec:front7_cc_measurement`, `thm:vacuum_decoupling_measurement`)**:
 1. For two identical particles of mass `m > 0` (at fine-structure constant `α_fs ≠ 0`), the exact
    gravitational-to-electrostatic coupling ratio equals `u_self(m) / (2 α_fs)` directly from
    field-sector gravity's `bandwidthUtilization`;

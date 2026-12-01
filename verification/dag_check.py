@@ -294,12 +294,21 @@ def check_checkfile(path, labels, text, strict=False):
         if not any(row.lstrip().startswith("# Derived from:") for row in chunk):
             bad.append(f"{path}:{i}: {label} has no '# Derived from:' header")
         for j, row in enumerate(chunk):
-            if row.strip() == "# Derived from:":
-                if j + 1 == len(chunk) or not re.match(
-                    r"\s*#\s*(?!Test(?:\s*\([^)]*\))?:|States(?:\s*\([^)]*\))?:|Mutants?(?:\s*\([^)]*\))?:|Labels used:)\S",
-                    chunk[j + 1],
-                ):
-                    bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
+            stripped = row.strip()
+            if stripped.startswith("# Derived from:"):
+                inline = stripped[len("# Derived from:"):].strip()
+                if inline:
+                    if not re.search(r"[A-Za-z0-9]", inline):
+                        bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
+                else:
+                    nxt = chunk[j + 1].strip() if j + 1 < len(chunk) else ""
+                    content = nxt[1:].strip() if nxt.startswith("#") else ""
+                    next_header = re.match(
+                        r"(?:States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:",
+                        content,
+                    )
+                    if not re.search(r"[A-Za-z0-9]", content) or next_header:
+                        bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
         if strict:
             for kind in ("States", "Test", "Mutants?"):
                 if not any(
@@ -347,7 +356,7 @@ def check_checkfile(path, labels, text, strict=False):
                 )
                 continue
             if (
-                (in_float(pos) and label.startswith("tab:"))
+                ((not strict) and in_float(pos) and label.startswith("tab:"))
                 or in_float(tgt_pos)
                 or (src_reg == "main" and tgt_reg == "appendix")
             ):

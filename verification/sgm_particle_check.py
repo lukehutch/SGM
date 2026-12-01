@@ -52,22 +52,43 @@ def eq(label, line, statement):
 
 
 def _is_zero(expr):
-    if hasattr(expr, "shape"):
-        return all(sp.simplify(x) == 0 for x in expr)
-    if isinstance(expr, tuple):
-        return all(sp.simplify(x) == 0 for x in expr)
-    return sp.simplify(expr) == 0
+    if isinstance(expr, np.ndarray):
+        if expr.size == 0:
+            return None
+        if expr.ndim == 0:
+            return _is_zero(expr.item())
+        states = [_is_zero(x) for x in expr.flat]
+        return None if None in states else all(states)
+    if isinstance(expr, np.generic):
+        expr = expr.item()
+    if isinstance(expr, (tuple, list)) or hasattr(expr, "shape"):
+        entries = list(expr)
+        if not entries:
+            return None
+        states = [_is_zero(x) for x in entries]
+        return None if None in states else all(states)
+    if isinstance(expr, (bool, sp.logic.boolalg.BooleanAtom, sp.core.relational.Relational)):
+        return None
+    val = sp.simplify(sp.sympify(expr))
+    if isinstance(val, (sp.logic.boolalg.BooleanAtom, sp.core.relational.Relational)):
+        return None
+    if val.has(sp.nan, sp.oo, -sp.oo, sp.zoo) or val is sp.nan:
+        return None
+    return val.is_zero is True or val == 0
 
 
 def symcheck(name, expr):
-    return _record(_is_zero(expr), name)
+    res = _is_zero(expr)
+    if res is None:
+        return _record(False, name, "non-finite or empty expression")
+    return _record(res is True, name)
 
 
 def mutant(name, expr):
-    vals = list(expr) if (hasattr(expr, "shape") or isinstance(expr, tuple)) else [expr]
-    if not vals or any(sp.sympify(x).has(sp.nan, sp.oo, -sp.oo, sp.zoo) for x in vals):
+    res = _is_zero(expr)
+    if res is None:
         return _record(False, "mutant caught: " + name, "non-finite or empty expression")
-    return _record(not _is_zero(expr), "mutant caught: " + name)
+    return _record(res is False, "mutant caught: " + name)
 
 
 def boolcheck(name, cond):
@@ -76,15 +97,24 @@ def boolcheck(name, cond):
     return _record(bool(cond), name)
 
 
+def _valid_pos_finite(x):
+    return (
+        not isinstance(x, (bool, np.bool_))
+        and isinstance(x, (int, float, np.number))
+        and math.isfinite(float(x))
+        and float(x) > 0
+    )
+
+
 def check(name, lhs, rhs, tol=1e-9, scale=None):
-    if not (isinstance(tol, (int, float, np.number)) and math.isfinite(float(tol)) and float(tol) > 0):
+    if not _valid_pos_finite(tol):
         return _record(False, name, f"invalid tolerance tol={tol}")
     lhs, rhs = complex(lhs), complex(rhs)
     if not (math.isfinite(lhs.real) and math.isfinite(lhs.imag)
             and math.isfinite(rhs.real) and math.isfinite(rhs.imag)):
         return _record(False, name, "non-finite numeric value")
     if rhs == 0:
-        if scale is None or not (math.isfinite(float(scale)) and float(scale) > 0):
+        if scale is None or not _valid_pos_finite(scale):
             return _record(False, name, "zero target needs a finite positive scale=")
         rel = abs(lhs) / float(scale)
     else:
@@ -99,14 +129,14 @@ def check(name, lhs, rhs, tol=1e-9, scale=None):
 
 
 def numutant(name, lhs, rhs, tol=1e-9, scale=None):
-    if not (isinstance(tol, (int, float, np.number)) and math.isfinite(float(tol)) and float(tol) > 0):
+    if not _valid_pos_finite(tol):
         return _record(False, "mutant caught: " + name, f"invalid tolerance tol={tol}")
     lhs, rhs = complex(lhs), complex(rhs)
     if not (math.isfinite(lhs.real) and math.isfinite(lhs.imag)
             and math.isfinite(rhs.real) and math.isfinite(rhs.imag)):
         return _record(False, "mutant caught: " + name, "non-finite numeric value")
     if rhs == 0:
-        if scale is None or not (math.isfinite(float(scale)) and float(scale) > 0):
+        if scale is None or not _valid_pos_finite(scale):
             return _record(False, "mutant caught: " + name, "zero target needs a finite positive scale=")
         rel = abs(lhs) / float(scale)
     else:
@@ -134,10 +164,30 @@ def _verify_harness_guards():
         r7 = check("probe nan tol", 1.0, 1.0, tol=float("nan"))
         r8 = numutant("probe zero tol", 1.0, 1.0, tol=0.0)
         r9 = numutant("probe nan val", float("nan"), 1.0, tol=1e-3)
+        r10 = check("probe inf tol", 1.0, 2.0, tol=float("inf"))
+        r11 = mutant("probe -oo", -sp.oo)
+        r12 = symcheck("probe empty mat", sp.Matrix([]))
+        r13 = symcheck("probe empty tup", ())
+        r14 = symcheck("probe empty list", [])
+        r15 = mutant("probe nested empty", ((),))
+        r16 = mutant("probe unevaluated pole", sp.Pow(0, -1, evaluate=False))
+        r17 = check("probe bool tol", 1.0, 1.0, tol=True)
+        r18 = check("probe bool scale", 0.0, 0.0, scale=True)
+        r19 = numutant("probe bool tol", 10.0, 1.0, tol=True)
+        r20 = numutant("probe bool scale", 1.0, 0.0, tol=0.1, scale=True)
+        r21 = symcheck("probe empty ndarray", np.array([]))
+        r22 = mutant("probe list zero", [0])
+        p1 = symcheck("probe Float 0.0", sp.Float(0.0))
+        p2 = symcheck("probe np.float64(0.0)", np.float64(0.0))
+        p3 = symcheck("probe 0d ndarray 0.0", np.array(0.0))
+        p4 = symcheck("probe list [0]", [0])
+        p5 = mutant("probe list [1]", [1])
     results[:] = saved_res
     _failures[:] = saved_fail
-    boolcheck("harness guards reject NaN/inf/zero-tol/unevaluated-rel across mutant/boolcheck/check/numutant",
-              not any((r1, r2, r3, r4, r4b, r5, r6, r7, r8, r9)))
+    boolcheck("harness guards reject NaN/inf/empty/pole/bool-tol across symcheck/mutant/boolcheck/check/numutant and accept Float(0.0)/numpy/lists",
+              not any((r1, r2, r3, r4, r4b, r5, r6, r7, r8, r9, r10, r11,
+                       r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22))
+              and all((p1, p2, p3, p4, p5)))
 
 
 def summary():
@@ -1586,7 +1636,7 @@ def part_S3():
     # ------------------------------------------------------------------------
     # eq:koide_frobenius (V5 Thm thm:flavor_koide_u3_obstruction(i))
     # States: Q_alg(Y) = T_2/T_1^2 = 2/3 <=> ||Y_tilde||_F^2 = ||(T_1/3) I_3||_F^2 = T_1^2/3 <=> S_2(Y) = T_1^2/6 <=> theta_cone(Y, sgn(T_1) I_3) = pi/4;
-    #         Q_alg(Y) == Q_phys(Y^2) iff Y >= 0 (25% of Brannen circle; at theta=pi, Q_phys = 0.4094 != 2/3);
+    #         Q_alg(Y) == Q_phys(Y^2) iff Y has common-sign spectrum (T_1 != 0) (25% of Brannen circle; at theta=pi, Q_phys = 0.4094 != 2/3);
     #         PDG 2024 pole Q_ell = 0.6666645(51) (-0.43 sigma, m_tau = 1776.969 MeV), 2-loop MV84 MSbar(M_Z, M_GUT) = 0.66793 (+0.19%).
     # Derived from: eq:freudenthal_jordan, eq:mirror_free_factorization.
     # Test: exact symbolic identities, positive-cone equivalence & theta=pi counterexample, plus full 2-loop MV84 Yukawa RGE.
@@ -1837,8 +1887,10 @@ def part_S3():
     f2_g = sp.diff(V_poly_sym, t2_s).subs(sub_invs)
     f3_g = sp.diff(V_poly_sym, d_s_f4).subs(sub_invs)
     sol_f123 = sp.solve([f1_g, f2_g, f3_g], [c1, c2, b0])
+    expected_deg5 = {(i, j, k) for i in range(6) for j in range(3) for k in range(2) if i + 2 * j + 3 * k <= 5}
+    actual_deg5 = set(sp.Poly(V_poly_sym, t1_s, t2_s, d_s_f4).monoms())
     symcheck("ANY complete 16-monomial deg<=5 F_4 polynomial at any simple stationary point (f1=f2=f3=0) obeys v^T H v == 0 identically",
-             sp.expand(quad_deg5.subs(sol_f123)))
+             (sp.expand(quad_deg5.subs(sol_f123)), len(actual_deg5 ^ expected_deg5)))
 
     # ------------------------------------------------------------------------
     # eq:u3_6_flavor_count (V5 Thm thm:flavor_koide_u3_obstruction(iii)-(iv) & Table tab:flavor_audit)
@@ -1881,6 +1933,7 @@ def part_S3():
                 v.append(dMr[a, b].real); v.append(dMr[a, b].imag)
         return np.array(v)
     cols_orb = []
+    sterile_tangents = []
     # 6 factors: Q, u, d, L, e, N
     for fac in range(6):
         for G in u3_gens:
@@ -1889,18 +1942,18 @@ def part_S3():
             dYe = (G @ Ye_r if fac == 3 else (-Ye_r @ G if fac == 4 else np.zeros((3, 3), dtype=complex)))
             dYnu = (G @ Ynu_r if fac == 3 else (-Ynu_r @ G if fac == 5 else np.zeros((3, 3), dtype=complex)))
             dMr = (-G.T @ Mr_r - Mr_r @ G if fac == 5 else np.zeros((3, 3), dtype=complex))
+            if fac == 5:
+                sterile_tangents.append((dYnu, dMr))
             cols_orb.append(_pack_seesaw(dYu, dYd, dYe, dYnu, dMr))
     J_orb = np.column_stack(cols_orb)  # 84 x 54
     rank_u36_seesaw = int(np.linalg.matrix_rank(J_orb))
     n_phys_seesaw = J_orb.shape[0] - rank_u36_seesaw
     boolcheck("infinitesimal U(3)^6 orbit Jacobian on (Y_u,Y_d,Y_e,Y_nu,M_R) has rank 53 (1D U(1)_B kernel), leaving 84 - 53 == 31 UV parameters",
               rank_u36_seesaw == 53 and n_phys_seesaw == 31)
-    # Verify exact first-order Weinberg operator invariance delta(Y_nu M_R^{-1} Y_nu^T) == 0 under U(3)_N spurion transform:
+    # Verify exact first-order Weinberg operator invariance delta(Y_nu M_R^{-1} Y_nu^T) == 0 directly on the fac==5 orbit tangents:
     Mr_inv_r = np.linalg.inv(Mr_r)
     max_wein_err = 0.0
-    for G in u3_gens:
-        dY_n = -Ynu_r @ G
-        dM_n = -G.T @ Mr_r - Mr_r @ G
+    for dY_n, dM_n in sterile_tangents:
         dW_n = dY_n @ Mr_inv_r @ Ynu_r.T + Ynu_r @ (-Mr_inv_r @ dM_n @ Mr_inv_r) @ Ynu_r.T + Ynu_r @ Mr_inv_r @ dY_n.T
         max_wein_err = max(max_wein_err, float(np.max(np.abs(dW_n))))
     check("U(3)_N spurion covariance (-G^T M_R - M_R G) preserves Weinberg operator Y_nu M_R^{-1} Y_nu^T",
@@ -4015,22 +4068,19 @@ def part_S6():
              sp.trigsimp(dP_a0_1 - lam_g * sp.sin(th_B) * sp.sin(phi_B - sp.pi / 4)))
     symcheck("CHSH a1 linear signaling == -lam sin(theta_B) cos(phi - pi/4)",
              sp.trigsimp(dP_a1_1 + lam_g * sp.sin(th_B) * sp.cos(phi_B - sp.pi / 4)))
-    # Quantitative experimental exclusion ratios for Storz et al. (2023) SI Table SVI (|Delta P_NS| <= 0.00321):
-    # Optimal/aligned (c_phi = 1, n_lam = +-a_{0,1}): |lam| <= 0.00321 => 162x exclusion vs lam_1;
-    # Worst-case in-plane azimuth (c_phi = 1/sqrt(2), n_lam = +-b_{0,1}): |lam| <= 0.00454 => 115x uniform in-plane exclusion;
-    # Jin et al. (2017) PRA 95, 012107: three-path Sorkin ratio kappa_3 = 0.0017+-0.0045 (M1, 95% CL |kappa_3|<=0.0105), -0.0017+-0.0042 (M2, <=0.0099).
+    # Quantitative experimental exclusion ratios for Storz et al. (2023) SI Table SVI (observed max |Delta P_NS| = 0.00321):
+    # Optimal/aligned (c_phi = 1, n_lam = +-a_{0,1}): |lam| <= 0.00321 => 162x sample ratio vs lam_1;
+    # Worst-case in-plane azimuth (c_phi = 1/sqrt(2), n_lam = +-b_{0,1}): |lam| <= 0.00454 => 115x sample ratio vs lam_1;
+    # Jin et al. (2017) PRA 95, 012107: three-path Sorkin ratio kappa_3 = 0.0017+-0.0045 (M1, 1.96 sigma dispersion <= 0.0105), -0.0017+-0.0042 (M2, <= 0.0099).
     lam1_num = 0.75 * math.log(2.0)
     lam_storz_ns_max = 0.5 * math.atanh(2.0 * 0.00321)
     lam_storz_ns_min = math.sqrt(2.0) * 0.00321
-    lam_storz_raw = 0.5 * math.atanh(2.0 * 0.004611)
     jin_m1_95 = 0.0017 + 1.96 * 0.0045
     jin_m2_95 = 0.0017 + 1.96 * 0.0042
-    check("Storz 2023 SI Table SVI |Delta P_NS|<=0.00321 at c_phi=1 => |lambda|<=0.00321 (162x sample ratio vs lam_1)",
+    check("Storz 2023 SI Table SVI observed max 0.00321 at c_phi=1 => |lambda|<=0.00321 (162x sample ratio vs lam_1)",
           lam1_num / lam_storz_ns_max, 161.95, tol=5e-3)
     check("Storz 2023 SI Table SVI worst in-plane azimuth c_phi=1/sqrt(2) => |lambda|<=0.00454 (115x sample ratio vs lam_1)",
           lam1_num / lam_storz_ns_min, 114.52, tol=5e-3)
-    check("Storz 2023 raw a=0 offset |Delta P|=0.004611 => 113x sample ratio vs lam_1",
-          lam1_num / lam_storz_raw, 112.74, tol=5e-3)
     # Exact Storz et al. (2023) SI Table SV raw counts (2^20 = 1,048,576 trials across 4 setting pairs):
     # Columns per setting (a, b): [N(1,1), N(1,-1), N(-1,1), N(-1,-1)]
     from scipy import stats as _scipy_stats
@@ -4040,22 +4090,27 @@ def part_S6():
         (1, 0): [94661, 30018, 35565, 102060],
         (1, 1): [96291, 29186, 32104, 104788],
     }
+    storz_cells = [(0, 0), (0, 1), (1, 0), (1, 1)]
     storz_tot = {k: sum(v) for k, v in storz_sv.items()}
+    storz_p11 = {k: v[0] / storz_tot[k] for k, v in storz_sv.items()}
     storz_px = {k: (v[0] + v[1]) / storz_tot[k] for k, v in storz_sv.items()}
     storz_py = {k: (v[0] + v[2]) / storz_tot[k] for k, v in storz_sv.items()}
+    storz_E = {k: (v[0] - v[1] - v[2] + v[3]) / storz_tot[k] for k, v in storz_sv.items()}
+    storz_S = abs(storz_E[(0, 0)] - storz_E[(0, 1)] + storz_E[(1, 0)] + storz_E[(1, 1)])
     all_storz_margs = list(storz_px.values()) + list(storz_py.values())
     max_single_offset = max(abs(p - 0.5) for p in all_storz_margs)
-    boolcheck("Storz 2023 SI Table SV 2^20 trials: all 8 marginals in [0.475, 0.505], max |P - 1/2| = 0.02468 < 0.025 (and NOT < 0.015)",
+    boolcheck("Storz 2023 SI Table SV 2^20 trials: all 8 marginals in [0.475, 0.505], max |P - 1/2| = 0.02468 < 0.025 (and NOT < 0.015), S/(2sqrt2) = 0.7335",
               sum(storz_tot.values()) == 2**20
               and min(all_storz_margs) > 0.475 and max(all_storz_margs) < 0.505
               and abs(max_single_offset - 0.0246775) < 1e-5 and max_single_offset < 0.025
-              and not (max_single_offset < 0.015))
+              and not (max_single_offset < 0.015)
+              and abs(storz_S / (2.0 * math.sqrt(2.0)) - 0.7335) < 5e-4)
     def _pooled_2prop_z(k1, n1, k2, n2):
         p1, p2 = k1 / n1, k2 / n2
         pp = (k1 + k2) / (n1 + n2)
         se_d = math.sqrt(pp * (1.0 - pp) * (1.0 / n1 + 1.0 / n2))
         z_v = (p1 - p2) / se_d
-        return abs(p1 - p2), se_d, float(2.0 * _scipy_stats.norm.sf(abs(z_v)))
+        return abs(p1 - p2), se_d, z_v, float(2.0 * _scipy_stats.norm.sf(abs(z_v)))
     storz_ns_tests = [
         _pooled_2prop_z(storz_sv[(0, 0)][0] + storz_sv[(0, 0)][1], storz_tot[(0, 0)],
                         storz_sv[(0, 1)][0] + storz_sv[(0, 1)][1], storz_tot[(0, 1)]),
@@ -4066,36 +4121,100 @@ def part_S6():
         _pooled_2prop_z(storz_sv[(0, 1)][0] + storz_sv[(0, 1)][2], storz_tot[(0, 1)],
                         storz_sv[(1, 1)][0] + storz_sv[(1, 1)][2], storz_tot[(1, 1)]),
     ]
+    alice_a1_raw = storz_ns_tests[1][0]
     dmax_ns_raw = max(t[0] for t in storz_ns_tests)
     se_diff_storz = storz_ns_tests[3][1]
-    p_min_recomp = min(t[2] for t in storz_ns_tests)
+    p_min_recomp = min(t[3] for t in storz_ns_tests)
     p_bonf_4 = 4.0 * p_min_recomp
     p_sidak_4 = 1.0 - (1.0 - p_min_recomp) ** 4
-    boolcheck("Storz 2023 recomputed pooled two-proportion z-tests from Table SV: dmax=0.00321, SE_diff=0.00138, p_min=0.02025, Bonf4=0.081, Sidak4=0.079",
-              abs(dmax_ns_raw - 0.003206) < 1e-5 and abs(se_diff_storz - 0.001381) < 5e-6
+    boolcheck("Storz 2023 recomputed pooled two-proportion z-tests from Table SV: Alice a=1 raw 0.00292, Bob b=1 0.00321, SE_diff=0.00138, p_min=0.02025, Bonf4=0.081, Sidak4=0.079",
+              round(alice_a1_raw, 5) == 0.00292 and abs(dmax_ns_raw - 0.003206) < 1e-5
+              and abs(se_diff_storz - 0.001381) < 5e-6
               and abs(p_min_recomp - 0.02025) < 5e-4 and abs(p_bonf_4 - 0.0810) < 2e-3 and abs(p_sidak_4 - 0.0786) < 2e-3)
-    # 95% CL conservative exclusion (P2.1): difference SE = 0.001381 -> single-comparison 95% CL = 0.00591,
-    # Bonferroni-4 95% CL (z = 2.498) = 0.00666, worst-case in-plane |lambda| <= sqrt(2)*0.006655 = 0.00941
-    # => 55--78x simultaneous (62--88x pointwise; 55--88x combined)!
+    # Exact Bell-correlated multinomial covariance Sigma and four-contrast Wald chi2_4 (P3.1):
+    p_vec_st = np.array([storz_px[(0, 0)], storz_py[(0, 0)], storz_px[(0, 1)], storz_py[(0, 1)],
+                         storz_px[(1, 0)], storz_py[(1, 0)], storz_px[(1, 1)], storz_py[(1, 1)]])
+    V8_st = np.zeros((8, 8))
+    for _idx_c, _c in enumerate(storz_cells):
+        V8_st[2 * _idx_c, 2 * _idx_c] = storz_px[_c] * (1.0 - storz_px[_c]) / storz_tot[_c]
+        V8_st[2 * _idx_c + 1, 2 * _idx_c + 1] = storz_py[_c] * (1.0 - storz_py[_c]) / storz_tot[_c]
+        _cov_xy = (storz_p11[_c] - storz_px[_c] * storz_py[_c]) / storz_tot[_c]
+        V8_st[2 * _idx_c, 2 * _idx_c + 1] = _cov_xy
+        V8_st[2 * _idx_c + 1, 2 * _idx_c] = _cov_xy
+    L_st = np.array([
+        [1, 0, -1, 0,  0, 0,  0, 0],
+        [0, 0,  0, 0,  1, 0, -1, 0],
+        [0, 1,  0, 0,  0, -1, 0, 0],
+        [0, 0,  0, 1,  0, 0,  0, -1],
+    ], dtype=float)
+    D_st = L_st @ p_vec_st
+    Sigma_st = L_st @ V8_st @ L_st.T
+    W_wald_st = float(D_st @ np.linalg.inv(Sigma_st) @ D_st)
+    p_wald_st = float(_scipy_stats.chi2.sf(W_wald_st, df=4))
+    W_uncorr_st = sum(t[2] ** 2 for t in storz_ns_tests)
+    p_uncorr_st = float(_scipy_stats.chi2.sf(W_uncorr_st, df=4))
+    boolcheck("Storz 2023 exact Bell-correlated four-contrast Wald chi2_4 = 8.38868 => p = 0.0783342",
+              abs(W_wald_st - 8.38868) < 1e-4 and abs(p_wald_st - 0.0783342) < 1e-5)
+    numutant("ignoring within-cell Bell covariance yields invalid uncorrelated sum(z_k^2) = 10.533 (p = 0.0323) != Wald 8.389 (p = 0.0783)",
+             W_uncorr_st, W_wald_st, tol=0.2)
+    # 95% CL conservative exclusion (P2.1/P3.1): pointwise [0.00591, 0.00836], Bonferroni-4 [0.00666, 0.00941]
+    # => 55--78x simultaneous (62--88x pointwise; 55--88x combined) under ideal singlet/unit-contrast steering!
     dp_95_single = dmax_ns_raw + 1.96 * se_diff_storz
     dp_95_bonf = dmax_ns_raw + 2.498 * se_diff_storz
+    lam_95_pw_max = math.sqrt(2.0) * dp_95_single
     lam_95_max = math.sqrt(2.0) * dp_95_bonf
     excl_95_sim_min = lam1_num / lam_95_max
     excl_95_sim_max = lam1_num / (0.5 * math.atanh(2.0 * dp_95_bonf))
-    excl_95_pw_min = lam1_num / (math.sqrt(2.0) * dp_95_single)
+    excl_95_pw_min = lam1_num / lam_95_pw_max
     excl_95_pw_max = lam1_num / (0.5 * math.atanh(2.0 * dp_95_single))
-    boolcheck("Storz 2023 95% CL exclusion: 0.00591 single, 0.00666 Bonf, |lambda|<=0.00941 => 55--78x simultaneous (62--88x pointwise; 55--88x combined)",
-              round(dp_95_single, 5) == 0.00591 and round(dp_95_bonf, 5) == 0.00666 and round(lam_95_max, 5) == 0.00941
+    boolcheck("Storz 2023 95% CL exclusion: pointwise [0.00591, 0.00836], Bonf [0.00666, 0.00941] => 55--78x simultaneous (62--88x pointwise; 55--88x combined)",
+              round(dp_95_single, 5) == 0.00591 and round(lam_95_pw_max, 5) == 0.00836
+              and round(dp_95_bonf, 5) == 0.00666 and round(lam_95_max, 5) == 0.00941
               and abs(excl_95_sim_min - 55.22) < 0.1 and abs(excl_95_sim_max - 78.11) < 0.2
               and abs(excl_95_pw_min - 62.17) < 0.2 and abs(excl_95_pw_max - 87.92) < 0.2)
-    # Normal-axis scope check: boost strictly normal to CHSH plane (theta_B = 0) gives ZERO projection on all 4 in-plane CHSH axes
+    # Exact finite-boost cubic correction and near-normal / 45-deg saturation geometry checks (P3.1):
+    def _r_bar_boost_num(b_vec, n_lam, lam_v):
+        c_v = float(np.dot(b_vec, n_lam))
+        b_perp = b_vec - c_v * n_lam
+        th_v = math.tanh(2.0 * lam_v)
+        inv_ch = 1.0 / math.cosh(2.0 * lam_v)
+        denom_sc = (1.0 - c_v**2) + (c_v * inv_ch) ** 2
+        return (th_v * (1.0 - c_v**2) * n_lam - c_v * th_v * inv_ch * b_perp) / denom_sc
+    _b0_n, _b1_n = np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])
+    _a0_n = np.array([1.0, 1.0, 0.0]) / math.sqrt(2.0)
+    _a1_n = np.array([1.0, -1.0, 0.0]) / math.sqrt(2.0)
+    def _chsh_max_contrast_and_offset(theta_v, phi_v, lam_v):
+        n_v = np.array([math.sin(theta_v) * math.cos(phi_v), math.sin(theta_v) * math.sin(phi_v), math.cos(theta_v)])
+        rA0, rA1 = _r_bar_boost_num(_b0_n, n_v, lam_v), _r_bar_boost_num(_b1_n, n_v, lam_v)
+        rB0, rB1 = _r_bar_boost_num(_a0_n, n_v, lam_v), _r_bar_boost_num(_a1_n, n_v, lam_v)
+        dmax_c = max(abs(0.5 * np.dot(_a0_n, rA0 - rA1)), abs(0.5 * np.dot(_a1_n, rA0 - rA1)),
+                     abs(0.5 * np.dot(_b0_n, rB0 - rB1)), abs(0.5 * np.dot(_b1_n, rB0 - rB1)))
+        omax_c = max([abs(0.5 * np.dot(a_k, r_k)) for a_k in (_a0_n, _a1_n) for r_k in (rA0, rA1)]
+                     + [abs(0.5 * np.dot(b_k, r_k)) for b_k in (_b0_n, _b1_n) for r_k in (rB0, rB1)])
+        return dmax_c, omax_c
+    _ser_fin = sp.series(sp.sinh(2 * lam_g) / (sp.cosh(2 * lam_g) ** 2 + 1), lam_g, 0, 6).removeO()
+    symcheck("CHSH exact in-plane boost at theta_B=pi/2, phi=pi/4 has negative cubic term: lam - (4/3)lam^3 + (2/15)lam^5",
+             _ser_fin - (lam_g - sp.Rational(4, 3) * lam_g**3 + sp.Rational(2, 15) * lam_g**5))
+    _dmax_fin, _ = _chsh_max_contrast_and_offset(math.pi / 2.0, math.pi / 4.0, 0.00666)
+    boolcheck("finite-boost cubic counterexample: at lam=0.00666, exact max |Delta P_NS| = 0.006659606 < 0.00666 (needs +O(lam^3))",
+              _dmax_fin < 0.00666 and abs(_dmax_fin - 0.006659606) < 1e-8)
+    # Normal-axis and near-normal scope checks: theta_B=0 gives zero; theta_B=0.01, lam=5 gives offset 0.00500 < 0.025!
     n_perp_chk = sp.Matrix([0, 0, 1])
     symcheck("normal-axis boost n_lam = n_perp has identically zero projection on all 4 in-plane CHSH axes",
              sp.Matrix([n_perp_chk.dot(v) for v in (b0_v, b1_v, a0_v, a1_v)]))
-    # Large-|lambda|>>1 in-plane closure (P2.1): individual marginal saturates |P_z - 1/2| -> 0.50 >> 0.025!
+    _dmax_tilt, _off_tilt = _chsh_max_contrast_and_offset(0.01, math.pi / 4.0, 5.0)
+    boolcheck("near-normal control (theta_B=0.01, lam=5): max offset = 0.00500 < 0.025 and contrast = 4.54e-7 (large-|lam| exclusion needs |sin theta_B| > 0.05/c_phi)",
+              abs(_off_tilt - 0.00499969) < 1e-6 and _off_tilt < 0.025 and abs(_dmax_tilt - 4.54e-7) < 2e-8)
+    # Large-|lambda|>>1 in-plane saturation: 45-deg Alice analyzer gives 1/(2sqrt2) = 0.35355 (>14x 0.025); worst 4-axis (pi/8) gives 0.46194; aligned gives 0.50!
+    _n_phi0 = np.array([1.0, 0.0, 0.0])
+    _alice_45 = max(abs(0.5 * np.dot(a_k, _r_bar_boost_num(b_k, _n_phi0, 20.0))) for a_k in (_a0_n, _a1_n) for b_k in (_b0_n, _b1_n))
+    _, _off_pi8 = _chsh_max_contrast_and_offset(math.pi / 2.0, math.pi / 8.0, 20.0)
+    boolcheck("large in-plane |lambda|=20 saturation: 45-deg analyzer = 0.35355 (>14x 0.025), worst 4-axis (pi/8) = 0.46194 < 0.50",
+              abs(_alice_45 - 1.0 / (2.0 * math.sqrt(2.0))) < 1e-6 and _alice_45 > 14.0 * 0.025
+              and abs(_off_pi8 - 0.5 * math.cos(math.pi / 8.0)) < 1e-6 and _off_pi8 < 0.50)
     lam_large = 5.0
     p_z_large = 0.5 * (1.0 + math.tanh(2.0 * lam_large))
-    numutant("large in-plane |lambda|=5.0 saturates individual marginal |P_z - 1/2| -> 0.50 vs Storz |P - 1/2| < 0.025",
+    numutant("large in-plane aligned |lambda|=5.0 saturates individual marginal |P_a - 1/2| -> 0.50 vs Storz |P - 1/2| < 0.025",
              abs(p_z_large - 0.5), 0.025, tol=15.0)
     boolcheck("Jin 2017 NV-center three-path Sorkin Gaussian 1.96 sigma dispersion |kappa_3| <= 0.0105 (M1) and <= 0.0099 (M2)",
               abs(jin_m1_95 - 0.01052) < 1e-4 and abs(jin_m2_95 - 0.00993) < 1e-4)
@@ -4441,12 +4560,14 @@ def part_S7():
     chi_qcd_gev4 = (75.5e-3) ** 4
     M_P_unred_pq = math.sqrt(hbar_v * c_v / G_v) * c_v**2 / (1e9 * e_v)
     M_P_red_pq = M_P_unred_pq / math.sqrt(8.0 * math.pi)
+    def _pq_torque(d_op, fa_gev, Mpl_gev, vev_fac=1.0 / math.sqrt(2.0)):
+        return 2 * d_op * ((vev_fac * fa_gev) ** d_op) / ((Mpl_gev ** (d_op - 4)) * chi_qcd_gev4)
     def _pq_forbid_max(fa_gev, Mpl_gev, vev_fac=1.0 / math.sqrt(2.0)):
         for d_op in range(5, 20):
-            if 2 * d_op * ((vev_fac * fa_gev) ** d_op) / ((Mpl_gev ** (d_op - 4)) * chi_qcd_gev4) < 1e-10:
+            if _pq_torque(d_op, fa_gev, Mpl_gev, vev_fac=vev_fac) < 1e-10:
                 return d_op - 1
         return -1
-    d9_torque_1e9 = 2 * 9 * ((1e9 / math.sqrt(2.0)) ** 9) / ((M_P_unred_pq ** 5) * chi_qcd_gev4)
+    d9_torque_1e9 = _pq_torque(9, 1e9, M_P_unred_pq)
     boolcheck("PQ quality 2d-torque slope at |g|=1 gives d=9 shift 9.03e-11 at 10^9 GeV and forbids d <= 8..12 (unreduced M_P) / 9..13 (reduced M_P)",
               abs(d9_torque_1e9 - 9.025e-11) < 2e-12
               and _pq_forbid_max(1e9, M_P_unred_pq) == 8 and _pq_forbid_max(1e12, M_P_unred_pq) == 12
