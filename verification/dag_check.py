@@ -297,18 +297,14 @@ def check_checkfile(path, labels, text, strict=False):
             stripped = row.strip()
             if stripped.startswith("# Derived from:"):
                 inline = stripped[len("# Derived from:"):].strip()
-                if inline:
-                    if not re.search(r"[A-Za-z0-9]", inline):
-                        bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
-                else:
-                    nxt = chunk[j + 1].strip() if j + 1 < len(chunk) else ""
-                    content = nxt[1:].strip() if nxt.startswith("#") else ""
-                    next_header = re.match(
-                        r"(?:States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:",
-                        content,
-                    )
-                    if not re.search(r"[A-Za-z0-9]", content) or next_header:
-                        bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
+                nxt = chunk[j + 1].strip() if j + 1 < len(chunk) else ""
+                content = inline or (nxt[1:].strip() if nxt.startswith("#") else "")
+                next_header = re.match(
+                    r"#?\s*(?:States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:",
+                    content,
+                )
+                if not re.search(r"[A-Za-z0-9]", content) or next_header:
+                    bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
         if strict:
             for kind in ("States", "Test", "Mutants?"):
                 if not any(

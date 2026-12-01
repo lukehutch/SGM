@@ -5,8 +5,8 @@
 | Dimension | Verified Scope |
 | :--- | :--- |
 | **Manuscripts** | **5 papers × 3 lengths** (Full, Medium 17–19 pp., 4-page PRL) = **15 compiled PDFs** ([`pdf/`](pdf/), [`papers/`](papers/)) |
-| **Python Verification** | **`4,548 / 4,548`** passing SymPy/NumPy/SciPy checks across 5 suites with mandatory negative-control mutants ([`verification/`](verification/)) |
-| **Lean 4 + Mathlib** | **`707`** proved theorems and lemmas (**447** public + **260** private) across **28** leaf modules (**22,290** lines; [`lean/`](lean/)) |
+| **Python Verification** | **`4,551 / 4,551`** passing SymPy/NumPy/SciPy checks across 5 suites with mandatory negative-control mutants ([`verification/`](verification/)) |
+| **Lean 4 + Mathlib** | **`707`** proved theorems and lemmas (**447** public + **260** private) across **28** leaf modules (**22,269** lines; [`lean/`](lean/)) |
 | **Axiom & Citation Audit** | **`0`** `sorry`s, **`0`** custom axioms (**1,784** kernel declarations audited); **100%** full-text citation verification ([`bib.md`](verification/bib.md)) |
 
 ---
@@ -98,7 +98,7 @@ Every paper is available in three lengths—a **full reference manuscript**, a *
 <table width="90%">
   <thead>
     <tr>
-      <th width="33%" align="center">Full Paper (68 pp.)</th>
+      <th width="33%" align="center">Full Paper (69 pp.)</th>
       <th width="33%" align="center">Medium Paper (18 pp.)</th>
       <th width="33%" align="center">4-Page PRL Summary</th>
     </tr>
@@ -128,7 +128,7 @@ Every paper is available in three lengths—a **full reference manuscript**, a *
 <table width="90%">
   <thead>
     <tr>
-      <th width="33%" align="center">Full Paper (54 pp.)</th>
+      <th width="33%" align="center">Full Paper (55 pp.)</th>
       <th width="33%" align="center">Medium Paper (18 pp.)</th>
       <th width="33%" align="center">4-Page PRL Summary</th>
     </tr>
@@ -270,12 +270,12 @@ Every displayed equation, numerical estimate, and spectral bound across all five
 | :--- | ---: | ---: | :--- |
 | [`verification/sgm_check.py`](verification/sgm_check.py) | 6,501 lines / 203 blocks | **1,015 / 1,015** | `sgm_full.tex` in manuscript order: four force routes, trace distance, strong-field Schwarzschild triad, CODATA/experimental benchmarks, Compton–Planck ratios, BMV purity, SN & radiative mean-field exclusions, 1PN EIH operator, and Supplements S1–S8. |
 | [`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py) | 11,323 lines / 402 blocks | **1,680 / 1,680** | `sgm_wavefn_full.tex` in manuscript order: quaternionic Weyl/Dirac & Maxwell biquaternions, Riccati/Eriksen decoupling, unbounded Lyapunov gap, $`c^{-2}`$ operators, WKB & Bohr–Sommerfeld Theorems 1–4, Fano octonion obstructions, and horizon Zitterbewegung limits. |
-| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 4,112 lines / 115 blocks | **690 / 690** | `sgm_fields.tex` in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
-| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 2,026 lines / 68 blocks | **577 / 577** | `sgm_horizons.tex` in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
-| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 4,877 lines / 70 blocks | **586 / 586** | `sgm_particle.tex` in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
+| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 4,134 lines / 115 blocks | **690 / 690** | `sgm_fields.tex` in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
+| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 2,052 lines / 68 blocks | **580 / 580** | `sgm_horizons.tex` in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
+| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 4,907 lines / 70 blocks | **586 / 586** | `sgm_particle.tex` in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
 | [`verification/worked_example.py`](verification/worked_example.py) | 296 lines | Spectral bench | Fourier-grid diagonalization testbench for Paper 2 Theorems 1, 2, and 4 across inhomogeneous magnetic, electric, and curved static gravitational profiles. |
-| [`verification/dag_check.py`](verification/dag_check.py) | 431 lines | 15 manuscripts | Enforces manuscript-order equation alignment, acyclic backward `Derived from` DAGs (incl. self-dependency & empty-derivation rejection and `--strict` coverage), and zero unresolved `\label`/`\ref` chains across all 15 `.tex` files (`0` violations). |
-| [`verification/bib.md`](verification/bib.md) | 14,017 lines | **100%** verified | Full-text literature verification grounding citations directly against primary texts across Fields, Horizons, Particle, plus Papers 1 & 2. |
+| [`verification/dag_check.py`](verification/dag_check.py) | 427 lines | 15 manuscripts | Enforces manuscript-order equation alignment, acyclic backward `Derived from` DAGs (incl. self-dependency & empty-derivation rejection and `--strict` coverage), and zero unresolved `\label`/`\ref` chains across all 15 `.tex` files (`0` violations). |
+| [`verification/bib.md`](verification/bib.md) | 14,036 lines | **100%** verified | Full-text literature verification grounding citations directly against primary texts across Fields, Horizons, Particle, plus Papers 1 & 2. |
 
 ---
 
@@ -310,7 +310,7 @@ Phase 4: Semiclassical & Levels      (SGM/Semiclassical/*)
 ```
 
 <details>
-<summary><strong>Browse All 28 Lean 4 Modules Across All 7 Phases (22,290 lines, 707 proofs)</strong></summary>
+<summary><strong>Browse All 28 Lean 4 Modules Across All 7 Phases (22,269 lines, 707 proofs)</strong></summary>
 
 #### Phase 1 — Foundations, Dimensional Analysis & Quaternionic/Octonionic Algebra
 | Module | Lines | Core Theorems Formalized |
@@ -385,7 +385,7 @@ python3 verification/dag_check.py papers/sgm_horizons.tex verification/sgm_horiz
 python3 verification/dag_check.py papers/sgm_particle.tex verification/sgm_particle_check.py
 for f in papers/sgm*_{medium,short}.tex; do python3 verification/dag_check.py "$f"; done
 
-# Run all 5 SymPy/NumPy/SciPy verification suites (4,548/4,548 checks with negative-control mutants)
+# Run all 5 SymPy/NumPy/SciPy verification suites (4,551/4,551 checks with negative-control mutants)
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_check.py
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_wavefn_check.py
 uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_fields_check.py
@@ -403,7 +403,7 @@ cd lean
 lake build
 
 # Verify zero sorry / admit / custom axiom declarations
-! grep -rnE "^\s*(sorry|admit|axiom)\b|\bsorry\b" SGM/ SGM.lean
+! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" SGM/ SGM.lean
 
 # Inspect axioms of flagship theorems across all five papers via Lean's kernel
 lake env lean --stdin <<'EOF'

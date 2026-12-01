@@ -7858,7 +7858,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
   - `[sgm_fields.tex, L1065 / Biquaternionic Pleba\'nski--Ashtekar action and nonlinear Einstein--Cartan equations]` Claim: Varying the real Lorentz connection independently for minimally coupled Dirac fermions produces algebraic Einstein--Cartan--Sciama--Kibble (ECSK) axial torsion.
     - Evidence: "$T^{ijk} = k\tau^{ijk}$ (2nd field equation) ... Eq. (3.22) an algebraic relation linking spin and Cartan's torsion." (Sec. III, p. 400, Eq. (3.22), `renders/hehl_p8-08.png`); "The second field equation (3.22) is an algebraic rather than a differential relation between torsion and spin." (Sec. V.A.1, p. 406, `renders/hehl-14.png`).
     - Verdict: **SUPPORTED** (jointly with `Kibble1961Lorentz` and `PerezRovelli2006Physical`).
-  - `[sgm_fields.tex, L1081 / Biquaternionic Pleba\'nski--Ashtekar action and nonlinear Einstein--Cartan equations]` Claim: Cartan's algebraic equation $T^\lambda{}_{\mu\nu} + \delta^\lambda_\mu T_\nu - \delta^\lambda_\nu T_\mu = \tfrac{8\pi G}{c^4}S^\lambda{}_{\mu\nu}$ solves for totally antisymmetric Dirac torsion $T^\lambda{}_{\mu\nu} = 2\pi\ell_P^2 \epsilon^\lambda{}_{\mu\nu\rho} J_5^\rho$.
+  - `[sgm_fields.tex, L1081 / Biquaternionic Pleba\'nski--Ashtekar action and nonlinear Einstein--Cartan equations]` Claim: Cartan's algebraic equation $T^\lambda{}_{\mu\nu} + \delta^\lambda_\mu T_\nu - \delta^\lambda_\nu T_\mu = \tfrac{8\pi G}{c^4}S^\lambda{}_{\mu\nu}$ solves for totally antisymmetric Dirac torsion $T^\lambda{}_{\mu\nu} = -2\pi\ell_P^2 \epsilon^\lambda{}_{\mu\nu\rho} J_5^\rho$.
     - Evidence: "$T^{ijk} = k\tau^{ijk}$ (2nd field equation) ... modified torsion = $k \times$ spin angular momentum" (p. 400, Eq. (3.22), `renders/hehl_p8-08.png`; spin-torsion contact term Eq. (5.3), p. 406, `renders/hehl-14.png`).
     - Verdict: **SUPPORTED** (jointly with `Kibble1961Lorentz` and `PerezRovelli2006Physical`).
 - **Notes**: Add `number = {3}` to `.bib`. Shadow-library copy kept outside repo for verification only.
@@ -7915,7 +7915,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
   - `[sgm_fields.tex, L1446 / Falsifiable hypotheses and discriminating experimental tests]` Claim: Predicts zero scalar breathing ($h_b$) or longitudinal GW polarizations across LVK, Einstein Telescope, and pulsar-timing-array (PTA) networks.
     - Evidence: 0 hits for `PTA` or `breathing` in `/papers/arx_2112.06795/content.lines`; all `polarization` occurrences refer to radio-telescope receiver calibration. Paper is a single binary-pulsar orbital-timing experiment, not a PTA GW-polarization search.
     - Verdict: **RESOLVED (repaired in V6: removed from PTA polarization context; retained at L220, L729, and Horizons for Double Pulsar quadrupole timing)** *(Historical pre-V6 audit note: (wrong reference for PTA polarization bounds; replace with a NANOGrav/EPTA/IPTA polarization paper).)*
-  - `[sgm_horizons.tex Prop. prop:large_numbers_vacuum_catastrophe, Sec. 7.2]` Claim: Double Pulsar PSR J0737$-$3039A/B constrains secular $|\dot{G}/G|$ at the $10^{-13}\,\mathrm{yr^{-1}}$ level, excluding Dirac's $\dot{G}/G \sim -H_0$.
+  - `[sgm_horizons.tex Prop. prop:large_numbers_vacuum_catastrophe, Sec. 7.2; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Double Pulsar PSR J0737$-$3039A/B constrains secular $|\dot{G}/G|$ at the $10^{-13}\,\mathrm{yr^{-1}}$ level, excluding Dirac's $\dot{G}/G \sim -H_0$.
     - Evidence: `"If one assumes that $\dot{P}_{\rm b}^{\dot{G}}$ is the only significant non-GR contribution to the orbital period change, then from Eq.~(\ref{eq:GR_GW_test}) one finds that $|\dot{G}/G| < -0.8(14)\times 10^{-13}\,{\rm yr}^{-1} / {\cal F}_{\rm AB}$."` (`arXiv:2112.06795`, `strong_field_tests_0737.tex#L1366`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Fix `.bib` `Muench, L. E.` -> `M{\"u}nch, L. E.`, remove `Kramer2021DoublePulsar` from L1446, and optionally note "at 95% CL" at L220.
@@ -8127,10 +8127,10 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
 - **Metadata and index**: Page, Don N. and Geilker, C. D., "Indirect Evidence for Quantum Gravity", *Physical Review Letters* **47**(14), 979--982 (1981), DOI `10.1103/PhysRevLett.47.979`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP). `.bib` abbreviates `Phys. Rev. Lett.` and omits `number = {14}`.
 - **Access and status**: Open PDF retrieved via Rung 4 (`https://bpfoundations.org/plans/page1981.pdf`, extracted via `pdftotext` and inspected; also verified in `bib.md` L3004--3039). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_fields.tex, L1402 / Exhaustive radiative sector trichotomy]` Claim: Deterministic mean-field semiclassical gravity ($G_{\mu\nu} = 8\pi G\langle\hat{T}_{\mu\nu}\rangle$) is refuted macroscopically by `PageGeilker1981Indirect`.
+  - `[sgm_fields.tex, L1402 / Exhaustive radiative sector trichotomy]` Claim: Macroscopic static mean-field sourcing ($G_{\mu\nu} = 8\pi G\langle\hat{T}_{\mu\nu}\rangle$) is refuted by `PageGeilker1981Indirect`.
     - Evidence: "An experiment gave results inconsistent with the simplest alternative to quantum gravity, the semiclassical Einstein equations." (p. 979, Abstract, `page1981.pdf`).
     - Verdict: **SUPPORTED**.
-  - `[sgm_fields.tex, L1460 / Falsifiable hypotheses and discriminating experimental tests]` Claim: Table caption stating Branch 0 deterministic mean-field gravity is already excluded by signaling and `PageGeilker1981Indirect`.
+  - `[sgm_fields.tex, L1460 / Falsifiable hypotheses and discriminating experimental tests]` Claim: Table caption stating Branch 0 deterministic mean-field gravity is already excluded by signaling and, for static sourcing, by `PageGeilker1981Indirect`.
     - Evidence: Same p. 979 Abstract quote (`page1981.pdf`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Minor `.bib` polish: expand `Phys. Rev. Lett.` -> `Physical Review Letters` and add `number = {14}`.
@@ -8716,7 +8716,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
   - `[sgm_fields.tex, L1299, Sakharov-to-bandwidth bridge and ultraviolet scope (sec:uv_audit)]` Claim: Action-based spectral induction requires exact UV Pauli sum rules $\sum(-1)^F = \sum(-1)^F m_i^2 = \sum(-1)^F m_i^4 = 0$ to avoid fine-tuning (co-cited with `Weinberg1989Cosmological`).
     - Evidence: "To guarantee a one-loop finite result for $\Lambda$ you need: $\operatorname{str}(I) = \operatorname{str}(m^2) = \operatorname{str}(m^4) = 0$." (`sakharov-grqc.tex#L582-585`).
     - Verdict: **SUPPORTED**.
-  - `[sgm_fields.tex, L1301, Sakharov-to-bandwidth bridge and ultraviolet scope (sec:uv_audit)]` Claim: The unavoidable $C_{\mu\nu\rho\sigma}^2$ term introduces fourth-order derivatives and a massive spin-2 Ostrogradsky ghost at scale $\sim\Lambda_\text{UV}$, limiting spectral induction to EFT curvatures $|R|\ll\Lambda_\text{UV}^2$ (co-cited with `BirrellDavies1982Quantum`).
+  - `[sgm_fields.tex, L1301, Sakharov-to-bandwidth bridge and ultraviolet scope (sec:uv_audit)]` Claim: The unavoidable $C_{\mu\nu\rho\sigma}^2$ term introduces fourth-order derivatives (giving a spacelike spin-2 pole if resummed); treated perturbatively as an EFT, spectral induction requires $\tfrac{3k^2}{10\Lambda_\text{UV}^2}\ln(\Lambda_\text{UV}^2/\kappa_f^2)\ll 1$, $|R_{\mu\nu\rho\sigma}|\ll\Lambda_\text{UV}^2$, and wavelengths $\gg\Lambda_\text{UV}^{-1}$ (co-cited with `BirrellDavies1982Quantum`, `Burgess2004Quantum`).
     - Evidence: "weak-field potential of Yukawa form [Stelle]: $\phi(r) \propto \frac{1}{r} - \frac{4}{3}\frac{\exp(-M_{\text{Planck}}r/\sqrt{K_2})}{r} + \frac{1}{3}\frac{\exp(-M_{\text{Planck}}r/\sqrt{K_4})}{r}$" (`sakharov-grqc.tex#L455-460`).
     - Verdict: **PARTIAL** (jointly with `BirrellDavies1982Quantum`: Visser computes the $K_2 C^2$ coefficient and displays Stelle's fourth-order Yukawa potential noting tachyonic sign issues for $K_2<0$, but does not name the "Ostrogradsky ghost" or state the EFT curvature bound $|R|\ll\Lambda_\text{UV}^2$).
 - **Notes**: Also note Visser Table 1 (`sakharov-grqc.tex#L686`) has an apparent typo `+1/2` vs. `-1/2` for massless vector supermultiplet $k_1$.
@@ -8775,7 +8775,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
   - `[sgm_fields.tex, Simultaneous spectral induction of Einstein--Hilbert and Maxwell actions, L1248]` Claim: Cited alongside `Schwinger1951Gauge` and `ParkerToms2009Quantum` for "reproducing identically the exact one-loop QED vacuum-polarization beta-function coefficient $1/(12\pi^2)$".
     - Evidence: Full search of Ch. 6 (stress-tensor renormalization), Ch. 7 (applications), and Ch. 9 (interacting fields) yields zero derivation or statement of the one-loop QED vacuum-polarization beta function $1/(12\pi^2)$; Ch. 9 explicitly states: "significant progress has so far been limited to the so-called $\lambda\phi^4$ theory" (Ch. 9, p. 292, visually verified).
     - Verdict: **RESOLVED (repaired in V6: removed from one-loop QED beta-function context; retained for fourth-order curvature counterterms alongside `Visser2002Sakharov`)** *(Historical pre-V6 audit note: (actionable `.tex` fix: remove `BirrellDavies1982Quantum` from L1248, retaining `Schwinger1951Gauge,ParkerToms2009Quantum`).)*
-  - `[sgm_fields.tex, Sakharov-to-bandwidth bridge and ultraviolet scope, L1301]` Claim: The unavoidable $a_4$ term $-\frac{\hbar}{640\pi^2}\ln(\Lambda_\text{UV}^2/\kappa^2)\,C_{\mu\nu\rho\sigma}^2$ introduces fourth-order metric derivatives and a massive spin-2 Ostrogradsky ghost at $\sim\Lambda_\text{UV}$, restricting spectral induction to a low-energy EFT valid for $|R|\ll\Lambda_\text{UV}^2$.
+  - `[sgm_fields.tex, Sakharov-to-bandwidth bridge and ultraviolet scope, L1301]` Claim: The unavoidable $a_4$ term $-\frac{\hbar}{640\pi^2}\ln(\Lambda_\text{UV}^2/\kappa_f^2)\,C_{\mu\nu\rho\sigma}^2$ introduces fourth-order metric derivatives (extra spacelike spin-2 pole if resummed); treated perturbatively as an EFT, spectral induction requires $\tfrac{3k^2}{10\Lambda_\text{UV}^2}\ln(\Lambda_\text{UV}^2/\kappa_f^2)\ll 1$, $|R_{\mu\nu\rho\sigma}|\ll\Lambda_\text{UV}^2$, and wavelengths $\gg\Lambda_\text{UV}^{-1}$.
     - Evidence: Ch. 6 derives fourth-order geometric counterterms from $a_2(x)$ including $C_{\alpha\beta\gamma\delta}C^{\alpha\beta\gamma\delta}$ and cites Stelle (1977, 1978) on higher-derivative gravity (pp. 161--162, 175, visually verified), and Ch. 7 p. 244 restricts semiclassical curvature below Planck scale; however, Birrell & Davies do not compute the Dirac $-\frac{\hbar}{640\pi^2}C^2$ coefficient or use "Ostrogradsky ghost" / "low-energy EFT" framing.
     - Verdict: **PARTIAL** (jointly **SUPPORTED** with co-cited `Visser2002Sakharov`; qualify citation at L1301 to fourth-order curvature counterterms and semiclassical curvature validity).
 - **Notes**: Note also that Birrell & Davies use the older DeWitt indexing $a_0, a_1, a_2$ for what Fields calls $a_0, a_2, a_4$.
@@ -9268,6 +9268,9 @@ Audit scope: 39 BibKeys from `/tmp/sgm_bib_audit/fields_shard_4.json` (28 `missi
     - Evidence: `"V(r) = -\frac{G m_1 m_2}{r} \left[ 1 + 3 \frac{G(m_1+m_2)}{r} + \frac{41}{10\pi} \frac{G\hbar}{r^2} + \cdots \right]"` (`/papers/arx_gr-qc0311082/content.lines#L385`, Eq. (76)), explicitly noting `"Notice that the 1-loop term of order G^2/r^2 is purely classical, since it involves no powers of \hbar."` (`#L395–L396`, quoting the scattering potential of Bjerrum-Bohr, Donoghue, and Holstein).
     - Verdict: `PARTIAL` — **DISCREPANCY**: Like BDH (2003), Burgess Eq. (76) is the unsubtracted scattering-matrix potential (classical `+3`), NOT a Born-subtracted bound-state potential.
   - `[sgm_fields.tex, L1420, Proof of Theorem thm:rad_trichotomy]` Claim: Branch I's low-energy limit is Donoghue's pure-gravity `"Born-subtracted"` EFT.
+  - `[sgm_fields.tex, L1387; sgm_fields_medium.tex, L709 (prop:uv_audit)]` Claim: Higher-derivative curvature operators in gravitational EFT are treated perturbatively rather than resummed into spurious poles.
+    - Evidence: `"all of the higher-derivative terms are required to be treated perturbatively"` (`arXiv:gr-qc/0311082`, Sec. 4, `arx_gr-qc0311082_Burgess2004.txt#L371--378`).
+    - Verdict: **SUPPORTED**.
     - Evidence: Same (`content.lines#L385, L395–L396`).
     - Verdict: `PARTIAL` — same `"Born-subtracted"` mislabeling as `BjerrumBohrDonoghueHolstein2003Quantum`.
 - **Notes**: Fixing `"Born-subtracted"` to `"scattering-matrix"` at L1403 & L1420 resolves both BDH (2003) and Burgess (2004).
@@ -9435,7 +9438,7 @@ Audit scope: 39 BibKeys from `/tmp/sgm_bib_audit/fields_shard_4.json` (28 `missi
   - `[sgm_fields.tex, L1065, Theorem thm:pleb_einstein(iii)]` Claim: Varying the Lorentz connection independently for minimally coupled Dirac fermions produces algebraic Einstein–Cartan–Sciama–Kibble (ECSK) axial spin-torsion (co-cited with `Hehl1976General,PerezRovelli2006Physical`).
     - Evidence: Eq. (6.13) (Sec. 6, p. 219): `"h C^\lambda{}_{\mu\nu} = \mathfrak{S}^\lambda{}_{\mu\nu} - \frac{1}{2}\delta^\lambda_\mu\mathfrak{S}^\rho{}_{\rho\nu} - \frac{1}{2}\delta^\lambda_\nu\mathfrak{S}^\rho{}_{\mu\rho}"`, and Appendix (p. 221): `"which yields the spin density S_{kij} = \frac{1}{2}\epsilon_{kijl}\bar\psi i\gamma^l\gamma_5\psi"`.
     - Verdict: `SUPPORTED`.
-  - `[sgm_fields.tex, L1081, Proof of Theorem thm:pleb_einstein]` Claim: Cartan equation $T^\lambda{}_{\mu\nu}+\delta^\lambda_\mu T_\nu-\delta^\lambda_\nu T_\mu = \frac{8\pi G}{c^4}S^\lambda{}_{\mu\nu}$ solves for totally antisymmetric Dirac axial torsion $T^\lambda{}_{\mu\nu}=2\pi\ell_P^2\epsilon^\lambda{}_{\mu\nu\rho}J_5^\rho$ (co-cited with `Hehl1976General,PerezRovelli2006Physical`).
+  - `[sgm_fields.tex, L1081, Proof of Theorem thm:pleb_einstein]` Claim: Cartan equation $T^\lambda{}_{\mu\nu}+\delta^\lambda_\mu T_\nu-\delta^\lambda_\nu T_\mu = \frac{8\pi G}{c^4}S^\lambda{}_{\mu\nu}$ solves for totally antisymmetric Dirac axial torsion $T^\lambda{}_{\mu\nu}=-2\pi\ell_P^2\epsilon^\lambda{}_{\mu\nu\rho}J_5^\rho$ (co-cited with `Hehl1976General,PerezRovelli2006Physical`).
     - Evidence: Sec. 6 Eq. (6.13) (p. 219), Sec. 7 (p. 220, showing quadratic axial-current contact term $\propto \kappa \bar\psi\gamma_k\gamma_5\psi\,\bar\psi\gamma^k\gamma_5\psi$ in units $\kappa=c=\hbar=1$), and Appendix (p. 221).
     - Verdict: `SUPPORTED` (jointly with `Hehl1976General,PerezRovelli2006Physical`, which restore SI/Planck-length prefactors explicitly).
 - **Notes**: None.
@@ -9865,8 +9868,8 @@ Fields's existing 160-reference bibliography is already exceptionally thorough (
 ```
 
 #### [Tier 1 | EXPERIMENTAL ANCHOR] `Akiyama2022SgrAVI` — K. Akiyama et al. (EHT Collaboration, 2022)
-- **Target in `papers/sgm_fields.tex`:** `prop:exp_discriminants`(iii) (`#L1434`) and `tab:exp_discriminants` row 3 (`#L1468`).
-- **Why MUST-ADD (Actionable Numeric Upgrade!):** Fields currently frames the $+4.63\%$ to $+6.72\%$ shadow separation solely as a *future* ngEHT/BHEX ($\sim 1\%$) test (`#L1434`). However, EHT Sgr A* Collaboration (2022, Part VI) Eqs. (12)--(13) (`content.lines#L221-L223`) **already** bound the effective shadow radius at $1\sigma$ to $4.5\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.5\,r_g$ (Keck prior) and $4.3\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.3\,r_g$ (VLTI prior)—already putting immediate $1\sigma$ tension on scalar $\mathsf{K}=\alpha_\text{iso}^{-2}$ ($5.545\,r_g$, above *both* bounds) and brushing Puthoff PV ($5.437\,r_g$, above the VLTI interval), while the independent infrared bounds on thermalizing surfaces leave $10^{-23}<\mu<10^{-14}$ open under the adopted assumptions (Sec. 4, source L176--180).
+- **Target in `papers/sgm_fields.tex`:** `prop:exp_discriminants`(iii) (`#L1520`) and `tab:exp_discriminants` row 3 (`#L1554`).
+- **Why MUST-ADD (Actionable Numeric Upgrade!):** In addition to the proposed ngEHT/BHEX test, EHT Sgr A* Collaboration (2022, Part VI) Eqs. (12)--(13) (`content.lines#L221-L223`) **already** bound the effective shadow radius at $1\sigma$ to $4.5\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.5\,r_g$ (Keck prior) and $4.3\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.3\,r_g$ (VLTI prior)—already putting immediate $1\sigma$ tension on scalar $\mathsf{K}=\alpha_\text{iso}^{-2}$ ($5.545\,r_g$, above *both* bounds) and brushing Puthoff PV ($5.437\,r_g$, above the VLTI interval), while the infrared upper bound and causal surface-expansion lower bound together leave $10^{-23}<\mu<10^{-14}$ open under the adopted assumptions (Sec. 4, source L176--180).
 - **Verified Quote (`paperclip`: `/papers/arx_2311.09484/content.lines#L4`, 29 words):**
   > "We use the exquisite prior constraints on the mass-to-distance ratio for Sgr A* to show that the observed image size is within $\sim 10\%$ of the Kerr predictions."
 - **Proofread Pure-ASCII BibTeX:**
@@ -11026,7 +11029,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L1701 (cited twice on line: heading + body), sec:manybody / thm:7d_foundations_audit(i)]` Claim: Vanishing Sorkin third-order interference $I_3 \equiv 0$ (sum-rule $|A\sqcup B\sqcup C| - \sum|A\sqcup B| + \sum|A| = 0$).
     - Evidence: "$I_3(A,B,C)\equiv |A\amalg B\amalg C|-|A\amalg B|-|B\amalg C|-|A\amalg C|+|A|+|B|+|C|$ ... the third sum-rule, $I_3(A,B,C)\equiv 0$, defines a generalization of measure theory ... This is the level of quantum measure theory." (`/papers/arx_gr-qc9401003/content.lines#L31,L36`, Eq. (2) `#L38`).
     - Verdict: **SUPPORTED** (Sorkin defines $I_3$ and its vanishing in quantum measure theory; the $J_3(\mathbb{O})$ Peirce-orthogonality proof $U_{I_3}-\sum U_{E_i+E_j}+\sum U_{E_i}\equiv 0$ is Particle's algebraic verification).
-  - `[sgm_particle.tex, L1757, sec:manybody / tab:7d_audit]` Claim: Disproves nonzero Sorkin third-order interference $I_3\neq 0$ in linear $J_3(\mathbb{O})$.
+  - `[sgm_particle.tex, L1757, sec:manybody / tab:7d_salvaged_disproved]` Claim: Disproves nonzero Sorkin third-order interference $I_3\neq 0$ in linear $J_3(\mathbb{O})$.
     - Evidence: Same as L1701 (`#L31, L36, L38`).
     - Verdict: **SUPPORTED** (jointly with `BunceWright1985Quantum`).
 - **Notes**: Optional `.bib` addition: `eprint = {gr-qc/9401003}`. Note 1-page discrepancy between Crossref (`3119--3127`) and INSPIRE-HEP (`3119--3128`).
@@ -11340,7 +11343,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L1740, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: Proof step invoking BGW non-composability to preclude multi-particle composites in $J_3(\mathbb{O})$.
     - Evidence: Same Corollary 4.10 (`arx_1606.09331/content.lines#L221`).
     - Verdict: `SUPPORTED`.
-  - `[sgm_particle.tex, L1756, Table tab:7d_audit]` Claim: Unbiased stochastic $J_3(\mathbb{O})$ martingales fail multi-particle/detector composition by BGW.
+  - `[sgm_particle.tex, L1756, Table tab:7d_salvaged_disproved]` Claim: Unbiased stochastic $J_3(\mathbb{O})$ martingales fail multi-particle/detector composition by BGW.
     - Evidence: Same Corollary 4.10 (`arx_1606.09331/content.lines#L221`).
     - Verdict: `SUPPORTED`.
 - **Notes**: Round 1 reconciled BGW nonclassical EJA composite scope vs. classical-register direct-sum exception (`X -> (U_+X, U_-X)`) and full qutrit diffusion variance. Optional `eprint = {1606.09331}`.
@@ -11363,7 +11366,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L1701 (x2), Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: By the Bunce–Wright theorem on Jordan operator algebras (including $J_3(\mathbb{O})$), every non-contextual probability measure on orthogonal projections takes the quadratic trace form $p(P)=\operatorname{Tr}(\rho P)$.
     - Evidence: "Let $A$ be a JBW-algebra and let $L$ be the lattice of all projections in $A$. ... $m$ always has a unique extension to a bounded linear functional on $A$, provided that $A$ has no Type $I_2$ direct summand." (Abstract, p. 187).
     - Verdict: `SUPPORTED` (for finite-dimensional $J_3(\mathbb{O})$ [Type $I_3$, no Type $I_2$ summand], every bounded positive linear functional is represented via the canonical trace $\operatorname{Tr}(\rho P)$).
-  - `[sgm_particle.tex, L1757, Table tab:7d_audit]` Claim: "Bunce--Wright forces quadratic Born trace~\citep{BunceWright1985Quantum,Sorkin1994Quantum}".
+  - `[sgm_particle.tex, L1757, Table tab:7d_salvaged_disproved]` Claim: "Bunce--Wright forces quadratic Born trace~\citep{BunceWright1985Quantum,Sorkin1994Quantum}".
     - Evidence: Same Abstract, p. 187.
     - Verdict: `SUPPORTED` (jointly with `Sorkin1994Quantum`).
 - **Notes**: None.
@@ -11521,13 +11524,13 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L1740, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: Proof step stating $|\lambda|=\frac{1}{2}\operatorname{artanh}(2|\Delta P|)$ directly maps experimental marginal-drift bounds~\citep{Jin2017Experimental,Storz2023Loophole} into the stated $|\lambda|$ ceilings.
     - Evidence: Same `arx_1612.08563/content.lines#L40` (Jin et al. report Sorkin $\kappa$, not marginal drift $|\Delta P|$).
     - Verdict: **`SUPPORTED (repaired in V6 and Round 1)`** — `Jin2017Experimental` decoupled from marginal-drift $|\lambda|$ inversion and scoped strictly to single-NV Sorkin $I_3\equiv 0$ verification.
-  - `[sgm_particle.tex, L1756, Table tab:7d_audit]` Claim: "ambient $8:1$ benchmark $\lambda_1$ excluded $24\text{--}56\times$~\citep{Jin2017Experimental,Storz2023Loophole}".
+  - `[sgm_particle.tex, L1756, Table tab:7d_salvaged_disproved]` Claim: "ambient $8:1$ benchmark $\lambda_1$ excluded $24\text{--}56\times$~\citep{Jin2017Experimental,Storz2023Loophole}".
     - Evidence: Same `arx_1612.08563/content.lines#L40` ($24.8\times = \lambda_1 / 0.0210$ rests on the unsupported `0.0210` figure).
     - Verdict: **`SUPPORTED (repaired in V6 and Round 1)`** — Table `tab:7d_salvaged_disproved` updated to separate Storz Bell no-signaling from Jin Sorkin Born-rule verification.
   - `[sgm_particle.tex, L2081, Experimental consistency benchmarks, falsifiable predictions, and open boundaries]` Claim: Falsifier citing NV-center qutrit tests as platform for $I_3\neq 0$ / Born-rule tests.
     - Evidence: Same `arx_1612.08563/content.lines#L42`.
     - Verdict: `SUPPORTED`.
-  - `[sgm_particle.tex, L2102, Table tab:predictions]` Claim: Row 3 cites `Jin2017Experimental` for NV qutrits alongside "$\lambda_1$ ruled out $24\text{--}56\times$".
+  - `[sgm_particle.tex, L2102, Table tab:discriminating_probes]` Claim: Row 3 cites `Jin2017Experimental` for NV qutrits alongside "$\lambda_1$ ruled out $24\text{--}56\times$".
     - Evidence: Same `arx_1612.08563/content.lines#L40, #L42`.
     - Verdict: `SUPPORTED (repaired in V6 and Round 1)` — Table `tab:discriminating_probes` updated to Jin et al.'s direct Sorkin $\kappa_3$ Gaussian dispersion estimate.
 - **Notes**: Fully repaired in V6 and Round 1 (Codex B12/N08): separated from Bell signaling bounds, scoped to Sorkin $I_3\equiv 0$ (obeyed identically by quadratic Peirce filters), and explicitly labeled as Gaussian dispersion estimates from Jin et al. Fig. 3.
@@ -11633,7 +11636,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L2068, Table tab:benchmarks]` Claim: "$J/\psi-\eta_c=112.8\,\text{MeV}$, $\Delta-N=293.1\,\text{MeV}$, $(\Sigma^*-\Sigma)/(\Delta-N)=0.653$, $\sigma=0.912\,\text{GeV/fm}$~\citep{PDG2024Review}".
     - Evidence: `rpp2024-sum-mesons.pdf` ($112.8\,\text{MeV}$) & `rpp2024-sum-baryons.pdf` ($293.1\,\text{MeV}$, $0.653$); `rpp2024-rev-qcd.pdf` contains no Cornell string tension $\sigma = 0.912\,\text{GeV/fm}$.
     - Verdict: `SUPPORTED (repaired in V6)` — Cornell string tension $\sigma$ attributed to `Bali2001QCD`; PDG 2024 carries the three hadron hyperfine splittings.
-  - `[sgm_particle.tex, L2094, Table tab:predictions caption]` Claim: Caption referencing CODATA 2022 and PDG 2024 inputs.
+  - `[sgm_particle.tex, L2094, Table tab:discriminating_probes caption]` Claim: Caption referencing CODATA 2022 and PDG 2024 inputs.
     - Evidence: Same official PDG 2024 PDFs.
     - Verdict: `SUPPORTED` (with the caveat that upstream inputs noted above need syncing to true PDG 2024 values).
 - **Notes**: All 8 PDG 2022 residual constants repaired in V6 and verified against official PDG 2024 PDFs; Round 1 synced exact 2-loop SM RGE and global IO $0\nu\beta\beta$ benchmarks in `sgm_particle.tex` and `verification/sgm_particle_check.py`.
@@ -11666,27 +11669,27 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
 
 ### Storz2023Loophole
 - **Metadata and index**: Storz, Simon, Schär, Josua, Kulikov, Anatoly, Magnard, Paul, Kurpiers, Philipp, Lütolf, Janis, Walter, Theo, Copetudo, Adrian, Reuer, Kevin, Akin, Abdulkadir, Besse, Jean-Claude, Gabureac, Mihai, Norris, Graham J., Rosario, Andrés, Martin, Ferran, Martinez, José, Amaya, Waldimar, Mitchell, Morgan W., Abellan, Carlos, Bancal, Jean-Daniel, Sangouard, Nicolas, Royer, Baptiste, Blais, Alexandre, and Wallraff, Andreas, "Loophole-Free Bell Inequality Violation with Superconducting Circuits", *Nature* 617(7960), 265–270 (2023), DOI `10.1038/s41586-023-05885-0`. All 24 author names and diacritics verified character-for-character against Europe PMC JATS XML (`PMC10172133`); matches `.bib` exactly.
-- **Access and status**: Paperclip full text (`/papers/PMC10172133/content.lines`, 143 lines) + Europe PMC JATS XML (`Storz2023Loophole.jats.xml`) + official Nature Gold-OA Supplementary Information PDF (`MOESM1_ESM.pdf`, `Storz2023_supp_0.pdf`, 26 pp.). Consulted version: published *Nature* 617, 265–270 + SI (2023). Status: **`VERIFIED` — `SUPPORTED (repaired in V6, Round 1, and Round 2)`** *(Alice $0.00293$ / Bob $0.00321$ symmetric two-party maximum; difference-of-proportions $\text{SE}\approx 0.00138$; recomputed pooled $z$-test $p\ge 0.020$, Bonferroni $0.081$, Sidak $0.079$ vs. SI printed $[0.204,0.826]$; $95\%$ CL ceilings $0.00591$ pointwise / $0.00666$ Bonferroni giving $55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined; and large-$|\lambda|$ single-marginal rejection across all 8 marginals $P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$ vs. $0.50$)*.
+- **Access and status**: Paperclip full text (`/papers/PMC10172133/content.lines`, 143 lines) + Europe PMC JATS XML (`Storz2023Loophole.jats.xml`) + official Nature Gold-OA Supplementary Information PDF (`MOESM1_ESM.pdf`, `Storz2023_supp_0.pdf`, 26 pp.). Consulted version: published *Nature* 617, 265–270 + SI (2023). Status: **`VERIFIED` — `SUPPORTED (repaired in V6 and Rounds 1--3)`** *(Alice raw $0.00292$ [SVI $0.00293$] / Bob $0.00321$ symmetric two-party maximum; difference-of-proportions $\text{SE}\approx 0.00138$; recomputed pooled $z$-test $p\ge 0.020$, Bonferroni $0.081$, Sidak $0.079$, Bell-correlated Wald $\chi^2_4=8.39, p=0.078$ vs. SI printed $[0.204,0.826]$; $95\%$ CL ceilings $0.00591$ pointwise / $0.00666$ Bonferroni giving $55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined under ideal singlet/unit-contrast steering; and large-$|\lambda|$ single-marginal rejection across all 8 marginals $P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$ vs. in-plane $\max_{a,b}|P-\tfrac{1}{2}|\to\tfrac{1}{2}c_\phi\ge 1/(2\sqrt{2})$)*.
 - **Contexts**:
   - `[sgm_particle.tex, L1716, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: Heading item citing experimental obstructions to $J_3(\mathbb{O})$ collapse.
     - Evidence: "we perform a loophole-free Bell test with superconducting circuits ... we evaluate $S = 2.0747 \pm 0.0033$" (`PMC10172133/content.lines#L16, #L57`).
     - Verdict: `SUPPORTED (repaired in Round 1)`.
   - `[sgm_particle.tex, L1728, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: "loophole-free superconducting Bell marginal-bias tests ($|\Delta P|\le 0.00922\text{--}0.0101 \implies |\lambda|\sin\theta_B \le 0.00922\text{--}0.0101$~\citep{Storz2023Loophole})" excluding $\lambda_1=\frac{3}{4}\ln 2$ by $56\times$.
     - Evidence: SI Table SVI (p. 19, `MOESM1_ESM.pdf`): conditional marginals $P(x=1|a=0,b=0)=50.4611\%$, $P(x=1|a=0,b=1)=50.4612\%$, $P(x=1|a=1,b=0)=47.532\%$, $P(x=1|a=1,b=1)=47.825\%$, $P(y=1|a=0,b=0)=49.754\%$, $P(y=1|a=1,b=0)=49.647\%$, $P(y=1|a=0,b=1)=48.616\%$, $P(y=1|a=1,b=1)=48.937\%$; "We find that the probabilities ($p$-values) that data as extreme as the observed one are obtained under the null hypothesis of no-signalling are $82.6\%$, $34.0\%$, $43.5\%$ and $20.4\%$, respectively" (SI p. 19).
-    - Verdict: **`SUPPORTED (repaired in Rounds 2--3)`** — Reconciled exact SI Table SV raw counts ($N=2^{20}=1{,}048{,}576$, Table SVI prints $50.4612\%$ vs. raw Table SV $50.4312\%$ at $a=0,b=1$): (1) symmetric two-party observed maximum $\hat{\Delta}_{\text{NS}}=0.00321$ distinguishing **Alice** (raw $0.00292$, SVI rounded $0.00293$, SI $p\in\{0.340,0.826\}$) from **Bob** ($0.00321$, SI $p\in\{0.204,0.435\}$), with difference-of-proportions $\text{SE}\approx 0.00138$ yielding recomputed pooled $z$-test $p\ge 0.020$ (Bonferroni $0.081$, independence-reference Sidak $0.079$, and **covariance-aware Wald $\chi^2_4=8.39, p=0.078$** accounting for the $\pm 0.26$ within-cell Bell correlations); (2) $95\%$ CL ceilings $0.00591$ pointwise and $0.00666$ four-comparison Bonferroni ($|\lambda|\le [0.00591, 0.00941]$ under the ideal in-plane singlet small-boost response model, readout assignment contrast $0.991/0.976$ noted in SI), giving **$55\text{--}78\times$ simultaneous** and **$62\text{--}88\times$ pointwise** ($55\text{--}88\times$ combined, $115\text{--}162\times$ raw sample ratio); and (3) **large-$|\lambda|$ single-marginal rejection** across all 8 marginals $P\in[0.475,0.505]$ ($|P-\tfrac{1}{2}|<0.025$, max $0.02468$ at Alice $a=1$, vs. aligned $0.50$ / generic $|\hat{a}\cdot\hat{n}_\lambda|/2$ in-plane saturation).
+    - Verdict: **`SUPPORTED (repaired in Rounds 2--3)`** — Reconciled exact SI Table SV raw counts ($N=2^{20}=1{,}048{,}576$, Table SVI prints $50.4612\%$ vs. raw Table SV $50.4312\%$ at $a=0,b=1$): (1) symmetric two-party observed maximum $\hat{\Delta}_{\text{NS}}=0.00321$ distinguishing **Alice** (raw $0.00292$, SVI rounded $0.00293$, SI $p\in\{0.340,0.826\}$) from **Bob** ($0.00321$, SI $p\in\{0.204,0.435\}$), with difference-of-proportions $\text{SE}\approx 0.00138$ yielding recomputed pooled $z$-test $p\ge 0.020$ (Bonferroni $0.081$, independence-reference Sidak $0.079$, and **covariance-aware Wald $\chi^2_4=8.39, p=0.078$** accounting for the $\pm 0.25\text{--}0.27$ cross-contrast correlations induced by the $\pm 0.50\text{--}0.53$ within-cell Bell correlations); (2) $95\%$ CL ceilings $0.00591$ pointwise and $0.00666$ four-comparison Bonferroni ($|\lambda|\le [0.00591, 0.00941]$ under the ideal in-plane singlet small-boost response model, readout assignment contrast $0.991/0.976$ noted in SI), giving **$55\text{--}78\times$ simultaneous** and **$62\text{--}88\times$ pointwise** ($55\text{--}88\times$ combined, $115\text{--}162\times$ raw sample ratio); and (3) **large-$|\lambda|$ single-marginal rejection** across all 8 marginals $P\in[0.475,0.505]$ ($|P-\tfrac{1}{2}|<0.025$, max $0.02468$ at Alice $a=1$, vs. aligned $0.50$ / generic $|\hat{a}\cdot\hat{n}_\lambda|/2$ in-plane saturation).
   - `[sgm_particle.tex, L1740, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: Proof step mapping Storz marginal-drift bounds into the stated $|\lambda|$ ceiling.
     - Evidence: Same SI Table SV/SVI (p. 19).
     - Verdict: **`SUPPORTED (repaired in Rounds 1--3)`** — proof and table now state both observed sample-difference ratio and ideal-response $95\%$ CL small-$|\lambda|$ sensitivity ($55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined) plus large-$|\lambda|$ single-marginal rejection ($|P-\tfrac{1}{2}|<0.025$) *(Historical pre-V6/pre-R1 audit note: superseded pre-V6 `0.00922` / `$56\times$` figures)*.
-  - `[sgm_particle.tex, L1756, Table tab:7d_audit]` Claim: "ambient $8:1$ benchmark $\lambda_1$ excluded $24\text{--}56\times$~\citep{Jin2017Experimental,Storz2023Loophole}".
+  - `[sgm_particle.tex, L1757, Table tab:7d_salvaged_disproved]` Historical pre-R1 claim: "ambient $8:1$ benchmark $\lambda_1$ excluded $24\text{--}56\times$~\citep{Jin2017Experimental,Storz2023Loophole}".
     - Evidence: Same SI Table SV/SVI (p. 19) ($56.4\times = \lambda_1 / 0.00922$ inherits the factor-of-2 error).
     - Verdict: **`SUPPORTED (repaired in Rounds 1--3)`** — proof and table now state both observed sample-difference ratio and ideal-response $95\%$ CL small-$|\lambda|$ sensitivity ($55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined) plus large-$|\lambda|$ single-marginal rejection ($|P-\tfrac{1}{2}|<0.025$) *(Historical pre-V6/pre-R1 audit note: superseded pre-V6 `0.00922` / `$56\times$` figures)*.
   - `[sgm_particle.tex, L2081, Experimental consistency benchmarks, falsifiable predictions, and open boundaries]` Claim: Falsifier citing loophole-free Bell tests as platform.
     - Evidence: `PMC10172133/content.lines#L16, #L57`.
     - Verdict: `SUPPORTED`.
-  - `[sgm_particle.tex, L2102, Table tab:predictions]` Claim: Row 3 cites `Storz2023Loophole` for loophole-free Bell alongside "$\lambda_1$ ruled out $24\text{--}56\times$".
+  - `[sgm_particle.tex, L2102, Table tab:discriminating_probes]` Claim: Row 3 cites `Storz2023Loophole` for loophole-free Bell alongside "$\lambda_1$ ruled out $24\text{--}56\times$".
     - Evidence: `PMC10172133/content.lines#L57` and SI Table SVI p. 19.
     - Verdict: `SUPPORTED (repaired in Round 1)` — Table `tab:discriminating_probes` updated to Storz two-party $95\%$ CL small-$|\lambda|$ exclusion and large-$|\lambda|$ single-marginal rejection.
-- **Notes**: Repaired through Round 2: distinguishes Alice ($0.00293$) vs. Bob ($0.00321$), difference-of-proportions $\text{SE}\approx 0.00138$ ($p\ge 0.020$ recomputed vs. SI $[0.204,0.826]$), sample ratio ($115\text{--}162\times$) vs. $95\%$ CL exclusion ($55\text{--}78\times$ simultaneous / $62\text{--}88\times$ pointwise), and all-8-marginal rejection ($P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$ vs. $0.50$).
+- **Notes**: Repaired through Round 3: distinguishes Alice raw ($0.00292$; SVI $0.00293$) vs. Bob ($0.00321$), difference-of-proportions $\text{SE}\approx 0.00138$ ($p\ge 0.020$, Bonferroni $0.081$, Bell-correlated Wald $\chi^2_4=8.39, p=0.078$ vs. SI $[0.204,0.826]$), sample ratio ($115\text{--}162\times$) vs. ideal-response $95\%$ CL small-boost exclusion ($55\text{--}78\times$ simultaneous / $62\text{--}88\times$ pointwise), and all-8-marginal rejection ($P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$ vs. in-plane $\max_{a,b}|P-\tfrac{1}{2}|\to\tfrac{1}{2}c_\phi\ge 1/(2\sqrt{2})$).
 ### Tsirelson1980Quantum
 - **Metadata and index**: Cirel'son [Tsirelson], B. S., "Quantum generalizations of Bell's inequality", *Letters in Mathematical Physics* 4(2), 93–100 (1980), DOI `10.1007/BF00417500`. Cross-checked via Crossref (`10.1007/BF00417500`) and reprint scan; **`.bib` has non-standard `author = {B. S. Tsirelson}` (not `Surname, Given`), omits `number = {2}`, and omits `doi = {10.1007/BF00417500}`**.
 - **Access and status**: Legitimate Rung 4–5 OA PDF scan (`olivernash.org`, 8 pp., clean OCR verified). Consulted version: published *Lett. Math. Phys.* 4(2), 93–100 (1980). Status: **`VERIFIED`** (metadata flaws flagged in `.bib`).
@@ -11824,7 +11827,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L2084, Experimental consistency benchmarks, falsifiable predictions, and open boundaries]` Claim: "paired with Compton-clock interferometric visibility $\mathcal{V}=|\cos(\Delta E\,\Delta\tau/(2\hbar))|$~\citep{Lan2013Clock,Asenbaum2017Phase,ZychBrukner2018Quantum}".
     - Evidence: "the wave packets acquire a relative phase of $\Delta\phi_\text{free} = \omega_0(\tau^{(1)}-\tau^{(2)}) = 2\omega_0 T(\gamma^{-1}-1)$ ... The probability of detecting the particle at the outputs (Fig. 1) is given by $\cos^2(\Delta\phi/2)$" (p. 1, Eq. (1)–(3), `Lan2013Clock.txt`; atoms remain in a single internal state via multiphoton Bragg diffraction).
     - Verdict: **`SUPPORTED (repaired in V6: separated from internal-clock visibility $\mathcal{V}=|\cos(\Delta E\Delta\tau/(2\hbar))|$ carried by `Zych2011Quantum,ZychBrukner2018Quantum`; retained for Cs Compton-frequency phase interferometry)`** *(Historical pre-V6 audit note: (`Lan2013Clock` measures **single-internal-state** global Compton recoil phase $\cos^2(\Delta\phi/2)$ and has NO internal two-level energy splitting $\Delta E$ and NO clock-path visibility modulation $\mathcal{V}=|\cos(\Delta E\Delta\tau/(2\hbar))|$, which belongs to `Zych2011Quantum,ZychBrukner2018Quantum`).)*
-  - `[sgm_particle.tex, L2105, Table tab:predictions]` Claim: Row 6 cites `Lan2013Clock` alongside $\mathcal{V}=|\cos(\Delta E\Delta\tau/(2\hbar))|$.
+  - `[sgm_particle.tex, L2105, Table tab:discriminating_probes]` Claim: Row 6 cites `Lan2013Clock` alongside $\mathcal{V}=|\cos(\Delta E\Delta\tau/(2\hbar))|$.
     - Evidence: Same p. 1 (`Lan2013Clock.txt`).
     - Verdict: **`SUPPORTED (repaired in V6: separated from internal-clock visibility $\mathcal{V}=|\cos(\Delta E\Delta\tau/(2\hbar))|$ carried by `Zych2011Quantum,ZychBrukner2018Quantum`; retained for Cs Compton-frequency phase interferometry)`** *(Historical pre-V6 audit note: (supports the atom-interferometer platform, not the $\mathcal{V}=|\cos(\Delta E\Delta\tau/(2\hbar))|$ visibility formula).)*
 - **Notes**: Flagged in `particle_flags_shard_3.md` to separate `Lan2013Clock` (Compton-clock phase interferometry) from `Zych2011Quantum,ZychBrukner2018Quantum` (internal-clock visibility modulation $\mathcal{V}$).
@@ -11880,7 +11883,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
   - `[sgm_particle.tex, L2084, Experimental consistency benchmarks, falsifiable predictions, and open boundaries]` Claim: Non-perturbative Dirac–Landau $c^{-2}$ breakdown above $B_c = m_c \Delta_\text{gap}/(2e\hbar) = 0.302\,\text{T}$ in bismuth (`L-point effective mass m_c \approx 0.01 m_e, band gap \Delta_\text{gap} \approx 7 meV; vacuum half-Schwinger scale B_c = 2.207\times 10^9 T`; co-cited with `Fuseya2015Transport`).
     - Evidence: "After a suitable transformation the Hamiltonian takes the Dirac form" (Abstract, p. 1057); "$E_G = 0.015\text{ eV}$ and $E_F = 0.025\text{ eV}$ for the band gap and electron Fermi energy" (p. 1057); "magnetic fields of about 10 kG ... To attain a comparable situation with Dirac electrons requires a field of $10^{13}\text{ G}$." (p. 1058, `Wolff1964Matrix.txt`; anisotropic masses $m_1=0.0062, m_2=1.30, m_3=0.017, m_4=-0.085$).
     - Verdict: **`SUPPORTED (repaired in V6: L2085 clarified $\Delta_\text{gap}\approx 7\,\text{meV}$ as the bismuth half-band-gap $E_G/2$ consistent with Wolff's $E_G=15\,\text{meV}$)`** *(Historical pre-V6 audit note: (Wolff 1964 directly confirms the L-point Dirac-form bismuth Hamiltonian, small effective mass $m_1\sim 0.0062$, and $10\text{ kG}$ vs. $10^{13}\text{ G}$ Landau-to-gap scale comparison; however, Wolff quotes the **full band gap** as **$E_G = 0.015\text{ eV} = 15\text{ meV}$**, so $\Delta_\text{gap} \approx 7\text{ meV}$ in L2084 is the **half-band-gap** $E_G/2$ [consistent with the arithmetic $m_c(7\text{ meV})/(2e\hbar) = 0.302\text{ T}$], NOT the full band gap! Rename `"band gap \Delta_\text{gap}\approx 7 meV"` -> `"half-band-gap \Delta_\text{gap}\approx 7 meV"`).)*
-  - `[sgm_particle.tex, L2105, Table tab:predictions]` Claim: Row 6 platform cell `Bi~\citep{Wolff1964Matrix,Fuseya2015Transport}` paired with $B_c = 0.302\,\text{T}$.
+  - `[sgm_particle.tex, L2105, Table tab:discriminating_probes]` Claim: Row 6 platform cell `Bi~\citep{Wolff1964Matrix,Fuseya2015Transport}` paired with $B_c = 0.302\,\text{T}$.
     - Evidence: Same pp. 1057–1058 (`Wolff1964Matrix.txt`).
     - Verdict: `SUPPORTED` (platform & scale comparison supported; terminology refinement applies to L2084 prose).
 - **Notes**: Upgrades `verification/bib.md`'s prior `FULL TEXT NOT OBTAINED` entry for `Wolff1964Matrix`. `.bib` uses abbreviated journal `J. Phys. Chem. Solids`.
@@ -13260,7 +13263,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: Full text verified via open-access ETH E-Periodica scan (*Helv. Phys. Acta* **62**(4), 363--371, DOI `10.5169/seals-116034`, `Gisin1989Stochastic_hpa62_363.txt#L53--58, L99--109`). Status: **`VERIFIED` (`FULL-TEXT`; Particle's qutrit conditional variance is Particle's own extension)**.
 - **Contexts**:
   - `[sgm_particle.tex, thm:7d_foundations_audit L1717, L1730, L1741; sgm_particle_medium.tex]` Claim: Seminal proof that relativistic no-signaling forces linear density-matrix evolution while admitting pure-state stochastic Born-martingale collapse SDEs ($dp_1 = 2\sqrt{\gamma}\,p_1(1-p_1)\,dW_t$ on two-level faces, generalized in Round 1 to full qutrit conditional variance $4\lambda^2 p_1^2(1-p_1+p_2)^2$).
-    - Evidence: `"the non linear stochastic process (2) leads to a closed form for the density operator: \rho_t depends only on \rho_0, not on a particular decomposition."` (`Gisin1989Stochastic_hpa62_363.txt#L106--109`, ETH E-Periodica scan, *Helv. Phys. Acta* **62**(4), p. 366; also summarized in `BassiHejazi2015` `arx_1411.1768/content.lines#L23`).
+    - Evidence: `"the non linear stochastic process (2) leads to a closed form for the density operator: \rho_t depends only on \rho_0, not on a particular decomposition."` (`Gisin1989Stochastic_hpa62_363.txt#L104--106`, ETH E-Periodica scan, *Helv. Phys. Acta* **62**(4), p. 364; also summarized in `BassiHejazi2015` `arx_1411.1768/content.lines#L23`).
     - Verdict: `SUPPORTED (integrated in V6; qutrit variance generalized in Round 1)`.
 - **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 10`).
 
@@ -13335,7 +13338,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Horacio Casini, Marina Huerta, and Robert C. Myers, "Towards a derivation of holographic entanglement entropy," *Journal of High Energy Physics* **2011**(5), 036 (2011). DOI: `10.1007/JHEP05(2011)036`; arXiv: `1102.0440` [`hep-th`]. Verified via Crossref, INSPIRE-HEP (`Casini:2011kv`), and arXiv LaTeX (`circle5.tex`).
 - **Access and status**: Retrieved full arXiv LaTeX source `1102.0440` (`circle5.tex`, 2,851 lines) via `arxiv-source`. Status: **VERIFIED** (full text, arXiv LaTeX).
 - **Contexts**:
-  - `[sgm_horizons.tex L365; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Exact CFT ball modular Hamiltonian $H_{\mathcal{D}} = 2\pi \int_V d^{d-1}x\,\frac{R^2 - r^2}{2R} T^{00}(x) + c'$ yielding the local entropy variation $\delta S_\text{IR} = \frac{2\pi k_B}{\hbar c}\left(\int_0^\ell \frac{\ell^2 - r^2}{2\ell} 4\pi r^2\,dr\right)\delta\langle T_{\mu\nu}\rangle u^\mu u^\nu$.
+  - `[sgm_horizons.tex Sec. 3.2 (thm:mveh_causal_diamond); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Exact CFT ball modular Hamiltonian $H_{\mathcal{D}} = 2\pi \int_V d^{d-1}x\,\frac{R^2 - r^2}{2R} T^{00}(x) + c'$ yielding the local entropy variation $\delta S_\text{IR} = \frac{2\pi k_B}{\hbar c}\left(\int_0^\ell \frac{\ell^2 - r^2}{2\ell} 4\pi r^2\,dr\right)\delta\langle T_{\mu\nu}\rangle u^\mu u^\nu$.
     - Evidence: `"we can identify the corresponding operator in the CFT as H_D = 2 \pi \int_V d^{d-1}x \frac{(R^2-r^2)}{2R} T^{00}(x) + c' where T^{\mu\nu} is the conformal traceless stress tensor"` (`circle5.tex#L552-558`, Sec. 2.1, Eq. `hmodular`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Exact foundation for `eq:cft_modular_ball` in `thm:mveh_causal_diamond`(ii).
@@ -13344,7 +13347,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Susskind, Leonard and Uglum, John, "Black hole entropy in canonical quantum gravity and superstring theory", *Physical Review D* **50**(4), 2700--2711 (1994), DOI `10.1103/PhysRevD.50.2700`, `arXiv:hep-th/9401070`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP + PubMed + arXiv).
 - **Access and status**: Paperclip full-text mirror `/papers/arx_hep-th9401070/content.lines` (244 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L573, L833, L839; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: One-loop replica entanglement renormalization of Newton's constant $G$ already encodes gravitational horizon entropy inside $A/(4\ell_P^2)$, excluding graviton double-counting in static censuses.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 4.3 (hyp:em_bridge), Sec. 6.3 (prop:graviton_mode_exclusion); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: One-loop replica entanglement renormalization of Newton's constant $G$ already encodes gravitational horizon entropy inside $A/(4\ell_P^2)$, excluding graviton double-counting in static censuses.
     - Evidence: `"the same quadratic divergence enters into the renormalization of the gravitational coupling ... \frac{1}{G_R} = \frac{1}{G_0} + a."` (`/papers/arx_hep-th9401070/content.lines#L127-L133`, Eq. (3.16)); `"Setting \beta = 2\pi, equation (3.22) reduces to the Bekenstein-Hawking entropy (1.1), but with the renormalized gravitational coupling G_R given by equation (3.16)."` (`#L150`).
     - Verdict: **SUPPORTED** (jointly with `Wald1993Black` and `Kabat1995Black`).
 - **Notes**: None.
@@ -13353,7 +13356,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Susskind, Leonard; Thorlacius, Lárus; Uglum, John, "The stretched horizon and black hole complementarity", *Physical Review D* **48**(8), 3743--3761 (1993), DOI `10.1103/PhysRevD.48.3743`, `arXiv:hep-th/9306069`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP + PubMed + arXiv; diacritic `L{\'a}rus` verified on `#L5`).
 - **Access and status**: Paperclip full-text mirror `/papers/arx_hep-th9306069/content.lines` (435 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L237; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Proper radial clearance and local Tolman temperature at stretched-horizon saturation converge universally (for $M\gg m_P$) to Planck-scale clearance and a mass-independent Planck-scale temperature.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 2.2 (eq:stretched_enclosure); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Proper radial clearance and local Tolman temperature at stretched-horizon saturation converge universally (for $M\gg m_P$) to Planck-scale clearance and a mass-independent Planck-scale temperature.
     - Evidence: `"Define the stretched horizon of a four-dimensional Schwarzschild black hole to have an area one Planck unit greater than the global event horizon."` (`/papers/arx_hep-th9306069/content.lines#L354`, Sec. 5.1); `"T_S = \frac{M}{M_P}T_H. (5.2) Using the standard Hawking temperature T_H \sim \frac{M_P^2}{M} gives the universal value T_S \sim M_P. (5.3)"` (`#L357-L359`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13362,16 +13365,19 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Pendry, J. B., "Quantum limits to the flow of information and entropy", *Journal of Physics A: Mathematical and General* **16**(10), 2161--2171 (1983), DOI `10.1088/0305-4470/16/10/012`. Cross-checked via `allpapers-bibtex` (Crossref) and printed p. 2161.
 - **Access and status**: Author-hosted Imperial College open PDF `http://www.cmth.ph.ic.ac.uk/photonics/pdf/QuantumLimits.pdf` (pp. 2161, 2165, 2167--2169 visually verified). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L784, L799, L812; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Canonical blackbody maximization of outgoing massless entropy flux and 1D waveguide bound $\dot{S}_+^2 \le \frac{1}{3}\pi k_B^2\hbar^{-1}\dot{E}_+$ ($E_\text{tx}\mathcal{T}/\hbar = \Omega(n^2)$).
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 6.2 (thm:radiative_export_bottleneck); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Canonical blackbody maximization of outgoing massless entropy flux and 1D waveguide bound $\dot{S}_+^2 \le \frac{1}{3}\pi k_B^2\hbar^{-1}\dot{E}_+$ ($E_\text{tx}\mathcal{T}/\hbar = \Omega(n^2)$).
     - Evidence: `"Maximising the entropy flow implies that the velocity distribution must be black-body like as if the particles had been emitted from a surface which is a perfect absorber"` (p. 2165); `"\dot{S}_+^2 \le \frac{1}{3}k_B^2\pi\hbar^{-1}\dot{E}_+,\quad \dot{I}_+^2 \le \pi\dot{E}_+ / 3\hbar\ln^2 2"` (p. 2168, Eq. (29)).
     - Verdict: **SUPPORTED** (jointly with `Bekenstein1984` and `BekensteinMayo2001`).
-- **Notes**: None.
+  - `[sgm_horizons.tex Sec. 6.2 (thm:radiative_export_bottleneck); sgm_horizons_medium.tex Sec. 6.2 (thm:radiative_export_bottleneck)]` Claim: Sub-diffraction discrete multipole channels (where wavelength exceeds emitter size, $\omega R/c \ll 1$) depart from the hemispherical continuum mode-density regime and are excluded by the continuum mode-density condition.
+    - Evidence: `"very low temperatures when all but a finite number of channels will be frozen out as the wavelength of the relevant cooling fluid becomes larger than the dimensions of the system being cooled"` (`Pendry1983.txt#L490--492`, p. 2169, Sec. 3).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added Round 3 `I3.6` sub-diffraction discrete-channel context in Round 4 (`I4.9`).
 
 ### Bekenstein1984
 - **Metadata and index**: Bekenstein, Jacob D., "Entropy content and information flow in systems with limited energy", *Physical Review D* **30**(8), 1669--1679 (1984), DOI `10.1103/PhysRevD.30.1669`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP) and printed p. 1669.
 - **Access and status**: Verification-only PDF (pp. 1669--1670, 1678 visually verified; kept outside repo). Status: **VERIFIED** (co-cited specifically for canonical thermal maximization at fixed mean energy; 3D closed-surface Stefan--Boltzmann area law carried by co-cited `BekensteinMayo2001`).
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L784; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Canonical maximum-entropy distribution at fixed mean energy (jointly with `Pendry1983` and `BekensteinMayo2001` for 3D $g_*$-polarization surface emission).
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 6.2 (thm:radiative_export_bottleneck); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Canonical maximum-entropy distribution at fixed mean energy (jointly with `Pendry1983` and `BekensteinMayo2001` for 3D $g_*$-polarization surface emission).
     - Evidence: `"if the mean energy \langle E\rangle is fixed, the distribution is a canonical one with some 'temperature.' Effectively, Pendry's calculation starts from such a viewpoint."` (p. 1669).
     - Verdict: **SUPPORTED** (as co-citation for canonical maximization; 3D surface formula explicitly attributed to `BekensteinMayo2001` at L784).
 - **Notes**: Shadow-library copy kept outside repo for verification only.
@@ -13380,7 +13386,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Bekenstein, Jacob D. and Mayo, Avraham E., "Black holes are one-dimensional", *General Relativity and Gravitation* **33**(12), 2095--2099 (2001), DOI `10.1023/A:1015278813573`, `arXiv:gr-qc/0105055`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP + arXiv).
 - **Access and status**: Paperclip full-text mirror `/papers/arx_gr-qc0105055/content.lines` (38 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L784, L799, L812; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Single-polarization 3D closed-surface blackbody power and entropy flux ($P = \frac{\pi^2 T^4 A}{120\hbar^3 c^2}$, $\dot{S} = \frac{4}{3}P/T \propto (A P^3)^{1/4}$, generalized in Horizons to $g_*$ polarizations) contrasted with 1D $\dot{S} = (\pi P/3\hbar)^{1/2}$.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 6.2 (thm:radiative_export_bottleneck); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Single-polarization 3D closed-surface blackbody power and entropy flux ($P = \frac{\pi^2 T^4 A}{120\hbar^3 c^2}$, $\dot{S} = \frac{4}{3}P/T \propto (A P^3)^{1/4}$, generalized in Horizons to $g_*$ polarizations) contrasted with 1D $\dot{S} = (\pi P/3\hbar)^{1/2}$.
     - Evidence: `"Halving the Stefan-Boltzmann law we have P = \frac{\pi^2 T^4 A}{120\hbar^3} (7) as well as \dot{S} = 4P/3T (8) whereby \dot{S} = \frac{2}{3}(\frac{2\pi^2 A P^3}{15\hbar^3})^{1/4} (9)"` (`/papers/arx_gr-qc0105055/content.lines#L24-L29`); `"\dot{S} = (\pi P / 3\hbar)^{1/2} (6)"` (`#L21-L22`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13389,7 +13395,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Bennett, C. H., "Logical Reversibility of Computation", *IBM Journal of Research and Development* **17**(6), 525--532 (1973), DOI `10.1147/rd.176.0525`. Cross-checked via `allpapers-bibtex` (Crossref) and printed pp. 525, 532.
 - **Access and status**: Verification-only PDF (pp. 525, 532 visually verified; kept outside repo). Status: **VERIFIED** (post-fix L745 clarifies that *intrinsically* bijective unitary $U_{AB}$ needs no auxiliary history tape, matching Bennett's $m=1$ criterion).
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L745; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Intrinsically bijective ($m=1$) unitary evolution on closed $\mathcal{H}_A\otimes\mathcal{H}_B$ requires no auxiliary history tape and incurs identically zero global Landauer dissipation ($W_\text{comp,global}=0$).
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 6.1 (thm:unitarity_sbni_redshift); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Intrinsically bijective ($m=1$) unitary evolution on closed $\mathcal{H}_A\otimes\mathcal{H}_B$ requires no auxiliary history tape and incurs identically zero global Landauer dissipation ($W_\text{comp,global}=0$).
     - Evidence: `"such machines may be made logically reversible at every step ... avoiding the irreversible operation of erasure."` (p. 525, Abstract); `"For a logically reversible computer, however, m is exactly one by construction."` (p. 532).
     - Verdict: **SUPPORTED**.
 - **Notes**: Shadow-library copy kept outside repo for verification only.
@@ -13398,7 +13404,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Araki, Huzihiro and Lieb, Elliott H., "Entropy inequalities", *Communications in Mathematical Physics* **18**(2), 160--170 (1970), DOI `10.1007/BF01646092`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP) and printed pp. 160--163.
 - **Access and status**: Verification-only PDF (pp. 161, 163 visually verified; kept outside repo). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L745, L770; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Subadditivity $S(\rho_{AB}^{(f)}) \le S(\rho_A^{(f)}) + S(\rho_B^{(f)})$ gives $\Delta S_A + \Delta S_B = I(A':B') \ge 0$.
+  - `[sgm_horizons.tex Sec. 6.1 (thm:unitarity_sbni_redshift), Sec. 6.1 (prop:coproduct_content_independence); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Subadditivity $S(\rho_{AB}^{(f)}) \le S(\rho_A^{(f)}) + S(\rho_B^{(f)})$ gives $\Delta S_A + \Delta S_B = I(A':B') \ge 0$.
     - Evidence: `"If we combine Theorem 2c with the corollary of Theorem 1, we obtain the triangle inequality |S^1 - S^2| \le S^{12} \le S^1 + S^2."` (p. 163, Eq. (3.1); Theorem 1 Eq. (1.5) p. 161).
     - Verdict: **SUPPORTED**.
 - **Notes**: Shadow-library copy kept outside repo for verification only.
@@ -13407,7 +13413,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Fine, Arthur, "Hidden Variables, Joint Probability, and the Bell Inequalities", *Physical Review Letters* **48**(5), 291--295 (1982), DOI `10.1103/PhysRevLett.48.291`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP) and printed pp. 291--295.
 - **Access and status**: Verification-only PDF (pp. 291, 293 visually verified; kept outside repo). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L862, L874; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Any local hidden-variable / joint-probability model with measurement independence satisfies the Bell--CHSH ceiling $|S_\text{CHSH}| \le 2$.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 6.4 (thm:retarded_and_lifting_dichotomy); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Any local hidden-variable / joint-probability model with measurement independence satisfies the Bell--CHSH ceiling $|S_\text{CHSH}| \le 2$.
     - Evidence: `"Necessary and also sufficient for the existence of a deterministic hidden-variables model is that the Bell/CH inequalities hold for the probabilities of the experiment."` (p. 293, Proposition (2)).
     - Verdict: **SUPPORTED** (jointly with `Bell1964EPR` and `Clauser1969Proposed`).
 - **Notes**: Shadow-library copy kept outside repo for verification only.
@@ -13416,7 +13422,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Jozsa, Richard and Linden, Noah, "On the role of entanglement in quantum-computational speed-up", *Proceedings of the Royal Society of London. Series A: Mathematical, Physical and Engineering Sciences* **459**(2036), 2011--2032 (2003), DOI `10.1098/rspa.2002.1097`, `arXiv:quant-ph/0201143`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP + arXiv).
 - **Access and status**: Paperclip full-text mirror `/papers/arx_quant-ph0201143/content.lines` (198 lines). Status: **VERIFIED** (post-fix L874 restricts Theorem 1 to pure-state separable / $p$-blocked circuits and explicitly specifies floating-point mantissa $b_\text{prec}=O(\log(\tilde{\mathcal{T}}s_\text{loc}))$ + $O(\log D)$ exponent bits, or $O(\log(\tilde{\mathcal{T}}D s_\text{loc}))$ fixed-point bits matching Lemma 1's rational-gate bit control).
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L867, L874; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Classical polynomial-time simulability of pure-state separable or $p$-blocked circuits ($\mathsf{P}$) with rational/fixed-point bit control as in Lemma 1.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 6.4 (thm:retarded_and_lifting_dichotomy); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Classical polynomial-time simulability of pure-state separable or $p$-blocked circuits ($\mathsf{P}$) with rational/fixed-point bit control as in Lemma 1.
     - Evidence: `"multi-partite entanglement, with a number of parties that increases unboundedly with input size, is necessary if the quantum algorithm is to offer an exponential speed-up over classical computation."` (`/papers/arx_quant-ph0201143/content.lines#L6`, Abstract; Theorem 1 `#L81`; Lemma 1 `#L57-L58`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13425,7 +13431,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Page, Don N., "Particle emission rates from a black hole: Massless particles from an uncharged, nonrotating hole", *Physical Review D* **13**(2), 198--206 (1976), DOI `10.1103/PhysRevD.13.198`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP) and printed pp. 198--202.
 - **Access and status**: Verification-only PDF (pp. 198, 200--202 visually verified; kept outside repo). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L799, L819; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Schwarzschild photon-sphere capture gives geometrical-optics capture cross section $\sigma_\text{geom} = \frac{27}{4}\pi R_s^2$ and equivalent isotropic blackbody emitting area $A_{\text{eff},\infty} = 4\sigma_\text{geom} = \frac{27}{4}(4\pi R_s^2)$, bounding exterior lensing amplification by $(27/4)^{1/4}$.
+  - `[sgm_horizons.tex Sec. 6.2 (thm:radiative_export_bottleneck), Sec. 6.2 (prop:grav_backpressure_hawking); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Schwarzschild photon-sphere capture gives geometrical-optics capture cross section $\sigma_\text{geom} = \frac{27}{4}\pi R_s^2$ and equivalent isotropic blackbody emitting area $A_{\text{eff},\infty} = 4\sigma_\text{geom} = \frac{27}{4}(4\pi R_s^2)$, bounding exterior lensing amplification by $(27/4)^{1/4}$.
     - Evidence: `"At high frequencies (M\omega \gg 1) the angle-averaged cross section for each kind of particle must approach the geometrical-optics limit of 27\pi M^2 for a nonrotating hole"` (p. 201; `"27\pi G^2 M^2/c^4"` on p. 202 with $P = 4\sigma_\text{SB}T^4\sigma$ in Eq. (21)).
     - Verdict: **SUPPORTED**.
 - **Notes**: Shadow-library copy kept outside repo for verification only.
@@ -13434,7 +13440,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Salecker, H. and Wigner, E. P., "Quantum Limitations of the Measurement of Space-Time Distances", *Physical Review* **109**(2), 571--577 (1958), DOI `10.1103/PhysRev.109.571`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP) and printed pp. 571--573.
 - **Access and status**: Verification-only PDF (pp. 571--573 visually verified; kept outside repo). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L512, L540; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Salecker--Wigner quantum clock wave-packet spreading enforces $\delta R_\text{QM}^2 \ge 2\hbar R/(mc)$ over round-trip light-travel time $\mathcal{T} = 2R/c$.
+  - `[sgm_horizons.tex Sec. 4.2 (thm:dual_uv_ir_holder); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Salecker--Wigner quantum clock wave-packet spreading enforces $\delta R_\text{QM}^2 \ge 2\hbar R/(mc)$ over round-trip light-travel time $\mathcal{T} = 2R/c$.
     - Evidence: `"For given M, (5b) assumes its minimum for \lambda = (\hbar T/M)^{1/2}, (5) ... This will be smaller than c\tau if M > (\hbar/c^2\tau)(T/\tau). (6)"` (p. 573, Eqs. (5)--(6)).
     - Verdict: **SUPPORTED**.
 - **Notes**: Shadow-library copy kept outside repo for verification only.
@@ -13443,7 +13449,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Ng, Y. Jack and van Dam, H., "Spacetime Foam, Holographic Principle, and Black Hole Quantum Computers", *International Journal of Modern Physics A* **20**(6), 1328--1335 (2005), DOI `10.1142/S0217751X05024237`, `arXiv:gr-qc/0403057`. Cross-checked via `allpapers-bibtex` (Crossref + INSPIRE-HEP + arXiv).
 - **Access and status**: Paperclip full-text mirror `/papers/arx_gr-qc0403057/content.lines` (49 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L456, L512, L540; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Horizon refresh invariant $\tilde{\nu}_{\max}^2/N_\text{BH} \sim t_P^{-2}$ and Salecker--Wigner--Schwarzschild minimum distance uncertainty $\delta R \ge (4\ell_P^2 R)^{1/3}$.
+  - `[sgm_horizons.tex Sec. 4.1 (thm:hubble_horizon_identities), Sec. 4.2 (thm:dual_uv_ir_holder); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Horizon refresh invariant $\tilde{\nu}_{\max}^2/N_\text{BH} \sim t_P^{-2}$ and Salecker--Wigner--Schwarzschild minimum distance uncertainty $\delta R \ge (4\ell_P^2 R)^{1/3}$.
     - Evidence: `"I\nu^2 \lesssim \frac{c^5}{\hbar G} \sim 10^{86}/\text{sec}^2."` (`/papers/arx_gr-qc0403057/content.lines#L30`, Eq. (6)); `"The product of Eq. (2) with Eq. (1) yields \delta l \gtrsim (l l_P^2)^{1/3}"` (`#L12-L16`).
     - Verdict: **SUPPORTED** (jointly with `Ng2001` and `SaleckerWigner1958`).
 - **Notes**: None.
@@ -13452,7 +13458,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Nikita Blinov and Patrick Draper, "Densities of states and the Cohen-Kaplan-Nelson bound," *Physical Review D* **104**(7), 076024 (2021). DOI: `10.1103/PhysRevD.104.076024`; arXiv: `2107.03530` [`hep-ph`]. Cross-checked via Crossref, INSPIRE-HEP, OpenAlex, and arXiv LaTeX (`DDOS_draft.tex`).
 - **Access and status**: Full arXiv LaTeX source `arXiv:2107.03530` (`DDOS_draft.tex`, 769 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L520; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Scale-dependent depletion of QFT densities of states reconciles global Hubble-scale CKN bounds with local collider and precision-QED observables.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 4.2 (thm:dual_uv_ir_holder); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Scale-dependent depletion of QFT densities of states reconciles global Hubble-scale CKN bounds with local collider and precision-QED observables.
     - Evidence: `"Systems much smaller than the horizon size (i.e., laboratory experiments) are sensitive to a different DOS (i.e., different L and \hat\epsilon) and therefore cannot constrain fluctuations over \sim 1/H, as emphasized by CKN."` (`latex/DDOS_draft.tex#L552-553`).
     - Verdict: **SUPPORTED** (jointly with `BanksDraper2020Remarks`).
 - **Notes**: None.
@@ -13461,7 +13467,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Scott Thomas, "Holography Stabilizes the Vacuum Energy," *Physical Review Letters* **89**(8), 081301 (2002). DOI: `10.1103/PhysRevLett.89.081301`; arXiv: `hep-th/0010145`; PMID: `12190453`. Cross-checked via Crossref, PubMed, INSPIRE-HEP, and arXiv LaTeX (`0010145.tex`).
 - **Access and status**: Full arXiv LaTeX source `hep-th/0010145` (`0010145.tex`, 934 lines) + published PRL cross-check. Status: **VERIFIED** (post-fix L527 co-cites `\citep{Cohen1999Effective,Thomas2002}` on the holographic vacuum-energy scale $\rho_\Lambda^{1/4}\approx 2.24\,\mathrm{meV}$).
 - **Contexts**:
-  - `[sgm_horizons.tex L527; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Holographic bounds stabilize the cosmological vacuum-energy scale at $\delta\rho_\Lambda \lesssim H^2/G \sim (\mathrm{meV})^4$ ($\rho_\Lambda^{1/4}\approx 2.24\,\mathrm{meV}$).
+  - `[sgm_horizons.tex Sec. 4.2 (thm:dual_uv_ir_holder); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Holographic bounds stabilize the cosmological vacuum-energy scale at $\delta\rho_\Lambda \lesssim H^2/G \sim (\mathrm{meV})^4$ ($\rho_\Lambda^{1/4}\approx 2.24\,\mathrm{meV}$).
     - Evidence: `"The quantum contribution to the global vacuum energy density ... is then \delta\Lambda_D \lesssim 1/(G_D R^2)."` (`latex/0010145.tex#L275-280`, Eq. (2); `#L345-348` sets $R=1/H$).
     - Verdict: **SUPPORTED** (jointly with `Cohen1999Effective`).
 - **Notes**: None.
@@ -13470,7 +13476,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Stephen D. H. Hsu, "Entropy bounds and dark energy," *Physics Letters B* **594**(1--2), 13--16 (2004). DOI: `10.1016/j.physletb.2004.05.020`; arXiv: `hep-th/0403052`. Cross-checked via Crossref, INSPIRE-HEP, and arXiv LaTeX (`0403052.tex`).
 - **Access and status**: Full arXiv LaTeX source `hep-th/0403052` (`0403052.tex`, 439 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L598; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Naive Hubble/particle-horizon CKN scaling $\rho_\Lambda \propto L^{-2}\propto H^2$ yields a dust-like equation of state $w=0$ during matter domination (bypassed at a constant de Sitter fixed point $\dot{H}=0$).
+  - `[sgm_horizons.tex Sec. 4.3 (prop:conditional_em_bridge); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Naive Hubble/particle-horizon CKN scaling $\rho_\Lambda \propto L^{-2}\propto H^2$ yields a dust-like equation of state $w=0$ during matter domination (bypassed at a constant de Sitter fixed point $\dot{H}=0$).
     - Evidence: `"We note that the dark energy equation of state in these scenarios is w \equiv p / \rho = 0 over cosmological distances, and is strongly disfavored by observational data."` (`latex/0403052.tex#L104-106`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13479,7 +13485,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Christian Beck, "Axiomatic approach to the cosmological constant," *Physica A: Statistical Mechanics and its Applications* **388**(17), 3384--3390 (2009). DOI: `10.1016/j.physa.2009.05.023`; arXiv: `0810.0752` [`gr-qc`]. Cross-checked via Crossref, INSPIRE-HEP, and arXiv LaTeX (`0810.0752.tex`).
 - **Access and status**: Full arXiv LaTeX source `arXiv:0810.0752` (`0810.0752.tex`, 754 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L569, L589; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Electron-scale cosmological constant $\Lambda = G^2(m_e/\alpha_\text{el})^6/\hbar^4 \approx 1.3628\times 10^{-52}\,\mathrm{m}^{-2}$ with unit prefactor chosen by convention.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 4.3 (sec:conditional_em_bridge), Sec. 4.3 (prop:conditional_em_bridge), Sec. 4.3 (rem:alpha_feynman_interpretation); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Electron-scale cosmological constant $\Lambda = G^2(m_e/\alpha_\text{el})^6/\hbar^4 \approx 1.3628\times 10^{-52}\,\mathrm{m}^{-2}$ with unit prefactor chosen by convention.
     - Evidence: `"The prefactor 1/8\pi for the vacuum energy \rho_{vac} in eq. (20) is precisely chosen in such a way that the cosmological constant \Lambda = \frac{1}{\hbar^4} G^2 (m_e/\alpha_{el})^6 does not have any prefactor."` (`latex/0810.0752.tex#L596-603`, Eq. (21); `#L656`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13488,7 +13494,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Ya. B. Zel'dovich, "The cosmological constant and the theory of elementary particles," *Soviet Physics Uspekhi* **11**(3), 381--393 (1968), DOI `10.1070/PU1968v011n03ABEH003927` (Golden Oldie reprint *Gen. Relativ. Gravit.* **40**(7), 1557--1591 (2008), DOI `10.1007/s10714-008-0624-6`).
 - **Access and status**: Full text verified via 2008 Golden Oldie republication (Appendix IX, p. 1588 visually verified; kept outside repo). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L569; sgm_horizons_medium.tex]` Claim: Gravitational vacuum-energy scaling $\Lambda \sim G^2 m^6/\hbar^4$ ($\epsilon_\text{vac} = Gm^6 c^4/\hbar^4$).
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 4.3 (sec:conditional_em_bridge), Sec. 4.3 (rem:alpha_feynman_interpretation); sgm_horizons_medium.tex]` Claim: Gravitational vacuum-energy scaling $\Lambda \sim G^2 m^6/\hbar^4$ ($\epsilon_\text{vac} = Gm^6 c^4/\hbar^4$).
     - Evidence: `"\rho_\Lambda \sim \frac{G m^2}{\hbar c} m (\frac{mc}{\hbar})^3 = \frac{G m^6 c^2}{\hbar^4}, \quad \Lambda \sim \frac{G^2 m^6}{\hbar^4}. (IX.4)"` (GRG reprint p. 1588).
     - Verdict: **SUPPORTED** (jointly with `Nottale1993Fractal`, `Beck2009Axiomatic`).
 - **Notes**: None.
@@ -13497,7 +13503,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Steven Weinberg, *Gravitation and Cosmology: Principles and Applications of the General Theory of Relativity*, John Wiley & Sons, New York (1972), ISBN `0-471-92567-5`.
 - **Access and status**: Unrestricted full scan on `archive.org` (Ch. 16, Sec. 4, pp. 619--620 visually verified). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L527; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Empirical mass-Hubble relation $m_S(R_H) = (\hbar^2 H_0/(Gc))^{1/3}\approx 60\,\mathrm{MeV}/c^2$ near the pion mass scale.
+  - `[sgm_horizons.tex Sec. 4.2 (thm:dual_uv_ir_holder), Sec. 4.3 (rem:alpha_feynman_interpretation); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Empirical mass-Hubble relation $m_S(R_H) = (\hbar^2 H_0/(Gc))^{1/3}\approx 60\,\mathrm{MeV}/c^2$ near the pion mass scale.
     - Evidence: `"(\frac{\hbar^2 H_0}{Gc})^{1/3} \approx m_\pi (16.4.2)"` (p. 619; `"For H_0^{-1} = 10^{10} years, the left-hand side has the value 60 MeV/c^2"`, p. 620).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13506,7 +13512,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Chas A. Egan and Charles H. Lineweaver, "A Larger Estimate of the Entropy of the Universe," *The Astrophysical Journal* **710**(2), 1825--1834 (2010). DOI: `10.1088/0004-637X/710/2/1825`; arXiv: `0909.3983` [`astro-ph.CO`]. Cross-checked via Crossref, INSPIRE-HEP, and arXiv LaTeX (`paper_1_entropy.tex`).
 - **Access and status**: Full arXiv LaTeX source `arXiv:0909.3983` (`paper_1_entropy.tex`, 1,946 lines). Status: **VERIFIED** (post-fix L527--540 evaluates all five rungs inside the consistent Hubble volume $V(R_H)$, giving $S_\text{SMBH}(R_H)/k_B = s_\text{SMBH}V(R_H)/k_B \approx 9.1\times 10^{102}$, and separately notes $S_\text{SMBH,obs}/k_B \approx 3.1\times 10^{104}$ over $V_\text{obs}$).
 - **Contexts**:
-  - `[sgm_horizons.tex L527, L540; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Cosmic entropy densities $s_\gamma = 1.478\times 10^9\,k_B\,\mathrm{m}^{-3}$, $s_\nu = 1.411\times 10^9\,k_B\,\mathrm{m}^{-3}$, and $s_\text{SMBH} = 8.4\times 10^{23}\,k_B\,\mathrm{m}^{-3}$ yielding $S_{\text{CMB}+\nu}(R_H)/k_B \approx 3.1\times 10^{88}$ and $S_\text{SMBH}(R_H)/k_B \approx 9.1\times 10^{102}$ inside $V(R_H)$ ($3.1\times 10^{104}$ over $V_\text{obs}$).
+  - `[sgm_horizons.tex Sec. 4.2 (thm:dual_uv_ir_holder), Sec. 4.2 (tab:hubble_census); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Cosmic entropy densities $s_\gamma = 1.478\times 10^9\,k_B\,\mathrm{m}^{-3}$, $s_\nu = 1.411\times 10^9\,k_B\,\mathrm{m}^{-3}$, and $s_\text{SMBH} = 8.4\times 10^{23}\,k_B\,\mathrm{m}^{-3}$ yielding $S_{\text{CMB}+\nu}(R_H)/k_B \approx 3.1\times 10^{88}$ and $S_\text{SMBH}(R_H)/k_B \approx 9.1\times 10^{102}$ inside $V(R_H)$ ($3.1\times 10^{104}$ over $V_\text{obs}$).
     - Evidence: `s_{\mathrm{SMBH}} = 8.4^{+8.2}_{-4.7}\times 10^{23}\,k\,\mathrm{m}^{-3}`, `S_{\mathrm{SMBH}} = 3.1^{+3.0}_{-1.7}\times 10^{104}\,k` (`latex/paper_1_entropy.tex#L1266-1267`), `s_\gamma = (1.478\pm 0.003)\times 10^9\,k\,\mathrm{m}^{-3}`, `s_\nu = (1.411\pm 0.014)\times 10^9\,k\,\mathrm{m}^{-3}` (`#L448-456`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Volume-mixing discrepancy fully resolved in post-fix text.
@@ -13515,7 +13521,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: C. Wetterich, "Eternal Universe," *Physical Review D* **90**(4), 043520 (2014). DOI: `10.1103/PhysRevD.90.043520`; arXiv: `1404.0535` [`gr-qc`]. Cross-checked via Crossref, INSPIRE-HEP, and arXiv LaTeX (`eternal_universe.tex`).
 - **Access and status**: Full arXiv LaTeX source `arXiv:1404.0535` (`eternal_universe.tex`, 832 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L679, L696; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Weyl conformal rescaling maps expanding Einstein-frame FLRW cosmology onto a flat/regular frame with growing particle masses where the Big Bang curvature singularity is a singular field transformation.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 5 (thm:weyl_flat_cosmology), Sec. 5 (prop:temporal_accel_flatness_ledger); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Weyl conformal rescaling maps expanding Einstein-frame FLRW cosmology onto a flat/regular frame with growing particle masses where the Big Bang curvature singularity is a singular field transformation.
     - Evidence: `"In the freeze frame the universe emerges from an almost static state with flat geometry. ... The field transformation to the second 'big bang picture' (Einstein frame) is singular."` (`latex/eternal_universe.tex#L48`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13524,7 +13530,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: I. M. H. Etherington, "LX. On the definition of distance in general relativity," *Phil. Mag.* Ser. 7, **15**(100), 761--773 (1933), DOI `10.1080/14786443309462220` (reprinted *Gen. Relativ. Gravit.* **39**(7), 1055--1067 (2007), DOI `10.1007/s10714-007-0447-x`).
 - **Access and status**: Unrestricted 1933 scan on `archive.org` (pp. 761--771 visually verified). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L696, L715, L928; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Null-bundle reciprocity underlying the distance-duality relation $D_L = (1+z)^2 D_A$.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 5 (thm:weyl_flat_cosmology), Sec. 7.2 (prop:horizons_tests); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Null-bundle reciprocity underlying the distance-duality relation $D_L = (1+z)^2 D_A$.
     - Evidence: `"whence \Delta = (1 + \frac{\delta\lambda}{\lambda})\Delta'. (23)"` (p. 770; Tolman luminosity ratio $(1+z)^2$ noted on p. 771).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13533,7 +13539,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: D. J. Fixsen, E. S. Cheng, J. M. Gales, J. C. Mather, R. A. Shafer, and E. L. Wright, "The Cosmic Microwave Background Spectrum from the Full COBE FIRAS Data Set," *The Astrophysical Journal* **473**(2), 576--587 (1996). DOI: `10.1086/178173`; arXiv: `astro-ph/9605054`.
 - **Access and status**: Full arXiv LaTeX source `astro-ph/9605054` (`fir96.tex`, 1,314 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L765, L770, L929, L936; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: COBE/FIRAS 95% CL bounds $|\mu| < 9\times 10^{-5}$ and $|y| < 1.5\times 10^{-5}$, bounding $\Delta u_\gamma/u_\gamma \approx 4y < 6\times 10^{-5}$.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 5 (prop:temporal_accel_flatness_ledger), Sec. 6.1 (thm:unitarity_sbni_redshift), Sec. 7.2 (prop:horizons_tests); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: COBE/FIRAS 95% CL bounds $|\mu| < 9\times 10^{-5}$ and $|y| < 1.5\times 10^{-5}$, bounding $\Delta u_\gamma/u_\gamma \approx 4y < 6\times 10^{-5}$.
     - Evidence: `"For the Comptonization and chemical potential we find |y|<15\times 10^{-6} and |\mu|<9\times 10^{-5} (95% CL)."` (`latex/fir96.tex#L206-208`); `"the limit is \Delta U / U = 4y."` (`#L1000-1001`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13564,7 +13570,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: LIGO Scientific Collaboration, Virgo Collaboration, Fermi GBM, and INTEGRAL, "Gravitational Waves and Gamma-Rays from a Binary Neutron Star Merger: GW170817 and GRB 170817A," *The Astrophysical Journal Letters* **848**(2), L13 (2017). DOI: `10.3847/2041-8213/aa920c`; arXiv: `1710.05834` [`astro-ph.HE`].
 - **Access and status**: Paperclip full-text mirror `/papers/arx_1710.05834/content.lines` (verified via `allpapers-locate` & `paperclip`). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L696, L928; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Achromatic multi-messenger gravitational-wave and electromagnetic propagation constraining $|c_\text{GW}-c|/c \lesssim 10^{-15}$.
+  - `[sgm_horizons.tex Sec. 5 (thm:weyl_flat_cosmology), Sec. 7.2 (prop:horizons_tests); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Achromatic multi-messenger gravitational-wave and electromagnetic propagation constraining $|c_\text{GW}-c|/c \lesssim 10^{-15}$.
     - Evidence: `"We use the observed time delay of (+1.74 \pm 0.05) s between GRB 170817A and GW170817 to: (i) constrain the difference between the speed of gravity and the speed of light to be between -3 \times 10^{-15} and +7 \times 10^{-16} times the speed of light"` (`/papers/arx_1710.05834/content.lines#L5`; Eq. (1) `#L57`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13573,7 +13579,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Charles Alcock and Bohdan Paczy\'nski, "An evolution free test for non-zero cosmological constant," *Nature* **281**, 358--359 (1979). DOI: `10.1038/281358a0`. Verified via Crossref (`10.1038/281358a0`, confirming `Paczyński`, vol. 281, pp. 358--359, Oct 1979) and corroborated in DESI DR2 (`/papers/arx_2503.14738/content.lines#L350`).
 - **Access and status**: Canonical 2-page *Nature* letter (paywalled; metadata confirmed via Crossref, definition of the Alcock--Paczy\'nski distance ratio $F_\text{AP}(z) = D_M(z)H(z)/c$ corroborated via `/papers/arx_2503.14738/content.lines#L350`). Status: **VERIFIED** (canonical).
 - **Contexts**:
-  - `[sgm_horizons.tex L696; sgm_horizons_medium.tex]` Claim: Alcock--Paczy\'nski cosmological distance ratio $F_\text{AP}(z) = D_C H(z)/c_0$ (preserved identically in Weyl flat-space cosmology).
+  - `[sgm_horizons.tex Sec. 5 (thm:weyl_flat_cosmology); sgm_horizons_medium.tex]` Claim: Alcock--Paczy\'nski cosmological distance ratio $F_\text{AP}(z) = D_C H(z)/c_0$ (preserved identically in Weyl flat-space cosmology).
     - Evidence: Crossref record `10.1038/281358a0` ("An evolution free test for non-zero cosmological constant", Nature 281, 358--359, 1979) and DESI DR2 `/papers/arx_2503.14738/content.lines#L350` ("Alcock-Paczyński distance ratio").
     - Verdict: **SUPPORTED**.
 - **Notes**: Restored `Paczy{\'n}ski` diacritic in `papers/references-sgm.bib`.
@@ -13582,7 +13588,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Nima Arkani-Hamed, Lubo\v{s} Motl, Alberto Nicolis, and Cumrun Vafa, "The string landscape, black holes and gravity as the weakest force," *Journal of High Energy Physics* **2007**(06), 060 (2007). DOI: `10.1088/1126-6708/2007/06/060`; arXiv: `hep-th/0601001`.
 - **Access and status**: Paperclip full-text mirror `/papers/arx_hep-th0601001/content.lines`. Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L158, L163; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Superextremal charge-to-mass Weak Gravity Conjecture condition $q/(m\sqrt{4\pi\varepsilon_0 G})\ge 1$ ($\alpha_\text{int}\ge\alpha_G(m)$) allowing extremal black holes to decay.
+  - `[sgm_horizons.tex Sec. 2.1 (eq:wgc_accessibility); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Superextremal charge-to-mass Weak Gravity Conjecture condition $q/(m\sqrt{4\pi\varepsilon_0 G})\ge 1$ ($\alpha_\text{int}\ge\alpha_G(m)$) allowing extremal black holes to decay.
     - Evidence: `"A sharp form of the conjecture is that there are always light 'elementary' electric and magnetic objects with a mass/charge ratio smaller than the corresponding ratio for macroscopic extremal black holes, allowing extremal black holes to decay."` (`/papers/arx_hep-th0601001/content.lines#L6`; `"An extremal black hole can decay only if there exist particles whose charge exceeds their mass."` `#L37`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Post-fix text uses exact `"superextremal"` terminology matching `hep-th/0601001`.
@@ -13591,7 +13597,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Alok Laddha, Siddharth G. Prabhu, Suvrat Raju, and Pushkal Shrivastava, "The Holographic Nature of Null Infinity," *SciPost Physics* **10**(2), 041 (2021). DOI: `10.21468/SciPostPhys.10.2.041`; arXiv: `2002.02448` [`hep-th`].
 - **Access and status**: Paperclip full-text mirror `/papers/arx_2002.02448/content.lines`. Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L173, L179; sgm_horizons_medium.tex]` Claim: Perturbative quantum-gravity boundary completeness ("holography of information") encoding massless bulk excitations on an arbitrarily small neighborhood of the past boundary of future null infinity.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 2.1 (prop:gauss_holo_scope); sgm_horizons_medium.tex]` Claim: Perturbative quantum-gravity boundary completeness ("holography of information") encoding massless bulk excitations on an arbitrarily small neighborhood of the past boundary of future null infinity.
     - Evidence: `"in a theory of quantum gravity in a four dimensional asymptotically flat spacetime, all information about massless excitations can be obtained from an infinitesimal neighbourhood of the past boundary of future null infinity"` (`/papers/arx_2002.02448/content.lines#L6`, Abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13609,7 +13615,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Suvrat Raju, "Lessons from the Information Paradox," *Physics Reports* **943**, 1--80 (2022). DOI: `10.1016/j.physrep.2021.10.001`; arXiv: `2012.05770` [`hep-th`].
 - **Access and status**: Paperclip full-text mirror `/papers/arx_2012.05770/content.lines`. Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L173, L179; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Principle of holography of information in quantum gravity: a copy of all information on a Cauchy slice is available near the boundary using low-energy gravitational constraints.
+  - `[sgm_horizons.tex Sec. 1 (sec:intro), Sec. 2.1 (prop:gauss_holo_scope); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Principle of holography of information in quantum gravity: a copy of all information on a Cauchy slice is available near the boundary using low-energy gravitational constraints.
     - Evidence: `"This analysis leads to a broadly-applicable physical principle: in a theory of quantum gravity, a copy of all the information on a Cauchy slice is also available near the boundary of the slice. This principle can be made precise and established — under weak assumptions, and using only low-energy techniques — in asymptotically global AdS and in four dimensional asymptotically flat spacetime."` (`/papers/arx_2012.05770/content.lines#L5`, Abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13618,7 +13624,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Adam G. Riess *et al.*, "A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km/s/Mpc Uncertainty from the Hubble Space Telescope and the SH0ES Team," *The Astrophysical Journal Letters* **934**(1), L7 (2022). DOI: `10.3847/2041-8213/ac5c5b`; arXiv: `2112.04510` [`astro-ph.CO`].
 - **Access and status**: Paperclip full-text mirror `/papers/arx_2112.04510/content.lines`. Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L527, L540, L547, L602, L615; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: SH0ES Cepheid--SN Ia baseline measurement $H_0 = 73.04\pm 1.04\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (at $-4.1\sigma$ tension with conditional $H_0^*=68.7505$).
+  - `[sgm_horizons.tex Sec. 4.2 (thm:dual_uv_ir_holder), Sec. 4.2 (tab:hubble_census), Sec. 4.3 (prop:conditional_em_bridge); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: SH0ES Cepheid--SN Ia baseline measurement $H_0 = 73.04\pm 1.04\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (at $-4.1\sigma$ tension with conditional $H_0^*=68.7505$).
     - Evidence: `"Our baseline result from the Cepheid–SN Ia sample is H_0 = 73.04 \pm 1.04 km s−1 Mpc−1, which includes systematic uncertainties"` (`/papers/arx_2112.04510/content.lines#L16`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added `doi` and `eprint` fields to `papers/references-sgm.bib`.
@@ -13627,7 +13633,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Jean-Philippe Uzan, "Varying Constants, Gravitation and Cosmology," *Living Reviews in Relativity* **14**, 2 (2011). DOI: `10.12942/lrr-2011-2`; arXiv: `1009.5514` [`astro-ph.CO`]; PMID: `28179829`.
 - **Access and status**: Paperclip full-text mirror `/papers/arx_1009.5514/content.lines`. Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L455, L710, L724, L927; sgm_horizons_medium.tex]` Claim: Review of observational and laboratory constraints on time variation of fundamental constants ($\dot{G}/G$, $\dot{\alpha}_\text{fs}/\alpha_\text{fs}$, $\partial_t(m_e/m_p)$) from atomic clocks, solar-system ranging, and cosmology, and their equivalence-principle implications.
+  - `[sgm_horizons.tex Sec. 4.1 (thm:hubble_horizon_identities), Sec. 5 (thm:weyl_flat_cosmology), Sec. 7.2 (prop:horizons_tests); sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Review of observational and laboratory constraints on time variation of fundamental constants ($\dot{G}/G$, $\dot{\alpha}_\text{fs}/\alpha_\text{fs}$, $\partial_t(m_e/m_p)$) from atomic clocks, solar-system ranging, and cosmology, and their equivalence-principle implications.
     - Evidence: `"We then review the main experimental and observational constraints that have been obtained from atomic clocks, the Oklo phenomenon, Solar system observations, meteorites dating, quasar absorption spectra, stellar physics, pulsar timing, the cosmic microwave background and big bang nucleosynthesis."` (`/papers/arx_1009.5514/content.lines#L12`, Abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13645,7 +13651,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Richard P. Feynman, *QED: The Strange Theory of Light and Matter*, Princeton University Press, Princeton, NJ (1985), ISBN `978-0-691-08388-9` (ISBN-10 `0-691-08388-6`; 1988 paperback ISBN `978-0-691-02417-2`). Verified via OpenLibrary (`https://openlibrary.org/isbn/9780691083889.json` and `9780691024172.json`), Crossref (`10.2307/j.ctt2jc8td`, `10.1515/9781400847464`), and Duff (2015) bibliography.
 - **Access and status**: Copyrighted 1985 monograph (`archive.org` item `qedstrangetheory00feyn` marked `access-restricted-item: true`, respected without bypass). Exact p. 129 quotation independently cross-verified verbatim across three peer-reviewed / arXiv full-text mirrors on paperclip: A. N. Schellekens, *Rep. Prog. Phys.* 71 (2008) 072201 (`/papers/arx_0807.3249/content.lines#L62`), G. Dattoli (`/papers/arx_1009.1711/content.lines#L22,#L213`), and M. J. Duff, *Contemp. Phys.* 56 (2015) (`/papers/arx_1412.2040/content.lines#L9,#L228`). Status: **VERIFIED** (secondary cross-verification of copyrighted monograph).
 - **Contexts**:
-  - `[sgm_horizons.tex Rem. rem:alpha_feynman_interpretation; sgm_horizons_medium.tex Rem. rem:alpha_feynman_interpretation; sgm_horizons_short.tex L86]` Claim: On p. 129, Feynman characterizes the fine-structure constant $\alpha_\text{fs}$ as "one of the greatest damn mysteries of physics: a magic number that comes to us with no understanding by man," emphasizing the lack of a theoretical derivation despite extreme experimental measurement precision.
+  - `[sgm_horizons.tex Rem. rem:alpha_feynman_interpretation; sgm_horizons_medium.tex Rem. rem:alpha_feynman_interpretation; sgm_horizons_short.tex]` Claim: On p. 129, Feynman characterizes the fine-structure constant $\alpha_\text{fs}$ as "one of the greatest damn mysteries of physics: a magic number that comes to us with no understanding by man," emphasizing the lack of a theoretical derivation despite extreme experimental measurement precision.
     - Evidence: `"It's one of the greatest damn mysteries of physics: a magic number that comes to us with no understanding by man."` (cross-verified verbatim in `/papers/arx_0807.3249/content.lines#L62` and `/papers/arx_1009.1711/content.lines#L22`; page citation `p. 129` confirmed in `/papers/arx_1009.1711/content.lines#L213` and `/papers/arx_1412.2040/content.lines#L228`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13654,7 +13660,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Hermann Weyl, "Eine neue Erweiterung der Relativitätstheorie," *Annalen der Physik* **364**(10), 101--133 (1919). DOI: `10.1002/andp.19193641002`. Cross-checked via Crossref and public-domain Internet Archive PDF (`https://archive.org/download/crossref-pre-1923-scholarly-works/10.1002%252Fandp.19183622102.zip/10.1002%252Fandp.19193641002.pdf`).
 - **Access and status**: Public-domain 1919 printed scan retrieved from Internet Archive; printed page 129 (PDF page 29) rendered and read visually (checked against page image). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:large_numbers_vacuum_catastrophe; sgm_horizons_medium.tex Prop. prop:large_numbers_vacuum_catastrophe; sgm_horizons_short.tex L86]` Claim: On p. 129, Weyl observed that the ratio of the electron radius to its gravitational radius and the ratio of the electron radius to the radius of the universe are both of order $10^{40}$.
+  - `[sgm_horizons.tex Prop. prop:large_numbers_vacuum_catastrophe; sgm_horizons_medium.tex Prop. prop:large_numbers_vacuum_catastrophe; sgm_horizons_short.tex]` Claim: On p. 129, Weyl observed that the ratio of the electron radius to its gravitational radius and the ratio of the electron radius to the radius of the universe are both of order $10^{40}$.
     - Evidence: `"Es ist eine Tatsache, daß am Elektron reine Zahlen auftreten, deren Größenordnung gänzlich von 1 verschieden ist; so das Verhältnis des Elektronenradius zum Gravitationsradius seiner Masse, welches von der Größenordnung 10^{40} ist; das Verhältnis des Elektronen- zum Weltradius mag von ähnlicher Größenordnung sein."` (printed p. 129, checked against page image).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13682,7 +13688,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Charles H. Lineweaver and Marc Norman, "The Potato Radius: a Lower Minimum Size for Dwarf Planets," in *Proceedings of the 9th Australian Space Science Conference*, eds. Wayne Short and Iver Cairns, National Space Society of Australia (2010). DOI: `10.48550/arXiv.1004.1091`; arXiv: `1004.1091` [`astro-ph.EP`]. Cross-checked via DataCite, INSPIRE-HEP, and paperclip metadata (`/papers/arx_1004.1091/meta.json`).
 - **Access and status**: Paperclip full-text mirror `/papers/arx_1004.1091/content.lines`. Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:large_numbers_vacuum_catastrophe, Tab. tab:N_power_ladder; sgm_horizons_medium.tex Prop. prop:large_numbers_vacuum_catastrophe; sgm_horizons_short.tex L86]` Claim: Self-gravitational hydrostatic rounding ("potato-to-sphere" transition where gravity overcomes solid-state electromagnetic rigidity) occurs observationally at $\sim 200\,\mathrm{km}$ for icy bodies and $\sim 300\,\mathrm{km}$ for rocky asteroids (with formative yield strengths $\sigma_y \sim 4\text{--}30\,\mathrm{MPa}$), scaling as $R_\text{pot} \approx (2\sigma_y/(\pi G\rho^2))^{1/2}$.
+  - `[sgm_horizons.tex Prop. prop:large_numbers_vacuum_catastrophe, Tab. tab:N_power_ladder; sgm_horizons_medium.tex Prop. prop:large_numbers_vacuum_catastrophe; sgm_horizons_short.tex]` Claim: Self-gravitational hydrostatic rounding ("potato-to-sphere" transition where gravity overcomes solid-state electromagnetic rigidity) occurs observationally at $\sim 200\,\mathrm{km}$ for icy bodies and $\sim 300\,\mathrm{km}$ for rocky asteroids (with formative yield strengths $\sigma_y \sim 4\text{--}30\,\mathrm{MPa}$), scaling as $R_\text{pot} \approx (2\sigma_y/(\pi G\rho^2))^{1/2}$.
     - Evidence: `"at an average radius of \sim 200 km – 300 km, the icy moons and rocky asteroids of our Solar System transition from a rounded potato shape to a sphere."` (`/papers/arx_1004.1091/content.lines#L4`, Summary); `"the potato-to-sphere transition where the rounded potato-producing compromise between electronic forces and gravity begins to be dominated by sphere-producing gravity. This transition marks the boundary of hydrostatic equilibrium used in the IAU definition of 'dwarf planet'."` (`L9`); `"R_{pot} \approx \left( \frac{2 \sigma_y}{\pi G \rho^2} \right)^{1/2}"` (`L37`, Eq. 4); observational transition $\sim 200\,\mathrm{km}$ icy / $\sim 300\,\mathrm{km}$ rocky with formative yield strengths $4\text{--}30\,\mathrm{MPa}$ (pp. 4--8).
     - Verdict: **SUPPORTED** (updated Round 1 to match exact $\sim 200\,\mathrm{km}$ icy / $\sim 300\,\mathrm{km}$ rocky figures in the primary text).
 - **Notes**: Added to `papers/references-sgm-horizons.bib` for the Kepler scale $R_K \equiv \sqrt{\mathring{r}_e R_H^*} = \ell_P N_\text{holo} \approx 663.9\,\mathrm{km}$ benchmark.
@@ -13736,7 +13742,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: W. Israel, "Singular hypersurfaces and thin shells in general relativity," *Il Nuovo Cimento B* (Series 10) **44**(1), 1--14 (1966). DOI: `10.1007/BF02710419`. Cross-checked via Crossref and INSPIRE-HEP primary Springer abstract.
 - **Access and status**: Paywalled publisher article; primary-source Springer abstract verified via INSPIRE-HEP API (`https://inspirehep.net/api/doi/10.1007/BF02710419`). Status: **ABSTRACT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:grav_backpressure_hawking; sgm_horizons_medium.tex Prop. prop:grav_backpressure_hawking]` Claim: Extrinsic-curvature junction formalism for singular hypersurfaces and thin shells in general relativity (yielding $E_\text{prop}^\text{shell} = 2E_\text{BH}(1-\sqrt{1-x})$ and tangential tension/pressure equation of state $w_\text{shell}$).
+  - `[sgm_horizons.tex Prop. prop:grav_backpressure_hawking; sgm_horizons_medium.tex Prop. prop:grav_backpressure_hawking; sgm_horizons_short.tex]` Claim: Extrinsic-curvature junction formalism for singular hypersurfaces and thin shells in general relativity (yielding $E_\text{prop}^\text{shell} = 2E_\text{BH}(1-\sqrt{1-x})$ and tangential tension/pressure equation of state $w_\text{shell}$).
     - Evidence: `"An approach to shock waves, boundary surfaces and thin shells in general relativity is developed in which their histories are characterized in a purely geometrical way by the extrinsic curvatures of their imbeddings in space-time. ... The formalism is applied to a study of the dynamics of thin shells of dust."` (INSPIRE-HEP primary Springer abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: Full page range `1--14` verified against Crossref.
@@ -13745,7 +13751,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: H. A. Buchdahl, "General Relativistic Fluid Spheres," *Physical Review* **116**(4), 1027--1034 (1959). DOI: `10.1103/PhysRev.116.1027`. Cross-checked via Crossref and OpenAlex indexed publisher abstract (`https://api.openalex.org/works/https://doi.org/10.1103/PhysRev.116.1027`).
 - **Access and status**: Paywalled publisher article; full publisher abstract verified via OpenAlex API. Status: **ABSTRACT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:grav_backpressure_hawking; sgm_horizons_medium.tex Prop. prop:grav_backpressure_hawking]` Claim: General-relativistic compactness inequalities and proper-vs-gravitational energy bounds for static fluid spheres ($x = R_s/R < 8/9$ for constant-density interior Schwarzschild fluid spheres).
+  - `[sgm_horizons.tex Prop. prop:grav_backpressure_hawking; sgm_horizons_medium.tex Prop. prop:grav_backpressure_hawking; sgm_horizons_short.tex]` Claim: General-relativistic compactness inequalities and proper-vs-gravitational energy bounds for static fluid spheres ($x = R_s/R < 8/9$ for constant-density interior Schwarzschild fluid spheres).
     - Evidence: `"In Part I of this paper certain well known results concerning the Schwarzschild interior solution are generalized to more general static fluid spheres in the form of inequalities comparing the boundary value of g_{44} with certain expressions involving only the mass concentration and the ratio of the central energy density to the central pressure. ... Inequalities involving the proper energy and the potential energy are also considered"` (OpenAlex indexed APS abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: Full page range `1027--1034` verified against Crossref.
@@ -13754,7 +13760,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Howard P. Robertson, "The Uncertainty Principle," *Physical Review* **34**(1), 163--164 (1929). DOI: `10.1103/PhysRev.34.163`. Cross-checked via Crossref.
 - **Access and status**: Pre-arXiv 2-page APS note; Crossref metadata verified (co-cited with primary-verified textbook `Sakurai2020Modern` for the canonical uncertainty bound $\Delta q\,\Delta p \ge \hbar/2$). Status: **METADATA-VERIFIED** (co-cited with `Sakurai2020Modern`).
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:mixed_frame_uncertainty; sgm_horizons_medium.tex Prop. prop:mixed_frame_uncertainty]` Claim: Standard Hilbert-space canonical uncertainty inequality $\Delta A\,\Delta B \ge \tfrac{1}{2}|\langle[A,B]\rangle|$, giving $\Delta q\,\Delta p \ge \hbar/2$ for canonically conjugate observables.
+  - `[sgm_horizons.tex Prop. prop:mixed_frame_uncertainty; sgm_horizons_medium.tex Prop. prop:mixed_frame_uncertainty; sgm_horizons_short.tex]` Claim: Standard Hilbert-space canonical uncertainty inequality $\Delta A\,\Delta B \ge \tfrac{1}{2}|\langle[A,B]\rangle|$, giving $\Delta q\,\Delta p \ge \hbar/2$ for canonically conjugate observables.
     - Evidence: Crossref record confirms Howard P. Robertson, *Phys. Rev.* 34(1), 163--164 (1929); exact inequality $\Delta x\,\Delta p \ge \hbar/2$ co-verified in `Sakurai2020Modern` (logged above).
     - Verdict: **SUPPORTED**.
 - **Notes**: Key pre-existed in `papers/references-sgm.bib`.
@@ -13773,7 +13779,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Abraham Loeb, "Direct Measurement of Cosmological Parameters from the Cosmic Deceleration of Extragalactic Objects," *The Astrophysical Journal Letters* **499**(2), L111--L114 (1998). DOI: `10.1086/311375`, arXiv: `astro-ph/9802122`. Cross-checked via Crossref and arXiv API abstract.
 - **Access and status**: arXiv API abstract and Crossref metadata verified. Status: **ABSTRACT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Direct cosmological redshift drift $dz/d\tau_o = (1+z)H_0 - H(z)$ probing $H(z)$ and cosmic deceleration.
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_short.tex]` Claim: Direct cosmological redshift drift $dz/d\tau_o = (1+z)H_0 - H(z)$ probing $H(z)$ and cosmic deceleration.
     - Evidence: `"The redshift of all cosmological sources drifts by a systematic velocity of order a few m/s over a century due to the deceleration of the Universe. The specific functional dependence of the predicted velocity shift on the source redshift can be used to verify its cosmic origin, and to measure directly the values of cosmological parameters"` (arXiv `astro-ph/9802122` abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13782,7 +13788,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Eanna E. Flanagan, "The conformal frame freedom in theories of gravitation," *Classical and Quantum Gravity* **21**(15), 3817--3829 (2004). DOI: `10.1088/0264-9381/21/15/N02`, arXiv: `gr-qc/0403063`. Cross-checked via Crossref and arXiv API abstract.
 - **Access and status**: arXiv API abstract and Crossref metadata verified. Status: **ABSTRACT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: All classical physical predictions of gravitational theories are invariant under conformal-frame transformations.
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_short.tex]` Claim: All classical physical predictions of gravitational theories are invariant under conformal-frame transformations.
     - Evidence: `"We argue that this claim is false, and that all classical physical predictions are conformal-frame invariants."` (arXiv `gr-qc/0403063v3` abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13791,7 +13797,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Valerio Faraoni and Shahn Nadeau, "The (pseudo)issue of the conformal frame revisited," *Physical Review D* **75**(2), 023501 (2007). DOI: `10.1103/PhysRevD.75.023501`, arXiv: `gr-qc/0612075`. Cross-checked via Crossref and arXiv API abstract.
 - **Access and status**: arXiv API abstract and Crossref metadata verified. Status: **ABSTRACT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Classical equivalence of conformal frames with running atomic units, highlighting the cosmological-constant and frame-dependent singularity behavior.
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_short.tex]` Claim: Classical equivalence of conformal frames with running atomic units, highlighting the cosmological-constant and frame-dependent singularity behavior.
     - Evidence: `"The issue of the equivalence between Jordan and Einstein conformal frames in scalar-tensor gravity is revisited, with emphasis on implementing running units in the latter. The lack of affine parametrization for timelike worldlines and the cosmological constant problem in the Einstein frame are clarified, and a paradox in the literature about cosmological singularities appearing only in one frame is solved."` (arXiv `gr-qc/0612075v1` abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13800,7 +13806,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: P. Noterdaeme, P. Petitjean, R. Srianand, C. Ledoux, and S. Lopez, "The evolution of the cosmic microwave background temperature: Measurements of $T_{\mathrm{CMB}}$ at high redshift from carbon monoxide excitation," *Astronomy & Astrophysics* **526**, L7 (2011). DOI: `10.1051/0004-6361/201016140`, arXiv: `1012.3164`. Cross-checked against full arXiv LaTeX source `TCMB_astroph.tex` and Crossref.
 - **Access and status**: Full arXiv LaTeX source (`1012.3164`, `TCMB_astroph.tex`) inspected directly. Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Five high-$z$ CO excitation measurements across $z = 1.7293\text{--}2.6896$ (bounding $f_\gamma < 0.288$ at $2\sigma$ via direct 5-point $\chi^2$), combined in Noterdaeme et al. with low-$z$ Sunyaev--Zel'dovich and atomic-carbon measurements to yield $T_\text{CMB}(z) = (2.725\pm 0.002)(1+z)^{1-\beta_\text{CMB}}\,\mathrm{K}$ with $\beta_\text{CMB} = -0.007\pm 0.027$.
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_short.tex]` Claim: Five high-$z$ CO excitation measurements across $z = 1.7293\text{--}2.6896$ (bounding $f_\gamma < 0.288$ at $2\sigma$ via direct 5-point $\chi^2$), combined in Noterdaeme et al. with low-$z$ Sunyaev--Zel'dovich and atomic-carbon measurements to yield $T_\text{CMB}(z) = (2.725\pm 0.002)(1+z)^{1-\beta_\text{CMB}}\,\mathrm{K}$ with $\beta_\text{CMB} = -0.007\pm 0.027$.
     - Evidence: Table 1 (`TCMB_astroph.tex` L306--318) lists exact five CO systems: $z=1.7293$ ($7.5^{+1.6}_{-1.2}\,\mathrm{K}$), $1.7738$ ($7.8^{+0.7}_{-0.6}\,\mathrm{K}$), $2.0377$ ($8.6^{+1.1}_{-1.0}\,\mathrm{K}$), $2.4184$ ($9.15\pm 0.7\,\mathrm{K}$), $2.6896$ ($10.5^{+0.8}_{-0.6}\,\mathrm{K}$); L69--70 (combined S-Z + C + CO fit): `"$T_{\rm CMB}(z)=(2.725\pm0.002)\times (1+z)^{1-\beta}$~K with $\beta=-0.007\pm0.027$"`.
     - Verdict: **SUPPORTED** (updated Round 1 to attribute $\beta_\text{CMB} = -0.007\pm 0.027$ explicitly to the combined S-Z + atomic-C + CO compilation).
 - **Notes**: None.
@@ -13809,7 +13815,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Horacio Casini, Damian A. Galante, and Robert C. Myers, "Comments on Jacobson's 'Entanglement equilibrium and the Einstein equation'," *Journal of High Energy Physics* **03** (2016) 194. DOI: `10.1007/JHEP03(2016)194`, arXiv: `1601.00528` [`hep-th`]. Cross-checked against unpacked arXiv LaTeX source (`paper18rev.tex`).
 - **Access and status**: Full arXiv LaTeX source (`1601.00528`, `paper18rev.tex`) read and verified. Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Thm. thm:mveh_causal_diamond(iii); sgm_horizons_medium.tex Thm. thm:mveh_causal_diamond(iii)]` Claim: Examines Jacobson's conjectured non-conformal scalar shift $\delta X(x)$ in small-ball entanglement equilibrium for relevant perturbations and non-conformal fields, identifying regimes ($\Delta < d/2$) that challenge the simple first-law shift and discussing modifications.
+  - `[sgm_horizons.tex Thm. thm:mveh_causal_diamond(iii); sgm_horizons_medium.tex Thm. thm:mveh_causal_diamond(iii); sgm_horizons_short.tex]` Claim: Examines Jacobson's conjectured non-conformal scalar shift $\delta X(x)$ in small-ball entanglement equilibrium for relevant perturbations and non-conformal fields, identifying regimes ($\Delta < d/2$) that challenge the simple first-law shift and discussing modifications.
     - Evidence: `"Using holographic calculations, we examine a key assumption made in Jacobson's recent argument for deriving Einstein's equations from vacuum entanglement entropy. Our results involving relevant operators with low conformal dimensions seem to conflict with Jacobson's assumption. However, we discuss ways to circumvent this problem."` (`paper18rev.tex#L302`, Abstract).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 1 cross-review.
@@ -13827,7 +13833,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Y. Jack Ng, "From Computation to Black Holes and Space-Time Foam," *Physical Review Letters* **86**(14), 2946--2949 (2001). DOI: `10.1103/PhysRevLett.86.2946`, arXiv: `gr-qc/0006105`. Cross-checked via Crossref and arXiv metadata (co-cited with primary-verified `NgVanDam2005`).
 - **Access and status**: arXiv/Crossref metadata verified alongside `NgVanDam2005`. Status: **METADATA-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Thm. thm:hubble_horizon_identities(v), Thm. thm:dual_uv_ir_holder(i)]` Claim: Scale-invariant black-hole/horizon clock rate vs. memory relation $\nu^2 / N \sim t_P^{-2}$ and Wigner--Salecker gravitational distance-resolution floor $\delta R \gtrsim (\ell_P^2 R)^{1/3}$.
+  - `[sgm_horizons.tex Thm. thm:hubble_horizon_identities(v), Thm. thm:dual_uv_ir_holder(i); sgm_horizons_medium.tex]` Claim: Scale-invariant black-hole/horizon clock rate vs. memory relation $\nu^2 / N \sim t_P^{-2}$ and Wigner--Salecker gravitational distance-resolution floor $\delta R \gtrsim (\ell_P^2 R)^{1/3}$.
     - Evidence: Co-verified with `NgVanDam2005` (`gr-qc/0403057`) and directly confirmed algebraically in `sgm_horizons_check.py`.
     - Verdict: **SUPPORTED**.
 - **Notes**: Key pre-existed in `papers/references-sgm-horizons.bib`.
@@ -13885,7 +13891,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: Full arXiv LaTeX source (`arXiv:2601.21075`, `DCE_GravWav.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
   - `[sgm_fields.tex Sec. 7.3 (prop:exp_discriminants); sgm_fields_medium.tex Sec. 7.3]` Claim: Parametric gravitational dynamical-Casimir massless scalar-field particle creation in a cavity with a prescribed oscillating mirror subject to a plane TT gravitational wave (producing additional GW-dependent parametric resonances, distinct from static-magnetic-field microwave conversion in `Berlin2022Detecting`).
-    - Evidence: `"we consider a cavity that is already subject to mechanical motion"` (`DCE_GravWav.tex#L106`, prescribed mirror oscillation $L_z(t)=L_z[1+\epsilon\sin(\Omega_c t)]$, `#L341--383`).
+    - Evidence: `"how a classical gravitational wave modifies the resonance conditions and particle creation rates in a cavity that is already subject to mechanical motion."` (`DCE_GravWav.tex#L106`, prescribed mirror oscillation $L_z(t)=L_z[1+\epsilon\sin(\Omega_c t)]$, `#L345`, resonances `#L341--383`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-fields.bib` in Round 2 (`F2.4`) to properly source gravitational dynamical-Casimir particle creation separately from `Berlin2022Detecting`.
 
@@ -13920,7 +13926,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Karl Schwarzschild, "{\"U}ber das Gravitationsfeld einer Kugel aus inkompressibler Fl{\"u}ssigkeit nach der Einsteinschen Theorie," *Sitzungsberichte der K{\"o}niglich Preussischen Akademie der Wissenschaften* (1916), pp. 424--434; English translation by S. Antoci, arXiv: `physics/9912033` (1999).
 - **Access and status**: Full arXiv LaTeX translation (`arXiv:physics/9912033`, `9912033.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Sec. 6.2 (prop:grav_backpressure_hawking); sgm_horizons_medium.tex Sec. 6.2; lean/SGM/Horizons/CosmologyAndRadiative.lean]` Claim: Exact constant-density incompressible-fluid interior metric with lapse $\alpha(r) = \tfrac{3}{2}\sqrt{1-x}-\tfrac{1}{2}\sqrt{1-x r^2/R^2}$ (distinct from Buchdahl 1959's $x<8/9$ general compactness theorem).
+  - `[sgm_horizons.tex Sec. 6.2 (prop:grav_backpressure_hawking); sgm_horizons_medium.tex Sec. 6.2; sgm_horizons_short.tex; lean/SGM/Horizons/CosmologyAndRadiative.lean]` Claim: Exact constant-density incompressible-fluid interior metric with lapse $\alpha(r) = \tfrac{3}{2}\sqrt{1-x}-\tfrac{1}{2}\sqrt{1-x r^2/R^2}$ (distinct from Buchdahl 1959's $x<8/9$ general compactness theorem).
     - Evidence: Formula transcribed from Eq. (29): `f_4=\bigg({{3cos\chi_a-cos\chi}\over 2}\bigg)^2` (`9912033.tex#L338--339`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 2 (`I2.9`, `I2.15`).
@@ -13939,7 +13945,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: Full arXiv LaTeX source (`arXiv:hep-th/0501055`, `0501055.tex`) and Crossref verified. Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
   - `[sgm_horizons.tex Sec. 4.1 (thm:hubble_horizon_identities); sgm_horizons_medium.tex Sec. 4.1 (thm:hubble_horizon_identities)]` Claim: Derivation of Friedmann equations from the Clausius relation $-dE = T_A\,dS_A$ on the apparent horizon of an FRW universe, cited as distinct from the instantaneous Misner--Sharp identity $M_H c^2 = S_\text{BH}(R_H)\,T_\text{GH}$.
-    - Evidence: `"Applying the first law of thermodynamics to the apparent horizon of a Friedmann-Robertson-Walker universe and assuming the geometric entropy given by a quarter of the apparent horizon area, we derive the Friedmann equations"` (`0501055.tex#L38--42`, Abstract); `"-dE=TdS."` (`0501055.tex#L121`, Eq. (2)).
+    - Evidence: `"Applying the first law of thermodynamics to the apparent horizon of a Friedmann-Robertson-Walker universe and assuming the geometric entropy given by a quarter of the apparent horizon area, we derive the Friedmann equations"` (`0501055.tex#L38--42`, Abstract); `"-dE=TdS."` (`0501055.tex#L121`, Eq. (1.2)).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added in Round 2 (`I2.15`); upgraded to `FULL-TEXT-VERIFIED` and locator repaired in Round 3 (`I3.7`).
 
@@ -13966,11 +13972,11 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 ## 2026-12-01 Round 3 Cross-Review Primary Literature Additions & Retired Entries (Horizons, Particle)
 
 ### Audenaert2007Sharp
-- **Metadata and index**: Koenraad M. R. Audenaert, "A sharp continuity estimate for the von {Neumann} entropy," *Journal of Physics A: Mathematical and Theoretical* **40**(28), 8127--8136 (2007). DOI: `10.1088/1751-8113/40/28/S18`, arXiv: `quant-ph/0610146`. Verified via Crossref API and arXiv LaTeX source (`sharp.tex`).
+- **Metadata and index**: Koenraad M. R. Audenaert, "A sharp continuity estimate for the von Neumann entropy," *Journal of Physics A: Mathematical and Theoretical* **40**(28), 8127--8136 (2007). DOI: `10.1088/1751-8113/40/28/S18`, arXiv: `quant-ph/0610146`. Verified via Crossref API and arXiv LaTeX source (`sharp.tex`).
 - **Access and status**: Full arXiv LaTeX source (`arXiv:quant-ph/0610146`, `sharp.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Sec. 6.1 (prop:coproduct_content_independence); sgm_horizons_medium.tex Sec. 6.1 (prop:coproduct_content_independence)]` Claim: Sharp Audenaert--Fannes continuity inequality for the von Neumann entropy $|S(\rho)-S(\sigma)|\le T\ln(d-1)+h_2(T)$ (in nats, converting Theorem 1 Eq. (3) from base-2 logs to nats) used in the uniform-in-$d_B$ finite-bath Landauer proof.
-    - Evidence: `"For all $d$-dimensional states $\rho$, $\sigma$ such that their trace norm distance is given by $T$, $|S(\rho)-S(\sigma)| \le T\log_2(d-1) + H((T,1-T))$."` (`sharp.tex#L156--162`, Theorem 1, Eq. `eq:sharp`).
+  - `[sgm_horizons.tex Sec. 6.1 (prop:coproduct_content_independence); sgm_horizons_medium.tex Sec. 6.1 (prop:coproduct_content_independence)]` Claim: Sharp Audenaert--Fannes continuity inequality for the von Neumann entropy $|S(\rho)-S(\sigma)|\le T\ln(d-1)+h_2(T)$ (in nats, converting Theorem 1 Eq. `eq:sharp` [Eq. (6) of `sharp.tex`] from base-2 logs to nats) used in the uniform-in-$d_B$ finite-bath Landauer proof.
+    - Evidence: `"For all $d$-dimensional states $\rho$, $\sigma$ such that their trace norm distance is given by $T$,"` followed by display Eq. `eq:sharp` transcribed as $|S(\rho)-S(\sigma)| \le T\log_2(d-1) + H((T,1-T))$ (`sharp.tex#L156--162`, Theorem 1).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`) upon retiring uncited `Lindblad1975Completely`.
 
@@ -13978,7 +13984,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Maxim Pospelov and Adam Ritz, "CKM benchmarks for electron electric dipole moment experiments," *Physical Review D* **89**(5), 056006 (2014). DOI: `10.1103/PhysRevD.89.056006`, arXiv: `1311.5537` [`hep-ph`]. Verified via Crossref API and arXiv LaTeX source (`paramag_Nov22.tex`).
 - **Access and status**: Full arXiv LaTeX source (`arXiv:1311.5537v2`, `paramag_Nov22.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_particle.tex Sec. 6.2 (thm:dirac_pauli_gyromagnetic), Sec. 7.6 (tab:predictions)]` Claim: Standard Model CKM $CP$ violation generates an equivalent paramagnetic molecular electron EDM benchmark $d_e^{\text{equiv}}(\text{CKM})\sim 10^{-38}\,e\cdot\text{cm}$ (while the four-loop elementary electron EDM is $O(10^{-44})\,e\cdot\text{cm}$).
+  - `[sgm_particle.tex Sec. 5.5 (thm:gordon_quat), Sec. 7.6 (tab:exp_consistency)]` Claim: Standard Model CKM $CP$ violation generates an equivalent paramagnetic molecular electron EDM benchmark $d_e^{\text{equiv}}(\text{CKM})\sim 10^{-38}\,e\cdot\text{cm}$ (while the four-loop elementary electron EDM is $O(10^{-44})\,e\cdot\text{cm}$).
     - Evidence: `"this estimate leads to the benchmark $d_e^{\rm equiv}({\rm CKM}) \sim 10^{-38}e{\rm cm}$"` (`paramag_Nov22.tex#L194`, Abstract; elementary four-loop `$d_e({\cal J}) \sim O(10^{-44})~e{\rm cm}$` at `#L317`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-particle.bib` in Round 3 (`P3.8`) so SM CKM eEDM benchmarks are attributed to primary theory sources rather than `Roussy2023Improved`.
@@ -13987,7 +13993,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Yasuhiro Yamaguchi and Nodoka Yamanaka, "Large long-distance contributions to the electric dipole moments of charged leptons in the Standard Model," *Physical Review Letters* **125**(24), 241802 (2020). DOI: `10.1103/PhysRevLett.125.241802`, arXiv: `2003.08195` [`hep-ph`]. Verified via Crossref API and arXiv LaTeX source (`letter_SM_electron_EDM_20210105.tex`).
 - **Access and status**: Full arXiv LaTeX source (`arXiv:2003.08195v2`, `letter_SM_electron_EDM_20210105.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_particle.tex Sec. 6.2 (thm:dirac_pauli_gyromagnetic), Sec. 7.6 (tab:predictions)]` Claim: Standard Model CKM $CP$ violation generates an intrinsic hadronic long-distance electron EDM $|d_e^{\text{SM}}|\approx 5.8\times 10^{-40}\,e\cdot\text{cm}$.
+  - `[sgm_particle.tex Sec. 5.5 (thm:gordon_quat), Sec. 7.6 (tab:exp_consistency)]` Claim: Standard Model CKM $CP$ violation generates an intrinsic hadronic long-distance electron EDM $|d_e^{\text{SM}}|\approx 5.8\times 10^{-40}\,e\cdot\text{cm}$.
     - Evidence: `"large EDM generated by the hadron level long-distance effect, $d_e = { 5.8 \times 10^{-40} }$"` (`letter_SM_electron_EDM_20210105.tex#L50--51`, Abstract, in units of $e\cdot\text{cm}$).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-particle.bib` in Round 3 (`P3.8`).
@@ -13996,8 +14002,8 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Yohei Ema, Ting Gao, and Maxim Pospelov, "Standard Model Prediction for Paramagnetic Electric Dipole Moments," *Physical Review Letters* **129**(23), 231801 (2022). DOI: `10.1103/PhysRevLett.129.231801`, arXiv: `2202.10524` [`hep-ph`]. Verified via Crossref API and arXiv LaTeX source (`CSSM.tex`).
 - **Access and status**: Full arXiv LaTeX source (`arXiv:2202.10524`, `CSSM.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_particle.tex Sec. 6.2 (thm:dirac_pauli_gyromagnetic), Sec. 7.6 (tab:predictions)]` Claim: Standard Model CKM semileptonic $CP$-odd operator $C_S$ yields a revised equivalent paramagnetic electron EDM $d_e^{\text{eq}} = 1.0\times 10^{-35}\,e\cdot\text{cm}$ (three orders of magnitude above the earlier $10^{-38}\,e\cdot\text{cm}$ estimate).
-    - Evidence: `"The predicted size of the semileptonic operator $C_S$ is $7\times 10^{-16}$ which corresponds to the equivalent electron EDM $d_e^{\rm eq} = 1.0 \times 10^{-35}e\,{\rm cm}$."` (`arXiv:2202.10524`, Abstract / `CSSM.tex`).
+  - `[sgm_particle.tex Sec. 5.5 (thm:gordon_quat), Sec. 7.6 (tab:exp_consistency)]` Claim: Standard Model CKM semileptonic $CP$-odd operator $C_S$ yields a revised equivalent paramagnetic electron EDM $d_e^{\text{eq}} = 1.0\times 10^{-35}\,e\cdot\text{cm}$ (three orders of magnitude above the earlier $10^{-38}\,e\cdot\text{cm}$ estimate).
+    - Evidence: `"The predicted size of the semileptonic operator $C_S$ is $7\times 10^{-16}$ which corresponds to the equivalent electron EDM $d_e^{\rm eq} = 1.0 \times 10^{-35}e\,{\rm cm}$."` (`arXiv:2202.10524`, `CSSM.tex#L68`, Abstract; display at `#L244`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-particle.bib` in Round 3 (`P3.8`).
 
@@ -14015,3 +14021,16 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
   doi     = {10.1007/BF01609396}
 }
 ```
+
+---
+
+## 2026-12-01 Round 4 Cross-Review Primary Literature Addition (Horizons)
+
+### Fienga2011INPOP
+- **Metadata and index**: A. Fienga, J. Laskar, P. Kuchynka, H. Manche, G. Desvignes, M. Gastineau, I. Cognard, and G. Theureau, "The INPOP10a planetary ephemeris and its applications in fundamental physics," *Celestial Mechanics and Dynamical Astronomy* **111**(3), 363--385 (2011). DOI: `10.1007/s10569-011-9377-8`, arXiv: `1108.5546`.
+- **Access and status**: Full arXiv LaTeX source (`arXiv:1108.5546`, `astroph.tex`) and Crossref verified. Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 2.2 (thm:cell_relay_uniqueness, tab:relay_uniqueness), Sec. 7.2 (prop:horizons_tests); sgm_horizons_medium.tex Sec. 2.2 (thm:cell_relay_uniqueness, tab:relay_uniqueness)]` Claim: INPOP10a planetary ranging interval $\beta_\text{PPN}-1=(-6.2\pm 8.1)\times 10^{-5}$ at fixed $\gamma_\text{PPN}=1$ (and $(-4.1\pm 7.8)\times 10^{-5}$ at Cassini $\gamma_\text{PPN}$), defined by a $5\%$ postfit-residual criterion rather than a Gaussian $1\sigma$ error bar.
+    - Evidence: `"The given values are $\beta$ and $\gamma$ intervals in which the differences of postfit residuals from INPOP10a are below 5\%."` (`astroph.tex#L471`, Table `paramfitc`; row `$\gamma = 1$`: `(-0.62 \pm 0.81) \times 10^{-4}` at `astroph.tex#L478--479`; row `$\gamma = \gamma_{B03}$`: `(-0.41 \pm 0.78) \times 10^{-4}` at `astroph.tex#L481`).
+    - Verdict: **SUPPORTED** (co-cited with `Will2014Confrontation`).
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 4 (`I4.3`).

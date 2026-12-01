@@ -63,24 +63,28 @@ def _is_zero(expr):
     if isinstance(expr, (tuple, list)):
         if len(expr) == 0:
             raise ValueError("empty symbolic expression")
-        return all(_is_zero(x) for x in expr)
+        return all([_is_zero(x) for x in expr])
     if isinstance(expr, sp.MatrixBase):
         if expr.rows == 0 or expr.cols == 0:
             raise ValueError("empty symbolic matrix")
-        return all(_is_zero(x) for x in expr)
+        return all([_is_zero(x) for x in expr])
     if isinstance(expr, np.ndarray):
         if expr.size == 0:
             raise ValueError("empty array in symbolic expression")
         if expr.ndim == 0:
             return _is_zero(expr.item())
-        return all(_is_zero(x) for x in expr.flat)
+        return all([_is_zero(x) for x in expr.flat])
+    if isinstance(expr, (np.floating, np.complexfloating)):
+        if not np.isfinite(expr):
+            raise ValueError(f"Non-finite NumPy number: {expr}")
+        return bool(expr == 0)
     if isinstance(expr, np.generic):
         return _is_zero(expr.item())
     if hasattr(expr, "shape"):
         flat = list(expr)
         if not flat:
             raise ValueError("empty shaped symbolic expression")
-        return all(_is_zero(x) for x in flat)
+        return all([_is_zero(x) for x in flat])
     val = sp.simplify(sp.sympify(expr))
     if not isinstance(val, sp.Expr):
         raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
@@ -104,6 +108,8 @@ def boolcheck(name, cond):
 
 
 def _validate_positive_real(val, label):
+    if isinstance(val, np.ndarray) and val.ndim == 0:
+        val = val.item()
     if isinstance(val, (bool, np.bool_, complex, np.complexfloating, str, bytes)) or val is None:
         raise ValueError(f"{label} must be a finite positive real number")
     if hasattr(val, "shape") and getattr(val, "shape") != ():
@@ -118,6 +124,8 @@ def _validate_positive_real(val, label):
 
 
 def _to_finite_complex(val, label):
+    if isinstance(val, np.ndarray) and val.ndim == 0:
+        val = val.item()
     if isinstance(val, (bool, np.bool_, str, bytes)) or val is None:
         raise ValueError(f"{label} must be a finite scalar")
     if isinstance(val, sp.Basic) and not isinstance(val, sp.Expr):
@@ -988,12 +996,16 @@ re_holo_SI = (math.pi / 2.0)**(1.0 / 3.0) * r_e_SI
 RH_star_SI = re_holo_SI**3 / LP_SI**2
 H0_star_SI = C_SI / RH_star_SI
 H0_star_km = H0_star_SI * MPC_M / 1000.0
-dH0_rel = math.sqrt(DG_REL**2 + (3 * DME_REL)**2 + (3 * DALPHA_REL)**2 + 2 * 3 * (-3) * (-0.99999) * DME_REL * DALPHA_REL)
+u_me_alpha_sq = (3 * DME_REL)**2 + (3 * DALPHA_REL)**2 + 2 * 3 * (-3) * (-0.99999) * DME_REL * DALPHA_REL
+dH0_rel = math.sqrt(DG_REL**2 + u_me_alpha_sq)
 dH0_km = H0_star_km * dH0_rel
 Lam_dS_SI = 3.0 * H0_star_SI**2 / C_SI**2
 check("R_H* numerical", RH_star_SI, 1.34554e26, tol=1e-4)
 check("H_0* numerical (km/s/Mpc)", H0_star_km, 68.7505, tol=1e-5)
 check("delta H_0* (km/s/Mpc)", dH0_km, 0.001545, tol=2e-2)
+check("(m_e, alpha_fs) part of u_r(H_0*) with CODATA r = -0.99999", math.sqrt(u_me_alpha_sq), 3 * (DME_REL + DALPHA_REL), tol=1e-4)
+numutant("r(m_e, alpha_fs) = +0.99999 nearly cancels EM uncertainty", 3 * abs(DME_REL - DALPHA_REL), math.sqrt(u_me_alpha_sq), tol=1e-1)
+numutant("uncorrelated r = 0 underestimates EM uncertainty", 3 * math.hypot(DME_REL, DALPHA_REL), math.sqrt(u_me_alpha_sq), tol=1e-1)
 check("Lambda_dS* numerical", Lam_dS_SI, 1.65703e-52, tol=1e-4)
 H0_Beck = C_SI * math.sqrt((LP_SI**4 / r_e_SI**6) / 3.0) * MPC_M / 1000.0
 Lam_Beck = LP_SI**4 / r_e_SI**6
@@ -1551,6 +1563,10 @@ def vN_entropy(rho):
     arr = np.asarray(rho)
     if arr.size == 0 or arr.ndim != 2 or arr.shape[0] != arr.shape[1] or not np.all(np.isfinite(arr)):
         raise ValueError("empty, non-square, or non-finite density matrix")
+    if not np.allclose(arr, arr.conj().T, rtol=0, atol=1e-13):
+        raise ValueError("non-Hermitian density matrix")
+    if not np.isclose(np.trace(arr), 1.0, rtol=0, atol=1e-13):
+        raise ValueError("unnormalized density matrix")
     evs = np.linalg.eigvalsh(arr)
     if evs.size == 0 or not np.all(np.isfinite(evs)):
         raise ValueError("empty or non-finite eigenvalues")
@@ -1567,6 +1583,7 @@ def rel_entropy(rho, sig):
         raise ValueError("empty, non-square, or non-finite reference")
     if arr_r.shape != arr_s.shape or not np.all(np.isfinite(arr_r)):
         raise ValueError("mismatched or non-finite density matrix")
+    vN_entropy(arr_s)
     w_s, v_s = np.linalg.eigh(arr_s)
     if w_s.size == 0 or not np.all(np.isfinite(w_s)) or np.any(w_s <= 0):
         raise ValueError("relative entropy helper requires a faithful Gibbs reference")
@@ -1629,7 +1646,7 @@ boolcheck("coproduct h is non-injective (|X1 u X2| > |Y|)", len(h_coprod) > len(
 # V0|n>=|2n>, V1|n>=|2n+1>, V2=I. The exact model has orthogonal
 # isometric images within fiber {0,1}. Sum its first 384 output levels.
 # Omitted probability in each image is <= 2^-192, and its first
-# moment is <= 386 * 2^-192. Both are below floating-point precision here.
+# moment is <= 387 * 2^-192. Both are below floating-point precision here.
 level = np.arange(384)
 gibbs = np.exp2(-1.0 - level)
 conditional = np.zeros((3, len(level)))
@@ -1639,7 +1656,16 @@ conditional[2] = gibbs
 fiber = (conditional[0] + conditional[1]) / 2
 mean_bath = conditional.mean(axis=0)
 def diagonal_D(p, q):
-    occupied = p > 0
+    p_arr, q_arr = np.asarray(p, dtype=float), np.asarray(q, dtype=float)
+    if p_arr.ndim != 1 or p_arr.shape != q_arr.shape or p_arr.size == 0:
+        raise ValueError("invalid probability vector shape")
+    for vec in (p_arr, q_arr):
+        if not np.all(np.isfinite(vec)) or np.any(vec < 0) or not np.isclose(vec.sum(), 1.0, rtol=0, atol=1e-13):
+            raise ValueError("invalid probability vector")
+    occupied = p_arr > 0
+    if np.any(q_arr[occupied] == 0):
+        raise ValueError("reference has zero weight on occupied support")
+    p, q = p_arr, q_arr
     return float(np.dot(p[occupied], np.log(p[occupied] / q[occupied])))
 chi_fib_iso = (2 * diagonal_D(fiber, mean_bath) + diagonal_D(gibbs, mean_bath)) / 3
 D_Bbar_iso = diagonal_D(mean_bath, gibbs)
@@ -1796,7 +1822,7 @@ mutant("wrong SB denominator 60 instead of 120",
        sp.simplify(sp.Rational(4, 3) * (sp.pi**2 * g_s * A_R / (60 * hbar**3 * c**2))**sp.Rational(1, 4) * P_lum**sp.Rational(3, 4) * (Ttil * tP) / sp.log(2)) - N_er_P_paper)
 
 # eq:rad_ckn_ratio (sgm_horizons.tex L1002)
-# States: Exact parameter-free ratio N_er^out,max(Ttil=Rtil) / N_CKN = (3/4)^(1/4) ~ 0.930605.
+# States: Exact parameter-free ratio N_er^out,ceiling(Ttil=Rtil) / N_CKN = (3/4)^(1/4) ~ 0.930605.
 # Derived from: eq:rad_export_bounds, eq:ckn_pi_free_ceiling
 # Test: Exact symbolic ratio cancellation of g_*, pi, ln 2, Rtil.
 # Mutant: Wrong ratio (1/2)^(1/4).

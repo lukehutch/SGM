@@ -41,7 +41,7 @@ Formalizes:
      the first Bianchi identity) and reducing the SI Plebański action to `(c³ / (16π G)) (R - 2 Λ)`.
    - Exact Einstein–Cartan axial torsion scale `2π ℓ_P²`, exact static Newtonian Weyl electric
      tensor `E_{ij} = (G M / r⁵)(r² δ_{ij} - 3 x_i x_j)` (symmetry, tracelessness, Kretschmann
-     invariant `48 G² M² / r⁶`, and `HasDerivAt` 3D vacuum divergence `∇·E = 0`).
+     invariant `48 G² M² / (c⁴ r⁶)`, and `HasDerivAt` 3D vacuum divergence `∇·E = 0`).
    - Exact linearized Weyl–Riemann–Silberstein biquaternion gravitational wave equation
      `(e · ∇ - (i/c) ∂_t) W_j = 0` for arbitrary `+ / ×` transverse-traceless waves (`ω = c k`),
      exact Petrov Type N nullity `∑_j W_j² = 0`, and Bel–Robinson superenergy `∑_j (W_j W_j†)_0`.
@@ -817,13 +817,13 @@ theorem sm_sakharov_sign_and_kabat_audit :
 
 /-- **Einstein–Cartan Axial Torsion Scale & Exact Static Newtonian Weyl Electric Tensor
 (`thm:pleb_einstein`, `eq:ec_torsion`, `eq:weyl_biq_static`)**:
-1. Exact Einstein–Cartan axial torsion coefficient `(1/4)(8π G / c⁴)(ℏ c) = 2π (ℏ G / c³) = 2π ℓ_P²`
+1. Exact Einstein–Cartan axial torsion scale `(1/4)(8π G / c⁴)(ℏ c) = 2π (ℏ G / c³) = 2π ℓ_P²` (signed coefficient `-2π ℓ_P²` for affine torsion `T^λ_{μν}` and `+2π ℓ_P²` for spin-connection contorsion `C_{μλν}` in `eq:ec_torsion`)
    (Perez & Rovelli 2006);
 2. Static Newtonian Weyl electric tensor `E_{ij}(x, y, z) = (G M / r⁵) (r² δ_{ij} - 3 x_i x_j)`
    with `r = √(x² + y² + z²) > 0`:
    - Exact symmetry `Eᵀ = E` and exact 3D tracelessness `Tr(E) = 0`;
    - Exact quadratic invariant `∑_{i,j} E_{ij}² = 6 (G M / r³)²` and Kretschmann invariant
-     `K = 8 ∑_{i,j} E_{ij}² = 48 G² M² / r⁶`;
+     `K = (8 / c⁴) ∑_{i,j} E_{ij}² = 48 G² M² / (c⁴ r⁶)`;
    - Exact 3D vacuum divergence law `∂_x E_{00} + ∂_y E_{10} + ∂_z E_{20} = 0` via `HasDerivAt`! -/
 theorem einstein_cartan_axial_torsion_and_static_weyl
     {G ℏ c M x y z : ℝ} (hc : c ≠ 0) (hr2_pos : 0 < x ^ 2 + y ^ 2 + z ^ 2) :
@@ -842,7 +842,7 @@ theorem einstein_cartan_axial_torsion_and_static_weyl
     (E.transpose = E) ∧
     (Matrix.trace E = 0) ∧
     ((∑ i : Fin 3, ∑ j : Fin 3, (E i j) ^ 2) = 6 * (G * M / r ^ 3) ^ 2) ∧
-    (8 * (∑ i : Fin 3, ∑ j : Fin 3, (E i j) ^ 2) = 48 * G ^ 2 * M ^ 2 / r ^ 6) ∧
+    ((8 / c ^ 4) * (∑ i : Fin 3, ∑ j : Fin 3, (E i j) ^ 2) = 48 * G ^ 2 * M ^ 2 / (c ^ 4 * r ^ 6)) ∧
     (∃ dEx dEy dEz : ℝ,
       HasDerivAt ExxFn dEx x ∧ HasDerivAt EyxFn dEy y ∧ HasDerivAt EzxFn dEz z ∧
       dEx + dEy + dEz = 0) := by
@@ -889,7 +889,7 @@ theorem einstein_cartan_axial_torsion_and_static_weyl
   · simp only [E, coord, Matrix.trace, Matrix.diag, Fin.sum_univ_three, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val, ↓reduceIte, r2]
     ring
-  · rw [hsum_sq]; field_simp [hr0]; ring
+  · rw [hsum_sq]; field_simp [hc, hr0]; ring
   · -- Compute exact partial derivatives `∂_x E_{00}, ∂_y E_{10}, ∂_z E_{20}` via `HasDerivAt`:
     -- `∂_x ExxFn`:
     have hgx : HasDerivAt (fun u : ℝ => u ^ 2 + y ^ 2 + z ^ 2) (2 * x) x := by

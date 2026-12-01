@@ -60,7 +60,13 @@ def _is_finite_expr(expr):
         flat_attr = getattr(expr, "flat", None)
         vals = list(flat_attr()) if callable(flat_attr) else (list(flat_attr) if flat_attr is not None else list(expr))
         return len(vals) > 0 and all(_is_finite_expr(x) for x in vals)
-    val = sp.simplify(expr)
+    try:
+        value = sp.sympify(expr, strict=True)
+    except (TypeError, ValueError, sp.SympifyError):
+        return False
+    if not isinstance(value, sp.Expr):
+        return False
+    val = sp.simplify(value)
     if val in (sp.nan, sp.zoo, sp.oo, -sp.oo) or (hasattr(val, "is_finite") and val.is_finite is False):
         return False
     return True
@@ -77,7 +83,13 @@ def _is_zero(expr):
         flat_attr = getattr(expr, "flat", None)
         vals = list(flat_attr()) if callable(flat_attr) else (list(flat_attr) if flat_attr is not None else list(expr))
         return len(vals) > 0 and all(_is_zero(x) for x in vals)
-    val = sp.simplify(expr)
+    try:
+        value = sp.sympify(expr, strict=True)
+    except (TypeError, ValueError, sp.SympifyError):
+        return False
+    if not isinstance(value, sp.Expr):
+        return False
+    val = sp.simplify(value)
     if val in (sp.nan, sp.zoo, sp.oo, -sp.oo) or (hasattr(val, "is_finite") and val.is_finite is False):
         return False
     return val == 0 or getattr(val, "is_zero", None) is True
@@ -1096,7 +1108,7 @@ def part_3():
            sp.simplify(u_bad.subs(r, R_s) - 1))
 
     # ------------------------------------------------------------------------
-    # eq:u_self (sgm_fields.tex L471) & Table tab:bandwidth_scales (L500)
+    # eq:u_self (sgm_fields.tex L471) & Table tab:bandwidth_scales (L499)
     # States: u_self(m) = u(lambdabar_C) = 2(m/m_P)^2 = 2(ell_P/lambdabar_C)^2
     # Derived from: eq:bw_utilization.
     # Test: exact algebraic identity + full CODATA 2022 verification of all 7 rows of Table tab:bandwidth_scales.
@@ -2930,12 +2942,15 @@ def part_4():
     # R(omega) - R_ring = +6 (2 pi l_P^2)^2 J_5^2, L_g_tors = +(3/2) pi l_P^2 hbar c J_5^2, L_D_tors = -3 pi l_P^2 hbar c J_5^2,
     # and Delta L_spin = -(3/2) pi l_P^2 hbar c J_5^2 identically!
     j0, j1, j2, j3, cK_ec = sp.symbols("j0 j1 j2 j3 cK_ec", real=True)
+    v0_ec, v1_ec, v2_ec, v3_ec = sp.symbols("v0_ec v1_ec v2_ec v3_ec", real=True)
     lp2_ec, hbc_ec = sp.symbols("lp2_ec hbc_ec", real=True, positive=True)
     J5_up = [j0, j1, j2, j3]
+    V_up = [v0_ec, v1_ec, v2_ec, v3_ec]
     eta_ec = [-1, 1, 1, 1]
     J5_sq = sum(eta_ec[r] * J5_up[r] ** 2 for r in range(4))
-    # eps_{lmnr} with eps_{0123} = +1; sum_{l,m,n} eta^{ll} eta^{mm} eta^{nn} (K_{lmn})^2
-    K_sq_cK = sp.Integer(0)
+    # eps_{lmnr} with eps_{0123} = +1; compute -K_{lmn} K^{lmn} for independent axial vector V^r
+    # (nondegenerate even when J_5^2 == 0, unlike restricting to V^r = c_K J_5^r before varying)
+    K_sq_V = sp.Integer(0)
     for l_i in range(4):
         for m_i in range(4):
             for n_i in range(4):
@@ -2943,9 +2958,10 @@ def part_4():
                     continue
                 r_i = (6 - l_i - m_i - n_i)
                 lc = sp.LeviCivita(l_i, m_i, n_i, r_i)
-                K_lmn = cK_ec * lc * J5_up[r_i]
-                K_sq_cK += eta_ec[l_i] * eta_ec[m_i] * eta_ec[n_i] * K_lmn**2
-    R_shift_cK = sp.simplify(-K_sq_cK)
+                K_lmn = lc * V_up[r_i]
+                K_sq_V += eta_ec[l_i] * eta_ec[m_i] * eta_ec[n_i] * K_lmn**2
+    R_shift_V = sp.simplify(-K_sq_V)
+    R_shift_cK = sp.simplify(R_shift_V.subs(dict(zip(V_up, [cK_ec * j for j in J5_up]))))
     # Derive the +3/2 Dirac axial torsion coupling directly from 4x4 Minkowski Dirac gamma matrices:
     # By the tetrad postulate D_a e^b_c = 0 (Gamma^a_{bc} = C_b^a_c), spin-connection contorsion is C_{abc} = K_{bac} = -K_{abc}
     # (for totally antisymmetric K_{abc} = T_{abc} = c_K eps_{abcd} J_5^d), so
@@ -2983,38 +2999,44 @@ def part_4():
                     continue
                 d_i = 6 - a_i - b_i - c_i
                 lc = sp.LeviCivita(a_i, b_i, c_i, d_i)
-                # Tetrad postulate: spin-connection contorsion C_{abc} = K_{bac} = -K_{abc} = -c_K eps_{abcd} J_5^d
-                C_abc_lower = -cK_ec * lc * J5_up[d_i]
+                # Tetrad postulate: spin-connection contorsion C_{abc} = K_{bac} = -K_{abc} = -eps_{abcd} V^d
+                C_abc_lower = -lc * V_up[d_i]
                 gam_bc = sp.Rational(1, 2) * (g_ec_up[b_i] * g_ec_up[c_i] - g_ec_up[c_i] * g_ec_up[b_i])
                 anticomm = g_ec_up[a_i] * gam_bc + gam_bc * g_ec_up[a_i]
                 dirac_tors_mat += sp.Rational(1, 8) * C_abc_lower * anticomm
     target_tors_mat = sp.zeros(4, 4)
     for d_i in range(4):
-        target_tors_mat += sp.Rational(3, 2) * cK_ec * eta_ec[d_i] * J5_up[d_i] * (-I * g_ec_up[d_i] * g5_ec)
-    symcheck("4x4 Dirac Clifford contraction (1/8) C_{abc} {gamma^a, gamma^{bc}} == +(3/2) c_K J_{5d} (-i gamma^d gamma^5)",
+        target_tors_mat += sp.Rational(3, 2) * eta_ec[d_i] * V_up[d_i] * (-I * g_ec_up[d_i] * g5_ec)
+    symcheck("4x4 Dirac Clifford contraction (1/8) C_{abc} {gamma^a, gamma^{bc}} == +(3/2) V_d (-i gamma^d gamma^5)",
              sp.simplify(dirac_tors_mat - target_tors_mat))
     symcheck("Dirac torsion operator beta * ((1/8) C_{abc} {gamma^a, gamma^{bc}}) is Hermitian",
              sp.simplify(beta_ec * dirac_tors_mat - (beta_ec * dirac_tors_mat).H))
+    L_g_tors_V = (hbc_ec / (16 * sp.pi * lp2_ec)) * R_shift_V
+    L_D_tors_V = sp.Rational(3, 2) * hbc_ec * sum(eta_ec[d_i] * V_up[d_i] * J5_up[d_i] for d_i in range(4))
     L_g_tors_cK = (hbc_ec / (16 * sp.pi * lp2_ec)) * R_shift_cK
     L_D_tors_cK = sp.Rational(3, 2) * hbc_ec * cK_ec * J5_sq
-    cK_sol = sp.solve(sp.diff(L_g_tors_cK + L_D_tors_cK, cK_ec), cK_ec)[0]
-    symcheck("Gaussian elimination of axial contorsion fixes c_K == -2 pi l_P^2 uniquely (C_{abc} = +2 pi l_P^2 eps_{abcd} J_5^d)",
-             sp.simplify(cK_sol + 2 * sp.pi * lp2_ec))
+    V_sol = sp.solve([sp.diff(L_g_tors_V + L_D_tors_V, v) for v in V_up], V_up, dict=True)[0]
+    null_J5 = {j0: 1, j1: 0, j2: 0, j3: 1}
+    cK_sol = sp.simplify(sp.diff(V_sol[v0_ec], j0))
+    symcheck("independent 4-component axial variation fixes V^a == -2 pi l_P^2 J_5^a (including null currents J_5^2 = 0)",
+             [sp.simplify(V_sol[v] + 2 * sp.pi * lp2_ec * j) for v, j in zip(V_up, J5_up)]
+             + [sp.simplify((V_sol[v] + 2 * sp.pi * lp2_ec * j).subs(null_J5)) for v, j in zip(V_up, J5_up)])
     # Verify tetrad-postulate transposition across all 64 components: Gamma^a_{bc} = C_b^a_c => T^a_{bc} = (1/2)(Gamma^a_{bc} - Gamma^a_{cb}) = -2 pi l_P^2 eps^a_{bcd} J_5^d
     tors_64_res = []
     for a_i in range(4):
         for b_i in range(4):
             for c_i in range(4):
-                C_bac = (-cK_sol) * sum(sp.LeviCivita(b_i, a_i, c_i, d_i) * J5_up[d_i] for d_i in range(4))
-                C_cab = (-cK_sol) * sum(sp.LeviCivita(c_i, a_i, b_i, d_i) * J5_up[d_i] for d_i in range(4))
+                C_bac = -sum(sp.LeviCivita(b_i, a_i, c_i, d_i) * V_sol[V_up[d_i]] for d_i in range(4))
+                C_cab = -sum(sp.LeviCivita(c_i, a_i, b_i, d_i) * V_sol[V_up[d_i]] for d_i in range(4))
                 T_a_bc = sp.Rational(1, 2) * eta_ec[a_i] * (C_bac - C_cab)
                 T_target = -2 * sp.pi * lp2_ec * eta_ec[a_i] * sum(sp.LeviCivita(a_i, b_i, c_i, d_i) * J5_up[d_i] for d_i in range(4))
                 tors_64_res.append(sp.simplify(T_a_bc - T_target))
     symcheck("tetrad postulate Gamma^a_{bc} = C_b^a_c gives T^a_{bc} == -2 pi l_P^2 eps^a_{bcd} J_5^d across all 64 components",
              tors_64_res)
-    cK_notrans = sp.solve(sp.diff(L_g_tors_cK - L_D_tors_cK, cK_ec), cK_ec)[0]
-    mutant("omitting tetrad-postulate transposition C_{abc} = -K_{abc} flips c_K to +2 pi l_P^2",
-           sp.simplify(cK_notrans + 2 * sp.pi * lp2_ec))
+    V_notrans = sp.solve([sp.diff(L_g_tors_V - L_D_tors_V, v) for v in V_up], V_up, dict=True)[0]
+    cK_notrans = sp.simplify(sp.diff(V_notrans[v0_ec], j0))
+    mutant("omitting tetrad-postulate transposition C_{abc} = -K_{abc} flips V^a to +2 pi l_P^2 J_5^a",
+           [sp.simplify(V_notrans[v] + 2 * sp.pi * lp2_ec * j) for v, j in zip(V_up, J5_up)])
     R_shift = sp.simplify(R_shift_cK.subs(cK_ec, cK_sol))
     symcheck("ECSK contorsion curvature shift R(omega) - R_ring == +6 (2 pi l_P^2)^2 J_5^2",
              sp.simplify(R_shift - 6 * (2 * sp.pi * lp2_ec) ** 2 * J5_sq))
