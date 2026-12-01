@@ -3,8 +3,8 @@ import SGM.Fields.SelfDualAndRadiative
 import SGM.Fields.BandwidthGravity
 
 /-!
-# SGM Paper III: Dynamical Field Equations — Umbrella Module
+# SGM Fields: Dynamical Field Equations (Umbrella Module)
 
-Root module importing all Paper III Lean 4 formalizations under `SGM/Fields/`.
-Build Paper III alone via `lake build SGM.Fields`.
+Root module importing all Lean 4 formalizations under `SGM/Fields/`.
+Build this module alone via `lake build SGM.Fields`.
 -/

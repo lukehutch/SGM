@@ -1048,7 +1048,7 @@ def IsSeparableBipartite {dA dB : ℕ}
     (∀ k, (ρA k).PosSemidef) ∧ (∀ k, (ρB k).PosSemidef) ∧
     ρ = ∑ k, (p k : ℂ) • kronProd (ρA k) (ρB k)
 
-/-- **Peres–Horodecki PPT Necessity (`thm:rad_trichotomy`)**:
+/-- **Peres–Horodecki PPT Necessity (`thm:rad_trichotomy`; Peres, *PRL* 77, 1413 (1996))**:
 Every separable bipartite operator `IsSeparableBipartite ρ` has a positive-semidefinite
 partial transpose `partialTransposeB ρ`. -/
 theorem separable_implies_ppt {dA dB : ℕ}
@@ -1154,10 +1154,10 @@ theorem bellPhiPlus_not_separable : ¬ IsSeparableBipartite bellPhiPlus := by
    `ℏ > 0`, at finite time `t_* = π ℏ / ΔE` the overlap amplitude `cos(ΔE · t_* / (2 ℏ)) = 0`
    (initially non-orthogonal quantum branches become strictly orthogonal in finite time under
    state-dependent semiclassical feedback, enabling deterministic superluminal signaling);
-2. **Branch I (Bjerrum-Bohr–Donoghue–Holstein 1-loop EFT correction, *PRL* 90, 061302 (2003);
+2. **Branch I (Bjerrum-Bohr–Donoghue–Holstein 1-loop EFT correction,
    *PRD* 67, 084033 (2003); Erratum *PRD* 71, 069903 (2005)):**
    With `ℓ_P² = ℏ G / c³`, the 1-loop pure-gravity quantum correction to the scattering-matrix
-   (Born-subtracted) Newtonian potential `-(G m₁ m₂ / r) · (41 / (10 π)) (ℓ_P² / r²)` equals
+   Newtonian potential `-(G m₁ m₂ / r) · (41 / (10 π)) (ℓ_P² / r²)` equals
    `-(41 / (10 π)) (G² ℏ m₁ m₂ / (c³ r³)) < 0` (strictly attractive and linear in `ℏ`). -/
 theorem radiative_trichotomy_branch0_and_branch1
     {G ℏ c ΔE m₁ m₂ r : ℝ}

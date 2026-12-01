@@ -1,5 +1,6 @@
 import SGM.Horizons.GaussAndRelay
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
 # Finite-Patch Raychaudhuri Control, Fixed-Volume MVEH Equilibrium & Hubble-Sphere Horizon Bridge
@@ -891,43 +892,54 @@ theorem conditional_em_bridge_closure {ℏ G c H0 m_e alpha_fs k_holo : ℝ}
     field_simp
   exact ⟨hLam1, hLam2, hN, haG⟩
 
-/-- **Sachs--Riccati Gr\"onwall Barrier ODE (`app:raychaudhuri_gronwall`, `eq:sachs_system`)**:
-For any uniform curvature bound `K > 0` and affine displacement `s` with `cos(√(3 K) s) ≠ 0`,
-the closed-form tangent barrier `Y(s) = √(4 K / 3) tan(√(3 K) s)` satisfies `Y(0) = 0` and
+/-- **Shifted Sachs--Riccati Gr\"onwall Barrier ODE (`app:raychaudhuri_gronwall`, `eq:sachs_system`)**:
+For any uniform curvature bound `K > 0`, initial shear shift `y0 : ℝ`, and affine displacement `s`
+with `cos(√(3 K) s + arctan(√(3 / (4 K)) y0)) ≠ 0`, the shifted closed-form tangent barrier
+`Y(s) = √(4 K / 3) tan(√(3 K) s + arctan(√(3 / (4 K)) y0))` satisfies `Y(0) = y0` and
 solves the exact nonlinear Riccati ODE `Y'(s) = (3/2) Y(s)² + 2 K`. -/
-theorem hasDerivAt_sachs_riccati_barrier {K s : ℝ} (hK : 0 < K)
-    (hcos : Real.cos (Real.sqrt (3 * K) * s) ≠ 0) :
-    let Y : ℝ → ℝ := fun u => Real.sqrt (4 * K / 3) * Real.tan (Real.sqrt (3 * K) * u)
-    Y 0 = 0 ∧ HasDerivAt Y ((3 / 2) * (Y s) ^ 2 + 2 * K) s := by
+theorem hasDerivAt_sachs_riccati_barrier {K y0 s : ℝ} (hK : 0 < K)
+    (hcos : Real.cos (Real.sqrt (3 * K) * s + Real.arctan (Real.sqrt (3 / (4 * K)) * y0)) ≠ 0) :
+    let Y : ℝ → ℝ := fun u =>
+      Real.sqrt (4 * K / 3) *
+        Real.tan (Real.sqrt (3 * K) * u + Real.arctan (Real.sqrt (3 / (4 * K)) * y0))
+    Y 0 = y0 ∧ HasDerivAt Y ((3 / 2) * (Y s) ^ 2 + 2 * K) s := by
   intro Y
-  refine ⟨by simp [Y], ?_⟩
-  have hd_arg : HasDerivAt (fun u => Real.sqrt (3 * K) * u) (Real.sqrt (3 * K)) s := by
-    simpa using (hasDerivAt_id s).const_mul (Real.sqrt (3 * K))
-  have hd_tan : HasDerivAt (fun u => Real.tan (Real.sqrt (3 * K) * u))
-      ((1 / (Real.cos (Real.sqrt (3 * K) * s)) ^ 2) * Real.sqrt (3 * K)) s :=
-    (hasDerivAt_tan_of_cos_ne_zero hcos).comp s hd_arg
-  have hd_Y := hd_tan.const_mul (Real.sqrt (4 * K / 3))
-  convert hd_Y using 1
-  have hsq_4k3 : (Real.sqrt (4 * K / 3)) ^ 2 = 4 * K / 3 := Real.sq_sqrt (by positivity)
-  have hprod : Real.sqrt (4 * K / 3) * Real.sqrt (3 * K) = 2 * K := by
+  have hprod_inv : Real.sqrt (4 * K / 3) * Real.sqrt (3 / (4 * K)) = 1 := by
     rw [← Real.sqrt_mul (by positivity)]
-    have hmul : (4 * K / 3) * (3 * K) = (2 * K) ^ 2 := by ring
-    rw [hmul, Real.sqrt_sq (by positivity)]
-  have hsec : 1 / (Real.cos (Real.sqrt (3 * K) * s)) ^ 2 =
-      1 + (Real.tan (Real.sqrt (3 * K) * s)) ^ 2 := by
-    rw [Real.tan_eq_sin_div_cos, div_pow]
-    have hsc : (Real.sin (Real.sqrt (3 * K) * s)) ^ 2 + (Real.cos (Real.sqrt (3 * K) * s)) ^ 2 = 1 :=
-      Real.sin_sq_add_cos_sq _
-    field_simp [hcos]
-    linarith
-  dsimp only [Y]
-  rw [hsec, mul_pow, hsq_4k3]
-  have h_rhs : Real.sqrt (4 * K / 3) *
-      ((1 + (Real.tan (Real.sqrt (3 * K) * s)) ^ 2) * Real.sqrt (3 * K)) =
-      (Real.sqrt (4 * K / 3) * Real.sqrt (3 * K)) * (1 + (Real.tan (Real.sqrt (3 * K) * s)) ^ 2) := by
+    have h1 : (4 * K / 3) * (3 / (4 * K)) = 1 := by field_simp
+    rw [h1, Real.sqrt_one]
+  refine ⟨?_, ?_⟩
+  · dsimp only [Y]
+    rw [mul_zero, zero_add, Real.tan_arctan, ← mul_assoc, hprod_inv, one_mul]
+  · have hd_arg :
+        HasDerivAt (fun u => Real.sqrt (3 * K) * u + Real.arctan (Real.sqrt (3 / (4 * K)) * y0))
+          (Real.sqrt (3 * K)) s := by
+      simpa using ((hasDerivAt_id s).const_mul (Real.sqrt (3 * K))).add_const
+        (Real.arctan (Real.sqrt (3 / (4 * K)) * y0))
+    have hd_tan := (hasDerivAt_tan_of_cos_ne_zero hcos).comp s hd_arg
+    have hd_Y := hd_tan.const_mul (Real.sqrt (4 * K / 3))
+    refine hd_Y.congr_deriv ?_
+    set θ := Real.sqrt (3 * K) * s + Real.arctan (Real.sqrt (3 / (4 * K)) * y0)
+    have hsq_4k3 : (Real.sqrt (4 * K / 3)) ^ 2 = 4 * K / 3 := Real.sq_sqrt (by positivity)
+    have hprod : Real.sqrt (4 * K / 3) * Real.sqrt (3 * K) = 2 * K := by
+      rw [← Real.sqrt_mul (by positivity)]
+      have hmul : (4 * K / 3) * (3 * K) = (2 * K) ^ 2 := by ring
+      rw [hmul, Real.sqrt_sq (by positivity)]
+    have hsec : 1 / (Real.cos θ) ^ 2 = 1 + (Real.tan θ) ^ 2 := by
+      rw [Real.tan_eq_sin_div_cos, div_pow]
+      have hsc : (Real.sin θ) ^ 2 + (Real.cos θ) ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
+      have hcos' : Real.cos θ ≠ 0 := hcos
+      field_simp [hcos']
+      linarith
+    dsimp only [Y]
+    change Real.sqrt (4 * K / 3) * (1 / (Real.cos θ) ^ 2 * Real.sqrt (3 * K)) =
+      3 / 2 * (Real.sqrt (4 * K / 3) * Real.tan θ) ^ 2 + 2 * K
+    rw [hsec, mul_pow, hsq_4k3]
+    have h_rhs : Real.sqrt (4 * K / 3) * ((1 + (Real.tan θ) ^ 2) * Real.sqrt (3 * K)) =
+        (Real.sqrt (4 * K / 3) * Real.sqrt (3 * K)) * (1 + (Real.tan θ) ^ 2) := by
+      ring
+    rw [h_rhs, hprod]
     ring
-  rw [h_rhs, hprod]
-  ring
 
 /-- **Quantum-Cosmological Identity and Closed-Form Geometric Fine-Structure Relation
 (`prop:qci_alpha_bridge`, `eq:holographic_bridge_extracted`, `eq:qci_fundamental`,

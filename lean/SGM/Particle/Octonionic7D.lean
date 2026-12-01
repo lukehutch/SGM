@@ -11,7 +11,7 @@ import Mathlib.Tactic
 
 /-!
 # Temporal 3+1D Quaternionic Dynamics vs. Atemporal 7D Octonionic Internal Substrate
-(`papers/sgm_particle.tex` — `sec:7d_octonionic_substrate`,
+(`papers/sgm_particle.tex` — `sec:algebra_generations`, `sec:octonionic_foundations`,
 `thm:cross_temporal_dichotomy`, `thm:g2_stabilizer_chain`, `thm:7d_foundations_audit`)
 
 Formalizes all six core algebraic, non-associative, Lie-algebraic, and quantum-foundational

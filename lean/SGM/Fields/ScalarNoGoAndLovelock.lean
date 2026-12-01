@@ -363,8 +363,8 @@ For the exact nonlinear Schwarzschild metric `ds² = -A(r) c² dt² + B(r) dr² 
 1. Exact `HasDerivAt` radial derivatives `A'(r) = R_s / r²`, `A''(r) = -2 R_s / r³`, and
    `B'(r) = -R_s / (r - R_s)²`;
 2. Exact vanishing of ALL THREE independent nonlinear spherical Einstein tensor components:
-   - `G_tt(r) = (1 / (r² B(r)²)) (r B'(r) + B(r) (B(r) - 1)) = 0`,
-   - `G_rr(r) = (1 / (r² A(r) B(r))) (r A'(r) - A(r) (B(r) - 1)) = 0`,
+   - `-G^t_t(r) = (1 / (r² B(r)²)) (r B'(r) + B(r) (B(r) - 1)) = 0`,
+   - `G^r_r(r) = (1 / (r² A(r) B(r))) (r A'(r) - A(r) (B(r) - 1)) = 0`,
    - `G_θθ(r) = (r² / (4 A(r) B(r))) (2 A''(r) - (A'(r))² / A(r) - A'(r) B'(r) / B(r) + (2 / r) (A'(r) - A(r) B'(r) / B(r))) = 0`
      (and hence `G_φφ = sin²θ · G_θθ = 0`);
 3. Exact Komar–Gauss radial flux constancy `4π r² ((1/2) A'(r)) = 2π R_s = 4π G M / c²`,

@@ -50,7 +50,8 @@ REF = re.compile(r"\\(?:eqref|ref|cref|Cref|autoref|pageref)\*?\{([^}]*)\}")
 LABEL = re.compile(r"\\label\{([^}]*)\}")
 POINTER = re.compile(
     r"\b((?:see|shown|given|derived|discussed|treated|proved|defined|stated|"
-    r"computed|described|explained|listed|analyzed|analysed|returned to)\s+"
+    r"computed|described|explained|listed|analyzed|analysed|detailed|summarized|"
+    r"presented|quantified|developed|introduced|returned to)\s+"
     r"(?:(?:in detail|separately)\s+)?"
     r"(?:below|later)|(?:next|following|subsequent|later)\s+"
     r"(?:section|subsection|appendix)|"
@@ -58,8 +59,8 @@ POINTER = re.compile(
     re.I,
 )
 COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
-INTRO_RE = re.compile(r"\\section\*?(?:\[[^\]]*\])?\{Introduction\}")
-SECTION_RE = re.compile(r"\\section\*?(?:\[[^\]]*\])?\{")
+INTRO_RE = re.compile(r"\\(?:section\*?(?:\[[^\]]*\])?|prlsec)\{Introduction\b[^}]*\}")
+SECTION_RE = re.compile(r"\\(?:section\*?(?:\[[^\]]*\])?|prlsec)\{")
 APPENDIX_RE = re.compile(r"\\appendix(?![A-Za-z@])|\\begin\{appendices\}")
 BIB_RE = re.compile(
     r"\\bibliography\{|\\printbibliography(?![A-Za-z@])|\\begin\{thebibliography\}"
@@ -220,7 +221,7 @@ def extract_eq_calls(source_text, path):
     return blocks, errors
 
 
-def check_checkfile(path, labels, text):
+def check_checkfile(path, labels, text, strict=False):
     raw = Path(path).read_text(encoding="utf-8", errors="replace")
     src = raw.split("\n")
     bad = []
@@ -292,13 +293,31 @@ def check_checkfile(path, labels, text):
         chunk = src[start:i]
         if not any(row.lstrip().startswith("# Derived from:") for row in chunk):
             bad.append(f"{path}:{i}: {label} has no '# Derived from:' header")
+        for j, row in enumerate(chunk):
+            if row.strip() == "# Derived from:":
+                if j + 1 == len(chunk) or not re.match(
+                    r"\s*#\s*(?!Test(?:\s*\([^)]*\))?:|States(?:\s*\([^)]*\))?:|Mutants?(?:\s*\([^)]*\))?:|Labels used:)\S",
+                    chunk[j + 1],
+                ):
+                    bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
+        if strict:
+            for kind in ("States", "Test", "Mutants?"):
+                if not any(
+                    re.match(rf"\s*#\s*{kind}(?:\s*\([^)]*\))?:\s*\S", row)
+                    for row in chunk
+                ):
+                    bad.append(f"{path}:{i}: {label} has no nonempty {kind} header")
         derived = []
         on = False
         for ln in chunk:
             s = ln.strip()
             if s.startswith("# Derived from:"):
                 on = True
-            elif on and (not s.startswith("#") or re.match(r"#\s*(Test|Mutant|States):", s)):
+            elif on and (
+                not s.startswith("#")
+                or re.match(r"#\s*(?:Test|Mutants?|States)(?:\s*\([^)]*\))?:", s)
+                or re.match(r"#\s*Labels used:", s)
+            ):
                 on = False
             if on and label_pat is not None:
                 derived += label_pat.findall(s)
@@ -309,6 +328,7 @@ def check_checkfile(path, labels, text):
         for d in derived:
             d = d.rstrip(".:")
             if d == label:
+                bad.append(f"{path}:{i}: self-dependency {label}")
                 continue
             if d in labels:
                 tgt_pos = labels[d]
@@ -327,7 +347,7 @@ def check_checkfile(path, labels, text):
                 )
                 continue
             if (
-                in_float(pos)
+                (in_float(pos) and label.startswith("tab:"))
                 or in_float(tgt_pos)
                 or (src_reg == "main" and tgt_reg == "appendix")
             ):
@@ -336,6 +356,13 @@ def check_checkfile(path, labels, text):
                 bad.append(
                     f"{path}:{i}: {label} (L{tex_line}) is derived from later {d} (L{d_line})"
                 )
+
+    if strict:
+        missing_eqs = sorted(
+            lbl for lbl in labels if lbl.startswith("eq:") and lbl not in seen_ids
+        )
+        for lbl in missing_eqs:
+            bad.append(f"{path}: missing primary equation block for {lbl}")
 
     # Global cycle detection across all "# Derived from:" edges (including main <-> appendix).
     state = {}  # 0/absent=unvisited, 1=visiting, 2=done
@@ -379,10 +406,15 @@ def main(argv=None):
         nargs="?",
         help="Optional path to verification/<paper>_check.py",
     )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Also require nonempty States/Test/Mutant headers and 100%% eq: label coverage.",
+    )
     args = parser.parse_args(argv)
     labels, text, bad = check_paper(args.paper)
     if args.checkfile:
-        bad = bad + check_checkfile(args.checkfile, labels, text)
+        bad = bad + check_checkfile(args.checkfile, labels, text, strict=args.strict)
     return 1 if bad else 0
 
 

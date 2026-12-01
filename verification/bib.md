@@ -9714,7 +9714,7 @@ Fields's existing 160-reference bibliography is already exceptionally thorough (
 | Claim | Tier-1 MUST-ADD Papers | Primary Role | Actionable Impact on `papers/sgm_fields.tex` |
 |---|---|---|---|
 | **1. Bandwidth / Rindler / $\Lambda$ decoupling** | `Padmanabhan2006Vacuum`, `AlonsoSerranoLiska2020Unimodular`, `ChircoHaggardRielloRovelli2014Spacetime` | Closest-prior (2), Contrarian (1) | Credit exact null-vector shift invariance $[G_{ab}-\kappa T_{ab}]n^a n^b=0$ in `cor:vacuum_energy_decoupling` (`#L654-L670`), unimodular emergence in `thm:bandwidth_einstein` (`#L636-L648`), and Rovelli et al.'s contrarian no-hidden-DOF interpretation in `prop:bandwidth_audit`(iii) (`#L762`). |
-| **2. Pleba\'nski optics / PV 2PN / GW refraction** | `Boonserm2018Exponential`, `Psaltis2020Gravitational`, `Akiyama2022SgrAVI`, `Bini2013Light`, `HwangNoh2024Gravity` | Closest-prior (2), Exp. anchor (2), Contrarian (1) | Credit Boonserm--Visser's exact prior derivation of PV's refractive index, $2e\,r_g$ photon sphere, $6.338\,r_g$ ISCO, and **traversable wormhole throat** (`tab:optical_2pn_discriminants`, `#L875-L905`); add **existing** EHT M87* 2PN & Sgr A* VI bounds ($4.3\text{--}5.3\,r_g$ Keck / $4.5\text{--}5.5\,r_g$ VLTI, already straining scalar $\mathsf{K}=\alpha_\text{iso}^{-2}$ at $5.545\,r_g$!) in `prop:exp_discriminants`(iii) (`#L1434`); cite Bini et al. in `thm:tt_wave_optical_fermi_duality`(i) (`#L912`) and Hwang & Noh's coordinate-vs.-observer critique in `thm:plebanski_duality` (`#L780-L794`). |
+| **2. Pleba\'nski optics / PV 2PN / GW refraction** | `Boonserm2018Exponential`, `Psaltis2020Gravitational`, `Akiyama2022SgrAVI`, `Bini2013Light`, `HwangNoh2024Gravity` | Closest-prior (2), Exp. anchor (2), Contrarian (1) | Credit Boonserm--Visser's exact prior derivation of PV's refractive index, $2e\,r_g$ photon sphere, $6.338\,r_g$ ISCO, and **traversable wormhole throat** (`tab:optical_2pn_discriminants`, `#L875-L905`); add **existing** EHT M87* 2PN & Sgr A* VI bounds ($4.5\text{--}5.5\,r_g$ Keck / $4.3\text{--}5.3\,r_g$ VLTI, already straining scalar $\mathsf{K}=\alpha_\text{iso}^{-2}$ at $5.545\,r_g$!) in `prop:exp_discriminants`(iii) (`#L1434`); cite Bini et al. in `thm:tt_wave_optical_fermi_duality`(i) (`#L912`) and Hwang & Noh's coordinate-vs.-observer critique in `thm:plebanski_duality` (`#L780-L794`). |
 | **3. Casimir weight / vacuum vs. GW cavities** | `CerdonioRovelli2015Casimir`, `Berlin2022Detecting`, `deOliveira2026Dynamical` | Contrarian/anchor (1), Closest-prior (2) | Balance `prop:exp_discriminants`(iv) (`#L1435-L1445`) with Cerdonio & Rovelli's proof that realistic Casimir cavities cannot fly and do not prove bulk vacuum gravitates; anchor the MHz--THz cavity conversion sentence (`#L1445`) with Berlin et al. (2022) and de Oliveira et al. (2026). *(Note: `Milton2008Accelerate` is redundant with already-cited `Fulling2007How`.)* |
 | **4. Biquaternionic Pleba\'nski / Weyl / Spectral** | `KrasnovShaw2023Weyl`, `GielenNash2025Unimodular` | Closest-prior (2) | Cite Krasnov & Shaw's chiral self-dual first-order Weyl evolution system alongside `thm:weyl_biq_gw` (`#L1099-L1131`) and Gielen & Nash's canonical unimodular Pleba\'nski gravity in `rem:routeA_bridges` (`#L1084-L1092`), directly bridging Claim 1's Bianchi $\Lambda$ to Section 5's self-dual action. |
 | **5. Radiative complementarity / BMV / CQ** | `RydvingAurellPikovski2021Gedanken`, `Mitrakos2026Entanglement`, `AnastopoulosHu2022Gravity`, `KryhinSudhir2025Distinguishable`, `Fabiano2026Minimal` | Contrarian (3), Exp./theory anchor (2) | **Critical `STANDARDS.md` Sec. 7 balance:** Cite Rydving--Aurell--Pikovski (octupole scaling & Planck-length resolution without radiation) and Mitrakos et al. (2026) (BMV implies gravitons only if retardation is detected) in `sec:rad_complementarity` (`#L1347-L1389`); cite Anastopoulos & Hu (2022) on QIT classical-channel critiques, Kryhin & Sudhir (2025) on cross-correlation signatures, and Fabiano--Fujita--Matsumura--Carney (2026) on universal minimal noise across both CQ and entropic gravity in `thm:rad_trichotomy` (`#L1408-L1416`) and `prop:exp_discriminants`(i) (`#L1432`). |
@@ -9866,7 +9866,7 @@ Fields's existing 160-reference bibliography is already exceptionally thorough (
 
 #### [Tier 1 | EXPERIMENTAL ANCHOR] `Akiyama2022SgrAVI` — K. Akiyama et al. (EHT Collaboration, 2022)
 - **Target in `papers/sgm_fields.tex`:** `prop:exp_discriminants`(iii) (`#L1434`) and `tab:exp_discriminants` row 3 (`#L1468`).
-- **Why MUST-ADD (Actionable Numeric Upgrade!):** Fields currently frames the $+4.63\%$ to $+6.72\%$ shadow separation solely as a *future* ngEHT/BHEX ($\sim 1\%$) test (`#L1434`). However, EHT Sgr A* Collaboration (2022, Part VI) Eqs. (12)--(13) (`content.lines#L221-L223`) **already** bound the effective shadow radius at $1\sigma$ to $4.5\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.5\,r_g$ (VLTI prior) and $4.3\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.3\,r_g$ (Keck prior)—already putting immediate $1\sigma$ tension on scalar $\mathsf{K}=\alpha_\text{iso}^{-2}$ ($5.545\,r_g$, above *both* bounds) and brushing Puthoff PV ($5.437\,r_g$, above Keck), while also ruling out thermal horizonless surfaces!
+- **Why MUST-ADD (Actionable Numeric Upgrade!):** Fields currently frames the $+4.63\%$ to $+6.72\%$ shadow separation solely as a *future* ngEHT/BHEX ($\sim 1\%$) test (`#L1434`). However, EHT Sgr A* Collaboration (2022, Part VI) Eqs. (12)--(13) (`content.lines#L221-L223`) **already** bound the effective shadow radius at $1\sigma$ to $4.5\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.5\,r_g$ (Keck prior) and $4.3\,r_g \lesssim \tilde{r}_\text{sh} \lesssim 5.3\,r_g$ (VLTI prior)—already putting immediate $1\sigma$ tension on scalar $\mathsf{K}=\alpha_\text{iso}^{-2}$ ($5.545\,r_g$, above *both* bounds) and brushing Puthoff PV ($5.437\,r_g$, above the VLTI interval), while also ruling out thermal horizonless surfaces!
 - **Verified Quote (`paperclip`: `/papers/arx_2311.09484/content.lines#L4`, 29 words):**
   > "We use the exquisite prior constraints on the mass-to-distance ratio for Sgr A* to show that the observed image size is within $\sim 10\%$ of the Kerr predictions."
 - **Proofread Pure-ASCII BibTeX:**
@@ -11666,27 +11666,27 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
 
 ### Storz2023Loophole
 - **Metadata and index**: Storz, Simon, Schär, Josua, Kulikov, Anatoly, Magnard, Paul, Kurpiers, Philipp, Lütolf, Janis, Walter, Theo, Copetudo, Adrian, Reuer, Kevin, Akin, Abdulkadir, Besse, Jean-Claude, Gabureac, Mihai, Norris, Graham J., Rosario, Andrés, Martin, Ferran, Martinez, José, Amaya, Waldimar, Mitchell, Morgan W., Abellan, Carlos, Bancal, Jean-Daniel, Sangouard, Nicolas, Royer, Baptiste, Blais, Alexandre, and Wallraff, Andreas, "Loophole-Free Bell Inequality Violation with Superconducting Circuits", *Nature* 617(7960), 265–270 (2023), DOI `10.1038/s41586-023-05885-0`. All 24 author names and diacritics verified character-for-character against Europe PMC JATS XML (`PMC10172133`); matches `.bib` exactly.
-- **Access and status**: Paperclip full text (`/papers/PMC10172133/content.lines`, 143 lines) + Europe PMC JATS XML (`Storz2023Loophole.jats.xml`) + official Nature Gold-OA Supplementary Information PDF (`MOESM1_ESM.pdf`, `Storz2023_supp_0.pdf`, 26 pp.). Consulted version: published *Nature* 617, 265–270 + SI (2023). Status: **`VERIFIED` — `SUPPORTED (repaired in V6 and Round 1)`** *(Alice $0.00293$ / Bob $0.00321$ symmetric two-party maximum, sample ratio vs. conservative $95\%$ CL small-$\lambda$ exclusion $53\text{--}88\times$, and large-$\lambda$ single-marginal rejection $|P-\tfrac{1}{2}|<0.015$ vs. $0.50$)*.
+- **Access and status**: Paperclip full text (`/papers/PMC10172133/content.lines`, 143 lines) + Europe PMC JATS XML (`Storz2023Loophole.jats.xml`) + official Nature Gold-OA Supplementary Information PDF (`MOESM1_ESM.pdf`, `Storz2023_supp_0.pdf`, 26 pp.). Consulted version: published *Nature* 617, 265–270 + SI (2023). Status: **`VERIFIED` — `SUPPORTED (repaired in V6, Round 1, and Round 2)`** *(Alice $0.00293$ / Bob $0.00321$ symmetric two-party maximum; difference-of-proportions $\text{SE}\approx 0.00138$; recomputed pooled $z$-test $p\ge 0.020$, Bonferroni $0.081$, Sidak $0.079$ vs. SI printed $[0.204,0.826]$; $95\%$ CL ceilings $0.00591$ pointwise / $0.00666$ Bonferroni giving $55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined; and large-$|\lambda|$ single-marginal rejection across all 8 marginals $P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$ vs. $0.50$)*.
 - **Contexts**:
   - `[sgm_particle.tex, L1716, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: Heading item citing experimental obstructions to $J_3(\mathbb{O})$ collapse.
     - Evidence: "we perform a loophole-free Bell test with superconducting circuits ... we evaluate $S = 2.0747 \pm 0.0033$" (`PMC10172133/content.lines#L16, #L57`).
     - Verdict: `SUPPORTED (repaired in Round 1)`.
   - `[sgm_particle.tex, L1728, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: "loophole-free superconducting Bell marginal-bias tests ($|\Delta P|\le 0.00922\text{--}0.0101 \implies |\lambda|\sin\theta_B \le 0.00922\text{--}0.0101$~\citep{Storz2023Loophole})" excluding $\lambda_1=\frac{3}{4}\ln 2$ by $56\times$.
     - Evidence: SI Table SVI (p. 19, `MOESM1_ESM.pdf`): conditional marginals $P(x=1|a=0,b=0)=50.4611\%$, $P(x=1|a=0,b=1)=50.4612\%$, $P(x=1|a=1,b=0)=47.532\%$, $P(x=1|a=1,b=1)=47.825\%$, $P(y=1|a=0,b=0)=49.754\%$, $P(y=1|a=1,b=0)=49.647\%$, $P(y=1|a=0,b=1)=48.616\%$, $P(y=1|a=1,b=1)=48.937\%$; "We find that the probabilities ($p$-values) that data as extreme as the observed one are obtained under the null hypothesis of no-signalling are $82.6\%$, $34.0\%$, $43.5\%$ and $20.4\%$, respectively" (SI p. 19).
-    - Verdict: **`SUPPORTED (repaired in Round 1)`** — V6 replaced the pre-V6 factor-of-2 `0.00922` figure with SI Table SVI cross-setting differences, and Round 1 reconciled all three statistical/physical aspects: (1) symmetric two-party observed maximum $\max\{\max_a|P(x=1\mid a,0)-P(x=1\mid a,1)|,\,\max_b|P(y=1\mid 0,b)-P(y=1\mid 1,b)|\} = 0.00321$ explicitly distinguishing **Alice** ($0.00293$, $p\in\{0.340,0.826\}$) from **Bob** ($0.00321$, $p\in\{0.204,0.826\}$); (2) separation of the observed sample point-difference ratio ($115\text{--}162\times$) from the conservative **$95\%$ CL small-$|\lambda|$ upper-bound exclusion** ($53\text{--}88\times$, accounting for binomial/Bonferroni standard errors); and (3) **large-$|\lambda|$ single-marginal rejection**, where observed single-setting marginals ($|P-\tfrac{1}{2}|<0.015$ at $a=0$ / $b=0,1$, vs. $0.50$ saturation) rule out the non-monotonic large-$|\lambda|$ regime where cross-setting differences shrink *(Historical pre-V6/pre-R1 audit note: pre-V6 text had a factor-of-2 `0.00922` error; pre-R1 text wrote Alice's formula alone with Bob's $0.00321$ point difference)*.
+    - Verdict: **`SUPPORTED (repaired in Round 2)`** — Round 2 reconciled exact SI Table SV raw counts ($N=2^{20}=1{,}048{,}576$, Table SVI prints $50.4612\%$ vs. raw Table SV $50.4312\%$ at $a=0,b=1$): (1) symmetric two-party observed maximum $0.00321$ distinguishing **Alice** ($0.00293$, SI $p\in\{0.340,0.826\}$) from **Bob** ($0.00321$, SI $p\in\{0.204,0.435\}$), with difference-of-proportions $\text{SE}\approx 0.00138$ yielding recomputed pooled $z$-test $p\ge 0.020$ (Bonferroni $0.081$, Sidak $0.079$, joint $\chi^2_4$ $p=0.078$); (2) $95\%$ CL ceilings $0.00591$ pointwise and $0.00666$ four-comparison Bonferroni ($|\lambda|\le [0.00591, 0.00941]$ in-plane), giving **$55\text{--}78\times$ simultaneous** and **$62\text{--}88\times$ pointwise** ($55\text{--}88\times$ combined, $115\text{--}162\times$ raw sample ratio); and (3) **large-$|\lambda|$ single-marginal rejection** across all 8 marginals $P\in[0.475,0.505]$ ($|P-\tfrac{1}{2}|<0.025$, max $0.02468$ at Alice $a=1$, vs. $0.50$ in-plane saturation).
   - `[sgm_particle.tex, L1740, Hurwitz--Gleason probability, Tsirelson ceiling, and dynamical J_3(O) audit]` Claim: Proof step mapping Storz marginal-drift bounds into the stated $|\lambda|$ ceiling.
     - Evidence: Same SI Table SVI (p. 19).
-    - Verdict: **`SUPPORTED (repaired in Round 1)`** — proof and table now state both observed sample-difference ratio and conservative $95\%$ CL small-$|\lambda|$ exclusion ($53\text{--}88\times$) plus large-$|\lambda|$ single-marginal rejection *(Historical pre-V6/pre-R1 audit note: superseded pre-V6 `0.00922` / `$56\times$` figures)*.
+    - Verdict: **`SUPPORTED (repaired in Round 1)`** — proof and table now state both observed sample-difference ratio and conservative $95\%$ CL small-$|\lambda|$ exclusion ($55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined) plus large-$|\lambda|$ single-marginal rejection ($|P-\tfrac{1}{2}|<0.025$) *(Historical pre-V6/pre-R1 audit note: superseded pre-V6 `0.00922` / `$56\times$` figures)*.
   - `[sgm_particle.tex, L1756, Table tab:7d_audit]` Claim: "ambient $8:1$ benchmark $\lambda_1$ excluded $24\text{--}56\times$~\citep{Jin2017Experimental,Storz2023Loophole}".
     - Evidence: Same SI Table SVI (p. 19) ($56.4\times = \lambda_1 / 0.00922$ inherits the factor-of-2 error).
-    - Verdict: **`SUPPORTED (repaired in Round 1)`** — proof and table now state both observed sample-difference ratio and conservative $95\%$ CL small-$|\lambda|$ exclusion ($53\text{--}88\times$) plus large-$|\lambda|$ single-marginal rejection *(Historical pre-V6/pre-R1 audit note: superseded pre-V6 `0.00922` / `$56\times$` figures)*.
+    - Verdict: **`SUPPORTED (repaired in Round 1)`** — proof and table now state both observed sample-difference ratio and conservative $95\%$ CL small-$|\lambda|$ exclusion ($55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined) plus large-$|\lambda|$ single-marginal rejection ($|P-\tfrac{1}{2}|<0.025$) *(Historical pre-V6/pre-R1 audit note: superseded pre-V6 `0.00922` / `$56\times$` figures)*.
   - `[sgm_particle.tex, L2081, Experimental consistency benchmarks, falsifiable predictions, and open boundaries]` Claim: Falsifier citing loophole-free Bell tests as platform.
     - Evidence: `PMC10172133/content.lines#L16, #L57`.
     - Verdict: `SUPPORTED`.
   - `[sgm_particle.tex, L2102, Table tab:predictions]` Claim: Row 3 cites `Storz2023Loophole` for loophole-free Bell alongside "$\lambda_1$ ruled out $24\text{--}56\times$".
     - Evidence: `PMC10172133/content.lines#L57` and SI Table SVI p. 19.
     - Verdict: `SUPPORTED (repaired in Round 1)` — Table `tab:discriminating_probes` updated to Storz two-party $95\%$ CL small-$|\lambda|$ exclusion and large-$|\lambda|$ single-marginal rejection.
-- **Notes**: Fully repaired in V6 and Round 1 (Codex B12, Orchestrator B6, Claude F-ap): distinguishes Alice ($0.00293$) vs. Bob ($0.00321$), sample point-difference vs. $95\%$ CL small-$\lambda$ bound ($53\text{--}88\times$), and large-$\lambda$ single-marginal rejection ($|P-\tfrac{1}{2}|<0.015$ vs. $0.50$).
+- **Notes**: Repaired through Round 2: distinguishes Alice ($0.00293$) vs. Bob ($0.00321$), difference-of-proportions $\text{SE}\approx 0.00138$ ($p\ge 0.020$ recomputed vs. SI $[0.204,0.826]$), sample ratio ($115\text{--}162\times$) vs. $95\%$ CL exclusion ($55\text{--}78\times$ simultaneous / $62\text{--}88\times$ pointwise), and all-8-marginal rejection ($P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$ vs. $0.50$).
 ### Tsirelson1980Quantum
 - **Metadata and index**: Cirel'son [Tsirelson], B. S., "Quantum generalizations of Bell's inequality", *Letters in Mathematical Physics* 4(2), 93–100 (1980), DOI `10.1007/BF00417500`. Cross-checked via Crossref (`10.1007/BF00417500`) and reprint scan; **`.bib` has non-standard `author = {B. S. Tsirelson}` (not `Surname, Given`), omits `number = {2}`, and omits `doi = {10.1007/BF00417500}`**.
 - **Access and status**: Legitimate Rung 4–5 OA PDF scan (`olivernash.org`, 8 pp., clean OCR verified). Consulted version: published *Lett. Math. Phys.* 4(2), 93–100 (1980). Status: **`VERIFIED`** (metadata flaws flagged in `.bib`).
@@ -11920,10 +11920,10 @@ Access breakdown (44 keys total): **39 full-text** (14 paperclip full text, 2 Op
     - Verdict: `SUPPORTED` (jointly with `DodelsonWidrow1994Sterile`).
   - `L2000 (prop:leptogenesis_dm(iii))` Claim: In the $\nu$MSM realization, a keV-scale $N_1$ supplies warm dark matter while a quasi-degenerate GeV–TeV pair $(N_2,N_3)$ simultaneously generates both observed light-neutrino mass splittings (leaving $m_\text{lightest}\approx 0$) and the baryon asymmetry $B=\frac{28}{79}(B-L)$.
     - Evidence: "the $\nu$MSM can explain the dark matter in the universe only provided $\mathcal{N}\ge 3$ ... $m_\nu^{\text{dm}} = \mathcal{O}(10^{-5})\text{ eV}$" (`content.lines#L73, #L42`); "The other scenario using neutrino oscillations requires masses of $100\text{ GeV} \gg M_I \ge 1\text{ GeV}$." (`content.lines#L75`).
-    - Verdict: `PARTIAL`. ABS 2005 proves $\mathcal{N}=3$, keV $N_1$ dark matter, and $m_1\lesssim\mathcal{O}(10^{-5})\,\text{eV}$, **but** (a) it does **not** derive the quasi-degenerate $(N_2,N_3)$ oscillation baryogenesis mechanism (which is in the companion paper Asaka & Shaposhnikov, *Phys. Lett. B* 620, 17–26 (2005), `hep-ph/0505013`), (b) its oscillation mass range is $1\text{--}100\,\text{GeV}$ (below $M_W$), not "GeV–TeV", and (c) it does not write $B=\frac{28}{79}(B-L)$ (which belongs to `HarveyTurner1990Cosmological` / `PilaftsisUnderwood2004Resonant`).
+    - Verdict: `SUPPORTED (repaired in Round 2)` — Round 2 co-cites `AsakaShaposhnikov2005` (*Phys. Lett. B* **620**, 17--26 (2005), `hep-ph/0505013`) for the GeV-scale $(N_2,N_3)$ oscillation baryogenesis mechanism and keeps `HarveyTurner1990Cosmological` / `PilaftsisUnderwood2004Resonant` for the sphaleron ratio and TeV resonant leptogenesis.
   - `L2007 (prop:leptogenesis_dm proof)` Claim: Part (iii) combines Eq. `(eq:sphaleron_ratio)` with `DavidsonIbarra2002Lower`, `PilaftsisUnderwood2004Resonant`, and `AsakaBlanchetShaposhnikov2005`.
     - Evidence: As above (`content.lines#L42, #L73, #L75`).
-    - Verdict: `PARTIAL` (same missing companion citation `AsakaShaposhnikov2005`, *Phys. Lett. B* 620, 17, `hep-ph/0505013`, for the $(N_2,N_3)$ $\nu$MSM baryogenesis derivation).
+    - Verdict: `SUPPORTED (repaired in Round 2)` — `AsakaShaposhnikov2005` (`hep-ph/0505013`) added alongside `AsakaBlanchetShaposhnikov2005` in Round 2.
 - **Notes**: Add `AsakaShaposhnikov2005` (`hep-ph/0505013`) alongside `AsakaBlanchetShaposhnikov2005` at `L2000` and `L2007`, and distinguish the $\nu$MSM $O(\text{GeV})$ scale from resonant leptogenesis's $O(\text{TeV})$ scale.
 
 ### BellJackiw1969PCAC
@@ -11944,7 +11944,7 @@ Access breakdown (44 keys total): **39 full-text** (14 paperclip full text, 2 Op
 - **Contexts**:
   - `L586 (thm:flavor_koide_u3_obstruction(iii)), L612 (tab:flavor_audit)` Claim: Direct $J_3(\mathbb{O})$ Freudenthal cubic roots $\{q-\sqrt{3/8}, q, q+\sqrt{3/8}\}$ (giving $Q_\text{alg}=\frac{1}{3}+\frac{1}{12q^2}$, $\lambda_-<0$ at $q=\frac{1}{3}$) are refuted *as direct spectra*.
     - Evidence: "$\mathrm{Tr}(X_e)=1, \dots \boxed{\frac{1}{3}-\sqrt{\frac{3}{8}}, \frac{1}{3}, \frac{1}{3}+\sqrt{\frac{3}{8}}}$ (33) ... $\boxed{\frac{2}{3}-\sqrt{\frac{3}{8}}, \frac{2}{3}, \frac{2}{3}+\sqrt{\frac{3}{8}}}$ (34) ... $\boxed{1-\sqrt{\frac{3}{8}}, 1, 1+\sqrt{\frac{3}{8}}}$ (35)" (`content.lines#L106–L110`).
-    - Verdict: `SUPPORTED (repaired in Round 1)` — Round 1 (Gemini NB4, Codex N05) audits and refutes **both** (a) Bhatt et al.'s direct $J_3(\mathbb{O})$ cubic eigenvalue triples Eqs. (33)--(35) ($\{q-\sqrt{3/8}, q, q+\sqrt{3/8}\}$, off $31\times / 74\times / 239\times$ as direct spectra, with $\lambda_-<0$ at $q=1/3$), **and** (b) Bhatt et al.'s actual published cross-family square-root mass-ratio formulas Eqs. (53)--(54) / Table I: $\sqrt{m_\mu/m_e} = \frac{1+\sqrt{3/8}}{1-\sqrt{3/8}}\frac{1/3+\sqrt{3/8}}{|1/3-\sqrt{3/8}|} = 14.100 \implies m_\mu/m_e = 198.739$ vs. CODATA 2022 $206.7682827(46)$ (**$-3.88\%$, $-1.75\times 10^6\sigma$**), and $\sqrt{m_\tau/m_e} = 58.649 \implies m_\tau/m_e = 3439.7$ vs. PDG 2024 $3477.36(18)$ (**$-1.08\%$, $-220\sigma$**).
+    - Verdict: `SUPPORTED (repaired in Round 1)` — Round 1 (Gemini NB4, Codex N05) audits and refutes **both** (a) Bhatt et al.'s direct $J_3(\mathbb{O})$ cubic eigenvalue triples Eqs. (33)--(35) ($\{q-\sqrt{3/8}, q, q+\sqrt{3/8}\}$, off $31\times / 74\times / 239\times$ as direct spectra, with $\lambda_-<0$ at $q=1/3$), **and** (b) Bhatt et al.'s actual published cross-family square-root mass-ratio formulas Eqs. (53)--(54) / Table I: $\sqrt{m_\mu/m_e} = \frac{1+\sqrt{3/8}}{1-\sqrt{3/8}}\frac{1/3+\sqrt{3/8}}{|1/3-\sqrt{3/8}|} = 14.100 \implies m_\mu/m_e = 198.739$ vs. CODATA 2022 $206.7682827(46)$ (**$-3.88\%$, $-1.75\times 10^6\sigma$**), and $\sqrt{m_\tau/m_e} = 58.640 \implies m_\tau/m_e = 3438.6$ vs. PDG 2024 $3477.36(18)$ (**$-1.11\%$, $-220\sigma$**).
 - **Notes**: Round 1 adds direct verification and refutation of Eqs. (53)–(54) cross-family mass ratios alongside Eqs. (33)–(35) direct cubic spectra.
 ### Casas2004Implications
 - **Metadata and index**: J. A. Casas, J. R. Espinosa, and I. Hidalgo, "Implications for New Physics from Fine-Tuning Arguments: I. Application to SUSY and Seesaw Cases", *Journal of High Energy Physics* 2004(11), 057 (2004), doi `10.1088/1126-6708/2004/11/057`, `arXiv:hep-ph/0410298`. Checked against Crossref, INSPIRE-HEP, and arXiv header. Minor punctuation variance: arXiv title page uses `: I.` (matching `.bib`), whereas Crossref/INSPIRE render `. 1.` (cosmetic; optional: add `eprint = {hep-ph/0410298}`).
@@ -12157,7 +12157,7 @@ Access breakdown (44 keys total): **39 full-text** (14 paperclip full text, 2 Op
 - **Contexts**:
   - `L1728 (thm:vac_meas_obstructions(ii))` Claim: Atomic event-ready Bell tests close the polar blind spot at $\theta_B\in\{0,\pi\}$ of superconducting Bell marginal-bias tests (`Storz2023Loophole`), alongside `Jin2017Experimental`, bounding marginal signaling drift.
     - Evidence: "In particular, we ionize the state $|\uparrow\rangle_\gamma = \sin(\gamma/2)|\uparrow\rangle_x - \cos(\gamma/2)|\downarrow\rangle_x$ using linear polarization at an angle $\gamma/2$ relative to the horizontal." (`content.lines#L23`; spin basis $5^2S_{1/2}, F=1, |m_F=\pm 1\rangle$ at `#L19`); "The distribution of the calculated P-values (Table S15) provides no evidence to reject the no-signaling assumption." (`content.lines#L198–L200`, 55,568 combined events in Table S12 `#L189`).
-    - Verdict: `SUPPORTED` (with precision note: Rosenfeld et al. measure equatorial linear-polarization superpositions orthogonal to the $|m_F=\pm 1\rangle_z$ atomic quantization axis—closing the $z$-axis blind spot of fixed-axis superconducting readout—and explicitly tabulate two-sample $t$-test no-signaling counts in Table S15, though they report $P$-values rather than an explicit $|\Delta P|$ upper bound; Particle's numerical ceiling uses `Jin2017Experimental` and `Storz2023Loophole` and invokes `Rosenfeld2017Event` qualitatively to close the polar axis).
+    - Verdict: `SUPPORTED (scoped in Round 2)` — Rosenfeld et al. provide an independent atomic event-ready Bell no-signaling test (Table S15 two-sample $t$-test $P$-values across 55,568 events); however, no common physical calibration maps the atomic and superconducting Bloch spheres to a single conjectured boost axis, so `Rosenfeld2017Event` is cited strictly as an independent atomic no-signaling probe rather than a closure of the normal-to-plane boost-axis blind spot.
 - **Notes**: Optionally note that the explicit numerical $|\Delta P|$ ceiling comes from `Jin2017Experimental` and `Storz2023Loophole`, while `Rosenfeld2017Event` provides equatorial-axis atomic no-signaling counts (Table S15).
 
 ### Shalm2015Strong
@@ -13028,7 +13028,57 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 
 1. **`CohenKaplanNelson1999`** (retired from `references-sgm-fields.bib`): Duplicate of existing `Cohen1999Effective` in `references-sgm.bib` (identical DOI `10.1103/PhysRevLett.82.4971`); all Fields citations consolidated onto `Cohen1999Effective`.
 2. **`DeWitt1965Dynamical`** (retired from `references-sgm-fields.bib`): Unreachable copyrighted book (`NO-SOURCE` across Rungs 1--6) misplaced on the Lichnerowicz--Weitzenb\"ock identity; replaced with full-text verified `Vassilevich2003Heat`.
-3. **`Hutchison2025VCS` & `Hutchison2025HSU`** (citations removed from `papers/sgm_fields.tex`; entries left untouched in `references-sgm.bib` only because `references-sgm.bib` is shared): Unpublished local drafts lacking arXiv/DOI, retired from Fields per `STANDARDS.md` Section 7 and `verification/bib.md` L22--24 policy.
+3. **`Hutchison2025Emanation`, `Hutchison2025HSU`, `Hutchison2025SGM`, `Hutchison2025YM`, `Hutchison2025Regimes`, & `Hutchison2025VCS`** (verified zero citations across all manuscripts and retired from `papers/references-sgm.bib` in Round 1 `ca31a7b`): Unpublished local drafts lacking arXiv/DOI, retired per `STANDARDS.md` Section 7. Verbatim retired BibTeX blocks (`git show e327d92:new/SGM/papers/references-sgm.bib`, L4317--4363):
+```bibtex
+@article{Hutchison2025Emanation,
+  author = {Hutchison, Luke A. D.},
+  title = {Causal History Projection (CHP): The Wave Function as Radially-Propagating State History},
+  journal = {arXiv preprint},
+  year = {2025},
+  note = {Companion paper on the CHP principle: wave function as outward-propagating state history}
+}
+
+@article{Hutchison2025HSU,
+  author = {Hutchison, Luke A. D.},
+  title = {The Homeostatic Universe: Temporal Acceleration as the Thermodynamic Origin of Cosmic Equilibrium},
+  journal = {arXiv preprint},
+  year = {2025},
+  note = {Companion paper on cosmology: temporal acceleration replaces spatial expansion}
+}
+
+@article{Hutchison2025SGM,
+  author = {Hutchison, Luke A. D.},
+  title = {Spectral Gradient Mechanics: The Wave Function Frequency Gradient as the Fundamental Connection Between General Relativity, Quantum Mechanics, and Classical Mechanics},
+  journal = {arXiv preprint},
+  year = {2025},
+  note = {Companion paper deriving $\mathbf{F} = -\hbar\nabla\omega$ as the universal force law}
+}
+
+@article{Hutchison2025YM,
+  author = {Hutchison, Luke A. D.},
+  title = {A Physical Mechanism for the Yang-Mills Mass Gap: Deriving $\Delta = 2\sqrt{\hbar c \sigma}$ via Information-Theoretic Constraints},
+  journal = {arXiv preprint},
+  year = {2025},
+  note = {Companion paper on Yang-Mills mass gap (physical mechanism, not rigorous proof)}
+}
+
+@article{Hutchison2025Regimes,
+  author = {Hutchison, Luke A. D.},
+  title = {Six Physical Regimes from One Throughput: Gravity, Quantum Mechanics, Confinement, Superconductivity, BECs, and Black Holes as Bandwidth Saturation},
+  journal = {arXiv preprint},
+  year = {2025},
+  note = {Companion paper demonstrating six regimes unified by VCS bandwidth saturation}
+}
+
+@article{Hutchison2025VCS,
+  author = {Hutchison, Luke A. D.},
+  title = {The Vacuum as the Computational Substrate of the Universe},
+  journal = {arXiv preprint},
+  year = {2025},
+  note = {Main paper establishing the VCS theorem and the 7D origin of quantum nondeterminism}
+}
+
+```
 4. **`Landau1948Angular` & `Yang1950Selection`** (retired from `references-sgm-particle.bib` in V5): Replaced by primary massless-helicity representation theorem `Wigner1939Unitary` for the $s=1 \implies \pm 1$ two-helicity photon count (Landau--Yang concerns two-photon decay of massive spin-1 states, not free single-photon polarizations).
 
 
@@ -13063,7 +13113,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Summary of Round 1 primary-source precision updates**:
   - `Boyarsky2019Sterile` & `ShiFuller1999`: Full-text verified via `paperclip`; establishes exclusion of 100% non-resonant Dodelson--Widrow keV sterile neutrino DM by X-ray and structure bounds, leaving lepton-asymmetry-driven resonant Shi--Fuller production, freeze-in, or subdominant DM fractions.
   - `Saari2005` & `BialynickiBirula1998Exponential`: Full-text verified; drops unsupported "Gevrey classes" wording and medium-edition "strictly no exponential bound" overclaim; pairs Bialynicki-Birula's 3D spherical Paley--Wiener bound ($e^{-Ar^\gamma}$, $0<\gamma<1$) with Saari--Menert--Valtna's cylindrical lateral linear-exponential ($e^{-2\rho/l}$) and focus-wave-mode Gaussian ($e^{-\rho^2/(la)}$) photon localization.
-  - `Storz2023Loophole`: Alice ($0.00293$) vs. Bob ($0.00321$) symmetric two-party maximum, sample point-difference ratio ($115\text{--}162\times$) vs. conservative $95\%$ CL small-$\lambda$ exclusion ($53\text{--}88\times$), and large-$\lambda$ single-marginal rejection ($|P-\tfrac{1}{2}|<0.015$ vs. $0.50$).
+  - `Storz2023Loophole`: Reconciled in Round 2 — Alice ($0.00293$) vs. Bob ($0.00321$), difference-of-proportions $\text{SE}\approx 0.00138$ (recomputed $p\ge 0.020$, joint $0.078$ vs. SI $[0.204,0.826]$), $95\%$ CL ceilings $0.00591$/$0.00666$ ($55\text{--}78\times$ simultaneous, $62\text{--}88\times$ pointwise, $55\text{--}88\times$ combined; $115\text{--}162\times$ raw sample), and all-8-marginal rejection ($P\in[0.475,0.505]$, $|P-\tfrac{1}{2}|<0.025$).
   - `Jin2017Experimental`: Clarifies $|\kappa_3|\le 0.0105$ ($M_1$) / $0.0099$ ($M_2$) as Gaussian $1.96\sigma$ dispersion estimates from Jin et al. Fig. 3, and separates quadratic-filter $I_3\equiv 0$ verification from Bell signaling bounds.
   - `Bose2017Spin`: Records exact 4-branch BMV entangling phase $\Delta\Phi_\text{ent}=0.314\,\text{rad}$ (purity $0.988$) alongside single closest-branch phase $\phi_{RL}=0.791\,\text{rad}$, separating unitary pair-potential and classical-mediator LOCC branches.
   - `BhattMondalVaibhavSingh2022`: Refutes both direct $J_3(\mathbb{O})$ cubic spectra (Eqs. 33--35) and Bhatt et al.'s actual cross-family square-root mass-ratio formulas Eqs. (53)--(54) ($-1.75\times 10^6\sigma$ on $m_\mu/m_e$, $-220\sigma$ on $m_\tau/m_e$).
@@ -13089,7 +13139,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: `paperclip` full text (`/papers/arx_astro-ph9810076/content.lines`, 60 lines). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
   - `[sgm_particle.tex, prop:leptogenesis_dm & sec:front1_neutrinos; sgm_particle_medium.tex; sgm_particle_short.tex]` Claim: Pre-existing primordial lepton asymmetry drives resonant active-to-sterile neutrino conversion, yielding a colder non-thermal keV sterile neutrino dark matter momentum spectrum at smaller mixing angles $\sin^2(2\theta)$ that evades the excluded 100% non-resonant Dodelson--Widrow curve (co-cited with `Boyarsky2019Sterile`, `AsakaBlanchetShaposhnikov2005`).
-    - Evidence: `"In our model, the sterile neutrinos are produced by a resonant active-sterile neutrino transformation driven by a pre-existing lepton number asymmetry. The resonant transformation is only adiabatic at the low energy portion of the neutrino energy spectrum. This feature creates a non-thermal sterile neutrino population, with only the low energy states populated."` (`/papers/arx_astro-ph9810076/content.lines#L18`; resonance temperature Eq. (7) at `#L29--L30`).
+    - Evidence: `"the sterile neutrinos are produced by a resonant active-sterile neutrino transformation driven by a pre-existing lepton number asymmetry... This feature creates a non-thermal sterile neutrino population, with only the low energy states populated."` (`/papers/arx_astro-ph9810076/content.lines#L18`; resonance Eq. (7) `#L29--L30`).
     - Verdict: `SUPPORTED (added in Round 1)`.
 - **Notes**: Added in Round 1 (Orchestrator B5, Gemini NB2, Codex B14) as the primary reference for lepton-asymmetry-driven resonant sterile neutrino dark matter production.
 
@@ -13117,7 +13167,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 
 ### BabuMohapatra1989
 - **Metadata and index**: K. S. Babu and R. N. Mohapatra, "Is There a Connection Between Quantization of Electric Charge and a Majorana Neutrino?", *Physical Review Letters* **63**(9), 938--941 (1989), DOI `10.1103/PhysRevLett.63.938`. Verified via Crossref, INSPIRE-HEP, and PubMed; matches `papers/references-sgm-particle.bib`.
-- **Access and status**: `LOCATOR-ONLY` (pre-arXiv APS PRL; bibliographic metadata confirmed via Crossref/INSPIRE/PubMed, mechanism corroborated verbatim via Ref. `[10]` in full-text verified co-citation `FootLewVolkas1993`, `/papers/arx_hep-ph9209259/content.lines#L92--L93`). Status: **`VERIFIED` (`LOCATOR-ONLY`, corroborated by `FootLewVolkas1993`)**.
+- **Access and status**: `NO-SOURCE` for the paywalled primary full text (APS PRL bibliographic metadata confirmed via Crossref/INSPIRE/PubMed; Majorana-charge-quantization mechanism independently corroborated verbatim via Ref. `[10]` in full-text verified co-citation `FootLewVolkas1993`, Sec. 3, `/papers/arx_hep-ph9209259/content.lines#L92--L93`). Status: **`NO-SOURCE` (metadata verified; secondary full-text corroboration via `FootLewVolkas1993`)**.
 - **Contexts**:
   - `[sgm_particle.tex, thm:anomaly_charge_quant L398, prop:seesaw_neutrino L1803; sgm_particle_medium.tex; sgm_particle_short.tex]` Claim: In the 16-state Standard Model extended by a right-handed neutrino $\nu_R$, gauge anomaly cancellation leaves the anomaly-free $B-L$ direction free ($\mathcal{A}_{22Y}=0 \implies Q_p+Q_e\equiv 0$ identically for all $Y_{\nu_R}$), while a Majorana mass term $M\bar{\nu}_R(\nu_R)^c$ enforces $Y_{\nu_R}=0$, fixing neutron/neutrino neutrality ($Q_n=-Q_\nu=0$) and full electric charge quantization (co-cited with `FootLewVolkas1993`).
     - Evidence: `"\mathcal{L}_{\mathrm{Maj}} = M\bar{\nu}_R(\nu_R)^c. Since this term breaks the gaugeable global symmetry U(1)_{B-L} [and it doesn't break U(1)_{Y_{\mathrm{SM}}}] the resulting model will necessarily have electric charge quantized correctly [10]."` (`arx_hep-ph9209259/content.lines#L92--L93`, citing Babu & Mohapatra 1989 as `[10]`).
@@ -13137,7 +13187,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Ilmar B{\"u}rck and Roderich Tumulka, "Dirac wave functions of positive energy with arbitrarily small position uncertainty", *Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences* **482**(2346), 20260203 (2026), DOI `10.1098/rspa.2026.0203`, `arXiv:2603.04569 [quant-ph]`. Verified via Crossref, DataCite, INSPIRE-HEP, and `paperclip`; matches `papers/references-sgm-particle.bib`.
 - **Access and status**: `paperclip` full text (`/papers/arx_2603.04569/content.lines`, 249 lines). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
-  - `[sgm_particle.tex, rem:compact_pos_vs_info_reach & thm:riccati_dressing_cloud; sgm_particle_medium.tex]` Claim: Rigorously proves (closing the gap in Bracken & Melloy 1999) that normalized positive-energy Dirac states $\psi\in\mathcal{H}_+$ admit arbitrarily small bare position standard deviation $\sigma_\psi\to 0$ at unbounded momentum/energy, cleanly distinguishing fixed-energy Newton--Wigner Compton confinement from unbounded-energy sequences (co-cited with `BrackenMelloy1999Localizing`).
+  - `[sgm_particle.tex, rem:compact_pos_vs_info_reach & thm:riccati_dressing_cloud; sgm_particle_medium.tex]` Claim: Rigorously proves (closing the gap in Bracken & Melloy 1999) that normalized positive-energy Dirac states $\psi\in\mathcal{H}_+$ admit arbitrarily small bare position standard deviation $\sigma_\psi\to 0$ at unbounded momentum/energy, distinguishing point-localized Newton--Wigner kernels from unbounded-energy positive-energy Dirac sequences (co-cited with `BrackenMelloy1999Localizing`).
     - Evidence: `"Theorem 1. For \psi \in \mathcal{H}_+ with \|\psi\| = 1, \sigma_\psi can be arbitrarily close to 0... Bracken and Melloy [12, 13]... their proof that their sequence has the desired properties had a gap that we close here."` (`/papers/arx_2603.04569/content.lines#L20, #L22`).
     - Verdict: `SUPPORTED (integrated in V6)`.
 - **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 7`).
@@ -13207,7 +13257,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 
 ### Gisin1989Stochastic
 - **Metadata and index**: N. Gisin, "Stochastic quantum dynamics and relativity", *Helvetica Physica Acta* **62**(4), 363--371 (1989). Verified via ETH E-Periodica / IAEA metadata and secondary re-derivation in `BassiHejazi2015` (`/papers/arx_1411.1768/content.lines#L8, #L23`); matches `papers/references-sgm-particle.bib`.
-- **Access and status**: `LOCATOR-ONLY` (pre-arXiv *Helv. Phys. Acta* 1989; content corroborated verbatim by Bassi & Hejazi 2015 `arx_1411.1768/content.lines#L23`). Status: **`VERIFIED` (`LOCATOR-ONLY`, secondary-corroborated)**.
+- **Access and status**: Full text verified via open-access ETH E-Periodica scan (*Helv. Phys. Acta* **62**(4), 363--371, DOI `10.5169/seals-116034`, `Gisin1989Stochastic_hpa62_363.txt#L53--58, L99--109`). Status: **`VERIFIED` (`FULL-TEXT`; Particle's qutrit conditional variance is Particle's own extension)**.
 - **Contexts**:
   - `[sgm_particle.tex, thm:7d_foundations_audit L1717, L1730, L1741; sgm_particle_medium.tex]` Claim: Seminal proof that relativistic no-signaling forces linear density-matrix evolution while admitting pure-state stochastic Born-martingale collapse SDEs ($dp_1 = 2\sqrt{\gamma}\,p_1(1-p_1)\,dW_t$ on two-level faces, generalized in Round 1 to full qutrit conditional variance $4\lambda^2 p_1^2(1-p_1+p_2)^2$).
     - Evidence: `"As Gisin convincingly showed [1], whichever way one modifies the Schr{\"o}dinger equation for the wave function, the time evolution for the density matrix has to be linear if one wants to keep no-faster-than-light-signaling."` (`arx_1411.1768/content.lines#L23`, citing Gisin 1989 as `[1]`).
@@ -13216,7 +13266,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 
 ### GunaydinPironRuegg1978
 - **Metadata and index**: M. G{\"u}naydin, C. Piron, and H. Ruegg, "Moufang Plane and Octonionic Quantum Mechanics", *Communications in Mathematical Physics* **61**(1), 69--85 (1978), DOI `10.1007/BF01609468`. Verified via Crossref and INSPIRE-HEP (pages `69--85` confirmed via Crossref API); matches `papers/references-sgm-particle.bib`.
-- **Access and status**: `LOCATOR-ONLY` (pre-arXiv Springer CMP; summarized verbatim by Günaydin in `/papers/arx_2507.17938/content.lines#L33`). Status: **`VERIFIED` (`LOCATOR-ONLY`, author-review corroborated)**.
+- **Access and status**: `ABSTRACT-ONLY` (published Springer abstract, DOI `10.1007/BF01609468`; summarized verbatim by G\"unaydin in `/papers/arx_2507.17938/content.lines#L33`). Status: **`ABSTRACT-ONLY` (author-review corroborated)**.
 - **Contexts**:
   - `[sgm_particle.tex, thm:albert_three_gen_bracket L461, thm:7d_foundations_audit L1702; sgm_particle_medium.tex]` Claim: Foundational formulation of single-system octonionic quantum mechanics on the non-Desarguesian Moufang projective plane $\mathbb{OP}^2$ and exceptional Jordan algebra $J_3(\mathbb{O})$.
     - Evidence: `"Notwithstanding the intrinsic non-associativity of the exceptional Jordan algebra J_3^{\mathbb{O}} it was shown by G{\"u}naydin, Piron and Ruegg (GPR) that one can formulate quantum mechanics over J_3^{\mathbb{O}} satisfying all the axioms of QM as formulated by von Neumann [9]."` (`arx_2507.17938/content.lines#L33`).
@@ -13227,7 +13277,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Hans Halvorson and Rob Clifton, "No Place for Particles in Relativistic Quantum Theories?", *Philosophy of Science* **69**(1), 1--28 (2002), DOI `10.1086/338939`, `arXiv:quant-ph/0103041`. Verified via Crossref, DataCite, INSPIRE-HEP, and `paperclip`; matches `papers/references-sgm-particle.bib`.
 - **Access and status**: `paperclip` full text (`/papers/arx_quant-ph0103041/content.lines`, 243 lines). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
-  - `[sgm_particle.tex, rem:qft_reconcile L1176; sgm_particle_medium.tex]` Claim: Generalizes Malament's and Hegerfeldt's localization no-go theorems to unsharp / POVM localization observables and local QFT number operators under positive energy and microcausality, justifying operational particle localization (aligned with Particle's trace-distance bound $d_\text{tr}=\sqrt{P_\text{tail}}$).
+  - `[sgm_particle.tex, rem:qft_reconcile L1176; sgm_particle_medium.tex]` Claim: Generalizes Malament's and Hegerfeldt's localization no-go theorems to unsharp / POVM localization observables and local QFT number operators under the hypotheses of Theorem 2 (additivity, translation covariance, energy bounded below, microcausality, and no absolute velocity; `arx_quant-ph0103041#L867--877`), justifying operational particle localization (aligned with Particle's trace-distance bound $d_\text{tr}=\sqrt{P_\text{tail}}$).
     - Evidence: `"Then A_\Delta = 0 for all \Delta. Theorem 2 shows that invoking the notion of unsharp localization does nothing to resolve the tension between relativistic causality and localizability."` (`/papers/arx_quant-ph0103041/content.lines#L129, #L131`).
     - Verdict: `SUPPORTED (integrated in V6)`.
 - **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 8`).
@@ -13492,7 +13542,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: Michele Moresco *et al.*, "Unveiling the Universe with emerging cosmological probes," *Living Reviews in Relativity* **25**(1), 6 (2022). DOI: `10.1007/s41114-022-00040-z`; arXiv: `2201.07241` [`astro-ph.CO`].
 - **Access and status**: Gold OA; full arXiv LaTeX source `arXiv:2201.07241` (`main.tex`, 3,459 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L603, L615; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Cosmology-independent cosmic-chronometer $H(z)$ compilation across $0<z<2$, including $H(1.43)=177\pm 18\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, directly excluding eternal pure de Sitter ($\dot{H}=0$) at $z>0$.
+  - `[sgm_horizons.tex Sec. 1, Prop. prop:conditional_em_bridge, Tab. tab:hubble_census; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Cosmology-independent cosmic-chronometer $H(z)$ compilation across $0<z<2$, including $H(1.43)=177\pm 18\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, directly excluding eternal pure de Sitter ($\dot{H}=0$) at $z>0$.
     - Evidence: `"H(z)=-\frac{1}{(1+z)}\frac{dz}{dt}"` (`latex/main.tex#L381-383`); Table 1 `1.43 & 177 & 18` (`#L620`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13501,7 +13551,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: DESI Collaboration (M. Abdul Karim *et al.*), "DESI DR2 results. II. Measurements of baryon acoustic oscillations and cosmological constraints," *Physical Review D* **112**(8), 083515 (2025). DOI: `10.1103/tr6y-kpc6`; arXiv: `2503.14738` [`astro-ph.CO`].
 - **Access and status**: Gold OA; full arXiv LaTeX source `arXiv:2503.14738` (`main.tex`, 1,200 lines). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex L74, L602, L603, L615, L660, L665; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Joint flat-$\Lambda$CDM `DESI+CMB` constraint $H_0 = 68.17\pm 0.28\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ and Alcock--Paczy\'nski distance ratios $D_M/D_H$ across $0.51\le z\le 2.33$.
+  - `[sgm_horizons.tex Sec. 1, Prop. prop:conditional_em_bridge, Tab. tab:hubble_census, Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex; sgm_horizons_short.tex]` Claim: Joint flat-$\Lambda$CDM `DESI+CMB` constraint $H_0 = 68.17\pm 0.28\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ and Alcock--Paczy\'nski distance ratios $D_M/D_H$ across $0.51\le z\le 2.33$.
     - Evidence: `"DESI+CMB & 0.3027\pm 0.0036 & 68.17\pm 0.28"` (`latex/main.tex#L748`, Table V; `#L833-836`); Table IV `D_M/D_H` across `z_eff = 0.510 .. 2.330` (`#L573-581`).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
@@ -13587,7 +13637,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: Local repository companion manuscript (`papers/sgm_horizons.tex`, `papers/sgm_horizons_medium.tex`, `papers/sgm_horizons_short.tex`). Status: **VERIFIED** (self-consistent companion citation).
 - **Contexts**:
   - `[sgm_fields.tex; sgm_fields_medium.tex; sgm_fields_short.tex; sgm_particle.tex; sgm_particle_medium.tex; sgm_particle_short.tex]` Claim: Companion Horizons bridging Fields's Planck-to-particle field equations to the Hubble horizon and radiative boundary, and preserving Particle's internal octonionic Standard Model, shared-phase lift $\mathcal{H}_\text{mat}^{(N)}$, and sterile-neutrino / QCD-axion dark-matter sectors.
-    - Evidence: `papers/sgm_horizons.tex` Theorems 1--8, Propositions 1--4, and Remark `rem:five_paper_consistency`.
+    - Evidence: `papers/sgm_horizons.tex` Theorems 1--8, Propositions 1--4, and Remark `rem:cross_sector_consistency`.
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to eliminate unlogged companion key across Fields and Particle.
 
@@ -13711,13 +13761,13 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 
 
 ### Sandage1962Change
-- **Metadata and index**: Allan Sandage, "The Change of Redshift and Apparent Luminosity of Galaxies due to the Deceleration of Selected Expanding Universes," *The Astrophysical Journal* **136**, 319--333 (1962). DOI: `10.1086/147385`. Cross-checked via Crossref.
-- **Access and status**: Classic 1962 ApJ paper; Crossref metadata verified (co-cited with arXiv-verified `Loeb1998Direct`). Status: **METADATA-VERIFIED**.
+- **Metadata and index**: Allan Sandage, "The Change of Redshift and Apparent Luminosity of Galaxies due to the Deceleration of Selected Expanding Universes," *The Astrophysical Journal* **136**, 319--333 (1962). DOI: `10.1086/147385`. Cross-checked via Crossref and ADS full text.
+- **Access and status**: Full text verified via NASA ADS open-access scan of *ApJ* **136**, 319--333 (1962). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Cosmological redshift drift $dz/d\tau_o = (1+z)H_0 - H(z)$ in expanding FLRW spacetimes.
-    - Evidence: Crossref confirms Sandage (1962) *ApJ* 136, 319; formula $dz/d\tau_o = (1+z)H_0 - H(z)$ independently verified in `Loeb1998Direct`.
+  - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger]` Claim: Cosmological redshift drift in expanding universes (model predictions in Sandage 1962; compact modern formula $dz/d\tau_o = (1+z)H_0 - H(z)$ co-cited via `Loeb1998Direct`).
+    - Evidence: `"The redshift and apparent luminosity of any given galaxy are not constant with time for most models of the expanding universe."` (*ApJ* **136**, p. 319, Abstract).
     - Verdict: **SUPPORTED**.
-- **Notes**: None.
+- **Notes**: Upgraded from `METADATA-VERIFIED` to `FULL-TEXT-VERIFIED` in Round 2.
 
 ### Loeb1998Direct
 - **Metadata and index**: Abraham Loeb, "Direct Measurement of Cosmological Parameters from the Cosmic Deceleration of Extragalactic Objects," *The Astrophysical Journal Letters* **499**(2), L111--L114 (1998). DOI: `10.1086/311375`, arXiv: `astro-ph/9802122`. Cross-checked via Crossref and arXiv API abstract.
@@ -13792,33 +13842,118 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Notes**: Key pre-existed in `papers/references-sgm-horizons.bib`.
 
 ### EvansAlsingGiorgettiNandi2001
-- **Metadata and index**: James Evans, Paul M. Alsing, Stefano Giorgetti, and Kamal Kanti Nandi, "Matter waves in a gravitational field: An index of refraction for massive particles in general relativity," *American Journal of Physics* **69**(10), 1103--1110 (2001). DOI: `10.1119/1.1389281`. Verified via Crossref API.
-- **Access and status**: Crossref metadata + optical-mechanical formulation verified against exact geodesic equations in `sgm_fields_check.py`. Status: **METADATA-VERIFIED**.
+- **Metadata and index**: James Evans, Paul M. Alsing, Stefano Giorgetti, and Kamal Kanti Nandi, "Matter waves in a gravitational field: An index of refraction for massive particles in general relativity," *American Journal of Physics* **69**(10), 1103--1110 (2001). DOI: `10.1119/1.1389281`, arXiv: `gr-qc/0107063`. Verified via Crossref API and arXiv LaTeX source.
+- **Access and status**: Full arXiv LaTeX source (`arXiv:gr-qc/0107063`, `0107063.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_fields.tex Prop. prop:1pn_all_geodesics_2pn_discriminant; sgm_fields_medium.tex Prop. prop:1pn_all_geodesics_2pn_discriminant]` Claim: Optical-mechanical / Jacobi--Maupertuis refractive index $n_\text{eff}(\mathbf{x};E)$ for massive particles in static conformally flat spatial metrics with exact parameter $d\sigma = dl_E/n_\text{eff} = (c\alpha^2/W^2)\,dt = (E/(mcW^2))\,d\tau$.
-    - Verdict: **SUPPORTED**.
-- **Notes**: Added to `papers/references-sgm-fields.bib` in Round 1 cross-review.
+  - `[sgm_fields.tex Thm. thm:flat_geodesic_unification; sgm_fields_medium.tex Thm. thm:flat_geodesic_unification]` Claim: Optical-mechanical formulation of massive-particle geodesics in static isotropic spacetimes with Newton-form stepping parameter $d\sigma = dl_E/n_\text{eff} = (c\alpha^2/W^2)\,dt = (E/(mcW^2))\,d\tau$.
+    - Evidence: `"Indeed, the exact general-relativistic equation of motion for a massive particle may be written \frac{d^2\mathbf{r}}{dA^2} = \nabla(\frac{1}{2}n^4 V^2)"` with Eq. (7) `$dA = dt/n^2$` (`0107063.tex#L75, L131--135`).
+    - Verdict: **SUPPORTED** (geodesic theorem; separate from Fields's 2PN observational discriminants).
+- **Notes**: Upgraded from `METADATA-VERIFIED` to `FULL-TEXT-VERIFIED` in Round 2.
 
 ### Gibbons2016Jacobi
-- **Metadata and index**: G. W. Gibbons, "The Jacobi metric for timelike geodesics in static spacetimes," *Classical and Quantum Gravity* **33**(2), 025004 (2016). DOI: `10.1088/0264-9381/33/2/025004`, arXiv: `1508.06755` [`gr-qc`]. Verified via Crossref API and arXiv metadata.
-- **Access and status**: Crossref & arXiv metadata verified alongside symbolic verification in `sgm_fields_check.py`. Status: **METADATA-VERIFIED**.
+- **Metadata and index**: G. W. Gibbons, "The Jacobi metric for timelike geodesics in static spacetimes," *Classical and Quantum Gravity* **33**(2), 025004 (2016). DOI: `10.1088/0264-9381/33/2/025004`, arXiv: `1508.06755` [`gr-qc`]. Verified via Crossref API and arXiv LaTeX source.
+- **Access and status**: Full arXiv LaTeX source (`arXiv:1508.06755`, `1508.06755.tex`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_fields.tex Prop. prop:1pn_all_geodesics_2pn_discriminant; sgm_fields_medium.tex Prop. prop:1pn_all_geodesics_2pn_discriminant]` Claim: Energy-dependent Jacobi--Maupertuis Riemannian metric for timelike geodesics in static spacetimes reducing to the optical/Fermat metric in the $m \to 0$ limit.
-    - Verdict: **SUPPORTED**.
-- **Notes**: Added to `papers/references-sgm-fields.bib` in Round 1 cross-review.
+  - `[sgm_fields.tex Thm. thm:flat_geodesic_unification; sgm_fields_medium.tex Thm. thm:flat_geodesic_unification]` Claim: Energy-dependent Jacobi--Maupertuis Riemannian metric for timelike geodesics in static spacetimes reducing to the Fermat/optical metric in the massless limit.
+    - Evidence: `"free motion of massive particles moving in static spacetimes are given by the geodesics of an energy-dependent Riemannian metric on the spatial sections analogous to Jacobi's metric in classical dynamics."` (`1508.06755.tex#L190--195`, Eq. (2.11)).
+    - Verdict: **SUPPORTED** (geodesic theorem; separate from Fields's 2PN observational discriminants).
+- **Notes**: Upgraded from `METADATA-VERIFIED` to `FULL-TEXT-VERIFIED` in Round 2.
 
 ### Urbantke1984Metric
 - **Metadata and index**: H. Urbantke, "On integrability properties of SU(2) Yang--Mills fields. I. Infinitesimal part," *Journal of Mathematical Physics* **25**(7), 2321--2324 (1984). DOI: `10.1063/1.526402`. Verified via Crossref API.
-- **Access and status**: Crossref metadata verified alongside symbolic self-dual 2-form verification. Status: **METADATA-VERIFIED**.
+- **Access and status**: Paywalled AIP *J. Math. Phys.* article (no OA full text; Crossref metadata verified, conformal metric formula verified symbolically). Status: **METADATA-VERIFIED** (conformal metric reconstruction only; Lorentzian real-tetrad branch selection is Fields's own condition).
 - **Contexts**:
-  - `[sgm_fields.tex Sec. 5.3, Appendix B; sgm_fields_medium.tex Sec. 5]` Claim: Reconstruction of the conformal metric from a triple of self-dual $\mathfrak{su}(2)_{\mathbb{C}}$ 2-forms $\Sigma^a$ via the Urbantke formula $\sqrt{-g}\,g_{\mu\nu} \propto \epsilon_{abc}\epsilon^{\alpha\beta\gamma\delta}\Sigma^a_{\mu\alpha}\Sigma^b_{\beta\gamma}\Sigma^c_{\delta\nu}$.
-    - Verdict: **SUPPORTED**.
-- **Notes**: Added to `papers/references-sgm-fields.bib` in Round 1 cross-review.
+  - `[sgm_fields.tex Sec. 5.2 (thm:pleb_einstein), Appendix A.2 (app:pleb_var); sgm_fields_medium.tex Sec. 5 (thm:pleb_einstein)]` Claim: Conformal metric reconstruction $\sqrt{-g}\,g_{\mu\nu} \propto \epsilon_{abc}\epsilon^{\alpha\beta\gamma\delta}\Sigma^a_{\mu\alpha}\Sigma^b_{\beta\gamma}\Sigma^c_{\delta\nu}$ from a triple of self-dual 2-forms $\Sigma^a$.
+    - Verdict: **SUPPORTED (scoped to conformal metric reconstruction)**.
+- **Notes**: Fixed section/appendix labels and scoped strictly to conformal reconstruction in Round 2.
 
 ### Zhang2024Frequency
-- **Metadata and index**: Chuankun Zhang, Tian Ooi, Jacob S. Higgins, Jack F. Doyle, Lars von der Wense, Kjeld Beeks, Adrian Leitner, Georgy A. Kazakov, Peng Li, Peter G. Thirolf, Thorsten Schumm, and Jun Ye, "Frequency ratio of the $^{229\mathrm{m}}$Th nuclear isomeric transition and the $^{87}$Sr atomic clock," *Nature* **633**(8028), 63--70 (2024). DOI: `10.1038/s41586-024-07839-6`, arXiv: `2406.18719` [`physics.atom-ph`]. Verified via Crossref API and arXiv metadata.
-- **Access and status**: Crossref & arXiv metadata verified. Status: **METADATA-VERIFIED**.
+- **Metadata and index**: Chuankun Zhang, Tian Ooi, Jacob S. Higgins, Jack F. Doyle, Lars von der Wense, Kjeld Beeks, Adrian Leitner, Georgy A. Kazakov, Peng Li, Peter G. Thirolf, Thorsten Schumm, and Jun Ye, "Frequency ratio of the $^{229\mathrm{m}}$Th nuclear isomeric transition and the $^{87}$Sr atomic clock," *Nature* **633**(8028), 63--70 (2024). DOI: `10.1038/s41586-024-07839-6`, arXiv: `2406.18719` [`physics.atom-ph`]. Verified via Crossref API and arXiv full text.
+- **Access and status**: Full arXiv text (`arXiv:2406.18719`, `arx_2406.18719_Zhang2024Th229`). Status: **FULL-TEXT-VERIFIED**.
 - **Contexts**:
-  - `[sgm_fields.tex Sec. 8, Table tab:exp_discriminants; sgm_fields_medium.tex Sec. 8, Table tab:exp_discriminants]` Claim: Frequency-comb-linked comparison of the $^{229\mathrm{m}}$Th nuclear isomeric transition against a $^{87}$Sr optical lattice clock, enabling precision nuclear-vs.-optical universality tests of gravitational redshift.
+  - `[sgm_fields.tex Sec. 7.3 (prop:exp_discriminants, tab:exp_discriminants); sgm_fields_medium.tex Sec. 7.3; sgm_horizons.tex Sec. 5.1; sgm_particle.tex Sec. 4.3, Sec. 12]` Claim: Direct VUV frequency-comb link measuring the $^{229\mathrm{m}}$Th nuclear isomeric transition ($2{,}020{,}407{,}384{,}335(2)\,\mathrm{kHz}$, $8.355733554\,\mathrm{eV}\approx 8.356\,\mathrm{eV}$) against the $^{87}$Sr optical lattice clock, establishing the frequency link that enables future nuclear-vs.-optical redshift and fundamental-constant tests (not itself a differential redshift measurement).
+    - Evidence: `"This work establishes a milestone for direct frequency connection between a nuclear clock and an optical atomic clock ... and paves the way to search for temporal variations of fundamental constants"` (`arx_2406.18719_Zhang2024Th229#L14`; transition frequency `2,020,407,384,335(2) kHz` `#L54`).
+    - Verdict: **SUPPORTED (frequency-link anchor enabling proposed redshift/constant-drift tests)**.
+- **Notes**: Upgraded from `METADATA-VERIFIED` to `FULL-TEXT-VERIFIED` in Round 2; shared across Fields, Horizons, and Particle.
+
+---
+
+## 2026-11-30 Round 2 Cross-Review Primary Literature Additions (Fields, Horizons, Particle)
+
+### deOliveira2026Dynamical
+- **Metadata and index**: Gustavo de Oliveira, Thiago Henrique Moreira, and Lucas Chibebe C{\'e}leri, "Dynamical Casimir Effect Under the Action of Gravitational Waves," *Entropy* **28**(2), 177 (2026). DOI: `10.3390/e28020177`, arXiv: `2601.21075` [`quant-ph`].
+- **Access and status**: Full arXiv LaTeX source (`arXiv:2601.21075`, `DCE_GravWav.tex`). Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_fields.tex Sec. 7.3 (prop:exp_discriminants); sgm_fields_medium.tex Sec. 7.3]` Claim: Parametric gravitational dynamical-Casimir particle creation in a cavity whose mirror responds to a gravitational wave (modeled for a massless scalar field, distinct from static-magnetic-field microwave conversion in `Berlin2022Detecting`).
+    - Evidence: `"we compute the number of particles produced via the dynamical Casimir effect in an ideal cavity, where one of the mirrors is allowed to move under the influence of a gravitational wave."` (`DCE_GravWav.tex#L92`).
     - Verdict: **SUPPORTED**.
-- **Notes**: Added to `papers/references-sgm-fields.bib` in Round 1 cross-review.
+- **Notes**: Added to `papers/references-sgm-fields.bib` in Round 2 (`F2.4`) to properly source gravitational dynamical-Casimir particle creation separately from `Berlin2022Detecting`.
+
+### HolsteinRoss2008Spin
+- **Metadata and index**: Barry R. Holstein and Andreas Ross, "Spin Effects in Long Range Gravitational Scattering," arXiv: `0802.0716` [`hep-ph`] (2008).
+- **Access and status**: Full arXiv LaTeX source (`arXiv:0802.0716`, `spin-dep-gravity.tex`). Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_fields.tex Sec. 7.2 (thm:rad_trichotomy); sgm_fields_medium.tex Sec. 7.2; verification/sgm_fields_check.py]` Claim: In matched Einstein--Infeld--Hoffmann (EIH) gauge, the classical 1PN static two-body potential coefficient is $-(1+\nu)/2$ with $\nu=m_1 m_2/(m_1+m_2)^2$ ($-5/8$ at equal masses, $-1/2$ in the test-mass limit), showing convention dependence of the classical term alongside the universal quantum coefficient $+41/(10\pi)$ in scattering gauge.
+    - Evidence: Appendix A static matched EIH potential $V^{(2)}_{\text{EIH}}$ (`arx_0802.0716_HolsteinRoss2008.tex`, Appendix A).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added in Round 2 (`F2.15`) to replace the unverified universal `-1/2` second-Born shift claim and non-existent PRL citation.
+
+### Peres1996Separability
+- **Metadata and index**: Asher Peres, "Separability Criterion for Density Matrices," *Physical Review Letters* **77**(8), 1413--1415 (1996). DOI: `10.1103/PhysRevLett.77.1413`, arXiv: `quant-ph/9604005`.
+- **Access and status**: Full arXiv LaTeX source (`arXiv:quant-ph/9604005`, `04005.tex`). Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_fields.tex Sec. 7.2, Data availability; lean/SGM/Fields/SelfDualAndRadiative.lean]` Claim: Necessary positive-partial-transpose (PPT) criterion for separability of bipartite quantum states, formalized in Lean 4 (`separable_implies_ppt` and `bellPhiPlus_not_separable`).
+    - Evidence: `"A necessary condition for separability is that a matrix, obtained by partial transposition of \rho, has only non-negative eigenvalues."` (`arx_quant-ph9604005_Peres1996.tex`, Abstract).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added in Round 2 (`F2.31`) as primary citation for the formalized PPT theorem.
+
+### Turgut2009Entropies
+- **Metadata and index**: Sadi Turgut, "Relations between entropies produced in nondeterministic thermodynamic processes," *Physical Review E* **79**(4), 041102 (2009). DOI: `10.1103/PhysRevE.79.041102`, arXiv: `cond-mat/0609198`.
+- **Access and status**: Full arXiv LaTeX source (`arXiv:cond-mat/0609198`, `genlep.tex`). Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 5.3 (prop:bulk_landauer_cooling); sgm_horizons_medium.tex Sec. 5.3]` Claim: Prior art for the per-output-fiber exponential entropy-production inequality $\sum_{\alpha} P(\beta|\alpha)e^{-s_{\beta\alpha}}\le 1$ (Theorem 1, Eq. (1)), reducing for deterministic many-to-one maps to the per-fiber Landauer bound $\sum_{x\in f^{-1}(y)} e^{-\beta Q(x)}\le 1$.
+    - Evidence: `"the following inequalities are satisfied \sum_{\alpha=1}^n P(\beta|\alpha) e^{-s_{\beta\alpha}} \leq 1 (\beta=1,2,\ldots,m)"` (`genlep.tex#L155--159`, Theorem 1, Eq. `eq:CORE`).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 2 (`I2.2`, `I2.15`).
+
+### Schwarzschild1916Interior
+- **Metadata and index**: Karl Schwarzschild, "{\"U}ber das Gravitationsfeld einer Kugel aus inkompressibler Fl{\"u}ssigkeit nach der Einsteinschen Theorie," *Sitzungsberichte der K{\"o}niglich Preussischen Akademie der Wissenschaften* (1916), pp. 424--434; English translation by S. Antoci, arXiv: `physics/9912033` (1999).
+- **Access and status**: Full arXiv LaTeX translation (`arXiv:physics/9912033`, `9912033.tex`). Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 6.2 (prop:grav_backpressure_hawking); sgm_horizons_medium.tex Sec. 6.2; lean/SGM/Horizons/CosmologyAndRadiative.lean]` Claim: Exact constant-density incompressible-fluid interior metric with lapse $\alpha(r) = \tfrac{3}{2}\sqrt{1-x}-\tfrac{1}{2}\sqrt{1-x r^2/R^2}$ (distinct from Buchdahl 1959's $x<8/9$ general compactness theorem).
+    - Evidence: `"f_4 = ((3\cos\chi_a - \cos\chi)/2)^2"` (`9912033.tex#L338--339`, Eq. (29)).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 2 (`I2.9`, `I2.15`).
+
+### Hayward1998Unified
+- **Metadata and index**: Sean A. Hayward, "Unified first law of black-hole dynamics and relativistic thermodynamics," *Classical and Quantum Gravity* **15**(10), 3147--3162 (1998). DOI: `10.1088/0264-9381/15/10/017`, arXiv: `gr-qc/9710089`.
+- **Access and status**: arXiv metadata/abstract (`gr-qc/9710089`) and Crossref verified. Status: **ABSTRACT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 4.1, Sec. 5.2]` Claim: Unified first law for dynamical trapping horizons in spherical symmetry (closely related to the evolving Hubble-sphere first law $\delta Q_H = T_\text{GH}\,dS_H$).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 2 (`I2.15`).
+
+### CaiKim2005First
+- **Metadata and index**: Rong-Gen Cai and Sang Pyo Kim, "First Law of Thermodynamics and Friedmann Equations of Friedmann-Robertson-Walker Universe," *Journal of High Energy Physics* **2005**(02), 050 (2005). DOI: `10.1088/1126-6708/2005/02/050`, arXiv: `hep-th/0501055`.
+- **Access and status**: arXiv metadata/abstract (`hep-th/0501055`) and Crossref verified. Status: **ABSTRACT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 4.1, Sec. 5.2]` Claim: Derivation of Friedmann equations from the Clausius relation $-dE = T_A\,dS_A$ on the apparent horizon of an FRW universe.
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 2 (`I2.15`).
+
+### Speranza2016Entanglement
+- **Metadata and index**: Antony J. Speranza, "Entanglement entropy of excited states in conformal perturbation theory and the Einstein equation," *Journal of High Energy Physics* **2016**(04), 105 (2016). DOI: `10.1007/JHEP04(2016)105`, arXiv: `1602.01380` [`hep-th`].
+- **Access and status**: arXiv metadata/abstract (`1602.01380`) and Crossref verified. Status: **ABSTRACT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 3.3 (thm:mveh_diamond)]` Claim: Conformal perturbation theory analysis of the non-conformal $\delta X$ modular-Hamiltonian extension in Jacobson's entanglement-equilibrium derivation (co-cited with `Jacobson2016Entanglement` and `CasiniGalanteMyers2016`).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 2 (`I2.15`).
+
+### AsakaShaposhnikov2005
+- **Metadata and index**: Takehiko Asaka and Mikhail Shaposhnikov, "The $\nu$MSM, dark matter and baryon asymmetry of the universe," *Physics Letters B* **620**(1--2), 17--26 (2005). DOI: `10.1016/j.physletb.2005.06.020`, arXiv: `hep-ph/0505013`.
+- **Access and status**: Full arXiv text (`arXiv:hep-ph/0505013`, `arx_hep-ph0505013_AsakaShaposhnikov2005.lines`). Status: **FULL-TEXT-VERIFIED**.
+- **Contexts**:
+  - `[sgm_particle.tex Sec. 11 (prop:leptogenesis_dm); sgm_particle_medium.tex Sec. 11]` Claim: In the $\nu$MSM with three right-handed singlet neutrinos below the electroweak scale, GeV-scale quasi-degenerate $(N_2, N_3)$ oscillations generate the baryon asymmetry simultaneously with keV-scale $N_1$ dark matter and active neutrino oscillations.
+    - Evidence: `"the extension of the standard model by three right-handed neutrinos with masses smaller than the electroweak scale (the \nuMSM) can explain simultaneously dark matter and baryon asymmetry of the universe and be consistent with the experiments on neutrino oscillations."` (`arx_hep-ph0505013_AsakaShaposhnikov2005.lines#L7`).
+    - Verdict: **SUPPORTED**.
+- **Notes**: Added to `papers/references-sgm-particle.bib` in Round 2 (`P2.16`) alongside `AsakaBlanchetShaposhnikov2005`.

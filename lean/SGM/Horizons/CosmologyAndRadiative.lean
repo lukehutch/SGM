@@ -587,7 +587,7 @@ theorem merged_bijection_coproduct_sbni
    with `w_shell(3/4) = 1/4`, and strictly `< x` on `(0, 1)`.
 2. Surface test clock: `x √(1-x) ≤ 2/(3 √3)` on `[0, 1]`, attained at photon sphere `x = 2/3`,
    and strictly `< 2 √(1-x) (1 - √(1-x))` on `(0, 1)`.
-3. Buchdahl central clock: `x ((3/2) √(1-x) - 1/2)` vanishes at Buchdahl limit `x = 8/9`
+3. Schwarzschild constant-density interior central clock: `x ((3/2) √(1-x) - 1/2)` vanishes at Buchdahl limit `x = 8/9`
    and has critical root `x*_ctr = (52 - 4 √7) / 81 ∈ (0, 8/9)` solving `81 x² - 104 x + 32 = 0`.
 4. Evaporation-integrated Hawking ML budget:
    `(3/4) · ν_max(R) · t_Haw^BB(R) = 480 (R/ℓ_P)⁴ = (480 (ln 2)² / π²) N_BH(R)²`. -/
@@ -756,7 +756,7 @@ theorem temporal_accel_drift_conformal_friedmann_bl_and_relaxation
 
 /-- **Schwarzschild Constant-Density Interior Analytic Ordering & Unsquared Central Critical Root**
 (`prop:grav_backpressure_hawking`(i)):
-1. Unsquared critical condition `3(2 - 3x) = 2 √(1 - x)` holds uniquely at
+1. Unsquared critical condition `3(2 - 3x) = 2 √(1 - x)` is satisfied at
    `x*_ctr = (52 - 4 √7) / 81 ∈ (0, 2/3)`, whereas the second quadratic root
    `x_ext = (52 + 4 √7) / 81` also lies in `(2/3, 8/9)` and fails `3(2 - 3x) ≥ 0` (spurious).
 2. Proper-volume factor excess `h_V(θ) = 3(θ - cos θ sin θ) - 2 sin³ θ` has exact derivative
