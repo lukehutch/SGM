@@ -60,7 +60,15 @@ def _is_zero(expr):
         states = [_is_zero(x) for x in expr.flat]
         return None if None in states else all(states)
     if isinstance(expr, np.generic):
+        if isinstance(expr, (np.bool_, np.timedelta64)) or not isinstance(expr, np.number):
+            return None
+        if isinstance(expr, np.floating):
+            return bool(expr == 0) if np.isfinite(expr) else None
+        if isinstance(expr, np.complexfloating):
+            return bool(expr.real == 0 and expr.imag == 0) if (np.isfinite(expr.real) and np.isfinite(expr.imag)) else None
         expr = expr.item()
+        if isinstance(expr, np.generic):
+            return None
     if isinstance(expr, (str, bytes, dict, sp.Dict)):
         return None
     if isinstance(expr, (tuple, list, set, frozenset, range, sp.Tuple)) or hasattr(expr, "shape"):
@@ -80,6 +88,8 @@ def _is_zero(expr):
         return True
     if val.is_zero is None and not val.free_symbols and val.is_number and abs(sp.N(val, 60)) < sp.Float("1e-40"):
         return None
+    if val.is_zero is None and val.free_symbols:
+        return val.equals(0)
     return False
 
 
@@ -197,13 +207,25 @@ def _verify_harness_guards():
         p4 = symcheck("probe list [0]", [0])
         p5 = mutant("probe list [1]", [1])
         p6 = mutant("probe tiny exact rational 1e-45", sp.Rational(1, 10**45))
+        _th7 = sp.pi / 7
+        _trig0 = sp.cos(_th7) * sp.cos(2 * _th7) * sp.cos(3 * _th7) - sp.Rational(1, 8)
+        r31 = mutant("probe symbolic zero product x*trig_zero", sp.Symbol("x") * _trig0)
+        r32 = mutant("probe nonfinite longdouble nan", np.longdouble("nan"))
+        r33 = mutant("probe nonfinite clongdouble nan", np.clongdouble(complex(0.0, float("nan"))))
+        r34 = mutant("probe np.datetime64", np.datetime64("2020-01-01"))
+        r35 = mutant("probe np.timedelta64", np.timedelta64(0, "s"))
+        p7 = symcheck("probe np.longdouble(0)", np.longdouble(0))
+        p8 = symcheck("probe np.clongdouble(0)", np.clongdouble(0))
+        p9 = symcheck("probe 0d ndarray longdouble(0)", np.array(0, dtype=np.longdouble))
+        p10 = mutant("probe tiny normal longdouble", np.finfo(np.longdouble).tiny)
+        p11 = mutant("probe x * Rational(1, 10**45)", sp.Symbol("x") * sp.Rational(1, 10**45))
     results[:] = saved_res
     _failures[:] = saved_fail
-    boolcheck("harness guards reject NaN/inf/empty/pole/bool-tol/complex-tol/containers across symcheck/mutant/boolcheck/check/numutant and accept Float(0.0)/numpy/lists",
+    boolcheck("harness guards reject NaN/inf/empty/pole/bool-tol/complex-tol/containers/datetime/symbolic-zero across symcheck/mutant/boolcheck/check/numutant and accept Float(0.0)/longdouble/lists",
               not any((r1, r2, r3, r4, r4b, r5, r6, r7, r8, r9, r10, r11,
                        r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22,
-                       r23, r24, r25, r26, r27, r28, r29, r30))
-              and all((p1, p2, p3, p4, p5, p6)))
+                       r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35))
+              and all((p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)))
 
 
 def summary():
@@ -1354,8 +1376,10 @@ def part_S3():
     # Mutant: dropping conjugation on V_cs breaks 6-phase rephasing invariance
     quartet_bad = V_reph[0, 1] * V_reph[1, 2] * real_cc(V_reph[0, 2]) * V_reph[1, 1]
     quartet_bad0 = V_ckm[0, 1] * V_ckm[1, 2] * real_cc(V_ckm[0, 2]) * V_ckm[1, 1]
+    phase_witness = dict.fromkeys((*al_p, *be_p), 0)
+    phase_witness.update({be_p[1]: sp.pi / 2, t12: sp.pi / 4, t23: sp.pi / 4, t13: sp.pi / 4, d_ckm: 0})
     mutant("unconjugated V_us V_cb V_ub^* V_cs is NOT rephasing invariant",
-           sp.simplify(quartet_bad - quartet_bad0))
+           (quartet_bad - quartet_bad0).subs(phase_witness))
     # PDG 2024 numerical benchmark (s12=0.22501, s23=0.04183, s13=0.003732, delta=1.147 rad)
     s12_v, s23_v, s13_v, d_v = 0.22501, 0.04183, 0.003732, 1.147
     c12_v, c23_v, c13_v = math.sqrt(1 - s12_v**2), math.sqrt(1 - s23_v**2), math.sqrt(1 - s13_v**2)
@@ -2705,8 +2729,10 @@ def part_S4():
     )
     symcheck("NRQCD Darwin + chromo-spin-orbit signs match [sigma.p,[V_c,sigma.p]]/(8 m_q^2 c^2)",
              (riccati_double - (darwin_nrqcd + so_nrqcd)).applyfunc(sp.expand))
+    spin_orbit_witness = dict.fromkeys(phi_sc, 0)
+    spin_orbit_witness.update({Phi_st[0]: x_s, phi_sc[0]: y_s})
     mutant("wrong +q_c/(2 m_q^2 c^2) chromo-spin-orbit sign fails Riccati reduction",
-           (riccati_double - (darwin_nrqcd - so_nrqcd)).applyfunc(sp.expand))
+           (riccati_double - (darwin_nrqcd - so_nrqcd)).applyfunc(sp.expand).subs(spin_orbit_witness).doit())
 
     # ------------------------------------------------------------------------
     # eq:wong_force_v2 (L850) and eq:hadron_splittings (L864)
@@ -3537,8 +3563,10 @@ def part_S5():
     # Separate conservation of spin 4-current (identically off-shell!)
     spin_div = sp.diff(-div_Ps, ts) + sum(sp.diff(curl_Ms[k] + sp.diff(Ps_f[k], ts), xs[k]) for k in range(3))
     symcheck("spin 4-current separately conserved identically", sp.expand(spin_div))
+    gordon_witness = dict.fromkeys((*pL_f, *pR_f), 0)
+    gordon_witness.update({pL_f[0]: 1, pR_f[1]: xs[0]})
     mutant("wrong sign rho_{q,conv} + div P_s fails Gordon charge split",
-           sp.expand(rho_q_ex - (rho_conv_ex + div_Ps)))
+           sp.expand(rho_q_ex - (rho_conv_ex + div_Ps)).subs(gordon_witness).doit())
 
     # ------------------------------------------------------------------------
     # eq:gs_exact (L1465), eq:de_tree_zero (L1470), eq:moving_dipole (L1475)
@@ -3625,7 +3653,7 @@ def part_S5():
     D0_bad = sp.diff(Psi_f, ts) / c + sp.I * (q_ch / hbar) * (-Phi_f / c) * Psi_f
     cov_bad = sp.I * hbar * (gamma_cov[0] * D0_bad + sum((gamma_cov[k + 1] * Dk_Psi[k] for k in range(3)), Z41)) - m * c * Psi_f
     mutant("wrong sign +i (q/hbar) A_mu in D_mu fails Dirac equivalence",
-           (BETA_W * c * cov_bad - ham_dirac).applyfunc(sp.expand))
+           (BETA_W * c * cov_bad - ham_dirac).applyfunc(sp.expand).subs(gordon_witness).subs({Phi_f: 1, xs[0]: 0}).doit())
 
     # ------------------------------------------------------------------------
     # eq:A_even_exact (L1521), eq:A_sq_components (L1522), eq:zitter_cloud_exact (L1527),
@@ -4225,13 +4253,28 @@ def part_S6():
               and all(abs(_alice_contrast_num(ph_v, lam1_num / r_v) - dp_v) < 1e-12
                       for ph_v, r_v, dp_v in ((0.0, excl_95_sim_min, dp_95_bonf), (math.pi / 4.0, excl_95_sim_max, dp_95_bonf),
                                               (0.0, excl_95_pw_min, dp_95_single), (math.pi / 4.0, excl_95_pw_max, dp_95_single))))
-    # Normal-axis and near-normal scope checks: theta_B=0 gives zero; theta_B=0.01, lam=5 gives offset 0.00500 < 0.025!
+    # Simultaneous 95% Clopper-Pearson (Bonferroni-8) marginal envelope & tilted finite-boost counterexample (P6.5):
+    _cp8_offs = []
+    for _m_dict in (storz_px, storz_py):
+        for _cell, _p_val in _m_dict.items():
+            _nt = storz_tot[_cell]
+            _kh = round(_nt * _p_val)
+            _lo8 = _scipy_stats.beta.ppf(0.05 / 16.0, _kh, _nt - _kh + 1)
+            _hi8 = _scipy_stats.beta.isf(0.05 / 16.0, _kh + 1, _nt - _kh)
+            _cp8_offs.append(max(0.5 - _lo8, _hi8 - 0.5))
+    _sim95_marg_env = max(_cp8_offs)
+    _tilt_ce_axis = np.array([0.050001 / math.sqrt(2.0), 0.050001 / math.sqrt(2.0), math.sqrt(1.0 - 0.050001**2)])
+    _tilt_ce_off = max(abs(0.5 * np.dot(_ak, _r_bar_boost_num(_bk, _tilt_ce_axis, _lv)))
+                       for _ak in (_a0_n, _a1_n) for _bk in (_b0_n, _b1_n) for _lv in (-5.0, 5.0))
     n_perp_chk = sp.Matrix([0, 0, 1])
     symcheck("normal-axis boost n_lam = n_perp has identically zero projection on all 4 in-plane CHSH axes",
              sp.Matrix([n_perp_chk.dot(v) for v in (b0_v, b1_v, a0_v, a1_v)]))
     _dmax_tilt, _off_tilt = _chsh_max_contrast_and_offset(0.01, math.pi / 4.0, 5.0)
-    boolcheck("near-normal control (theta_B=0.01, lam=5): max offset = 0.00500 < 0.025 and contrast = 4.54e-7 (large-|lam| exclusion needs |sin theta_B| > 0.05/c_phi)",
-              abs(_off_tilt - 0.00499969) < 1e-6 and _off_tilt < 0.025 and abs(_dmax_tilt - 4.54e-7) < 2e-8)
+    boolcheck("near-normal control (theta_B=0.01, lam=5) & simultaneous 95% Clopper-Pearson envelope 0.02735 with tilted finite-boost counterexample",
+              abs(_off_tilt - 0.00499969) < 1e-6 and _off_tilt < 0.025 and abs(_dmax_tilt - 4.54e-7) < 2e-8
+              and abs(_sim95_marg_env - 0.02734507) < 1e-8
+              and abs(_tilt_ce_off - 0.0249993663) < 1e-8
+              and _tilt_ce_off < 0.025 < 0.050001 / 2.0 < _sim95_marg_env)
     # Large-|lambda|>>1 in-plane saturation: 45-deg Alice analyzer gives 1/(2sqrt2) = 0.35355 (>14x 0.025); worst 4-axis (pi/8) gives 0.46194; aligned gives 0.50!
     _n_phi0 = np.array([1.0, 0.0, 0.0])
     _alice_45 = max(abs(0.5 * np.dot(a_k, _r_bar_boost_num(b_k, _n_phi0, 20.0))) for a_k in (_a0_n, _a1_n) for b_k in (_b0_n, _b1_n))
@@ -4655,12 +4698,14 @@ def part_S7():
     y_nu_sq = 2 * mnu_e * MR_e / vH_e**2
     dmu_sq_0 = sp.simplify(y_nu_sq * MR_e**2 / (8 * sp.pi**2))
     dmH_sq_0 = sp.simplify(2 * dmu_sq_0)
-    symcheck("|delta mu_H^2|_{mu=M_R c^2} == (m_nu c^2)(M_R c^2)^3 / (4 pi^2 v_H^2)",
-             dmu_sq_0 - mnu_e * MR_e**3 / (4 * sp.pi**2 * vH_e**2))
+    mD_e = sp.Symbol("m_D_e", positive=True)
+    ml_e = (sp.sqrt(MR_e**2 + 4 * mD_e**2) - MR_e) / 2
+    symcheck("|delta mu_H^2|_{mu=M_R c^2} == (m_nu c^2)(M_R c^2)^3 / (4 pi^2 v_H^2) & exact seesaw eigenmass m_D^2 == m_l(M_R + m_l)",
+             (dmu_sq_0 - mnu_e * MR_e**3 / (4 * sp.pi**2 * vH_e**2), sp.simplify(ml_e * (MR_e + ml_e) - mD_e**2)))
     symcheck("|delta(m_H c^2)^2|_{mu=M_R c^2} == (m_nu c^2)(M_R c^2)^3 / (2 pi^2 v_H^2)",
              dmH_sq_0 - mnu_e * MR_e**3 / (2 * sp.pi**2 * vH_e**2))
-    # Verify exact Veltman curvature supertrace (v_H^2 / 2) d^2/dh^2 Str[M(h)^2 c^4]|_{h=v_H}
-    h_f, g_v, gp_v, yt_v = sp.symbols("h g g_p y_t", positive=True)
+    # Verify exact Veltman curvature supertrace (v_H^2 / 2) d^2/dh^2 Str[M(h)^2 c^4]|_{h=v_H} (with general Dirac fermion term -4 N_c^f m_f^2)
+    h_f, g_v, gp_v, yt_v, Nc_f, yf_v = sp.symbols("h g g_p y_t N_c_f y_f", positive=True)
     muH_sq = lamH_s * vH_e**2
     str_Mh2 = (
         1 * (3 * lamH_s * h_f**2 - muH_sq)           # 1 radial Higgs h
@@ -4669,25 +4714,27 @@ def part_S7():
         + 3 * ((g_v**2 + gp_v**2) * h_f**2 / 4)      # Z^0 (1 * 3 polarizations)
         - 12 * (yt_v**2 * h_f**2 / 2)                # top quark (3 colors * 4 Dirac)
     )
+    extra_ferm_curv = sp.expand((vH_e**2 / 2) * sp.diff(-4 * Nc_f * (yf_v**2 * h_f**2 / 2), h_f, 2))
     sigma_V_sym = sp.expand((vH_e**2 / 2) * sp.diff(str_Mh2, h_f, 2))
     sigma_V_tgt = sp.expand(3 * (2 * lamH_s * vH_e**2) + 6 * (g_v**2 * vH_e**2 / 4)
                             + 3 * ((g_v**2 + gp_v**2) * vH_e**2 / 4) - 12 * (yt_v**2 * vH_e**2 / 2))
-    symcheck("exact Coleman-Weinberg Veltman curvature supertrace == 3 m_H^2 + 6 M_W^2 + 3 M_Z^2 - 12 m_t^2",
-             sigma_V_sym - sigma_V_tgt)
+    symcheck("Coleman-Weinberg Veltman curvature: general Dirac fermion gives -4 N_c^f m_f^2; top-dominance == 3 m_H^2 + 6 M_W^2 + 3 M_Z^2 - 12 m_t^2",
+             (sigma_V_sym - sigma_V_tgt, extra_ferm_curv + 4 * Nc_f * (yf_v * vH_e)**2 / 2))
     mutant("naive 1 m_H^2 (omitting 3 Goldstone modes) fails Veltman curvature supertrace",
            sigma_V_sym - (sigma_V_tgt - 2 * (2 * lamH_s * vH_e**2)))
-    # Numerical bounds with PDG 2024 parameters
+    # Numerical bounds with PDG 2024 parameters (top-only -2.4664e5 and full SM 9-fermion sum -2.4688e5 both -> -2.47e5 GeV^2)
     vH_GeV, mH_GeV, MW_GeV, MZ_GeV, mt_GeV = 246.22, 125.20, 80.3692, 91.1880, 172.57
     MR_notune = (2 * math.pi**2 * vH_GeV**2 * mH_GeV**2 / 0.05e-9) ** (1.0 / 3.0)
     MR_1TeV = (2 * math.pi**2 * vH_GeV**2 * 1000.0**2 / 0.05e-9) ** (1.0 / 3.0)
     MR_vis_3meV = (2 * math.pi**2 * vH_GeV**2 * 1000.0**2 / 0.003e-9) ** (1.0 / 3.0)
     MR_vis_6eV = (2 * math.pi**2 * vH_GeV**2 * 1000.0**2 / 6.0e-9) ** (1.0 / 3.0)
     sigma_V_num = 3 * mH_GeV**2 + 6 * MW_GeV**2 + 3 * MZ_GeV**2 - 12 * mt_GeV**2
+    sigma_V_full_num = sigma_V_num - 12 * (4.183**2 + 1.273**2 + 0.0935**2 + 0.0047**2 + 0.00216**2) - 4 * (1.77693**2 + 0.10566**2 + 0.000511**2)
     check("strict no-tuning seesaw bound M_R c^2 <= 7.21e6 GeV", MR_notune, 7.212e6, tol=1e-3)
     check("Vissani 1 TeV bound (m_nu=0.05 eV): M_R c^2 <= 2.88e7 GeV", MR_1TeV, 2.882e7, tol=1e-3)
     check("Vissani 1998 benchmark (3 meV): M_R c^2 <= 7.36e7 GeV", MR_vis_3meV, 7.361e7, tol=1e-3)
     check("Vissani 1998 benchmark (6 eV): M_R c^2 <= 5.84e6 GeV", MR_vis_6eV, 5.843e6, tol=1e-3)
-    check("SM Veltman curvature supertrace Sigma_V = -2.47e5 GeV^2", sigma_V_num, -2.466e5, tol=2e-3)
+    check("full SM Veltman curvature supertrace Sigma_V = -2.47e5 GeV^2 (top-only -2.466e5, full -2.469e5)", sigma_V_full_num, -2.469e5, tol=2e-3)
     mutant("quadratic M_R^2 scaling fails exact cubic M_R^3 seesaw threshold",
            sp.simplify(dmH_sq_0 - mnu_e * MR_e**2 / (2 * sp.pi**2 * vH_e)))
 

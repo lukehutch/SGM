@@ -49,70 +49,69 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
-def _is_finite_expr(expr):
+def _zero_status(expr):
+    """True for an identity, False for a witnessed nonidentity, None for invalid or undecided."""
+    if isinstance(expr, np.ma.MaskedArray):
+        if np.ma.is_masked(expr):
+            return None
+        expr = expr.data
     if isinstance(expr, np.ndarray):
+        if expr.dtype.kind not in "iufcO":
+            return None
+        expr = list(expr.flat)
+    elif isinstance(expr, (sp.MatrixBase, sp.NDimArray)):
         expr = expr.tolist()
+    if isinstance(expr, (tuple, list)):
+        if not expr:
+            return None
+        states = [_zero_status(item) for item in expr]
+        return None if None in states else all(states)
+    if isinstance(expr, (bool, np.bool_)):
+        return None
     if isinstance(expr, np.generic):
-        if isinstance(expr, np.timedelta64) or not isinstance(expr, np.number) or not np.isfinite(expr):
-            return False
+        if expr.dtype.kind not in "iufc" or not np.isfinite(expr):
+            return None
         if isinstance(expr, np.clongdouble):
             expr = sp.sympify(expr.real, strict=True) + sp.I * sp.sympify(expr.imag, strict=True)
         else:
-            expr = sp.sympify(expr.item(), strict=True)
-    if isinstance(expr, (tuple, list)):
-        return len(expr) > 0 and all(_is_finite_expr(x) for x in expr)
-    if hasattr(expr, "shape"):
-        flat_attr = getattr(expr, "flat", None)
-        vals = list(flat_attr()) if callable(flat_attr) else (list(flat_attr) if flat_attr is not None else list(expr))
-        return len(vals) > 0 and all(_is_finite_expr(x) for x in vals)
+            expr = expr.item()
     try:
         value = sp.sympify(expr, strict=True)
-    except (TypeError, ValueError, sp.SympifyError):
-        return False
+    except (TypeError, ValueError, OverflowError, sp.SympifyError):
+        return None
     if not isinstance(value, sp.Expr):
-        return False
-    val = sp.simplify(value)
-    if val in (sp.nan, sp.zoo, sp.oo, -sp.oo) or (hasattr(val, "is_finite") and val.is_finite is False):
-        return False
-    return True
-
-
-def _is_zero(expr):
-    if isinstance(expr, np.ndarray):
-        expr = expr.tolist()
-    if isinstance(expr, np.generic):
-        if isinstance(expr, np.timedelta64) or not isinstance(expr, np.number) or not np.isfinite(expr):
-            return False
-        if isinstance(expr, np.clongdouble):
-            expr = sp.sympify(expr.real, strict=True) + sp.I * sp.sympify(expr.imag, strict=True)
-        else:
-            expr = sp.sympify(expr.item(), strict=True)
-    if isinstance(expr, (tuple, list)):
-        return len(expr) > 0 and all(_is_zero(x) for x in expr)
-    if hasattr(expr, "shape"):
-        flat_attr = getattr(expr, "flat", None)
-        vals = list(flat_attr()) if callable(flat_attr) else (list(flat_attr) if flat_attr is not None else list(expr))
-        return len(vals) > 0 and all(_is_zero(x) for x in vals)
-    try:
-        value = sp.sympify(expr, strict=True)
-    except (TypeError, ValueError, sp.SympifyError):
-        return False
-    if not isinstance(value, sp.Expr):
-        return False
-    val = sp.simplify(value)
-    if val in (sp.nan, sp.zoo, sp.oo, -sp.oo) or (hasattr(val, "is_finite") and val.is_finite is False):
-        return False
-    return val == 0 or getattr(val, "is_zero", None) is True
+        return None
+    value = sp.simplify(value.doit())
+    if value.has(sp.nan, sp.zoo, sp.oo, -sp.oo) or value.is_finite is False:
+        return None
+    if value.is_zero is not None:
+        return value.is_zero
+    if not value.free_symbols:
+        return value.equals(0)
+    # A polynomial test field gives consistent values for a field and its derivatives.
+    fields = sorted(value.atoms(sp.core.function.AppliedUndef), key=str)
+    trial = value
+    for index, field in enumerate(fields, start=1):
+        if not all(isinstance(x, sp.Symbol) for x in field.args):
+            return value.equals(0)
+        u = sum((index + j) * x for j, x in enumerate(field.args, start=1))
+        trial = trial.subs(field.func, sp.Lambda(field.args, (index + u)**4))
+    trial = trial.doit()
+    for offset in (1, 3):
+        point = {x: sp.Integer(i + offset) for i, x in enumerate(sorted(trial.free_symbols, key=str), start=1)}
+        if all(sp.check_assumptions(v, x) is True for x, v in point.items()):
+            witness = sp.simplify(trial.subs(point))
+            if (witness.is_real is True or value.has(sp.I)) and witness.is_finite is True and witness.is_zero is False:
+                return False
+    return value.equals(0)
 
 
 def symcheck(name, expr):
-    return _record(_is_zero(expr), name)
+    return _record(_zero_status(expr) is True, name)
 
 
 def mutant(name, expr):
-    if not _is_finite_expr(expr):
-        return _record(False, "mutant caught: " + name, "non-finite symbolic expression")
-    return _record(not _is_zero(expr), "mutant caught: " + name)
+    return _record(_zero_status(expr) is False, "mutant caught: " + name)
 
 
 def boolcheck(name, cond):
@@ -121,42 +120,56 @@ def boolcheck(name, cond):
     return _record(bool(cond), name)
 
 
-def check(name, lhs, rhs, tol=1e-9, scale=None):
-    if isinstance(tol, bool) or not (isinstance(tol, (int, float, np.integer, np.floating)) and math.isfinite(float(tol)) and float(tol) > 0):
+def _numeric_value(value, allow_complex=True):
+    if isinstance(value, (bool, np.bool_, np.ndarray)):
+        return None
+    if not allow_complex and isinstance(value, (complex, np.complexfloating)):
+        return None
+    if isinstance(value, np.generic):
+        if value.dtype.kind not in ("iufc" if allow_complex else "iuf") or not np.isfinite(value):
+            return None
+        if isinstance(value, np.clongdouble):
+            value = sp.sympify(value.real, strict=True) + sp.I * sp.sympify(value.imag, strict=True)
+        else:
+            value = value.item()
+    try:
+        value = sp.sympify(value, strict=True)
+    except (TypeError, ValueError, OverflowError, sp.SympifyError):
+        return None
+    if isinstance(value, sp.Expr) and value.is_number and value.is_finite is True:
+        if not allow_complex and value.is_real is not True:
+            return None
+        return value
+    return None
+
+
+def _compare(name, lhs, rhs, tol, scale, expect_difference):
+    lhs = _numeric_value(lhs, allow_complex=True)
+    rhs = _numeric_value(rhs, allow_complex=True)
+    tol = _numeric_value(tol, allow_complex=False)
+    if lhs is None or rhs is None:
+        return _record(False, name, "expected finite numeric operands")
+    if tol is None or tol.is_positive is not True:
         return _record(False, name, "tol must be positive finite")
-    lhs, rhs = complex(lhs), complex(rhs)
-    if not (math.isfinite(lhs.real) and math.isfinite(lhs.imag) and math.isfinite(rhs.real) and math.isfinite(rhs.imag)):
-        return _record(False, name, "non-finite lhs or rhs")
-    if rhs == 0:
-        if scale is None or isinstance(scale, bool) or not (isinstance(scale, (int, float, np.integer, np.floating)) and math.isfinite(float(scale)) and float(scale) > 0):
+    if rhs.is_zero is True:
+        denominator = _numeric_value(scale, allow_complex=False)
+        if denominator is None or denominator.is_positive is not True:
             return _record(False, name, "zero target needs positive finite scale=")
-        rel = abs(lhs) / scale
+    elif rhs.is_zero is False and scale is None:
+        denominator = abs(rhs)
     else:
-        if scale is not None:
-            return _record(False, name, "scale= is only for a zero target")
-        rel = abs(lhs - rhs) / abs(rhs)
-    return _record(
-        rel < tol,
-        name,
-        f"lhs = {lhs.real:.10g}, rhs = {rhs.real:.10g}, rel err = {float(rel):.2e}",
-    )
+        return _record(False, name, "scale= requires a known zero target")
+    relative_error = abs(lhs - rhs) / denominator
+    meets = relative_error >= tol if expect_difference else relative_error < tol
+    return _record(meets is sp.true, name, f"relative error = {relative_error.evalf(4)}")
+
+
+def check(name, lhs, rhs, tol=1e-9, scale=None):
+    return _compare(name, lhs, rhs, tol, scale, False)
 
 
 def numutant(name, lhs, rhs, tol=1e-9, scale=None):
-    if isinstance(tol, bool) or not (isinstance(tol, (int, float, np.integer, np.floating)) and math.isfinite(float(tol)) and float(tol) > 0):
-        return _record(False, "mutant caught: " + name, "tol must be positive finite")
-    lhs, rhs = complex(lhs), complex(rhs)
-    if not (math.isfinite(lhs.real) and math.isfinite(lhs.imag) and math.isfinite(rhs.real) and math.isfinite(rhs.imag)):
-        return _record(False, "mutant caught: " + name, "non-finite lhs or rhs")
-    if rhs == 0:
-        if scale is None or isinstance(scale, bool) or not (isinstance(scale, (int, float, np.integer, np.floating)) and math.isfinite(float(scale)) and float(scale) > 0):
-            return _record(False, "mutant caught: " + name, "zero target needs positive finite scale=")
-        rel = abs(lhs) / scale
-    else:
-        if scale is not None:
-            return _record(False, "mutant caught: " + name, "scale= is only for a zero target")
-        rel = abs(lhs - rhs) / abs(rhs)
-    return _record(rel >= tol, "mutant caught: " + name, f"rel diff = {float(rel):.2e}")
+    return _compare("mutant caught: " + name, lhs, rhs, tol, scale, True)
 
 
 def summary():
@@ -334,7 +347,7 @@ def part_1():
     # ------------------------------------------------------------------------
     # eq:unidirectional_map (sgm_fields.tex L108)
     # States: {alpha_n, A_g, h_{jk}; Phi, A} -> omega(x,p) -> F = -hbar nabla omega|_p
-    # Derived from: related spectral-gradient and quaternionic-Dirac research.
+    # Derived from: sec:conventions (HutchisonSGM2026, HutchisonWavefn2026).
     # Test: check F = -hbar d_r(alpha(r) m c^2 / hbar) == -m c^2 d_r alpha (hbar cancels),
     #       weak-field limit alpha = 1 - GM/(c^2 r) gives Newtonian -GMm/r^2, SI force [N].
     # Mutant: flipping sign to +hbar nabla omega produces repulsive force +GMm/r^2.
@@ -2393,7 +2406,7 @@ def part_3():
     ax_bad_2d = -Phix_2d * (1 + 4 * eps_pn * Phi_2d + 2 * eps_pn * v2_2d) + 5 * eps_pn * vx_2d * vdotg
     ay_bad_2d = -Phiy_2d * (1 + 4 * eps_pn * Phi_2d + 2 * eps_pn * v2_2d) + 5 * eps_pn * vy_2d * vdotg
     mutant("2D non-collinear test catches wrong split between v^2 nabla Phi and v(v.nabla Phi)",
-           sp.expand(sp.series(el_x.subs({ax_s: ax_bad_2d, ay_s: ay_bad_2d}), eps_pn, 0, 2).removeO()))
+           sp.expand(sp.series(el_x.subs({ax_s: ax_bad_2d, ay_s: ay_bad_2d}), eps_pn, 0, 2).removeO()).subs({vx_2d: 0, vy_2d: 1, Phix_2d: 1, Phiy_2d: 0}))
     L_1911 = sp.series(-m / eps_pn * al_pn_gr * sp.sqrt(1 - (1 / al_pn_gr) ** 2 * eps_pn * v_s**2), eps_pn, 0, 2).removeO()
     mutant("Einstein 1911 n_opt = 1/alpha fails 1PN geodesic Lagrangian", sp.expand(L_1911 - L_1pn_tgt))
 
@@ -2950,9 +2963,9 @@ def part_4():
     rho_cart_e = (2.0 / (3.0 * np.pi)) * (ME_SI / M_P_SI)**2 * rho_P_num
     rho_cart_n = (2.0 / (3.0 * np.pi)) * (mn_si_ec / M_P_SI)**2 * rho_P_num
     boolcheck("CODATA 2022 Planck & Cartan critical mass densities: rho_P~5.15e96, e-~1.92e51, n~6.48e57 kg/m^3 (>33 orders above nuclear)",
-              abs(rho_P_num / 5.1548e96 - 1.0) < 1e-3
-              and abs(rho_cart_e / 1.9163e51 - 1.0) < 1e-3
-              and abs(rho_cart_n / 6.4785e57 - 1.0) < 1e-3
+              format(rho_P_num, ".3g") == "5.15e+96"
+              and format(rho_cart_e, ".3g") == "1.92e+51"
+              and format(rho_cart_n, ".3g") == "6.48e+57"
               and np.log10(rho_cart_e / 2.8e17) > 33.0)
     mutant("dropping (m/m_P)^2 factor (confusing rho_Cartan with rho_P) misses Cartan critical density",
            sp.simplify(rho_P_sym - rho_cartan_sym))
@@ -2969,7 +2982,7 @@ def part_4():
     # Explicit symbolic 4D contorsion contraction (Hehl et al. convention T^l_{mn} = Gamma^l_{[mn]} = -2 pi l_P^2 eps^l_{mnr} J_5^r):
     # Totally antisymmetric K_{lmn} = c_K eps_{lmnr} J_5^r (with spin-connection contorsion C_{abc} = K_{bac} = -K_{abc})
     # => R(omega) - R_ring = -K_{lmn} K^{lmn} = +6 c_K^2 J_{5r} J_5^r in (-,+,+,+).
-    # Optimizing L_tors(c_K) = (hbar c / (16 pi l_P^2)) (+6 c_K^2 J_5^2) + (3/2) hbar c c_K J_5^2 gives uniquely c_K = -2 pi l_P^2,
+    # For non-null J_5, varying L_tors(c_K) = (hbar c / (16 pi l_P^2)) (+6 c_K^2 J_5^2) + (3/2) hbar c c_K J_5^2 gives uniquely c_K = -2 pi l_P^2,
     # R(omega) - R_ring = +6 (2 pi l_P^2)^2 J_5^2, L_g_tors = +(3/2) pi l_P^2 hbar c J_5^2, L_D_tors = -3 pi l_P^2 hbar c J_5^2,
     # and Delta L_spin = -(3/2) pi l_P^2 hbar c J_5^2 identically!
     j0, j1, j2, j3, cK_ec = sp.symbols("j0 j1 j2 j3 cK_ec", real=True)
@@ -3074,8 +3087,8 @@ def part_4():
     Delta_L_spin = sp.simplify((L_g_tors_cK + L_D_tors_cK).subs(cK_ec, cK_sol))
     symcheck("ECSK on-shell contact Lagrangian Delta L_spin == -(3/2) pi l_P^2 hbar c J_5^2 (Hehl et al.)",
              sp.simplify(Delta_L_spin + sp.Rational(3, 2) * sp.pi * lp2_ec * hbc_ec * J5_sq))
-    mutant("halving contorsion to pi l_P^2 misses Delta L_spin by 4x",
-           sp.simplify(L_g_tors_cK.subs(cK_ec, sp.pi * lp2_ec) - sp.Rational(3, 2) * sp.pi * lp2_ec * hbc_ec * J5_sq))
+    mutant("halving the signed stationary contorsion gives three quarters of the stationary contact action",
+           sp.simplify((L_g_tors_cK + L_D_tors_cK).subs(cK_ec, cK_sol / 2) - Delta_L_spin))
     # Verify spin-torsion contact stress-energy T^spin ~ (G hbar^2 / c^2) J_5^2 gives curvature contribution (8 pi G / c^4) T^spin ~ ell_P^4 J_5^2 [m^-2]
     D_T = D_J - 3 * D_M
     D_J5 = -3 * D_M
@@ -3380,7 +3393,9 @@ def part_5():
     int_a0 = sp.integrate(s_pt ** (-3), (s_pt, Luv ** (-2), sp.oo))
     int_a2 = sp.integrate(s_pt ** (-2), (s_pt, Luv ** (-2), sp.oo))
     pref = hb / (32 * sp.pi**2)
-    symcheck("a_0 term == (hbar/(16 pi^2)) Lambda_UV^4", pref * 4 * int_a0 - hb / (16 * sp.pi**2) * Luv**4)
+    symcheck("a_0 quartic term matches -(hbar/(64 pi^2)) Lambda_UV^4 Str(1): +1/(16 pi^2) per Dirac, -1/(64 pi^2) per real scalar",
+             [pref * 4 * int_a0 - hb / (16 * sp.pi**2) * Luv**4,
+              (-pref) * 1 * int_a0 - (-hb / (64 * sp.pi**2) * Luv**4)])
     symcheck("a_2 term == -(hbar/(16 pi^2)) (1/6) Lambda_UV^2 R",
              pref * (-sp.Rational(1, 3) * R_s) * int_a2 - hb / (16 * sp.pi**2) * (-sp.Rational(1, 6) * Luv**2 * R_s))
     symcheck("a_4 EM coeff == +(hbar/(16 pi^2)) (1/3)(q/hbar)^2",
@@ -3450,19 +3465,32 @@ def part_5():
                     C_abcd = Riem1_uv[a_u][b_u][c_u][d_u] - sp.Rational(1, 2) * (g_ac * Ric1_uv[b_u][d_u] - g_ad * Ric1_uv[b_u][c_u] - g_bc * Ric1_uv[a_u][d_u] + g_bd * Ric1_uv[a_u][c_u])
                     if C_abcd != 0:
                         C2_uv += eta_uv[a_u] * eta_uv[b_u] * eta_uv[c_u] * eta_uv[d_u] * C_abcd**2
+    w_uv, kz_uv, th_uv = sp.symbols("w_uv kz_uv th_uv", real=True, positive=True)
     k2_uv = sp.Symbol("k2_uv", real=True)
     L_ln_uv = sp.Symbol("L_ln_uv", positive=True)
     A_uv = hb * Luv**2 / (96 * sp.pi**2)
     B_uv = hb * L_ln_uv / (640 * sp.pi**2)
-    ratio_c2_eh = sp.simplify((B_uv * (k2_uv**2 / 2)) / (A_uv * (-k2_uv / 4)))
+    # Direct plane-wave substitution into computed sqrt(-g) R^(2) & C^2 and 1-cycle integration
+    R2_pw_uv = sqrtg_R2_uv.subs(h_uv, sp.cos(kz_uv * z_uv - w_uv * t_uv)).doit().subs(kz_uv * z_uv - w_uv * t_uv, th_uv)
+    C2_pw_uv = C2_uv.subs(h_uv, sp.cos(kz_uv * z_uv - w_uv * t_uv)).doit().subs(kz_uv * z_uv - w_uv * t_uv, th_uv)
+    avg_R2_uv = sp.simplify(sp.integrate(R2_pw_uv, (th_uv, 0, 2 * sp.pi)) / (2 * sp.pi)).subs(kz_uv**2, k2_uv + w_uv**2)
+    avg_C2_uv = sp.simplify(sp.integrate(C2_pw_uv, (th_uv, 0, 2 * sp.pi)) / (2 * sp.pi)).subs(kz_uv**2, k2_uv + w_uv**2)
+    ratio_c2_eh = sp.simplify((B_uv * avg_C2_uv) / (A_uv * avg_R2_uv))
     pole_c2_uv = sp.solve(sp.Eq(1 + ratio_c2_eh, 0), k2_uv)[0]
-    symcheck("Lorentzian (-,+,+,+) TT quadratic action gives signed C^2/EH ratio == -3 k^2 ln/(10 Lambda_UV^2) and spacelike pole k^2 == +10 Lambda_UV^2/(3 ln)",
+    symcheck("Lorentzian (-,+,+,+) TT quadratic action (direct plane-wave cycle average) gives signed C^2/EH ratio == -3 k^2 ln/(10 Lambda_UV^2) and spacelike pole k^2 == +10 Lambda_UV^2/(3 ln)",
              [sp.expand(sqrtg_R2_uv - sp.Rational(1, 2) * (ht_u**2 - hz_u**2) - sp.diff(-2 * h_uv * ht_u, t_uv) - sp.diff(2 * h_uv * hz_u, z_uv)),
               sp.expand(C2_uv - (htt_u - hzz_u)**2 - sp.diff(4 * ht_u * hzz_u, t_uv) + sp.diff(4 * ht_u * htz_u, z_uv)),
+              sp.simplify(avg_R2_uv + k2_uv / 4),
+              sp.simplify(avg_C2_uv - k2_uv**2 / 2),
               sp.simplify(ratio_c2_eh + 3 * k2_uv * L_ln_uv / (10 * Luv**2)),
               sp.simplify(pole_c2_uv - 10 * Luv**2 / (3 * L_ln_uv))])
-    boolcheck("logarithmic EFT counterexample (|k|=Lambda_UV/100, ln=10^6 => |ratio|=30>>1) breaks |k|<<Lambda_UV alone",
-              abs(float(ratio_c2_eh.subs({k2_uv: (Luv / 100)**2, L_ln_uv: 1e6})) - (-30.0)) < 1e-12)
+    # Truncated local polynomial log counterexample + massive-Dirac pair-production threshold witness (s=9 kappa^2 > 4 kappa^2)
+    r_bp_wit = abs(float(ratio_c2_eh.subs({k2_uv: -9.0, Luv: 1000.0, L_ln_uv: 2.0 * np.log(1000.0)})))
+    im_b0_9 = float(np.pi * np.sqrt(1.0 - 4.0 / 9.0))
+    alpha4_9 = -15 * (32 + 4 * 9 - 3 * 9**2)
+    boolcheck("truncated local polynomial counterexample (|k|=Lambda_UV/100, ln=10^6 => |ratio|=30>>1) + massive-Dirac pair-threshold witness (s=9 kappa^2 > 4 kappa^2: |r|<1e-4 yet Im B_0=pi*sqrt(5)/3, alpha_4=+2625)",
+              abs(float(ratio_c2_eh.subs({k2_uv: (Luv / 100)**2, L_ln_uv: 1e6})) - (-30.0)) < 1e-12
+              and r_bp_wit < 1e-4 and abs(im_b0_9 - np.pi * np.sqrt(5.0) / 3.0) < 1e-12 and alpha4_9 == 2625)
     pole_c2_flip = sp.solve(sp.Eq(1 - ratio_c2_eh, 0), k2_uv)[0]
     mutant("flipping C^2 sign flips resummed spin-2 pole from spacelike +10 Lambda_UV^2/(3 ln) to timelike ghost -10 Lambda_UV^2/(3 ln)",
            sp.simplify(pole_c2_flip - 10 * Luv**2 / (3 * L_ln_uv)))

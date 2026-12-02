@@ -300,7 +300,7 @@ def check_checkfile(path, labels, text, strict=False):
                 nxt = chunk[j + 1].strip() if j + 1 < len(chunk) else ""
                 content = inline or (nxt[1:].strip() if nxt.startswith("#") else "")
                 next_header = re.match(
-                    r"#*\s*(?:States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:",
+                    r"(?:#\s*)*(?:States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:",
                     content,
                 )
                 if not re.search(r"[A-Za-z0-9]", content) or next_header:
@@ -320,8 +320,8 @@ def check_checkfile(path, labels, text, strict=False):
                 on = True
             elif on and (
                 not s.startswith("#")
-                or re.match(r"#\s*(?:Test|Mutants?|States)(?:\s*\([^)]*\))?:", s)
-                or re.match(r"#\s*Labels used:", s)
+                or re.match(r"(?:#\s*)+(?:Test|Mutants?|States)(?:\s*\([^)]*\))?:", s)
+                or re.match(r"(?:#\s*)+Labels used:", s)
             ):
                 on = False
             if on and label_pat is not None:
