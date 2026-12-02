@@ -1561,6 +1561,8 @@ part("SECTION 6: THERMODYNAMIC, INFORMATION-FLUX & MULTI-PARTICLE RADIATIVE BOUN
 eq("eq:reeb_wolf_boundary", 938, "Exact Reeb-Wolf Landauer equality on concrete 2-qubit unitary")
 def vN_entropy(rho):
     arr = np.asarray(rho)
+    if arr.dtype.kind not in "fiuc":
+        raise ValueError("density matrix must be a real or complex numeric array")
     if arr.size == 0 or arr.ndim != 2 or arr.shape[0] != arr.shape[1] or not np.all(np.isfinite(arr)):
         raise ValueError("empty, non-square, or non-finite density matrix")
     if not np.allclose(arr, arr.conj().T, rtol=0, atol=1e-13):
@@ -1656,7 +1658,10 @@ conditional[2] = gibbs
 fiber = (conditional[0] + conditional[1]) / 2
 mean_bath = conditional.mean(axis=0)
 def diagonal_D(p, q):
-    p_arr, q_arr = np.asarray(p, dtype=float), np.asarray(q, dtype=float)
+    p_arr, q_arr = np.asarray(p), np.asarray(q)
+    if p_arr.dtype.kind not in "fiu" or q_arr.dtype.kind not in "fiu":
+        raise ValueError("probability vectors must be real numeric arrays")
+    p_arr, q_arr = p_arr.astype(float), q_arr.astype(float)
     if p_arr.ndim != 1 or p_arr.shape != q_arr.shape or p_arr.size == 0:
         raise ValueError("invalid probability vector shape")
     for vec in (p_arr, q_arr):

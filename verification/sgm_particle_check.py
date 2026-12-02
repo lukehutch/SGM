@@ -4208,16 +4208,23 @@ def part_S6():
         omax_c = max([abs(0.5 * np.dot(a_k, r_k)) for a_k in (_a0_n, _a1_n) for r_k in (rA0, rA1)]
                      + [abs(0.5 * np.dot(b_k, r_k)) for b_k in (_b0_n, _b1_n) for r_k in (rB0, rB1)])
         return dmax_c, omax_c
+    def _alice_contrast_num(phi_v, lam_v):
+        n_v = np.array([math.cos(phi_v), math.sin(phi_v), 0.0])
+        d_r = _r_bar_boost_num(_b0_n, n_v, lam_v) - _r_bar_boost_num(_b1_n, n_v, lam_v)
+        return max(abs(0.5 * np.dot(_a0_n, d_r)), abs(0.5 * np.dot(_a1_n, d_r)))
     _ser_fin = sp.series(sp.sinh(2 * lam_g) / (sp.cosh(2 * lam_g) ** 2 + 1), lam_g, 0, 6).removeO()
     symcheck("CHSH exact in-plane boost at theta_B=pi/2, phi=pi/4 has negative cubic term: lam - (4/3)lam^3 + (2/15)lam^5",
              _ser_fin - (lam_g - sp.Rational(4, 3) * lam_g**3 + sp.Rational(2, 15) * lam_g**5))
     _dmax_fin, _ = _chsh_max_contrast_and_offset(math.pi / 2.0, math.pi / 4.0, 0.00666)
     _dmax_fin_neg, _ = _chsh_max_contrast_and_offset(math.pi / 2.0, math.pi / 4.0, -0.00666)
     _dmax_neg02, _ = _chsh_max_contrast_and_offset(math.pi / 2.0, math.pi / 4.0, -0.2)
-    boolcheck("finite-boost cubic counterexample: at lam=+-0.00666 exact max |Delta P_NS| = 0.006659606 < 0.00666 and lam=-0.2 obeys |lam|-(4/3)|lam|^3",
+    boolcheck("finite-boost cubic counterexample: at lam=+-0.00666 exact max |Delta P_NS| = 0.006659606 < 0.00666 and lam=-0.2 obeys |lam|-(4/3)|lam|^3; exact small-branch inverses round-trip through Alice's contrast",
               _dmax_fin < 0.00666 and abs(_dmax_fin - 0.006659606) < 1e-8
               and abs(_dmax_fin_neg - _dmax_fin) < 1e-15
-              and abs(_dmax_neg02 - (0.2 - (4.0 / 3.0) * 0.2**3)) < 1e-4)
+              and abs(_dmax_neg02 - (0.2 - (4.0 / 3.0) * 0.2**3)) < 1e-4
+              and all(abs(_alice_contrast_num(ph_v, lam1_num / r_v) - dp_v) < 1e-12
+                      for ph_v, r_v, dp_v in ((0.0, excl_95_sim_min, dp_95_bonf), (math.pi / 4.0, excl_95_sim_max, dp_95_bonf),
+                                              (0.0, excl_95_pw_min, dp_95_single), (math.pi / 4.0, excl_95_pw_max, dp_95_single))))
     # Normal-axis and near-normal scope checks: theta_B=0 gives zero; theta_B=0.01, lam=5 gives offset 0.00500 < 0.025!
     n_perp_chk = sp.Matrix([0, 0, 1])
     symcheck("normal-axis boost n_lam = n_perp has identically zero projection on all 4 in-plane CHSH axes",

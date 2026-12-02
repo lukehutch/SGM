@@ -848,7 +848,7 @@ For~(i), unitary invariance $S(\rho_{AB}^{(f)})=S(\rho_A^{(i)})+S(\rho_B^{(i)})$
     \frac{\bar{Q}}{k_B T} = L + \chi_\text{fib} + D\bigl(\bar{\rho}_B^{(f)}\,\|\,\rho_B^{(i)}\bigr) ,
     \label{eq:landauer_content_indep}
 \end{equation}
-and as $\bar{Q}\to k_B T L$ ($\epsilon_n\to 0$), the Araki--Lieb inequality and Gibbs variational duality ($\ln\sum_{x\in f^{-1}(y)}e^{-\beta Q_n(x)}\le e_n$, matching Thm.~1 of~\citet{Turgut2009Entropies} at $\epsilon_n=0$) force the limiting conditional mean heat $Q_n(x)\to k_B T\ln m_{f(x)}$, leaving zero conditional mutual information between $(f(x),T,Q)$ and $x$ given $y$.
+($\epsilon_n$: output trace-distance error; $d_{B,n}$: bath dimension; $h_2$: binary entropy in nats) and as $\bar{Q}\to k_B T L$ ($\epsilon_n\to 0$), the Araki--Lieb inequality and Gibbs variational duality ($\ln\sum_{x\in f^{-1}(y)}e^{-\beta Q_n(x)}\le e_n$, matching Thm.~1 of~\citet{Turgut2009Entropies} at $\epsilon_n=0$) force the limiting conditional mean heat $Q_n(x)\to k_B T\ln m_{f(x)}$, leaving zero conditional mutual information between $(f(x),T,Q)$ and $x$ given $y$.
 \end{proposition}
 \begin{proof}
 Surjectivity of $f_1$ and disjointness of $f_i^{-1}(y)$ prove~(i). For any prior $p$ on $f^{-1}(y)$, unitarity gives $S(\rho_{AB,n}^{(f)}(p))=H(p)+S(\rho_{B,n}^{(i)})$, Audenaert--Fannes~\citep{Audenaert2007Sharp} gives $S(\rho_{A,n}^{(f)}(p))\le e_n$, Araki--Lieb~\citep{ArakiLieb1970} gives $|S(\rho_{B,n}^{(f)}(p))-S(\rho_{B,n}^{(i)})-H(p)|\le e_n$, and Gibbs relative entropy gives $\beta\sum_x p_x Q_n(x)\ge H(p)-e_n$ (uniform $p=u_y$ yields Eq.~\eqref{eq:landauer_content_indep} within $e_n$). Maximizing over $p$ gives $\ln Z_{n,y}\equiv\ln\sum_{x\in f^{-1}(y)}e^{-\beta Q_n(x)}\le e_n$~\citep{Turgut2009Entropies}; at $\beta\bar{Q}_{n,y}\to\ln m_y$, $0\le D(u_y\|v)=\beta\bar{Q}_{n,y}-\ln m_y+\ln Z_{n,y}\to 0$ ($v_x=e^{-\beta Q_n(x)}/Z_{n,y}$) forces $\beta Q_n(x)\to\ln m_y$.
@@ -1028,7 +1028,7 @@ Table~\ref{tab:horizons_tests} collects six falsifiable tests~\citep{Will2014Con
 \toprule
 \textbf{Test} & \textbf{Present prediction} & \textbf{Falsifying observation} & \textbf{Scope} \\
 \midrule
-1. $\beta_\text{PPN}$ \& $|\dot{G}/G|$ & $\beta_\text{PPN}=1$, $\dot{G}=0$ ($\chi_\text{cosmo}=3/4$) & Ranging excludes $\beta_\text{PPN}=1$ or $|\dot{G}/G|\sim H_0$ & Unconditional (Thms.~\ref{thm:cell_relay_uniqueness}, \ref{thm:hubble_horizon_identities}) \\
+1. $\beta_\text{PPN}$ \& $|\dot{G}/G|$ & $\beta_\text{PPN}=1$, $\dot{G}=0$ ($\chi_\text{cosmo}=3/4$) & Ranging excludes $\beta_\text{PPN}=1$ or finds $|\dot{G}/G|\sim H_0$ & Unconditional (Thms.~\ref{thm:cell_relay_uniqueness}, \ref{thm:hubble_horizon_identities}) \\
 2. Secular clock universality & $\dot{\alpha}_\text{fs}/\alpha_\text{fs}=0$, $\partial_t(m_e/m_p)=0$ & Secular $^{229\text{m}}\text{Th}$/$^{87}\text{Sr}$~\citep{Zhang2024Frequency} or $^{27}\text{Al}^+$ drift & Unconditional (Thm.~\ref{thm:weyl_flat_cosmology}) \\
 3. Distance duality \& GW speed & $D_L=(1+z)^2 D_A$; achromatic GW/EM $z$ & Confirmed $D_L\neq(1+z)^2 D_A$ or GW dispersion & Unconditional (Thm.~\ref{thm:weyl_flat_cosmology}) \\
 4. CMB spectral distortions & $\dot{S}_{\gamma,\text{redshift}}\equiv 0$; in-band $4|y|<6\times 10^{-5}$ & Post-recombination in-band $y>1.5\times 10^{-5}$ from bulk erasure & Isentropy unconditional; FIRAS bound assumes a Compton-$y$ spectrum \\

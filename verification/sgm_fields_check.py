@@ -53,7 +53,12 @@ def _is_finite_expr(expr):
     if isinstance(expr, np.ndarray):
         expr = expr.tolist()
     if isinstance(expr, np.generic):
-        expr = sp.sympify(expr)
+        if isinstance(expr, np.timedelta64) or not isinstance(expr, np.number) or not np.isfinite(expr):
+            return False
+        if isinstance(expr, np.clongdouble):
+            expr = sp.sympify(expr.real, strict=True) + sp.I * sp.sympify(expr.imag, strict=True)
+        else:
+            expr = sp.sympify(expr.item(), strict=True)
     if isinstance(expr, (tuple, list)):
         return len(expr) > 0 and all(_is_finite_expr(x) for x in expr)
     if hasattr(expr, "shape"):
@@ -76,7 +81,12 @@ def _is_zero(expr):
     if isinstance(expr, np.ndarray):
         expr = expr.tolist()
     if isinstance(expr, np.generic):
-        expr = sp.sympify(expr)
+        if isinstance(expr, np.timedelta64) or not isinstance(expr, np.number) or not np.isfinite(expr):
+            return False
+        if isinstance(expr, np.clongdouble):
+            expr = sp.sympify(expr.real, strict=True) + sp.I * sp.sympify(expr.imag, strict=True)
+        else:
+            expr = sp.sympify(expr.item(), strict=True)
     if isinstance(expr, (tuple, list)):
         return len(expr) > 0 and all(_is_zero(x) for x in expr)
     if hasattr(expr, "shape"):
@@ -737,7 +747,7 @@ def part_2():
              F2[0] - sp.Rational(1, 2) * c**2 * (FF - I * FFtilde))
     L_bst = (sp.cosh(eta / 2), 0, 0, -I * sp.sinh(eta / 2))
     symcheck("L Lbar == 1", bq_sub(bq_mul(L_bst, bq_bar(L_bst)), E_UNIT[0]))
-    # Explicit basis images L (e_1, e_2, e_3) Lbar (matching proof L315):
+    # Explicit basis images L (e_1, e_2, e_3) Lbar (matching proof L316):
     e1_bst = tuple(sp.trigsimp(u) for u in bq_mul(bq_mul(L_bst, E_UNIT[1]), bq_bar(L_bst)))
     e2_bst = tuple(sp.trigsimp(u) for u in bq_mul(bq_mul(L_bst, E_UNIT[2]), bq_bar(L_bst)))
     e3_bst = tuple(sp.trigsimp(u) for u in bq_mul(bq_mul(L_bst, E_UNIT[3]), bq_bar(L_bst)))
@@ -2925,6 +2935,27 @@ def part_4():
            ec_coeff + G * hb_ec / c**3)
     mutant("wrong positive sign +2 pi G hbar / c^3 fails exact ECSK axial torsion sign",
            ec_coeff - 2 * sp.pi * G * hb_ec / c**3)
+    # Cartan critical mass density rho_Cartan(m) = (2/(3 pi))(m/m_P)^2 rho_P matching (3/2) pi ell_P^2 hbar c n^2 == m c^2 n
+    m_f_sym, n_f_sym = sp.symbols("m_f_ec n_f_ec", positive=True)
+    ell_P_sym = sp.sqrt(hb_ec * G / c**3)
+    m_P_sym = sp.sqrt(hb_ec * c / G)
+    rho_P_sym = m_P_sym / ell_P_sym**3
+    n_cartan_sym = sp.solve(sp.Eq(sp.Rational(3, 2) * sp.pi * ell_P_sym**2 * hb_ec * c * n_f_sym**2, m_f_sym * c**2 * n_f_sym), n_f_sym)[0]
+    rho_cartan_sym = sp.simplify(m_f_sym * n_cartan_sym)
+    symcheck("ECSK Cartan critical mass density rho_Cartan(m) == (2/(3 pi))(m/m_P)^2 rho_P == 2 m^2 c^4/(3 pi G hbar^2)",
+             [sp.simplify(rho_cartan_sym - sp.Rational(2, 3) / sp.pi * (m_f_sym / m_P_sym)**2 * rho_P_sym),
+              sp.simplify(rho_P_sym - c**5 / (hb_ec * G**2))])
+    mn_si_ec = 1.67492750056e-27  # CODATA 2022 neutron mass
+    rho_P_num = C_SI**5 / (HBAR_SI * G_SI**2)
+    rho_cart_e = (2.0 / (3.0 * np.pi)) * (ME_SI / M_P_SI)**2 * rho_P_num
+    rho_cart_n = (2.0 / (3.0 * np.pi)) * (mn_si_ec / M_P_SI)**2 * rho_P_num
+    boolcheck("CODATA 2022 Planck & Cartan critical mass densities: rho_P~5.15e96, e-~1.92e51, n~6.48e57 kg/m^3 (>33 orders above nuclear)",
+              abs(rho_P_num / 5.1548e96 - 1.0) < 1e-3
+              and abs(rho_cart_e / 1.9163e51 - 1.0) < 1e-3
+              and abs(rho_cart_n / 6.4785e57 - 1.0) < 1e-3
+              and np.log10(rho_cart_e / 2.8e17) > 33.0)
+    mutant("dropping (m/m_P)^2 factor (confusing rho_Cartan with rho_P) misses Cartan critical density",
+           sp.simplify(rho_P_sym - rho_cartan_sym))
 
     # ------------------------------------------------------------------------
     # eq:pleb_einstein_eq (sgm_fields.tex L1160)
@@ -3017,10 +3048,11 @@ def part_4():
     L_D_tors_cK = sp.Rational(3, 2) * hbc_ec * cK_ec * J5_sq
     V_sol = sp.solve([sp.diff(L_g_tors_V + L_D_tors_V, v) for v in V_up], V_up, dict=True)[0]
     null_J5 = {j0: 1, j1: 0, j2: 0, j3: 1}
+    V_sol_null = sp.solve([sp.diff((L_g_tors_V + L_D_tors_V).subs(null_J5), v) for v in V_up], V_up, dict=True)[0]
     cK_sol = sp.simplify(sp.diff(V_sol[v0_ec], j0))
-    symcheck("independent 4-component axial variation fixes V^a == -2 pi l_P^2 J_5^a (including null currents J_5^2 = 0)",
+    symcheck("independent 4-component axial variation fixes V^a == -2 pi l_P^2 J_5^a (including direct pre-solve at null J_5^2 = 0)",
              [sp.simplify(V_sol[v] + 2 * sp.pi * lp2_ec * j) for v, j in zip(V_up, J5_up)]
-             + [sp.simplify((V_sol[v] + 2 * sp.pi * lp2_ec * j).subs(null_J5)) for v, j in zip(V_up, J5_up)])
+             + [sp.simplify(V_sol_null[v] + 2 * sp.pi * lp2_ec * j.subs(null_J5)) for v, j in zip(V_up, J5_up)])
     # Verify tetrad-postulate transposition across all 64 components: Gamma^a_{bc} = C_b^a_c => T^a_{bc} = (1/2)(Gamma^a_{bc} - Gamma^a_{cb}) = -2 pi l_P^2 eps^a_{bcd} J_5^d
     tors_64_res = []
     for a_i in range(4):
@@ -3034,7 +3066,6 @@ def part_4():
     symcheck("tetrad postulate Gamma^a_{bc} = C_b^a_c gives T^a_{bc} == -2 pi l_P^2 eps^a_{bcd} J_5^d across all 64 components",
              tors_64_res)
     V_notrans = sp.solve([sp.diff(L_g_tors_V - L_D_tors_V, v) for v in V_up], V_up, dict=True)[0]
-    cK_notrans = sp.simplify(sp.diff(V_notrans[v0_ec], j0))
     mutant("omitting tetrad-postulate transposition C_{abc} = -K_{abc} flips V^a to +2 pi l_P^2 J_5^a",
            [sp.simplify(V_notrans[v] + 2 * sp.pi * lp2_ec * j) for v, j in zip(V_up, J5_up)])
     R_shift = sp.simplify(R_shift_cK.subs(cK_ec, cK_sol))
@@ -3363,6 +3394,78 @@ def part_5():
               120.5 < ratio_cc < 121.0 and abs((rho_ind / rho_obs) / 5.587e120 - 1.0) < 2e-3)
     mutant("boson-loop minus sign flips sign of induced R term (giving negative G_ind)",
            (-pref * (-sp.Rational(1, 3) * R_s) * int_a2) - hb / (16 * sp.pi**2) * (-sp.Rational(1, 6) * Luv**2 * R_s))
+    # Direct 4D Lorentzian (-,+,+,+) TT quadratic action for R + B C^2 (Proposition prop:uv_audit(iv))
+    t_uv, x_uv, y_uv, z_uv, eps_uv = sp.symbols("t_uv x_uv y_uv z_uv eps_uv", real=True)
+    h_uv = sp.Function("h_uv")(t_uv, z_uv)
+    coords_uv = [t_uv, x_uv, y_uv, z_uv]
+    g_uv = sp.diag(-1, 1 + eps_uv * h_uv, 1 - eps_uv * h_uv, 1)
+    ginv_uv = sp.diag(-1, 1 - eps_uv * h_uv + eps_uv**2 * h_uv**2, 1 + eps_uv * h_uv + eps_uv**2 * h_uv**2, 1)
+    def _tr2_uv(ex):
+        return sp.expand(sp.series(ex, eps_uv, 0, 3).removeO())
+    Gam_uv = [[[sp.Integer(0) for _ in range(4)] for _ in range(4)] for _ in range(4)]
+    for a_u in range(4):
+        for b_u in range(4):
+            for c_u in range(4):
+                s_u = sp.Integer(0)
+                for d_u in range(4):
+                    if ginv_uv[a_u, d_u] != 0:
+                        s_u += sp.Rational(1, 2) * ginv_uv[a_u, d_u] * (
+                            sp.diff(g_uv[d_u, b_u], coords_uv[c_u])
+                            + sp.diff(g_uv[d_u, c_u], coords_uv[b_u])
+                            - sp.diff(g_uv[b_u, c_u], coords_uv[d_u]))
+                if s_u != 0:
+                    Gam_uv[a_u][b_u][c_u] = _tr2_uv(s_u)
+    Riem_uv = [[[[sp.Integer(0) for _ in range(4)] for _ in range(4)] for _ in range(4)] for _ in range(4)]
+    for a_u in range(4):
+        for b_u in range(4):
+            for c_u in range(4):
+                for d_u in range(4):
+                    if c_u == d_u:
+                        continue
+                    s_u = sp.diff(Gam_uv[a_u][d_u][b_u], coords_uv[c_u]) - sp.diff(Gam_uv[a_u][c_u][b_u], coords_uv[d_u])
+                    for e_u in range(4):
+                        if Gam_uv[a_u][c_u][e_u] != 0 and Gam_uv[e_u][d_u][b_u] != 0:
+                            s_u += Gam_uv[a_u][c_u][e_u] * Gam_uv[e_u][d_u][b_u]
+                        if Gam_uv[a_u][d_u][e_u] != 0 and Gam_uv[e_u][c_u][b_u] != 0:
+                            s_u -= Gam_uv[a_u][d_u][e_u] * Gam_uv[e_u][c_u][b_u]
+                    if s_u != 0:
+                        Riem_uv[a_u][b_u][c_u][d_u] = _tr2_uv(s_u)
+    Ric_uv = [[_tr2_uv(sum(Riem_uv[a_u][b_u][a_u][d_u] for a_u in range(4))) for d_u in range(4)] for b_u in range(4)]
+    R_uv = _tr2_uv(sum(ginv_uv[b_u, d_u] * Ric_uv[b_u][d_u] for b_u in range(4) for d_u in range(4)))
+    sqrtg_R2_uv = sp.expand(_tr2_uv(_tr2_uv(sp.sqrt(1 - eps_uv**2 * h_uv**2)) * R_uv).coeff(eps_uv, 2))
+    ht_u, hz_u = sp.diff(h_uv, t_uv), sp.diff(h_uv, z_uv)
+    htt_u, hzz_u, htz_u = sp.diff(h_uv, t_uv, 2), sp.diff(h_uv, z_uv, 2), sp.diff(h_uv, t_uv, z_uv)
+    eta_uv = [-1, 1, 1, 1]
+    Riem1_uv = [[[[sp.expand(Riem_uv[a_u][b_u][c_u][d_u].coeff(eps_uv, 1)) * eta_uv[a_u] for d_u in range(4)] for c_u in range(4)] for b_u in range(4)] for a_u in range(4)]
+    Ric1_uv = [[sp.expand(Ric_uv[b_u][d_u].coeff(eps_uv, 1)) for d_u in range(4)] for b_u in range(4)]
+    C2_uv = sp.Integer(0)
+    for a_u in range(4):
+        for b_u in range(4):
+            for c_u in range(4):
+                for d_u in range(4):
+                    g_ac = eta_uv[a_u] if a_u == c_u else 0
+                    g_bd = eta_uv[b_u] if b_u == d_u else 0
+                    g_ad = eta_uv[a_u] if a_u == d_u else 0
+                    g_bc = eta_uv[b_u] if b_u == c_u else 0
+                    C_abcd = Riem1_uv[a_u][b_u][c_u][d_u] - sp.Rational(1, 2) * (g_ac * Ric1_uv[b_u][d_u] - g_ad * Ric1_uv[b_u][c_u] - g_bc * Ric1_uv[a_u][d_u] + g_bd * Ric1_uv[a_u][c_u])
+                    if C_abcd != 0:
+                        C2_uv += eta_uv[a_u] * eta_uv[b_u] * eta_uv[c_u] * eta_uv[d_u] * C_abcd**2
+    k2_uv = sp.Symbol("k2_uv", real=True)
+    L_ln_uv = sp.Symbol("L_ln_uv", positive=True)
+    A_uv = hb * Luv**2 / (96 * sp.pi**2)
+    B_uv = hb * L_ln_uv / (640 * sp.pi**2)
+    ratio_c2_eh = sp.simplify((B_uv * (k2_uv**2 / 2)) / (A_uv * (-k2_uv / 4)))
+    pole_c2_uv = sp.solve(sp.Eq(1 + ratio_c2_eh, 0), k2_uv)[0]
+    symcheck("Lorentzian (-,+,+,+) TT quadratic action gives signed C^2/EH ratio == -3 k^2 ln/(10 Lambda_UV^2) and spacelike pole k^2 == +10 Lambda_UV^2/(3 ln)",
+             [sp.expand(sqrtg_R2_uv - sp.Rational(1, 2) * (ht_u**2 - hz_u**2) - sp.diff(-2 * h_uv * ht_u, t_uv) - sp.diff(2 * h_uv * hz_u, z_uv)),
+              sp.expand(C2_uv - (htt_u - hzz_u)**2 - sp.diff(4 * ht_u * hzz_u, t_uv) + sp.diff(4 * ht_u * htz_u, z_uv)),
+              sp.simplify(ratio_c2_eh + 3 * k2_uv * L_ln_uv / (10 * Luv**2)),
+              sp.simplify(pole_c2_uv - 10 * Luv**2 / (3 * L_ln_uv))])
+    boolcheck("logarithmic EFT counterexample (|k|=Lambda_UV/100, ln=10^6 => |ratio|=30>>1) breaks |k|<<Lambda_UV alone",
+              abs(float(ratio_c2_eh.subs({k2_uv: (Luv / 100)**2, L_ln_uv: 1e6})) - (-30.0)) < 1e-12)
+    pole_c2_flip = sp.solve(sp.Eq(1 - ratio_c2_eh, 0), k2_uv)[0]
+    mutant("flipping C^2 sign flips resummed spin-2 pole from spacelike +10 Lambda_UV^2/(3 ln) to timelike ghost -10 Lambda_UV^2/(3 ln)",
+           sp.simplify(pole_c2_flip - 10 * Luv**2 / (3 * L_ln_uv)))
 
     # ------------------------------------------------------------------------
     # eq:G_ind_dirac (sgm_fields.tex L1330)
