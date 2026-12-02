@@ -1457,7 +1457,7 @@ From the exact 5 unbroken-phase chemical-equilibrium equations (3 Yukawa equilib
 sphaleron equilibrium, and plasma hypercharge neutrality using `thm:anomaly_charge_quant`'s
 anomaly-quantized hypercharges) for arbitrary `N_g > 0, N_H > 0`:
 1. `μ_φ = -(4 N_g / (2 N_g + N_H)) * μ_q`;
-2. `B = 4 N_g μ_q` and `B - L = ((22 N_g + 13 N_H) / (2 N_g + N_H)) * (2 N_g μ_q)`;
+2. `B = 4 N_g μ_q` and `B - L = ((22 N_g + 13 N_H) / (2 N_g + N_H)) * (N_g μ_q)`;
 3. Exact conversion law `B = ((8 N_g + 4 N_H) / (22 N_g + 13 N_H)) * (B - L)`;
 4. Specialized to the Standard Model `(N_g, N_H) = (3, 1)`: **`B = (28 / 79) * (B - L)`**! -/
 theorem ew_sphaleron_baryon_conversion_ratio

@@ -285,25 +285,26 @@ def check_checkfile(path, labels, text, strict=False):
         else None
     )
 
+    header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
     deps = {}
     for k, (i, tex_line, label) in enumerate(blocks):
         if not (1 <= tex_line <= n_tex_lines):
             continue
         start = blocks[k - 1][0] if k else 0
         chunk = src[start:i]
-        if not any(row.lstrip().startswith("# Derived from:") for row in chunk):
+        comments = [
+            re.sub(r"^(?:#\s*)+", "", row.strip()) if row.strip().startswith("#") else None
+            for row in chunk
+        ]
+        headers = [None if row is None else header_pattern.match(row) for row in comments]
+        if not any(h and h[1] == "Derived from" for h in headers):
             bad.append(f"{path}:{i}: {label} has no '# Derived from:' header")
-        for j, row in enumerate(chunk):
-            stripped = row.strip()
-            if stripped.startswith("# Derived from:"):
-                inline = stripped[len("# Derived from:"):].strip()
-                nxt = chunk[j + 1].strip() if j + 1 < len(chunk) else ""
-                content = inline or (nxt[1:].strip() if nxt.startswith("#") else "")
-                next_header = re.match(
-                    r"(?:#\s*)*(?:States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:",
-                    content,
-                )
-                if not re.search(r"[A-Za-z0-9]", content) or next_header:
+        for j, h in enumerate(headers):
+            if h and h[1] == "Derived from":
+                content = re.sub(r"^(?:#\s*)+", "", comments[j][h.end():].strip())
+                if not content and j + 1 < len(comments):
+                    content = comments[j + 1] or ""
+                if not re.search(r"[A-Za-z0-9]", content) or header_pattern.match(content):
                     bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
         if strict:
             for kind in ("States", "Test", "Mutants?"):
@@ -314,18 +315,14 @@ def check_checkfile(path, labels, text, strict=False):
                     bad.append(f"{path}:{i}: {label} has no nonempty {kind} header")
         derived = []
         on = False
-        for ln in chunk:
-            s = ln.strip()
-            if s.startswith("# Derived from:"):
-                on = True
-            elif on and (
-                not s.startswith("#")
-                or re.match(r"(?:#\s*)+(?:Test|Mutants?|States)(?:\s*\([^)]*\))?:", s)
-                or re.match(r"(?:#\s*)+Labels used:", s)
-            ):
+        for comment, h in zip(comments, headers):
+            if h:
+                on = h[1] == "Derived from"
+            elif comment is None:
                 on = False
             if on and label_pat is not None:
-                derived += label_pat.findall(s)
+                payload = comment[h.end():] if h else comment
+                derived += label_pat.findall(payload)
 
         pos = line_start[tex_line - 1]
         src_reg = region(pos)

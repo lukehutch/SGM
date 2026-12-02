@@ -49,7 +49,23 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
+def _has_masked(val):
+    if isinstance(val, np.ma.MaskedArray):
+        return True
+    if isinstance(val, (list, tuple)):
+        return any(_has_masked(x) for x in val)
+    return False
+
+
+def _reject_mask_or_time(val, label, *, masked_exc=ValueError):
+    if isinstance(val, np.ma.MaskedArray):
+        raise masked_exc(f"{label} rejects masked arrays")
+    if isinstance(val, (np.ndarray, np.generic)) and val.dtype.kind in "mM":
+        raise TypeError(f"{label} rejects datetime/timedelta values")
+
+
 def _is_zero(expr, *, require_decision=False):
+    _reject_mask_or_time(expr, "symbolic check", masked_exc=TypeError)
     if isinstance(expr, (bool, np.bool_, str, bytes)) or expr is None:
         raise TypeError(f"symbolic check requires numeric/symbolic expression, got {type(expr).__name__}")
     if isinstance(expr, sp.Basic) and not isinstance(expr, (sp.Expr, sp.MatrixBase, sp.NDimArray)):
@@ -91,8 +107,13 @@ def _is_zero(expr, *, require_decision=False):
         raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
     if val.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
         raise ValueError(f"Non-finite symbolic expression: {val}")
-    if require_decision and val.is_zero is None:
+    if require_decision and (
+        val.is_zero is None
+        or raw.has(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Derivative)
+    ):
         val = sp.simplify(raw.doit())
+        if not isinstance(val, sp.Expr):
+            raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
         if val.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
             raise ValueError(f"Non-finite symbolic mutant: {val}")
         if val.is_zero is None:
@@ -117,6 +138,7 @@ def boolcheck(name, cond):
 
 
 def _validate_positive_real(val, label):
+    _reject_mask_or_time(val, label)
     if isinstance(val, np.ndarray) and val.ndim == 0:
         val = val.item()
     if isinstance(val, (bool, np.bool_, complex, np.complexfloating, str, bytes)) or val is None:
@@ -133,6 +155,7 @@ def _validate_positive_real(val, label):
 
 
 def _to_finite_complex(val, label):
+    _reject_mask_or_time(val, label)
     if isinstance(val, np.ndarray) and val.ndim == 0:
         val = val.item()
     if isinstance(val, (bool, np.bool_, str, bytes)) or val is None:
@@ -1569,6 +1592,8 @@ part("SECTION 6: THERMODYNAMIC, INFORMATION-FLUX & MULTI-PARTICLE RADIATIVE BOUN
 # Mutant: Flip sign of -Delta S_A -> +Delta S_A violates equality on non-trivial erasure.
 eq("eq:reeb_wolf_boundary", 938, "Exact Reeb-Wolf Landauer equality on concrete 2-qubit unitary")
 def vN_entropy(rho):
+    if _has_masked(rho):
+        raise ValueError("density matrix must not contain masked values")
     arr = np.asarray(rho)
     if arr.dtype.kind not in "fiuc":
         raise ValueError("density matrix must be a real or complex numeric array")
@@ -1594,6 +1619,8 @@ def vN_entropy(rho):
 
 def rel_entropy(rho, sig):
     # All Gibbs references in this finite-temperature experiment are faithful.
+    if _has_masked(rho) or _has_masked(sig):
+        raise ValueError("density matrices must not contain masked values")
     arr_r = np.asarray(rho)
     arr_s = np.asarray(sig)
     if arr_r.dtype.kind not in "fiuc" or arr_s.dtype.kind not in "fiuc":
@@ -1604,11 +1631,18 @@ def rel_entropy(rho, sig):
         raise ValueError("mismatched or non-finite density matrix")
     vN_entropy(arr_s)
     ent_r = vN_entropy(arr_r)
+    if np.array_equal(arr_s, np.diag(np.diag(arr_s))):
+        dtype = np.result_type(arr_r.real.dtype, arr_s.real.dtype, np.float64)
+        reference = np.diag(arr_s).real.astype(dtype, copy=False)
+        if np.any(reference <= 0):
+            raise ValueError("relative entropy helper requires a faithful Gibbs reference")
+        weights = np.diag(arr_r).real.astype(dtype, copy=False)
+        return float(-ent_r - np.dot(weights, np.log(reference)))
     work_s = arr_s.astype(np.complex128 if arr_s.dtype.kind == "c" else np.float64, copy=False)
     work_r = arr_r.astype(np.complex128 if arr_r.dtype.kind == "c" else np.float64, copy=False)
     w_s, v_s = np.linalg.eigh(work_s)
     if w_s.size == 0 or not np.all(np.isfinite(w_s)) or np.any(w_s <= 0):
-        raise ValueError("relative entropy helper requires a faithful Gibbs reference")
+        raise ValueError("strictly positive reference spectrum unresolved at eigensolver precision")
     weights = np.real(np.diag(v_s.conj().T @ work_r @ v_s))
     return float(-ent_r - np.dot(weights, np.log(w_s)))
 
@@ -1678,6 +1712,8 @@ conditional[2] = gibbs
 fiber = (conditional[0] + conditional[1]) / 2
 mean_bath = conditional.mean(axis=0)
 def diagonal_D(p, q):
+    if _has_masked(p) or _has_masked(q):
+        raise ValueError("probability vectors must not contain masked values")
     p_arr, q_arr = np.asarray(p), np.asarray(q)
     if p_arr.dtype.kind not in "fiu" or q_arr.dtype.kind not in "fiu":
         raise ValueError("probability vectors must be real numeric arrays")

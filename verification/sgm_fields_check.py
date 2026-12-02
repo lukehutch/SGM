@@ -79,10 +79,13 @@ def _zero_status(expr):
         value = sp.sympify(expr, strict=True)
     except (TypeError, ValueError, OverflowError, sp.SympifyError):
         return None
+    if isinstance(value, sp.MatrixExpr):
+        value = value.doit()
+        return True if isinstance(value, sp.ZeroMatrix) else None
     if not isinstance(value, sp.Expr):
         return None
     value = sp.simplify(value.doit())
-    if value.has(sp.nan, sp.zoo, sp.oo, -sp.oo) or value.is_finite is False:
+    if value.has(sp.nan, sp.zoo, sp.oo, -sp.oo, sp.Integral, sp.Sum) or value.is_finite is False:
         return None
     if value.is_zero is not None:
         return value.is_zero
@@ -91,11 +94,18 @@ def _zero_status(expr):
     # A polynomial test field gives consistent values for a field and its derivatives.
     fields = sorted(value.atoms(sp.core.function.AppliedUndef), key=str)
     trial = value
+    seen_funcs = {}
     for index, field in enumerate(fields, start=1):
         if not all(isinstance(x, sp.Symbol) for x in field.args):
             return value.equals(0)
-        u = sum((index + j) * x for j, x in enumerate(field.args, start=1))
-        trial = trial.subs(field.func, sp.Lambda(field.args, (index + u)**4))
+        if field.func in seen_funcs:
+            if seen_funcs[field.func] != len(field.args):
+                return None
+            continue
+        seen_funcs[field.func] = len(field.args)
+        parameters = tuple(sp.Dummy() for _ in field.args)
+        u = sum((index + j) * x for j, x in enumerate(parameters, start=1))
+        trial = trial.subs(field.func, sp.Lambda(parameters, (index + u)**4))
     trial = trial.doit()
     for offset in (1, 3):
         point = {x: sp.Integer(i + offset) for i, x in enumerate(sorted(trial.free_symbols, key=str), start=1)}
@@ -139,7 +149,7 @@ def _numeric_value(value, allow_complex=True):
     if isinstance(value, sp.Expr) and value.is_number and value.is_finite is True:
         if not allow_complex and value.is_real is not True:
             return None
-        return value
+        return value.xreplace({v: sp.Rational(v) for v in value.atoms(sp.Float)})
     return None
 
 
@@ -3085,10 +3095,12 @@ def part_4():
     symcheck("ECSK contorsion curvature shift R(omega) - R_ring == +6 (2 pi l_P^2)^2 J_5^2",
              sp.simplify(R_shift - 6 * (2 * sp.pi * lp2_ec) ** 2 * J5_sq))
     Delta_L_spin = sp.simplify((L_g_tors_cK + L_D_tors_cK).subs(cK_ec, cK_sol))
-    symcheck("ECSK on-shell contact Lagrangian Delta L_spin == -(3/2) pi l_P^2 hbar c J_5^2 (Hehl et al.)",
-             sp.simplify(Delta_L_spin + sp.Rational(3, 2) * sp.pi * lp2_ec * hbc_ec * J5_sq))
-    mutant("halving the signed stationary contorsion gives three quarters of the stationary contact action",
-           sp.simplify((L_g_tors_cK + L_D_tors_cK).subs(cK_ec, cK_sol / 2) - Delta_L_spin))
+    half_contact = sp.simplify((L_g_tors_cK + L_D_tors_cK).subs(cK_ec, cK_sol / 2))
+    symcheck("ECSK on-shell contact Lagrangian Delta L_spin == -(3/2) pi l_P^2 hbar c J_5^2 (Hehl et al.) and half-contorsion == (3/4) Delta L_spin",
+             [sp.simplify(Delta_L_spin + sp.Rational(3, 2) * sp.pi * lp2_ec * hbc_ec * J5_sq),
+              sp.simplify(half_contact - sp.Rational(3, 4) * Delta_L_spin)])
+    mutant("halving the signed stationary contorsion departs from the stationary contact action",
+           sp.simplify(half_contact - Delta_L_spin))
     # Verify spin-torsion contact stress-energy T^spin ~ (G hbar^2 / c^2) J_5^2 gives curvature contribution (8 pi G / c^4) T^spin ~ ell_P^4 J_5^2 [m^-2]
     D_T = D_J - 3 * D_M
     D_J5 = -3 * D_M
@@ -3393,9 +3405,11 @@ def part_5():
     int_a0 = sp.integrate(s_pt ** (-3), (s_pt, Luv ** (-2), sp.oo))
     int_a2 = sp.integrate(s_pt ** (-2), (s_pt, Luv ** (-2), sp.oo))
     pref = hb / (32 * sp.pi**2)
-    symcheck("a_0 quartic term matches -(hbar/(64 pi^2)) Lambda_UV^4 Str(1): +1/(16 pi^2) per Dirac, -1/(64 pi^2) per real scalar",
-             [pref * 4 * int_a0 - hb / (16 * sp.pi**2) * Luv**4,
-              (-pref) * 1 * int_a0 - (-hb / (64 * sp.pi**2) * Luv**4)])
+    rho_a0_str = lambda str1: -hb / (64 * sp.pi**2) * Luv**4 * str1  # prop:uv_audit(ii), Str 1 = bosonic - fermionic
+    symcheck("a_0 quartic term matches -(hbar/(64 pi^2)) Lambda_UV^4 Str(1): Dirac (Str 1 = -4), real scalar (+1), gauge vector with ghosts (+2)",
+             [pref * 4 * int_a0 - rho_a0_str(-4),
+              (-pref) * 1 * int_a0 - rho_a0_str(1),
+              (-pref) * 2 * int_a0 - rho_a0_str(2)])
     symcheck("a_2 term == -(hbar/(16 pi^2)) (1/6) Lambda_UV^2 R",
              pref * (-sp.Rational(1, 3) * R_s) * int_a2 - hb / (16 * sp.pi**2) * (-sp.Rational(1, 6) * Luv**2 * R_s))
     symcheck("a_4 EM coeff == +(hbar/(16 pi^2)) (1/3)(q/hbar)^2",
@@ -3484,9 +3498,13 @@ def part_5():
               sp.simplify(avg_C2_uv - k2_uv**2 / 2),
               sp.simplify(ratio_c2_eh + 3 * k2_uv * L_ln_uv / (10 * Luv**2)),
               sp.simplify(pole_c2_uv - 10 * Luv**2 / (3 * L_ln_uv))])
+    # Burns and Pilaftsis (2015), arXiv:1412.6021, fermion F_3 and alpha_4 (s in kappa^2 units).
     # Truncated local polynomial log counterexample + massive-Dirac pair-production threshold witness (s=9 kappa^2 > 4 kappa^2)
     r_bp_wit = abs(float(ratio_c2_eh.subs({k2_uv: -9.0, Luv: 1000.0, L_ln_uv: 2.0 * np.log(1000.0)})))
-    im_b0_9 = float(np.pi * np.sqrt(1.0 - 4.0 / 9.0))
+    def _im_b0(s_val):  # Im B_0(s; m, m) at m=1 via Feynman-parameter integral -Im int_0^1 ln(1 - x(1-x)s - i0) dx
+        pts = [0.5 * (1.0 - np.sqrt(1.0 - 4.0 / s_val)), 0.5 * (1.0 + np.sqrt(1.0 - 4.0 / s_val))] if s_val > 4.0 else [0.5]
+        return integrate.quad(lambda x: -np.log(complex(1.0 - x * (1.0 - x) * s_val, -1e-300)).imag, 0.0, 1.0, points=pts, limit=200)[0]
+    im_b0_9 = _im_b0(9.0) if abs(_im_b0(3.99)) < 1e-12 else float("nan")
     alpha4_9 = -15 * (32 + 4 * 9 - 3 * 9**2)
     boolcheck("truncated local polynomial counterexample (|k|=Lambda_UV/100, ln=10^6 => |ratio|=30>>1) + massive-Dirac pair-threshold witness (s=9 kappa^2 > 4 kappa^2: |r|<1e-4 yet Im B_0=pi*sqrt(5)/3, alpha_4=+2625)",
               abs(float(ratio_c2_eh.subs({k2_uv: (Luv / 100)**2, L_ln_uv: 1e6})) - (-30.0)) < 1e-12
