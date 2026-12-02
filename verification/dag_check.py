@@ -42,7 +42,9 @@ coverage, mutants, and prose supplement pointers remains mandatory.
 """
 import argparse
 import ast
+import io
 import re
+import tokenize
 import sys
 from pathlib import Path
 
@@ -223,7 +225,6 @@ def extract_eq_calls(source_text, path):
 
 def check_checkfile(path, labels, text, strict=False):
     raw = Path(path).read_text(encoding="utf-8", errors="replace")
-    src = raw.split("\n")
     bad = []
     try:
         blocks, parse_errors = extract_eq_calls(raw, path)
@@ -286,33 +287,36 @@ def check_checkfile(path, labels, text, strict=False):
     )
 
     header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
+    comment_rows = {
+        tok.start[0]: re.sub(r"^(?:#\s*)+", "", tok.string)
+        for tok in tokenize.generate_tokens(io.StringIO(raw).readline)
+        if tok.type == tokenize.COMMENT and not tok.line[:tok.start[1]].strip()
+    }
+    def _has_nonempty_header_content(comments_list, headers_list, j, h):
+        content = re.sub(r"^(?:#\s*)+", "", comments_list[j][h.end():].strip())
+        if not content and j + 1 < len(comments_list):
+            content = comments_list[j + 1] or ""
+        return bool(re.search(r"[A-Za-z0-9]", content)) and not header_pattern.match(content)
     deps = {}
     for k, (i, tex_line, label) in enumerate(blocks):
         if not (1 <= tex_line <= n_tex_lines):
             continue
         start = blocks[k - 1][0] if k else 0
-        chunk = src[start:i]
-        comments = [
-            re.sub(r"^(?:#\s*)+", "", row.strip()) if row.strip().startswith("#") else None
-            for row in chunk
-        ]
+        comments = [comment_rows.get(n) for n in range(start + 1, i + 1)]
         headers = [None if row is None else header_pattern.match(row) for row in comments]
         if not any(h and h[1] == "Derived from" for h in headers):
             bad.append(f"{path}:{i}: {label} has no '# Derived from:' header")
         for j, h in enumerate(headers):
             if h and h[1] == "Derived from":
-                content = re.sub(r"^(?:#\s*)+", "", comments[j][h.end():].strip())
-                if not content and j + 1 < len(comments):
-                    content = comments[j + 1] or ""
-                if not re.search(r"[A-Za-z0-9]", content) or header_pattern.match(content):
+                if not _has_nonempty_header_content(comments, headers, j, h):
                     bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
         if strict:
-            for kind in ("States", "Test", "Mutants?"):
+            for kind_label, kind_names in (("States", ("States",)), ("Test", ("Test",)), ("Mutants?", ("Mutant", "Mutants"))):
                 if not any(
-                    re.match(rf"\s*#\s*{kind}(?:\s*\([^)]*\))?:\s*\S", row)
-                    for row in chunk
+                    h and h[1] in kind_names and _has_nonempty_header_content(comments, headers, j, h)
+                    for j, h in enumerate(headers)
                 ):
-                    bad.append(f"{path}:{i}: {label} has no nonempty {kind} header")
+                    bad.append(f"{path}:{i}: {label} has no nonempty {kind_label} header")
         derived = []
         on = False
         for comment, h in zip(comments, headers):
@@ -321,7 +325,7 @@ def check_checkfile(path, labels, text, strict=False):
             elif comment is None:
                 on = False
             if on and label_pat is not None:
-                payload = comment[h.end():] if h else comment
+                payload = comment[h.end(1):] if h else comment
                 derived += label_pat.findall(payload)
 
         pos = line_start[tex_line - 1]

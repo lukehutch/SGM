@@ -14,7 +14,7 @@ import math
 import sys
 import sympy as sp
 import numpy as np
-from scipy import optimize, linalg
+from scipy import optimize, linalg, special
 
 
 # ----------------------------------------------------------------------------
@@ -49,11 +49,16 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
-def _has_masked(val):
+def _has_masked(val, _seen=None):
     if isinstance(val, np.ma.MaskedArray):
         return True
-    if isinstance(val, (list, tuple)):
-        return any(_has_masked(x) for x in val)
+    if isinstance(val, (list, tuple)) or (isinstance(val, np.ndarray) and val.dtype == object):
+        seen = set() if _seen is None else _seen
+        if id(val) in seen:
+            raise ValueError("cyclic container in masked-value check")
+        seen.add(id(val))
+        items = val.flat if isinstance(val, np.ndarray) else val
+        return any(_has_masked(x, seen) for x in items)
     return False
 
 
@@ -88,7 +93,14 @@ def _is_zero(expr, *, require_decision=False):
         if expr.size == 0:
             raise ValueError("empty array in symbolic expression")
         if expr.ndim == 0:
-            return _is_zero(expr.item(), require_decision=require_decision)
+            seen = set()
+            while isinstance(expr, np.ndarray) and expr.ndim == 0:
+                _reject_mask_or_time(expr, "symbolic check", masked_exc=TypeError)
+                if id(expr) in seen:
+                    raise ValueError("symbolic check contains a cyclic scalar wrapper")
+                seen.add(id(expr))
+                expr = expr.item()
+            return _is_zero(expr, require_decision=require_decision)
         return all([_is_zero(x, require_decision=require_decision) for x in expr.flat])
     if isinstance(expr, (np.floating, np.complexfloating)):
         if not np.isfinite(expr):
@@ -137,68 +149,89 @@ def boolcheck(name, cond):
     return _record(bool(cond), name)
 
 
-def _validate_positive_real(val, label):
-    _reject_mask_or_time(val, label)
-    if isinstance(val, np.ndarray) and val.ndim == 0:
+def _to_finite_complex(val, label, *, real_only=False):
+    seen = set()
+    while isinstance(val, np.ndarray) and val.ndim == 0:
+        _reject_mask_or_time(val, label)
+        if id(val) in seen:
+            raise ValueError(f"{label} contains a cyclic scalar wrapper")
+        seen.add(id(val))
         val = val.item()
-    if isinstance(val, (bool, np.bool_, complex, np.complexfloating, str, bytes)) or val is None:
-        raise ValueError(f"{label} must be a finite positive real number")
-    if hasattr(val, "shape") and getattr(val, "shape") != ():
-        raise ValueError(f"{label} must be a scalar")
-    if isinstance(val, sp.Basic):
-        if not isinstance(val, sp.Expr) or val.has(sp.nan, sp.zoo, sp.oo, -sp.oo) or not val.is_real:
-            raise ValueError(f"{label} must be a finite positive real number")
-    fval = float(val)
-    if not (math.isfinite(fval) and fval > 0.0):
-        raise ValueError(f"{label} must be a finite positive real number")
-    return fval
-
-
-def _to_finite_complex(val, label):
     _reject_mask_or_time(val, label)
-    if isinstance(val, np.ndarray) and val.ndim == 0:
-        val = val.item()
     if isinstance(val, (bool, np.bool_, str, bytes)) or val is None:
         raise ValueError(f"{label} must be a finite scalar")
-    if isinstance(val, sp.Basic) and not isinstance(val, sp.Expr):
-        raise ValueError(f"{label} must be a finite scalar")
     if hasattr(val, "shape") and getattr(val, "shape") != ():
         raise ValueError(f"{label} must be a finite scalar")
-    cval = complex(val)
-    if not (math.isfinite(cval.real) and math.isfinite(cval.imag)):
-        raise ValueError(f"non-finite comparison operand for {label}")
-    return cval
+    if isinstance(val, (complex, np.complexfloating)):
+        if real_only:
+            raise ValueError(f"{label} must be real")
+        return _to_finite_complex(val.real, label) + sp.I * _to_finite_complex(val.imag, label)
+    if isinstance(val, (int, np.integer)):
+        return sp.Integer(int(val))
+    if isinstance(val, (float, np.floating)):
+        if not np.isfinite(val):
+            raise ValueError(f"{label} must be finite")
+        return sp.Rational(*val.as_integer_ratio())
+    if not isinstance(val, sp.Basic) and hasattr(val, "as_integer_ratio"):
+        try:
+            return sp.Rational(*val.as_integer_ratio())
+        except (ValueError, OverflowError) as exc:
+            raise ValueError(f"{label} must be finite") from exc
+    expr = sp.sympify(val, strict=True)
+    if not isinstance(expr, sp.Expr) or expr.is_number is not True or expr.is_finite is not True or expr.has(sp.AccumBounds):
+        raise ValueError(f"{label} must be a finite scalar")
+    return expr.xreplace({part: sp.Rational(part) for part in expr.atoms(sp.Float)})
+
+
+def _validate_positive_real(val, label):
+    result = _to_finite_complex(val, label, real_only=True)
+    is_pos = result.is_positive
+    if is_pos is None:
+        is_pos = sp.simplify(result).is_positive
+    if is_pos is not True:
+        raise ValueError(f"{label} must be a finite positive real number")
+    return result
+
+
+def _decide_lt(lhs_expr, rhs_expr):
+    rel = sp.Lt(lhs_expr, rhs_expr)
+    if rel in (sp.true, sp.false):
+        return bool(rel)
+    rel = sp.Lt(sp.simplify(lhs_expr - rhs_expr), 0)
+    if rel in (sp.true, sp.false):
+        return bool(rel)
+    raise ValueError(f"undecided numerical inequality: {lhs_expr} < {rhs_expr}")
 
 
 def validate_comparison(lhs, rhs, tol, scale):
-    ftol = _validate_positive_real(tol, "tolerance")
-    clhs = _to_finite_complex(lhs, "lhs")
-    crhs = _to_finite_complex(rhs, "rhs")
-    if crhs == 0:
+    tol = _validate_positive_real(tol, "tolerance")
+    lhs = _to_finite_complex(lhs, "lhs")
+    rhs = _to_finite_complex(rhs, "rhs")
+    rhs_zero = rhs.is_zero
+    if rhs_zero is None:
+        rhs_zero = sp.simplify(rhs).is_zero
+    if rhs_zero is None:
+        raise ValueError("undecided zero target in comparison")
+    if rhs_zero is True:
         if scale is None:
             raise ValueError("zero target requires finite positive scale")
         denom = _validate_positive_real(scale, "scale")
     else:
         if scale is not None:
             raise ValueError("scale only applies to a zero target")
-        denom = abs(crhs)
-    return clhs, crhs, ftol, denom
+        denom = abs(rhs)
+    ratio_sq = abs(lhs - rhs)**2 / denom**2
+    return ratio_sq, tol**2
 
 
 def check(name, lhs, rhs, tol=1e-9, scale=None):
-    lhs, rhs, tol, denom = validate_comparison(lhs, rhs, tol, scale)
-    rel = abs(lhs - rhs) / denom
-    return _record(
-        rel < tol,
-        name,
-        f"lhs = {lhs.real:.10g}, rhs = {rhs.real:.10g}, rel err = {float(rel):.2e}",
-    )
+    ratio_sq, tol_sq = validate_comparison(lhs, rhs, tol, scale)
+    return _record(_decide_lt(ratio_sq, tol_sq), name, f"relative error: {sp.sqrt(ratio_sq).evalf(4)}")
 
 
 def numutant(name, lhs, rhs, tol=1e-9, scale=None):
-    lhs, rhs, tol, denom = validate_comparison(lhs, rhs, tol, scale)
-    rel = abs(lhs - rhs) / denom
-    return _record(rel >= tol, "mutant caught: " + name, f"rel diff = {float(rel):.2e}")
+    ratio_sq, tol_sq = validate_comparison(lhs, rhs, tol, scale)
+    return _record(not _decide_lt(ratio_sq, tol_sq), "mutant caught: " + name, f"relative difference: {sp.sqrt(ratio_sq).evalf(4)}")
 
 
 def summary():
@@ -844,11 +877,11 @@ symcheck("u_P/(rho_c c^2) = (16 pi/3) N_cells", uP_sym / (rho_c * c**2) - sp.Rat
 mutant("wrong factor 8 pi/3 on N_cells", uP_sym / (rho_c * c**2) - sp.Rational(8, 3) * sp.pi * N_cells_sym)
 
 # eq:horizon_avg_marginal_tperp (sgm_horizons.tex L529)
-# States: Average E_H/N_BH = k_B T_GH ln 2 vs marginal dE_H/dN_BH = (1/2) k_B T_GH ln 2, equipartition E_eq = 2 E_H, and 1-bit ML time t_perp = (pi^2 / ln 2) H^-1.
+# States: Average E_H/N_BH = k_B T_GH ln 2 vs marginal dE_H/dN_BH = (1/2) k_B T_GH ln 2, equipartition E_eq = 2 E_H, and 1-bit ML bound t_ML = (pi^2 / ln 2) H^-1.
 # Derived from: eq:hubble_dual_sat, eq:kugelblitz_hubble_bridge, Trivedi2024Landauer, Padmanabhan2010Thermodynamics, Verlinde2011Origin
-# Test: Differentiate E_H(H) and N_BH(H) with respect to H, verify exact factor 1/2 and equipartition factor 2, plus numerical t_perp = 206.7 Gyr at Planck 2018 H_0 = 67.36.
+# Test: Differentiate E_H(H) and N_BH(H) with respect to H, verify exact factor 1/2 and equipartition factor 2, plus numerical t_ML = 206.7 Gyr at Planck 2018 H_0 = 67.36.
 # Mutant: Confusing marginal derivative with average misses factor of 2.
-eq("eq:horizon_avg_marginal_tperp", 529, "Average vs marginal horizon energy/bit, equipartition 2 E_H, and 1-bit t_perp")
+eq("eq:horizon_avg_marginal_tperp", 529, "Average vs marginal horizon energy/bit, equipartition 2 E_H, and 1-bit ML bound")
 EH_sym = MH * c**2
 NBH_H_sym = SBH_H / (kB * sp.log(2))
 dEH_dNBH = sp.simplify(sp.diff(EH_sym, H) / sp.diff(NBH_H_sym, H))
@@ -858,13 +891,13 @@ symcheck("average E_H/N_BH = k_B T_GH ln 2", EH_sym / NBH_H_sym - kB * TGH * sp.
 symcheck("marginal dE_H/dN_BH = (1/2) k_B T_GH ln 2", dEH_dNBH - sp.Rational(1, 2) * kB * TGH * sp.log(2))
 symcheck("d ln E_H / d ln S_BH = 1/2", sp.simplify((sp.diff(EH_sym, H) / EH_sym) / (sp.diff(SBH_H, H) / SBH_H)) - sp.Rational(1, 2))
 symcheck("equipartition E_eq = 2 S_BH T_GH = 2 E_H", E_eq_sym - 2 * EH_sym)
-symcheck("1-bit ML time t_perp = (pi^2 / ln 2) H^-1", t_perp_sym - sp.pi**2 / (sp.log(2) * H))
-symcheck("1-kugelblitz-quantum ML time = (pi / 2) H^-1", sp.pi * hbar / (2 * hbar * H) - sp.pi / (2 * H))
+symcheck("1-bit ML bound t_ML = (pi^2 / ln 2) H^-1", t_perp_sym - sp.pi**2 / (sp.log(2) * H))
+symcheck("1-kugelblitz-quantum ML bound = (pi / 2) H^-1", sp.pi * hbar / (2 * hbar * H) - sp.pi / (2 * H))
 check("pi^2 / ln 2 numerical", math.pi**2 / math.log(2), 14.238829, tol=1e-5)
 YR_S_TMP = 365.25 * 86400.0
 H0_p18_sec41 = 67.36 * 1000.0 / MPC_M
-check("t_perp at Planck18 [Gyr]", (math.pi**2 / math.log(2)) / H0_p18_sec41 / (1e9 * YR_S_TMP), 206.690, tol=1e-4)
-check("kugelblitz quantum time at Planck18 [Gyr]", (math.pi / 2.0) / H0_p18_sec41 / (1e9 * YR_S_TMP), 22.801, tol=1e-4)
+check("one-bit ML bound at Planck18 [Gyr]", (math.pi**2 / math.log(2)) / H0_p18_sec41 / (1e9 * YR_S_TMP), 206.690, tol=1e-4)
+check("kugelblitz quantum ML bound at Planck18 [Gyr]", (math.pi / 2.0) / H0_p18_sec41 / (1e9 * YR_S_TMP), 22.801, tol=1e-4)
 mutant("confusing marginal with average misses factor of 2", dEH_dNBH - kB * TGH * sp.log(2))
 
 # eq:holo_bridge_cube_root (sgm_horizons.tex L549)
@@ -1962,7 +1995,7 @@ symcheck("analytic G_ord'(theta) = 2 (1 - cos)^2 (1 + 2 cos - cos^2) / cos^2",
 check("Schwarzschild-interior x*_ctr numerical", float(x_ctr_exact), 0.511321, tol=1e-5)
 check("Schwarzschild-interior central peak numerical", float(f_ctr_s.subs(x_bp, x_ctr_exact)), 0.280502, tol=1e-5)
 def _gamma_V(xv):
-    return 1.5 / (xv**1.5) * (math.asin(math.sqrt(xv)) - math.sqrt(xv * (1.0 - xv)))
+    return special.hyp2f1(0.5, 1.5, 2.5, xv)
 def _I_alpha(xv):
     return 1.5 * math.sqrt(1.0 - xv) * _gamma_V(xv) - 0.5
 res_prop = optimize.minimize_scalar(lambda t: -(t * _I_alpha(t)), bounds=(1e-6, 8.0 / 9.0 - 1e-6), method="bounded")

@@ -143,45 +143,61 @@ def _to_finite_num(x):
     if isinstance(x, np.ndarray):
         if x.ndim != 0:
             return None
-        x = x[()]
+        inner = x[()]
+        if inner is x:
+            return None
+        return _to_finite_num(inner)
     if isinstance(x, (bool, np.bool_, np.timedelta64, np.datetime64, str, bytes)):
         return None
-    if isinstance(x, sp.Basic) and x.has(sp.Integral, sp.AccumBounds, sp.nan, sp.oo, -sp.oo, sp.zoo):
-        return None
-    if isinstance(x, int):
-        return x
-    if isinstance(x, np.integer):
-        return int(x)
-    if isinstance(x, np.floating):
-        if not np.isfinite(x):
+    if isinstance(x, sp.Basic):
+        if not x.is_number or x.is_finite is not True or x.has(sp.Integral, sp.AccumBounds):
             return None
-        return sp.Float(str(x), 30) if isinstance(x, np.longdouble) else float(x)
-    if isinstance(x, np.complexfloating):
+        return x.xreplace({f: sp.Rational(f) for f in x.atoms(sp.Float)})
+    if isinstance(x, (int, np.integer)):
+        return sp.Integer(int(x))
+    if isinstance(x, (float, np.floating)):
+        return sp.Rational(*x.as_integer_ratio()) if np.isfinite(x) else None
+    if isinstance(x, (complex, np.complexfloating)):
         if not (np.isfinite(x.real) and np.isfinite(x.imag)):
             return None
-        if isinstance(x, np.clongdouble):
-            return sp.Float(str(x.real), 30) + sp.I * sp.Float(str(x.imag), 30)
-        return complex(float(x.real), float(x.imag))
+        return sp.Rational(*x.real.as_integer_ratio()) + sp.I * sp.Rational(*x.imag.as_integer_ratio())
     try:
-        value = complex(x)
-    except (OverflowError, TypeError, ValueError):
+        value = sp.sympify(x)
+    except (TypeError, ValueError, OverflowError):
         return None
-    if not (math.isfinite(value.real) and math.isfinite(value.imag)):
-        return None
-    return value
+    return _to_finite_num(value) if isinstance(value, sp.Expr) else None
 
 
-def _rel_err(lhs, rhs, scale):
-    exact_mode = isinstance(lhs, (int, sp.Basic)) or isinstance(rhs, (int, sp.Basic)) or isinstance(scale, int)
-    if not exact_mode:
-        if rhs == 0:
-            return abs(lhs) / float(scale)
-        return abs(lhs - rhs) / abs(rhs)
-    lhs_s = sp.sympify(lhs)
-    rhs_s = sp.sympify(rhs)
-    if rhs_s == 0:
-        return sp.N(sp.Abs(lhs_s) / sp.sympify(scale), 50)
-    return sp.N(sp.Abs(lhs_s - rhs_s) / sp.Abs(rhs_s), 50)
+def _is_num_zero(v):
+    if v.is_zero is not None:
+        return v.is_zero
+    sv = sp.simplify(v)
+    if sv.is_zero is not None:
+        return sv.is_zero
+    return sv.equals(0)
+
+
+def _rel_err(lhs, rhs, scale, is_zero_rhs):
+    if is_zero_rhs:
+        return sp.Abs(lhs) / _to_finite_num(scale)
+    return sp.Abs(lhs - rhs) / sp.Abs(rhs)
+
+
+def _eval_cmp(rel_expr, tol_expr, ge=False):
+    cmp_obj = (rel_expr >= tol_expr) if ge else (rel_expr < tol_expr)
+    if isinstance(cmp_obj, (bool, sp.logic.boolalg.BooleanAtom)):
+        return bool(cmp_obj)
+    r_num = sp.N(rel_expr, 60)
+    t_num = sp.N(tol_expr, 60)
+    cmp_num = (r_num >= t_num) if ge else (r_num < t_num)
+    if isinstance(cmp_num, (bool, sp.logic.boolalg.BooleanAtom)):
+        return bool(cmp_num)
+    return None
+
+
+def _fmt_num(v):
+    s = sp.N(v, 8)
+    return str(s)
 
 
 def check(name, lhs, rhs, tol=1e-9, scale=None):
@@ -190,22 +206,23 @@ def check(name, lhs, rhs, tol=1e-9, scale=None):
     lhs_v, rhs_v = _to_finite_num(lhs), _to_finite_num(rhs)
     if lhs_v is None or rhs_v is None:
         return _record(False, name, "non-finite numeric value")
-    is_zero_rhs = (rhs_v == 0)
+    is_zero_rhs = _is_num_zero(rhs_v)
+    if is_zero_rhs is None:
+        return _record(False, name, "undecided zero target")
     if is_zero_rhs:
         if scale is None or not _valid_pos_finite(scale):
             return _record(False, name, "zero target needs a finite positive scale=")
     elif scale is not None:
         return _record(False, name, "scale= is only for a zero target")
-    rel = _rel_err(lhs_v, rhs_v, scale)
-    tol_cmp = sp.Float(str(tol), 50) if isinstance(rel, sp.Basic) else float(tol)
-    lhs_disp = complex(sp.N(lhs_v, 15)) if isinstance(lhs_v, sp.Basic) else lhs_v
-    rhs_disp = complex(sp.N(rhs_v, 15)) if isinstance(rhs_v, sp.Basic) else rhs_v
-    lhs_re = lhs_disp.real if isinstance(lhs_disp, complex) else lhs_disp
-    rhs_re = rhs_disp.real if isinstance(rhs_disp, complex) else rhs_disp
+    rel = _rel_err(lhs_v, rhs_v, scale, is_zero_rhs)
+    tol_cmp = _to_finite_num(tol)
+    passed = _eval_cmp(rel, tol_cmp, ge=False)
+    if passed is None:
+        return _record(False, name, "undecided numeric comparison")
     return _record(
-        bool(rel < tol_cmp),
+        passed,
         name,
-        f"lhs = {lhs_re}, rhs = {rhs_re}, relative error = {float(rel):.2e}",
+        f"lhs = {_fmt_num(lhs_v)}, rhs = {_fmt_num(rhs_v)}, relative error = {_fmt_num(rel)}",
     )
 
 
@@ -215,18 +232,23 @@ def numutant(name, lhs, rhs, tol=1e-9, scale=None):
     lhs_v, rhs_v = _to_finite_num(lhs), _to_finite_num(rhs)
     if lhs_v is None or rhs_v is None:
         return _record(False, "mutant caught: " + name, "non-finite numeric value")
-    is_zero_rhs = (rhs_v == 0)
+    is_zero_rhs = _is_num_zero(rhs_v)
+    if is_zero_rhs is None:
+        return _record(False, "mutant caught: " + name, "undecided zero target")
     if is_zero_rhs:
         if scale is None or not _valid_pos_finite(scale):
             return _record(False, "mutant caught: " + name, "zero target needs a finite positive scale=")
     elif scale is not None:
         return _record(False, "mutant caught: " + name, "scale= is only for a zero target")
-    rel = _rel_err(lhs_v, rhs_v, scale)
-    tol_cmp = sp.Float(str(tol), 50) if isinstance(rel, sp.Basic) else float(tol)
+    rel = _rel_err(lhs_v, rhs_v, scale, is_zero_rhs)
+    tol_cmp = _to_finite_num(tol)
+    passed = _eval_cmp(rel, tol_cmp, ge=True)
+    if passed is None:
+        return _record(False, "mutant caught: " + name, "undecided numeric comparison")
     return _record(
-        bool(rel >= tol_cmp),
+        passed,
         "mutant caught: " + name,
-        f"relative difference = {float(rel):.2e}",
+        f"relative difference = {_fmt_num(rel)}",
     )
 
 
@@ -300,8 +322,24 @@ def _verify_harness_guards():
             numutant("probe masked mut", np.ma.array(1.0, mask=True), 2.0, tol=1e-3),
             numutant("probe time mut", np.timedelta64(1, "ns"), 2.0, tol=1e-3),
             numutant("probe bool mut", False, 1.0, tol=1e-3),
+            check("probe unequal exact SymPy ints", sp.Integer(2**60 + 1), sp.Integer(2**60), tol=1e-21),
+            check("probe unscaled extended zero", np.longdouble(0), np.longdouble(0)),
+            numutant("probe zero-err longdouble tol", 1.0, 1.0, tol=np.longdouble("1e-400")),
+            check("probe unscaled trig zero", sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1,
+                  sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1, tol=1e-3),
         ))
+        _obj_masked = np.empty((), dtype=object)
+        _obj_masked[()] = np.ma.masked
+        _bad_num_ok = _bad_num_ok and not check("probe 0D object masked", _obj_masked, 0.0, tol=1e-3, scale=1.0)
         _good_num_ok = all((
+            numutant("probe exact rational mutant", 1 + sp.Rational(1, 10**20), 1, tol=1e-25),
+            check("probe scaled extended zero", np.longdouble(0), np.longdouble(0), scale=1),
+            check("probe scaled tiny longdouble", 0.0, 0.0, tol=1e-3, scale=np.longdouble("1e-4000")),
+            check("probe positive longdouble tol", 1.0, 1.0, tol=np.longdouble("1e-4000")),
+            check("probe large int tol", 1.0, 1.0, tol=10**400),
+            check("probe exact tiny rational", sp.Rational(1, 10**400), sp.Rational(1, 10**400), tol=1e-3),
+            check("probe scaled trig zero", sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1,
+                  sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1, tol=1e-3, scale=1.0),
             check("probe huge exact int equal", 10**400, 10**400, tol=1e-3),
             numutant("probe big int mutant", 10**20 + 1, 10**20, tol=1e-25),
             symcheck("probe unmasked MaskedArray(0)", np.ma.array([0.0], mask=[False])),
@@ -4617,7 +4655,7 @@ def part_S7():
            tuple(sp.expand(a - b) for a, b in zip(Ps_quat_bad, qscale(2 * sp.sin(th_q), sR_quat))))
 
     # Derived from: eq:chiral_dipole_rot.
-    eq("eq:pauli_chiral_mix", 1853, "Exact 4x4 chiral rotation of Pauli dipole bilinears and strong-CP |theta_bar| < 1e-10 bound")
+    eq("eq:pauli_chiral_mix", 1853, "Exact 4x4 chiral rotation of Pauli dipole bilinears and strong-CP |theta_bar| of order 1e-10")
     # General 4-component spinor Psi' and chiral transformation Psi = exp(+i (theta_q/2) gamma^5) Psi'
     U_ch = sp.diag(sp.exp(-sp.I * th_q / 2), sp.exp(-sp.I * th_q / 2),
                    sp.exp(sp.I * th_q / 2), sp.exp(sp.I * th_q / 2))
@@ -4665,7 +4703,7 @@ def part_S7():
               D_G2_6 != D_edens6)
     # Strong CP bound: |d_n| < 1.8e-26 e cm and |d_n| ~= 1.8e-16 |theta_bar| e cm => |theta_bar| < 1e-10
     theta_bar_max = 1.8e-26 / 1.8e-16
-    check("strong CP ceiling |theta_bar_QCD| < 1.0e-10 from |d_n| < 1.8e-26 e cm", theta_bar_max, 1.0e-10, tol=1e-12)
+    check("strong CP benchmark ceiling (coefficient 1.8e-16 e cm) from |d_n| < 1.8e-26 e cm", theta_bar_max, 1.0e-10, tol=1e-12)
     numutant("O(1) CKM CP phase 1.15 rad exceeds strong-CP bound by 10 orders of magnitude",
              1.15, theta_bar_max, tol=1e9)
 
@@ -4731,8 +4769,8 @@ def part_S7():
     d_cusp_right = sp.limit(sp.diff(rad_deg, th_r), th_r, sp.pi, dir="+")
     symcheck("equal-mass cusp |cos(theta/2)| has exact one-sided derivatives -1/2 (left) and +1/2 (right) at theta = pi",
              sp.Matrix([d_cusp_left + sp.Rational(1, 2), d_cusp_right - sp.Rational(1, 2)]))
-    # PQ quality unit-modulus (|g_d| sin delta_d = 1) operator dimension bounds with exact 2*d torque slope (P2.13):
-    # d <= 8..12 (unreduced M_P) / d <= 9..13 (reduced M_P) across f_a = 10^9..10^12 GeV
+    # PQ quality unit-modulus (|g_d sin delta_d| = 1) displacing torque (scales as N_DW^(d-1)):
+    # N_DW=1: d <= 8..12 (unreduced M_P c^2) / 9..13 (reduced M_P_bar c^2); DFSZ N_DW=6: 9..14 / 10..15
     chi_qcd_gev4 = (75.5e-3) ** 4
     M_P_unred_pq = math.sqrt(hbar_v * c_v / G_v) * c_v**2 / (1e9 * e_v)
     M_P_red_pq = M_P_unred_pq / math.sqrt(8.0 * math.pi)
@@ -4745,8 +4783,12 @@ def part_S7():
                 return d_op - 1
         return -1
     d9_torque_1e9 = _pq_torque(9, 1e9, M_P_unred_pq, ndw=1)
-    boolcheck("PQ quality 2d-torque slope at |g|=1 gives d=9 shift 9.03e-11 (N_DW=1: 8..12 / 9..13; DFSZ N_DW=6: 9..14 / 10..15)",
+    boolcheck("PQ quality 2d displacing torque at |g_d sin delta_d|=1 gives d=9 shift 9.03e-11 and exact N_DW^(d-1) scaling (N_DW=1: 8..12 / 9..13; DFSZ N_DW=6: 9..14 / 10..15)",
               abs(d9_torque_1e9 - 9.025e-11) < 2e-12
+              and all(math.isclose(_pq_torque(d, 1e9, M_P_unred_pq, 6) / _pq_torque(d, 1e9, M_P_unred_pq, 1),
+                                   6 ** (d - 1), rel_tol=1e-12, abs_tol=0.0) for d in range(5, 16))
+              and math.isclose(_pq_torque(10, 1e12, M_P_red_pq, 6) / _pq_torque(10, 1e12, M_P_red_pq, 1),
+                               6 ** 9, rel_tol=1e-12, abs_tol=0.0)
               and _pq_forbid_max(1e9, M_P_unred_pq, 1) == 8 and _pq_forbid_max(1e12, M_P_unred_pq, 1) == 12
               and _pq_forbid_max(1e9, M_P_red_pq, 1) == 9 and _pq_forbid_max(1e12, M_P_red_pq, 1) == 13
               and _pq_forbid_max(1e9, M_P_unred_pq, 6) == 9 and _pq_forbid_max(1e12, M_P_unred_pq, 6) == 14

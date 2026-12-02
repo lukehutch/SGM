@@ -81,11 +81,13 @@ def _zero_status(expr):
         return None
     if isinstance(value, sp.MatrixExpr):
         value = value.doit()
+        if isinstance(value, sp.MatrixBase):
+            return _zero_status(value.tolist())
         return True if isinstance(value, sp.ZeroMatrix) else None
-    if not isinstance(value, sp.Expr):
+    if not isinstance(value, sp.Expr) or value.has(sp.AccumBounds):
         return None
     value = sp.simplify(value.doit())
-    if value.has(sp.nan, sp.zoo, sp.oo, -sp.oo, sp.Integral, sp.Sum) or value.is_finite is False:
+    if value.has(sp.nan, sp.zoo, sp.oo, -sp.oo, sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.AccumBounds) or value.is_finite is False:
         return None
     if value.is_zero is not None:
         return value.is_zero
@@ -1678,13 +1680,13 @@ def part_3():
 
     # ------------------------------------------------------------------------
     # eq:1pn_closure (sgm_fields.tex L721)
-    # States: gamma = 1, beta = 1, nabla^2 A_g = (16 pi G / c^2) J_m; Birkhoff exact Schwarzschild + Komar-Gauss flux
-    # Derived from: eq:einstein_si, eq:bw_utilization.
+    # States: gamma = 1, beta = 1, nabla^2 A_g = (16 pi G / c^2) P_T J_m; Birkhoff exact Schwarzschild + Komar-Gauss flux
+    # Derived from: eq:einstein_si, eq:bw_utilization, eq:app_G_1pn.
     # Test: exact Birkhoff check G_00 = G_rr = 0 on Schwarzschild (A = sqrt(1-R_s/r), B = 1/A), exact Komar-Gauss flux 4 pi G M / c^2,
-    #       and SI dimensions of nabla^2 A_g = (16 pi G / c^2) J_m.
+    #       and SI dimensions of nabla^2 A_g = (16 pi G / c^2) P_T J_m.
     # Mutant: flat-space B = 1 with Schwarzschild lapse A = sqrt(1-R_s/r) violates vacuum G_00 = 0 (proving spatial curvature is mandatory).
     # ------------------------------------------------------------------------
-    eq("eq:1pn_closure", 721, "gamma = 1, beta = 1, nabla^2 A_g = (16 pi G / c^2) J_m; exact Schwarzschild + Komar-Gauss flux")
+    eq("eq:1pn_closure", 721, "gamma = 1, beta = 1, nabla^2 A_g = (16 pi G / c^2) P_T J_m; exact Schwarzschild + Komar-Gauss flux")
     subs_schw = {A_r: al_schw, B_r: 1 / al_schw}
     symcheck("Birkhoff vacuum G_00 == 0 on Schwarzschild (A=alpha, B=1/alpha)",
              sp.simplify(G_sph[0, 0].subs(subs_schw).doit()))
@@ -4222,7 +4224,7 @@ def part_7():
     # ------------------------------------------------------------------------
     # eq:app_G_1pn (sgm_fields.tex L1704)
     # States: G_00 = 2 gamma_PPN nabla^2 Phi_g/c^2, G_{0j} = -(1/(2c)) nabla^2 A_g^j, sum G_{ii} = 2(1-gamma_PPN) nabla^2 Phi_g/c^2
-    # Derived from: eq:adm_metric, eq:1pn_closure, eq:app_weak_R_gamma.
+    # Derived from: eq:adm_metric, eq:app_weak_R_gamma.
     # Test: compute linearized ADM Einstein tensor components and verify gamma_PPN=1 and nabla^2 A_g = (16 pi G/c^2) J_m.
     # Mutant: gamma_PPN = 0 fails spatial trace vanishing sum G_{ii} = 0.
     # ------------------------------------------------------------------------
