@@ -49,16 +49,25 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
-def _has_masked(val, _seen=None):
+def _has_masked(val, _active=None, _clean=None):
     if isinstance(val, np.ma.MaskedArray):
         return True
     if isinstance(val, (list, tuple)) or (isinstance(val, np.ndarray) and val.dtype == object):
-        seen = set() if _seen is None else _seen
-        if id(val) in seen:
+        active = set() if _active is None else _active
+        clean = set() if _clean is None else _clean
+        vid = id(val)
+        if vid in active:
             raise ValueError("cyclic container in masked-value check")
-        seen.add(id(val))
-        items = val.flat if isinstance(val, np.ndarray) else val
-        return any(_has_masked(x, seen) for x in items)
+        if vid in clean:
+            return False
+        active.add(vid)
+        try:
+            items = val.flat if isinstance(val, np.ndarray) else val
+            if any(_has_masked(x, active, clean) for x in items):
+                return True
+        finally:
+            active.remove(vid)
+        clean.add(vid)
     return False
 
 
@@ -69,7 +78,7 @@ def _reject_mask_or_time(val, label, *, masked_exc=ValueError):
         raise TypeError(f"{label} rejects datetime/timedelta values")
 
 
-def _is_zero(expr, *, require_decision=False):
+def _is_zero(expr, *, require_decision=False, _active=None):
     _reject_mask_or_time(expr, "symbolic check", masked_exc=TypeError)
     if isinstance(expr, (bool, np.bool_, str, bytes)) or expr is None:
         raise TypeError(f"symbolic check requires numeric/symbolic expression, got {type(expr).__name__}")
@@ -81,38 +90,63 @@ def _is_zero(expr, *, require_decision=False):
     elif isinstance(expr, complex):
         if not (math.isfinite(expr.real) and math.isfinite(expr.imag)):
             raise ValueError(f"Non-finite complex expression: {expr}")
-    if isinstance(expr, (tuple, list)):
-        if len(expr) == 0:
+    active = set() if _active is None else _active
+    if isinstance(expr, (tuple, list)) or (isinstance(expr, np.ndarray) and expr.ndim > 0):
+        items = expr.flat if isinstance(expr, np.ndarray) else expr
+        if len(items) == 0:
             raise ValueError("empty symbolic expression")
-        return all([_is_zero(x, require_decision=require_decision) for x in expr])
+        vid = id(expr)
+        if vid in active:
+            raise ValueError("cyclic container in symbolic check")
+        active.add(vid)
+        try:
+            return all([_is_zero(x, require_decision=require_decision, _active=active) for x in items])
+        finally:
+            active.remove(vid)
     if isinstance(expr, sp.MatrixBase):
         if expr.rows == 0 or expr.cols == 0:
             raise ValueError("empty symbolic matrix")
-        return all([_is_zero(x, require_decision=require_decision) for x in expr])
+        vid = id(expr)
+        if vid in active:
+            raise ValueError("cyclic container in symbolic check")
+        active.add(vid)
+        try:
+            return all([_is_zero(x, require_decision=require_decision, _active=active) for x in expr])
+        finally:
+            active.remove(vid)
     if isinstance(expr, np.ndarray):
-        if expr.size == 0:
-            raise ValueError("empty array in symbolic expression")
-        if expr.ndim == 0:
-            seen = set()
+        unwrapped = []
+        try:
             while isinstance(expr, np.ndarray) and expr.ndim == 0:
                 _reject_mask_or_time(expr, "symbolic check", masked_exc=TypeError)
-                if id(expr) in seen:
+                vid = id(expr)
+                if vid in active:
                     raise ValueError("symbolic check contains a cyclic scalar wrapper")
-                seen.add(id(expr))
+                active.add(vid)
+                unwrapped.append(vid)
                 expr = expr.item()
-            return _is_zero(expr, require_decision=require_decision)
-        return all([_is_zero(x, require_decision=require_decision) for x in expr.flat])
+            return _is_zero(expr, require_decision=require_decision, _active=active)
+        finally:
+            for vid in unwrapped:
+                active.remove(vid)
     if isinstance(expr, (np.floating, np.complexfloating)):
         if not np.isfinite(expr):
             raise ValueError(f"Non-finite NumPy number: {expr}")
         return bool(expr == 0)
     if isinstance(expr, np.generic):
-        return _is_zero(expr.item(), require_decision=require_decision)
+        return _is_zero(expr.item(), require_decision=require_decision, _active=active)
     if hasattr(expr, "shape"):
         flat = list(expr)
         if not flat:
             raise ValueError("empty shaped symbolic expression")
-        return all([_is_zero(x, require_decision=require_decision) for x in flat])
+        vid = id(expr)
+        if vid in active:
+            raise ValueError("cyclic container in symbolic check")
+        active.add(vid)
+        try:
+            return all([_is_zero(x, require_decision=require_decision, _active=active) for x in flat])
+        finally:
+            active.remove(vid)
     raw = sp.sympify(expr)
     val = sp.simplify(raw)
     if not isinstance(val, sp.Expr):
@@ -215,12 +249,14 @@ def validate_comparison(lhs, rhs, tol, scale):
     if rhs_zero is True:
         if scale is None:
             raise ValueError("zero target requires finite positive scale")
-        denom = _validate_positive_real(scale, "scale")
+        denom_sq = _validate_positive_real(scale, "scale")**2
     else:
         if scale is not None:
             raise ValueError("scale only applies to a zero target")
-        denom = abs(rhs)
-    ratio_sq = abs(lhs - rhs)**2 / denom**2
+        rhs_c = sp.expand_complex(rhs)
+        denom_sq = sp.re(rhs_c)**2 + sp.im(rhs_c)**2
+    diff = sp.expand_complex(lhs - rhs)
+    ratio_sq = (sp.re(diff)**2 + sp.im(diff)**2) / denom_sq
     return ratio_sq, tol**2
 
 
@@ -2004,10 +2040,13 @@ check("Schwarzschild interior x*_prop", res_prop.x, 0.671323, tol=1e-5)
 check("Schwarzschild interior peak_prop", -res_prop.fun, 0.436608, tol=1e-5)
 check("Schwarzschild interior x*_avg", res_avg.x, 0.594224, tol=1e-5)
 check("Schwarzschild interior peak_avg", -res_avg.fun, 0.334633, tol=1e-5)
-# Strict ordering across grid in (0, 8/9)
+# Continuity at x = 0, small-x Taylor (1 + 3x/10 + O(x^2)), and strict ordering on (0, 8/9)
 xs_grid = np.linspace(0.01, 8.0 / 9.0 - 1e-4, 200)
-boolcheck("strict ordering ctr < avg < prop < shell < ADM < 1 on (0, 8/9)",
-          all((xv * (1.5 * math.sqrt(1 - xv) - 0.5) < xv * _I_alpha(xv) / _gamma_V(xv) < xv * _I_alpha(xv) < 2 * math.sqrt(1 - xv) * (1 - math.sqrt(1 - xv)) < xv < 1.0) and (_I_alpha(xv) < 1.0) for xv in xs_grid))
+boolcheck("gamma_V(0)=1, small-x accuracy, and strict ordering ctr < avg < prop < shell < ADM < 1 on (0, 8/9)",
+          bool(abs(_gamma_V(0.0) - 1.0) < 1e-15
+               and abs(_gamma_V(1e-12) - (1.0 + 3e-13)) < 1e-14
+               and abs(_gamma_V(1e-18) - 1.0) < 1e-14
+               and all((xv * (1.5 * math.sqrt(1 - xv) - 0.5) < xv * _I_alpha(xv) / _gamma_V(xv) < xv * _I_alpha(xv) < 2 * math.sqrt(1 - xv) * (1 - math.sqrt(1 - xv)) < xv < 1.0) and (_I_alpha(xv) < 1.0) for xv in xs_grid)))
 numutant("unredshifted shell energy 2(1-sqrt(1-x)) exceeds 1 at x = 0.9", max(0.0, 2.0 * (1.0 - math.sqrt(0.1)) - 1.0), 0.0, tol=0.3, scale=1.0)
 
 # eq:hawking_ml_budget (sgm_horizons.tex L1056)

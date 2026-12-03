@@ -49,12 +49,21 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
-def _zero_status(expr):
+def _zero_status(expr, _seen=frozenset()):
     """True for an identity, False for a witnessed nonidentity, None for invalid or undecided."""
+    if isinstance(expr, (list, tuple, np.ndarray)):
+        ident = id(expr)
+        if ident in _seen:
+            return None
+        _seen = _seen | {ident}
     if isinstance(expr, np.ma.MaskedArray):
         if np.ma.is_masked(expr):
             return None
         expr = expr.data
+        ident_d = id(expr)
+        if ident_d in _seen:
+            return None
+        _seen = _seen | {ident_d}
     if isinstance(expr, np.ndarray):
         if expr.dtype.kind not in "iufcO":
             return None
@@ -64,7 +73,7 @@ def _zero_status(expr):
     if isinstance(expr, (tuple, list)):
         if not expr:
             return None
-        states = [_zero_status(item) for item in expr]
+        states = [_zero_status(item, _seen) for item in expr]
         return None if None in states else all(states)
     if isinstance(expr, (bool, np.bool_)):
         return None
@@ -79,15 +88,26 @@ def _zero_status(expr):
         value = sp.sympify(expr, strict=True)
     except (TypeError, ValueError, OverflowError, sp.SympifyError):
         return None
+    _bad_pre = (sp.nan, sp.zoo, sp.oo, -sp.oo, sp.AccumBounds, sp.Order)
+    _bad_post = _bad_pre + (sp.Integral, sp.Sum, sp.Product, sp.Limit)
     if isinstance(value, sp.MatrixExpr):
+        if value.has(*_bad_pre):
+            return None
+        for op_cls in (sp.Integral, sp.Sum, sp.Product, sp.Limit):
+            for sub in value.atoms(op_cls):
+                sub_val = sub.doit()
+                if sub_val.has(*_bad_post) or sub_val.is_finite is False:
+                    return None
         value = value.doit()
+        if value.has(*_bad_post):
+            return None
         if isinstance(value, sp.MatrixBase):
-            return _zero_status(value.tolist())
+            return _zero_status(value.tolist(), _seen)
         return True if isinstance(value, sp.ZeroMatrix) else None
-    if not isinstance(value, sp.Expr) or value.has(sp.AccumBounds):
+    if not isinstance(value, sp.Expr) or value.has(sp.AccumBounds, sp.Order):
         return None
     value = sp.simplify(value.doit())
-    if value.has(sp.nan, sp.zoo, sp.oo, -sp.oo, sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.AccumBounds) or value.is_finite is False:
+    if value.has(*_bad_post) or value.is_finite is False:
         return None
     if value.is_zero is not None:
         return value.is_zero
@@ -432,12 +452,12 @@ def part_1():
 
     # ------------------------------------------------------------------------
     # eq:op_jacobi_4d (sgm_fields.tex L144)
-    # States: [D_mu, [D_nu, D_rho]] + cyc == 0 implies dF = 0 and contracted Bianchi.
+    # States: [D_mu, [D_nu, D_rho]] + cyc == 0 implies q dF = 0 and torsion-free contracted Bianchi.
     # Derived from: thm:matter_nogo.
-    # Test: explicit 4D covariant operators D_mu = d_mu - (i q / hbar) A_mu on generic scalar/spinor and 4D matrices; verify exact cancellation and dF = 0.
-    # Mutant: introducing non-exact magnetic monopole defect M_{nu rho} breaks Jacobi sum.
+    # Test: explicit 4D covariant operators D_mu = d_mu - (i q / hbar) A_mu on generic scalar/spinor and 4D matrices; verify exact cancellation and q dF = 0.
+    # Mutant: introducing non-exact magnetic monopole defect M_{nu rho} breaks charged Jacobi sum.
     # ------------------------------------------------------------------------
-    eq("eq:op_jacobi_4d", 144, "[D_mu, [D_nu, D_rho]] + cyc == 0 => dF = 0 and Bianchi")
+    eq("eq:op_jacobi_4d", 144, "[D_mu, [D_nu, D_rho]] + cyc == 0 => q dF = 0 and Bianchi")
     t, x, y, z, q = sp.symbols("t x y z q", real=True)
     coords4 = [t, x, y, z]
     A_pot = [sp.Function(f"A{mu}")(t, x, y, z) for mu in range(4)]
@@ -455,8 +475,8 @@ def part_1():
         t3 = D_op(cc, comm(a, b, f)) - comm(a, b, D_op(cc, f))
         return sp.simplify(t1 + t2 + t3)
 
-    symcheck("spatial Jacobi (1,2,3) => div(B) == 0", jacobi_triple(1, 2, 3, psi))
-    symcheck("spacetime Jacobi (0,1,2) => Faraday_z == 0", jacobi_triple(0, 1, 2, psi))
+    symcheck("spatial Jacobi (1,2,3) => q div(B) == 0", jacobi_triple(1, 2, 3, psi))
+    symcheck("spacetime Jacobi (0,1,2) => q Faraday_z == 0", jacobi_triple(0, 1, 2, psi))
     M1, M2, M3 = sp.Matrix([[1, 2], [3, -1]]), sp.Matrix([[0, 5], [-2, 4]]), sp.Matrix([[2, -1], [1, 3]])
     jac_mat = (M1 * (M2 * M3 - M3 * M2) - (M2 * M3 - M3 * M2) * M1
                + M2 * (M3 * M1 - M1 * M3) - (M3 * M1 - M1 * M3) * M2
@@ -464,6 +484,8 @@ def part_1():
     symcheck("matrix associative Jacobi identity", jac_mat)
     B_mono = [x, y, z]
     div_mono = sum(sp.diff(B_mono[i], coords4[i + 1]) for i in range(3))
+    symcheck("neutral q=0 Jacobi projection is blind to nonclosed test field", (q * div_mono).subs(q, 0))
+    mutant("charged q=1 Jacobi projection detects nonclosed test field", (q * div_mono).subs(q, 1))
     mutant("monopole field B=(x,y,z) violates homogeneous Bianchi div(B)=0", div_mono)
 
     # ------------------------------------------------------------------------
@@ -635,8 +657,17 @@ def part_1():
     symcheck("Nordstrom II (-1, 1/2) obeys SEP: eta_Nordtvedt == 0 (zero 1.5PN dipole)",
              eta_nord.subs({gam: -1, bet: sp.Rational(1, 2)}))
     symcheck("GR (1, 1) obeys SEP: eta_Nordtvedt == 0", eta_nord.subs({gam: 1, bet: 1}))
-    symcheck("Class S2 exp conformal (-1, 1) violates SEP: eta_Nordtvedt == +2 (1.5PN dipole)",
+    symcheck("Class S2 exp conformal (-1, 1) violates SEP: eta_Nordtvedt == +2",
              eta_nord.subs({gam: -1, bet: 1}) - 2)
+    # F8.5 (sgm_fields.tex L221): retarded scalar wave has zero O(beta) aberration vs delayed-position force
+    beta_w, X_w, Y_w = sp.symbols("beta_w X_w Y_w", real=True)
+    phi_ret = (X_w**2 + (1 - beta_w**2) * Y_w**2) ** (-sp.S.Half)
+    symcheck("retarded scalar wave has zero O(beta) force aberration for uniform motion",
+             sp.diff(-sp.diff(phi_ret, X_w), beta_w).subs({beta_w: 0, X_w: 0, Y_w: 1}))
+    delay_w = 1 / sp.sqrt(1 - beta_w**2)
+    dir_x_w = (beta_w * delay_w) / sp.sqrt((beta_w * delay_w) ** 2 + 1)
+    mutant("delayed-position scalar force has nonzero O(beta) aberration",
+           sp.diff(dir_x_w, beta_w).subs(beta_w, 0))
     sol_ppn = sp.solve([light_ratio - 1, peri - 1], [gam, bet])
     symcheck("unique PPN match gamma == 1", sol_ppn[gam] - 1)
     symcheck("unique PPN match beta == 1", sol_ppn[bet] - 1)
@@ -1684,7 +1715,7 @@ def part_3():
     # Derived from: eq:einstein_si, eq:bw_utilization, eq:app_G_1pn.
     # Test: exact Birkhoff check G_00 = G_rr = 0 on Schwarzschild (A = sqrt(1-R_s/r), B = 1/A), exact Komar-Gauss flux 4 pi G M / c^2,
     #       and SI dimensions of nabla^2 A_g = (16 pi G / c^2) P_T J_m.
-    # Mutant: flat-space B = 1 with Schwarzschild lapse A = sqrt(1-R_s/r) violates vacuum G_00 = 0 (proving spatial curvature is mandatory).
+    # Mutant: flat-space B = 1 with Schwarzschild lapse A = sqrt(1-R_s/r) violates vacuum G_rr = 0 (proving spatial curvature is mandatory).
     # ------------------------------------------------------------------------
     eq("eq:1pn_closure", 721, "gamma = 1, beta = 1, nabla^2 A_g = (16 pi G / c^2) P_T J_m; exact Schwarzschild + Komar-Gauss flux")
     subs_schw = {A_r: al_schw, B_r: 1 / al_schw}
@@ -1696,6 +1727,11 @@ def part_3():
              sp.simplify(G_sph[2, 2].subs(subs_schw).doit()))
     komar_flux = sp.simplify(4 * sp.pi * r**2 * al_schw * sp.diff(al_schw, r))
     symcheck("exact Schwarzschild Komar-Gauss flux == 4 pi G M / c^2", komar_flux - 4 * sp.pi * G * M / c**2)
+    k_pt = sp.Matrix([1, 2, -1])
+    j_pt = sp.Matrix([2, 0, 1])
+    P_T_num = sp.eye(3) - k_pt * k_pt.T / k_pt.dot(k_pt)
+    symcheck("transverse projector P_T J_m has zero divergence", k_pt.dot(P_T_num * j_pt))
+    mutant("unprojected non-solenoidal J_m violates transverse constraint", k_pt.dot(j_pt))
     D_JM = D_KG - 2 * D_M - D_S
     symcheck("SI [nabla^2 A_g] == [(16 pi G / c^2) J_m]", (-2 * D_M + D_C) - (D_G - 2 * D_C + D_JM))
     mutant("flat-space B = 1 with Schwarzschild lapse violates vacuum G_rr == 0",
@@ -3090,6 +3126,45 @@ def part_4():
                 tors_64_res.append(sp.simplify(T_a_bc - T_target))
     symcheck("tetrad postulate Gamma^a_{bc} = C_b^a_c gives T^a_{bc} == -2 pi l_P^2 eps^a_{bcd} J_5^d across all 64 components",
              tors_64_res)
+    # Full 24-component metric-compatible ECSK Cartan variation (F9.2 / sgm_fields.tex L1167, medium L618):
+    # C_{m a b} = omega_{m a b} - omega_ring_{m a b} = K_{a m b} with C_{m a b} = -C_{m b a} (K_{a m b} = -K_{b m a}).
+    C24_vars = {(m_i, a_i, b_i): sp.Symbol(f"C24_{m_i}_{a_i}_{b_i}", real=True)
+                for m_i in range(4) for a_i in range(4) for b_i in range(a_i + 1, 4)}
+    def _C24(m_i, a_i, b_i):
+        if a_i == b_i:
+            return sp.Integer(0)
+        return C24_vars[(m_i, a_i, b_i)] if a_i < b_i else -C24_vars[(m_i, b_i, a_i)]
+    R24_quad = sp.expand(sum(
+        (eta_ec[m_i] * _C24(m_i, m_i, k_i)) * (eta_ec[k_i] * eta_ec[n_i] * _C24(n_i, k_i, n_i))
+        - (eta_ec[n_i] * _C24(n_i, m_i, k_i)) * (eta_ec[k_i] * eta_ec[m_i] * _C24(m_i, k_i, n_i))
+        for m_i in range(4) for n_i in range(4) for k_i in range(4)
+    ))
+    def _T24(l_i, m_i, n_i):
+        return sp.Rational(1, 2) * (_C24(m_i, l_i, n_i) - _C24(n_i, l_i, m_i))
+    def _Tv24(n_i):
+        return sum(eta_ec[a_i] * _T24(a_i, n_i, a_i) for a_i in range(4))
+    cartan24_res = []
+    for l_i in range(4):
+        for m_i in range(4):
+            for n_i in range(m_i + 1, 4):
+                dR_dC = sp.Rational(1, 2) * eta_ec[l_i] * eta_ec[m_i] * eta_ec[n_i] * sp.diff(R24_quad, C24_vars[(l_i, m_i, n_i)])
+                g_lm = eta_ec[l_i] if l_i == m_i else 0
+                g_ln = eta_ec[l_i] if l_i == n_i else 0
+                cartan24_res.append(sp.expand(dR_dC - 2 * (_T24(l_i, m_i, n_i) + g_lm * _Tv24(n_i) - g_ln * _Tv24(m_i))))
+    LD24_C = sp.expand(sum(
+        sp.Rational(1, 4) * _C24(a_i, b_i, c_i) * (-sp.LeviCivita(a_i, b_i, c_i, d_i)) * eta_ec[d_i] * J5_up[d_i]
+        for a_i in range(4) for b_i in range(4) for c_i in range(4) for d_i in range(4) if len({a_i, b_i, c_i, d_i}) == 4
+    ))
+    LD24_K = sp.expand(sum(
+        -sp.Rational(1, 4) * _C24(b_i, a_i, c_i) * (-sp.LeviCivita(a_i, b_i, c_i, d_i)) * eta_ec[d_i] * J5_up[d_i]
+        for a_i in range(4) for b_i in range(4) for c_i in range(4) for d_i in range(4) if len({a_i, b_i, c_i, d_i}) == 4
+    ))
+    symcheck("full 24-component Cartan variation dR/dC^{lmn} == 2(T_{lmn}+g_{lm}T_n-g_{ln}T_m) and C eps == -K eps off-shell",
+             cartan24_res + [sp.simplify(LD24_C - LD24_K)])
+    v2_ec = sp.Symbol("v2_ec", real=True)
+    # Vector torsion T_{lmn} = g_{lm} v_n - g_{ln} v_m has K_{112} = 2 v_2 != 0 (refuting K_{lmn} = -K_{mln})
+    mutant("general metric-compatible contorsion violates K_{lmn} = -K_{mln} on vector torsion (K_{112} + K_{112} = 4 v_2 != 0)",
+           4 * v2_ec)
     V_notrans = sp.solve([sp.diff(L_g_tors_V - L_D_tors_V, v) for v in V_up], V_up, dict=True)[0]
     mutant("omitting tetrad-postulate transposition C_{abc} = -K_{abc} flips V^a to +2 pi l_P^2 J_5^a",
            [sp.simplify(V_notrans[v] + 2 * sp.pi * lp2_ec * j) for v, j in zip(V_up, J5_up)])
@@ -3492,6 +3567,11 @@ def part_5():
     avg_R2_uv = sp.simplify(sp.integrate(R2_pw_uv, (th_uv, 0, 2 * sp.pi)) / (2 * sp.pi)).subs(kz_uv**2, k2_uv + w_uv**2)
     avg_C2_uv = sp.simplify(sp.integrate(C2_pw_uv, (th_uv, 0, 2 * sp.pi)) / (2 * sp.pi)).subs(kz_uv**2, k2_uv + w_uv**2)
     ratio_c2_eh = sp.simplify((B_uv * avg_C2_uv) / (A_uv * avg_R2_uv))
+    cc_ratio_uv = sp.simplify((f0 / 20) * avg_C2_uv / ((f2 * Luv**2 / 3) * avg_R2_uv))
+    symcheck("fixed spectral trace TT C^2/R ratio == -3 f_0 k^2 / (10 f_2 Lambda_UV^2)",
+             cc_ratio_uv + 3 * f0 * k2_uv / (10 * f2 * Luv**2))
+    mutant("determinant logarithm fails for independent fixed-trace profile f(u)=exp(-1000 u)",
+           (cc_ratio_uv - ratio_c2_eh).subs({f0: 1, f2: sp.Rational(1, 1000), L_ln_uv: 10}))
     pole_c2_uv = sp.solve(sp.Eq(1 + ratio_c2_eh, 0), k2_uv)[0]
     symcheck("Lorentzian (-,+,+,+) TT quadratic action (direct plane-wave cycle average) gives signed C^2/EH ratio == -3 k^2 ln/(10 Lambda_UV^2) and spacelike pole k^2 == +10 Lambda_UV^2/(3 ln)",
              [sp.expand(sqrtg_R2_uv - sp.Rational(1, 2) * (ht_u**2 - hz_u**2) - sp.diff(-2 * h_uv * ht_u, t_uv) - sp.diff(2 * h_uv * hz_u, z_uv)),
@@ -3544,6 +3624,9 @@ def part_5():
     symcheck("1/(mu0_ind c) == (1/(12 pi^2)) (q^2/hbar) ln", mu0c_inv - (1 / (12 * sp.pi**2)) * (q**2 / hb) * log_uv)
     alpha_inv = sp.simplify((4 * sp.pi * hb / e_chg**2) * mu0c_inv)
     symcheck("1/alpha_EM == (1/(3 pi)) (q/e)^2 ln", alpha_inv - (1 / (3 * sp.pi)) * (q / e_chg) ** 2 * log_uv)
+    symcheck("neutral spectrum q=0 gives zero induced Maxwell kinetic term", mu0c_inv.subs(q, 0))
+    boolcheck("massless limit kappa -> 0+ diverges logarithmically in proper-time integral",
+              sp.limit(sp.expint(1, kap**2 / Luv**2), kap, 0, dir="+") == sp.oo)
     D_F = D_B
     symcheck("SI [F^2 / (mu0 c)] == [hbar Lambda_UV^4]", (2 * D_F - D_MU0 - D_C) - (D_HBAR - 4 * D_M))
     mutant("corrupting 1/(12 pi^2) to 1/(6 pi^2) doubles QED beta function",
@@ -3602,8 +3685,18 @@ def part_5():
     eta_ind_gen = sp.simplify((c**3 / (4 * hb)) * invG_tgt)
     eta_ind_tgt = (Luv**2 / (48 * sp.pi)) * (NW + (1 - 6 * xi) - 4 * NV)
     symcheck("eta_ind == (Lambda_UV^2/(48 pi))[N_W + (1 - 6 xi) - 4 N_V]", sp.simplify(eta_ind_gen - eta_ind_tgt))
-    boolcheck("hbar cancels identically from eta_ind", hb not in eta_ind_gen.free_symbols)
-    boolcheck("c cancels identically from eta_ind", c not in eta_ind_gen.free_symbols)
+    x_m = sp.Symbol("x_m", positive=True)
+    F_m = sp.exp(-x_m) - x_m * sp.expint(1, x_m)
+    q_m, _ = integrate.quad(lambda u: np.exp(-0.01 * u) / u**2, 1.0, np.inf, epsabs=1e-13, epsrel=1e-13)
+    check("massive local Dirac Einstein factor int_1^oo e^{-xu}/u^2 du == e^{-x} - x E_1(x)",
+          q_m, F_m.subs(x_m, sp.Rational(1, 100)).evalf(40), tol=1e-11)
+    d_lnhb = sp.simplify(-2 * x_m * sp.diff(F_m, x_m))
+    symcheck("fixed-mass log-hbar derivative of Einstein factor == +2 x E_1(x)",
+             d_lnhb - 2 * x_m * sp.expint(1, x_m))
+    mutant("fixed-mass finite-x Dirac capacity has nonzero hbar derivative",
+           d_lnhb.subs(x_m, sp.Rational(1, 100)))
+    boolcheck("hbar cancels from leading eta_ind", hb not in eta_ind_gen.free_symbols)
+    boolcheck("c cancels from leading eta_ind", c not in eta_ind_gen.free_symbols)
     eta_ind_dirac = sp.simplify((c**3 / (4 * hb)) * invG_ind)
     symcheck("pure Dirac eta_ind == (N_D / (24 pi)) Lambda_UV^2", sp.simplify(eta_ind_dirac - ND * Luv**2 / (24 * sp.pi)))
     eta_ind_cc = sp.simplify((c**3 / (4 * hb)) * invG_cc)
@@ -4225,8 +4318,8 @@ def part_7():
     # eq:app_G_1pn (sgm_fields.tex L1704)
     # States: G_00 = 2 gamma_PPN nabla^2 Phi_g/c^2, G_{0j} = -(1/(2c)) nabla^2 A_g^j, sum G_{ii} = 2(1-gamma_PPN) nabla^2 Phi_g/c^2
     # Derived from: eq:adm_metric, eq:app_weak_R_gamma.
-    # Test: compute linearized ADM Einstein tensor components and verify gamma_PPN=1 and nabla^2 A_g = (16 pi G/c^2) J_m.
-    # Mutant: gamma_PPN = 0 fails spatial trace vanishing sum G_{ii} = 0.
+    # Test: compute linearized ADM Einstein tensor components and verify gamma_PPN=1, time-dependent G_{0j}, and nabla^2 A_g = (16 pi G/c^2) P_T J_m.
+    # Mutant: gamma_PPN = 0 fails sum G_{ii} = 0; static G_{0j} and unprojected harmonic J_m fail.
     # ------------------------------------------------------------------------
     eq("eq:app_G_1pn", 1704, "G_00 = 2 gamma nabla^2 Phi / c^2, sum_i G_ii = 2(1 - gamma) nabla^2 Phi / c^2, G_0j = -(1/(2c)) nabla^2 A_g^j")
     G00_w = sp.simplify(R00_w - sp.Rational(1, 2) * (-1) * R1_w)
@@ -4245,6 +4338,40 @@ def part_7():
     lapAx = sp.diff(Ax_f, x, 2) + sp.diff(Ax_f, y, 2) + sp.diff(Ax_f, z, 2)
     symcheck("G_01 (for div A = 0) == -(1/2) nabla^2 A_x", sp.expand(R01_shift - (sp.Rational(1, 2) * sp.diff(divA, x) - sp.Rational(1, 2) * lapAx)))
     mutant("setting gamma_PPN = 0 leaves nonzero spatial Einstein trace sum_i G_ii != 0", Gii_sum.subs(gam, 0))
+    # F8.1 / F9.1 (sgm_fields.tex L716-720, L1712): time-dependent transverse-gauge G_{0j}^{(1)} and P_T J_m
+    c_s, w_s, G_s = sp.symbols("c_s w_s G_s", positive=True)
+    Phi_t = sp.Function("Phi_t")(t, x, y, z)
+    A_t = [sp.Function(f"A{a}_t")(t, x, y, z) for a in "xyz"]
+    xs4 = (t, x, y, z)
+    d4 = lambda f, mu: sp.diff(f, t) / c_s if mu == 0 else sp.diff(f, xs4[mu])
+    eta4 = sp.diag(-1, 1, 1, 1)
+    h4 = sp.diag(-2 * Phi_t / c_s**2, *([-2 * gam * Phi_t / c_s**2] * 3))
+    for a_idx in range(3):
+        h4[0, a_idx + 1] = h4[a_idx + 1, 0] = A_t[a_idx] / c_s
+    hm4 = eta4 * h4
+    trh4 = sum(hm4[m_i, m_i] for m_i in range(4))
+    R0x_t = sp.Rational(1, 2) * (
+        sum(d4(d4(hm4[a_i, 1], a_i), 0) + d4(d4(hm4[a_i, 0], a_i), 1) for a_i in range(4))
+        - sum(eta4[m_i, m_i] * d4(d4(h4[0, 1], m_i), m_i) for m_i in range(4))
+        - d4(d4(trh4, 0), 1)
+    )
+    divA_t = sum(sp.diff(A_t[a_idx], xs4[a_idx + 1]) for a_idx in range(3))
+    dtPhi_x = 2 * gam / c_s**3 * sp.diff(Phi_t, t, x)
+    G0x_claim = -sum(sp.diff(A_t[0], v_c, 2) for v_c in (x, y, z)) / (2 * c_s) + dtPhi_x + sp.diff(divA_t, x) / (2 * c_s)
+    symcheck("time-dependent G_0x == -(1/(2c)) nabla^2 A_x + (2 gamma/c^3) d_x d_t Phi + d_x(div A)/(2c)",
+             sp.expand(R0x_t - G0x_claim))
+    mutant("Round 7 static G_0x (omitting d_x d_t Phi) misses time-dependent 0j constraint",
+           sp.expand(R0x_t - G0x_claim + dtPhi_x))
+    k_v = sp.Matrix(sp.symbols("k1:4", real=True))
+    J_v = sp.Matrix(sp.symbols("J1:4", real=True))
+    ksq = k_v.dot(k_v)
+    Phi_k = -4 * sp.pi * G_s * (k_v.dot(J_v) / w_s) / ksq
+    A_k = (-(8 * sp.pi * G_s / c_s**3) * J_v - 2 / c_s**3 * w_s * Phi_k * k_v) * 2 * c_s / ksq
+    P_T_k = sp.eye(3) - k_v * k_v.T / ksq
+    symcheck("gamma=1 transverse-shift constraint gives nabla^2 A_g == (16 pi G/c^2) P_T J_m",
+             sp.simplify(-ksq * A_k - 16 * sp.pi * G_s / c_s**2 * P_T_k * J_v))
+    mutant("unprojected harmonic-gauge J_m violates transverse gauge div A_g = 0",
+           sp.simplify(k_v.dot(-(16 * sp.pi * G_s / c_s**2) * J_v / ksq)))
 
     # ------------------------------------------------------------------------
     # eq:app_null_diag (sgm_fields.tex L1722)

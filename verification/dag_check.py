@@ -74,7 +74,7 @@ FLOAT_RE = re.compile(
 
 def strip_comments(text):
     """Blank out unescaped % comments (preserving \\% and \\\\% breaks)."""
-    return "\n".join(COMMENT_RE.sub(r"\1", ln) for ln in text.split("\n"))
+    return "\n".join(COMMENT_RE.sub(r"\1 ", ln) for ln in text.split("\n"))
 
 
 def line_of(text, pos):
@@ -244,7 +244,7 @@ def check_checkfile(path, labels, text, strict=False):
     region = regions(text)
     floats = float_spans(text)
     line_start = [0] + [m.end() for m in re.finditer("\n", text)]
-    n_tex_lines = len(line_start)
+    n_tex_lines = len(line_start) - int(not text or text.endswith("\n"))
     in_float = lambda pos: any(a <= pos < b for a, b in floats)
 
     # Index both paper labels and check-only block IDs (e.g., chk:step_1).
@@ -286,16 +286,22 @@ def check_checkfile(path, labels, text, strict=False):
         else None
     )
 
+    if strict:
+        label_pat = re.compile(r"(?<![A-Za-z0-9_:])([A-Za-z][\w-]*:[\w:.\-]+)")
     header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
     comment_rows = {
         tok.start[0]: re.sub(r"^(?:#\s*)+", "", tok.string)
         for tok in tokenize.generate_tokens(io.StringIO(raw).readline)
         if tok.type == tokenize.COMMENT and not tok.line[:tok.start[1]].strip()
     }
-    def _has_nonempty_header_content(comments_list, headers_list, j, h):
-        content = re.sub(r"^(?:#\s*)+", "", comments_list[j][h.end():].strip())
-        if not content and j + 1 < len(comments_list):
+    def _has_nonempty_header_content(comments_list, j, h):
+        raw_after = comments_list[j][h.end():].strip()
+        if raw_after:
+            content = re.sub(r"^(?:#\s*)+", "", raw_after)
+        elif j + 1 < len(comments_list):
             content = comments_list[j + 1] or ""
+        else:
+            content = ""
         return bool(re.search(r"[A-Za-z0-9]", content)) and not header_pattern.match(content)
     deps = {}
     for k, (i, tex_line, label) in enumerate(blocks):
@@ -308,12 +314,12 @@ def check_checkfile(path, labels, text, strict=False):
             bad.append(f"{path}:{i}: {label} has no '# Derived from:' header")
         for j, h in enumerate(headers):
             if h and h[1] == "Derived from":
-                if not _has_nonempty_header_content(comments, headers, j, h):
+                if not _has_nonempty_header_content(comments, j, h):
                     bad.append(f"{path}:{i}: {label} has empty '# Derived from:' header")
         if strict:
             for kind_label, kind_names in (("States", ("States",)), ("Test", ("Test",)), ("Mutants?", ("Mutant", "Mutants"))):
                 if not any(
-                    h and h[1] in kind_names and _has_nonempty_header_content(comments, headers, j, h)
+                    h and h[1] in kind_names and _has_nonempty_header_content(comments, j, h)
                     for j, h in enumerate(headers)
                 ):
                     bad.append(f"{path}:{i}: {label} has no nonempty {kind_label} header")
@@ -325,7 +331,7 @@ def check_checkfile(path, labels, text, strict=False):
             elif comment is None:
                 on = False
             if on and label_pat is not None:
-                payload = comment[h.end(1):] if h else comment
+                payload = comment[h.end(1):h.end() - 1] + " " + comment[h.end():] if h else comment
                 derived += label_pat.findall(payload)
 
         pos = line_start[tex_line - 1]

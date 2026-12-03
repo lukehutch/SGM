@@ -51,9 +51,13 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
-def _is_zero(expr):
+def _is_zero(expr, active=frozenset()):
     if expr is None:
         return None
+    if isinstance(expr, (np.ndarray, tuple, list, set, frozenset, sp.Tuple)) or hasattr(expr, "shape"):
+        if id(expr) in active:
+            return None
+        active = active | {id(expr)}
     if np.ma.isMaskedArray(expr):
         if np.ma.is_masked(expr):
             return None
@@ -62,8 +66,8 @@ def _is_zero(expr):
         if expr.size == 0:
             return None
         if expr.ndim == 0:
-            return _is_zero(expr[()])
-        states = [_is_zero(x) for x in expr.flat]
+            return _is_zero(expr[()], active)
+        states = [_is_zero(x, active) for x in expr.flat]
         return None if None in states else all(states)
     if isinstance(expr, np.generic):
         if isinstance(expr, (np.bool_, np.timedelta64)) or not isinstance(expr, np.number):
@@ -81,12 +85,12 @@ def _is_zero(expr):
         entries = list(expr)
         if not entries:
             return None
-        states = [_is_zero(x) for x in entries]
+        states = [_is_zero(x, active) for x in entries]
         return None if None in states else all(states)
-    if isinstance(expr, (bool, sp.logic.boolalg.BooleanAtom, sp.core.relational.Relational)):
+    if isinstance(expr, (bool, sp.logic.boolalg.BooleanAtom, sp.logic.boolalg.BooleanFunction, sp.core.relational.Relational)):
         return None
     val = sp.simplify(sp.sympify(expr))
-    if isinstance(val, (sp.logic.boolalg.BooleanAtom, sp.core.relational.Relational)):
+    if isinstance(val, (sp.logic.boolalg.BooleanAtom, sp.logic.boolalg.BooleanFunction, sp.core.relational.Relational)):
         return None
     if val.has(sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds) or val is sp.nan:
         return None
@@ -133,9 +137,13 @@ def _valid_pos_finite(x):
     return math.isfinite(value) and value > 0
 
 
-def _to_finite_num(x):
+def _to_finite_num(x, active=frozenset()):
     if x is None:
         return None
+    if isinstance(x, np.ndarray):
+        if id(x) in active:
+            return None
+        active = active | {id(x)}
     if np.ma.isMaskedArray(x):
         if np.ma.is_masked(x):
             return None
@@ -143,10 +151,7 @@ def _to_finite_num(x):
     if isinstance(x, np.ndarray):
         if x.ndim != 0:
             return None
-        inner = x[()]
-        if inner is x:
-            return None
-        return _to_finite_num(inner)
+        return _to_finite_num(x[()], active)
     if isinstance(x, (bool, np.bool_, np.timedelta64, np.datetime64, str, bytes)):
         return None
     if isinstance(x, sp.Basic):
@@ -165,7 +170,16 @@ def _to_finite_num(x):
         value = sp.sympify(x)
     except (TypeError, ValueError, OverflowError):
         return None
-    return _to_finite_num(value) if isinstance(value, sp.Expr) else None
+    return _to_finite_num(value, active) if isinstance(value, sp.Expr) else None
+
+
+def _reduce_exact(expr):
+    if expr.is_algebraic is True:
+        try:
+            expr = sp.to_number_field(expr).as_expr()
+        except Exception:
+            pass
+    return expr
 
 
 def _is_num_zero(v):
@@ -174,7 +188,10 @@ def _is_num_zero(v):
     sv = sp.simplify(v)
     if sv.is_zero is not None:
         return sv.is_zero
-    return sv.equals(0)
+    rv = _reduce_exact(sv)
+    if rv.is_zero is not None:
+        return rv.is_zero
+    return rv.equals(0)
 
 
 def _rel_err(lhs, rhs, scale, is_zero_rhs):
@@ -183,16 +200,25 @@ def _rel_err(lhs, rhs, scale, is_zero_rhs):
     return sp.Abs(lhs - rhs) / sp.Abs(rhs)
 
 
-def _eval_cmp(rel_expr, tol_expr, ge=False):
+def _eval_cmp(rel_expr, tol_expr, ge=False, diff_expr=None):
     cmp_obj = (rel_expr >= tol_expr) if ge else (rel_expr < tol_expr)
     if isinstance(cmp_obj, (bool, sp.logic.boolalg.BooleanAtom)):
         return bool(cmp_obj)
-    r_num = sp.N(rel_expr, 60)
-    t_num = sp.N(tol_expr, 60)
-    cmp_num = (r_num >= t_num) if ge else (r_num < t_num)
-    if isinstance(cmp_num, (bool, sp.logic.boolalg.BooleanAtom)):
-        return bool(cmp_num)
-    return None
+    if diff_expr is not None and _is_num_zero(diff_expr) is True:
+        return not ge
+    diff = rel_expr - tol_expr
+    if diff.is_negative is None:
+        diff = sp.simplify(diff)
+    if diff.is_negative is None and diff.has(sp.Abs):
+        diff = diff.replace(
+            lambda e: isinstance(e, sp.Abs),
+            lambda e: sp.Abs(_reduce_exact(e.args[0])),
+        )
+    if diff.is_negative is None:
+        diff = _reduce_exact(diff)
+    if diff.is_negative is None:
+        return None
+    return (not diff.is_negative) if ge else bool(diff.is_negative)
 
 
 def _fmt_num(v):
@@ -202,7 +228,7 @@ def _fmt_num(v):
 
 def check(name, lhs, rhs, tol=1e-9, scale=None):
     if not _valid_pos_finite(tol):
-        return _record(False, name, f"invalid tolerance tol={tol}")
+        return _record(False, name, "invalid tolerance")
     lhs_v, rhs_v = _to_finite_num(lhs), _to_finite_num(rhs)
     if lhs_v is None or rhs_v is None:
         return _record(False, name, "non-finite numeric value")
@@ -216,7 +242,7 @@ def check(name, lhs, rhs, tol=1e-9, scale=None):
         return _record(False, name, "scale= is only for a zero target")
     rel = _rel_err(lhs_v, rhs_v, scale, is_zero_rhs)
     tol_cmp = _to_finite_num(tol)
-    passed = _eval_cmp(rel, tol_cmp, ge=False)
+    passed = _eval_cmp(rel, tol_cmp, ge=False, diff_expr=lhs_v if is_zero_rhs else lhs_v - rhs_v)
     if passed is None:
         return _record(False, name, "undecided numeric comparison")
     return _record(
@@ -228,7 +254,7 @@ def check(name, lhs, rhs, tol=1e-9, scale=None):
 
 def numutant(name, lhs, rhs, tol=1e-9, scale=None):
     if not _valid_pos_finite(tol):
-        return _record(False, "mutant caught: " + name, f"invalid tolerance tol={tol}")
+        return _record(False, "mutant caught: " + name, "invalid tolerance")
     lhs_v, rhs_v = _to_finite_num(lhs), _to_finite_num(rhs)
     if lhs_v is None or rhs_v is None:
         return _record(False, "mutant caught: " + name, "non-finite numeric value")
@@ -242,7 +268,7 @@ def numutant(name, lhs, rhs, tol=1e-9, scale=None):
         return _record(False, "mutant caught: " + name, "scale= is only for a zero target")
     rel = _rel_err(lhs_v, rhs_v, scale, is_zero_rhs)
     tol_cmp = _to_finite_num(tol)
-    passed = _eval_cmp(rel, tol_cmp, ge=True)
+    passed = _eval_cmp(rel, tol_cmp, ge=True, diff_expr=lhs_v if is_zero_rhs else lhs_v - rhs_v)
     if passed is None:
         return _record(False, "mutant caught: " + name, "undecided numeric comparison")
     return _record(
@@ -343,6 +369,36 @@ def _verify_harness_guards():
             check("probe huge exact int equal", 10**400, 10**400, tol=1e-3),
             numutant("probe big int mutant", 10**20 + 1, 10**20, tol=1e-25),
             symcheck("probe unmasked MaskedArray(0)", np.ma.array([0.0], mask=[False])),
+            check("probe 0d ndarray", np.array(1.0), 1.0),
+            check("probe unmasked 0d MaskedArray", np.ma.array(0.0, mask=False), 0.0, scale=1.0),
+        ))
+        _box_a, _box_b = np.empty((), dtype=object), np.empty((), dtype=object)
+        _box_a[()], _box_b[()] = _box_b, _box_a
+        _cyc_list = []
+        _cyc_list.append(_cyc_list)
+        _shared_sib = [0]
+        _trig_tr = sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1
+        _just_in_alg = 1 + _trig0 - sp.Rational(1, 10**200)
+        _just_in_tr = 1 + _trig_tr - sp.Rational(1, 10**200)
+        _bad_num_ok = _bad_num_ok and not any((
+            mutant("probe symbolic 2-cycle", _box_a),
+            check("probe numeric 2-cycle", _box_a, 1),
+            mutant("probe cyclic list", _cyc_list),
+            mutant("probe compound Boolean", sp.And(_xg < 1, _xg > 0)),
+            check("probe huge negative tol", 1, 1, tol=-10**5000),
+            numutant("probe exact alg residual inside tol", _just_in_alg, 0, scale=1, tol=1),
+            numutant("probe exact tr residual inside tol", _just_in_tr, 0, scale=1, tol=1),
+            numutant("probe tr zero at 1e-300", 1 + _trig_tr, 1, tol=1e-300),
+            numutant("probe alg zero at 1e-300", 1 + _trig0, 1, tol=1e-300),
+        ))
+        _good_num_ok = _good_num_ok and all((
+            symcheck("probe shared sibling [x, x]", [_shared_sib, _shared_sib]),
+            mutant("probe bare symbol", _xg),
+            check("probe exact alg residual inside tol", _just_in_alg, 0, scale=1, tol=1),
+            check("probe exact tr residual inside tol", _just_in_tr, 0, scale=1, tol=1),
+            check("probe tr zero at 1e-300", 1 + _trig_tr, 1, tol=1e-300),
+            check("probe alg zero at 1e-300", 1 + _trig0, 1, tol=1e-300),
+            check("probe tr zero at longdouble 1e-400", 1 + _trig_tr, 1, tol=np.longdouble("1e-400")),
         ))
         p7 = symcheck("probe np.longdouble(0)", np.longdouble(0))
         p8 = symcheck("probe np.clongdouble(0)", np.clongdouble(0))
@@ -4246,7 +4302,7 @@ def part_S6():
     # Quantitative experimental exclusion ratios for Storz et al. (2023) SI Table SVI (observed max |Delta P_NS| = 0.00321):
     # Optimal/aligned (c_phi = 1, n_lam = +-a_{0,1}): |lam| <= 0.00321 => 162x sample ratio vs lam_1;
     # Worst-case in-plane azimuth (c_phi = 1/sqrt(2), n_lam = +-b_{0,1}): |lam| <= 0.00454 => 115x sample ratio vs lam_1;
-    # Jin et al. (2017) PRA 95, 012107: three-path Sorkin ratio kappa_3 = 0.0017+-0.0045 (M1, 1.96 sigma dispersion <= 0.0105), -0.0017+-0.0042 (M2, <= 0.0099).
+    # Jin et al. (2017) PRA 95, 012107: three-path Sorkin ratio kappa_3 = 0.0017+-0.0045 (M1, |kappa_3_hat|+1.96 sigma ~= 0.0105), -0.0017+-0.0042 (M2, ~= 0.0099).
     lam1_num = 0.75 * math.log(2.0)
     lam_storz_ns_max = 0.5 * math.atanh(2.0 * 0.00321)
     lam_storz_ns_min = math.sqrt(2.0) * 0.00321
@@ -4430,7 +4486,7 @@ def part_S6():
     p_z_large = 0.5 * (1.0 + math.tanh(2.0 * lam_large))
     numutant("large in-plane aligned |lambda|=5.0 saturates individual marginal |P_a - 1/2| -> 0.50 vs Storz |P - 1/2| < 0.025",
              abs(p_z_large - 0.5), 0.025, tol=15.0)
-    boolcheck("Jin 2017 NV-center three-path Sorkin Gaussian 1.96 sigma dispersion |kappa_3| <= 0.0105 (M1) and <= 0.0099 (M2)",
+    boolcheck("Jin 2017 NV-center three-path Sorkin Gaussian dispersion |kappa_3_hat|+1.96 sigma ~= 0.0105 (M1) and ~= 0.0099 (M2)",
               abs(jin_m1_95 - 0.01052) < 1e-4 and abs(jin_m2_95 - 0.00993) < 1e-4)
     # 6. Stochastic homothetic R^+ x E_{6(-26)} Born-martingale instrument on full 27D J_3(O): zero Gisin signaling (Delta P == 0)
     ch_2l = sp.cosh(2 * lam_g)
@@ -4610,7 +4666,7 @@ def part_S7():
     #         phi_L = -phi_R exp(e_3 theta_q), rotating rest dipoles to M_s = (q/m) cos(theta_q) S_dens,
     #         P_s = +(q/(mc)) sin(theta_q) S_dens (0 at theta_q = 0); chiral redefinition removes theta_q
     #         in minimal QED while rotating Pauli bilinears (Sigma, i alpha) by theta_q;
-    #         |d_n| < 1.8e-26 e cm forces |theta_bar_QCD| < 1e-10.
+    #         |d_n| < 1.8e-26 e cm implies |theta_bar_QCD| <=~ 1e-10 under strong-CP dominance (1e-10 benchmark at c_n = 1.8e-16 e cm).
     # Derived from: eq:quat_bilin_SP, eq:quat_Ms_Ps, eq:gs_exact, eq:de_tree_zero, eq:jarlskog_ckm.
     # Test: exact 4x4 Weyl eigenstate, exact quaternionic rest-dipole rotation, exact 4x4 chiral
     #       Pauli-tensor mixing, vector-current invariance, and numerical strong-CP bound.
@@ -4701,7 +4757,7 @@ def part_S7():
               D_Lth == D_edens6 and D_Sth_hb == (0, 0, 0))
     boolcheck("mutant caught: omitting c^2 in L_theta violates [L_theta] == J/m^3",
               D_G2_6 != D_edens6)
-    # Strong CP bound: |d_n| < 1.8e-26 e cm and |d_n| ~= 1.8e-16 |theta_bar| e cm => |theta_bar| < 1e-10
+    # Strong CP bound: |d_n| < 1.8e-26 e cm and |d_n| ~= 1.8e-16 |theta_bar| e cm => |theta_bar| <=~ 1e-10 under strong-CP dominance
     theta_bar_max = 1.8e-26 / 1.8e-16
     check("strong CP benchmark ceiling (coefficient 1.8e-16 e cm) from |d_n| < 1.8e-26 e cm", theta_bar_max, 1.0e-10, tol=1e-12)
     numutant("O(1) CKM CP phase 1.15 rad exceeds strong-CP bound by 10 orders of magnitude",
@@ -4769,7 +4825,7 @@ def part_S7():
     d_cusp_right = sp.limit(sp.diff(rad_deg, th_r), th_r, sp.pi, dir="+")
     symcheck("equal-mass cusp |cos(theta/2)| has exact one-sided derivatives -1/2 (left) and +1/2 (right) at theta = pi",
              sp.Matrix([d_cusp_left + sp.Rational(1, 2), d_cusp_right - sp.Rational(1, 2)]))
-    # PQ quality unit-modulus (|g_d sin delta_d| = 1) displacing torque (scales as N_DW^(d-1)):
+    # PQ quality phase-weighted benchmark (|g_d sin delta_d| = 1) displacing torque (scales as N_DW^(d-1)):
     # N_DW=1: d <= 8..12 (unreduced M_P c^2) / 9..13 (reduced M_P_bar c^2); DFSZ N_DW=6: 9..14 / 10..15
     chi_qcd_gev4 = (75.5e-3) ** 4
     M_P_unred_pq = math.sqrt(hbar_v * c_v / G_v) * c_v**2 / (1e9 * e_v)
