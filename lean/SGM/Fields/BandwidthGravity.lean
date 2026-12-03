@@ -57,13 +57,13 @@ Lorentzian backbone of the unified two-scale gravitational derivation:
      `is_const_of_deriv_eq_zero` `bianchi_fixes_cosmological_constant`: local lossless balance
      `δI_mat(k) = δI_geom(k)` on every Minkowski null vector `k` uniquely forces
      `R + f • η = (8π G / c⁴) • T` with `∃ Λ : ℝ, ∀ t, f t = -(1/2) R(t) + Λ`.
-5. **Exact Isotropic Schwarzschild Optical Index, Shadows, ISCO, Kerr Ergosurface & 1PN/2PN Closure
+5. **Exact Isotropic Schwarzschild Optical Index, Critical Impact Parameters, ISCO, Kerr Ergosurface & 1PN/2PN Closure
    (`eq:bw_clock_scaling`, `thm:sgm_closure`, `thm:ruler_contraction_1915`,
    `prop:1pn_all_geodesics_2pn_discriminant`, `thm:tt_wave_optical_fermi_duality`)**:
    - Exact areal-to-isotropic Schwarzschild identity, optical index `W / α = 4 / (α (1 + α)²)`,
      and 1PN/2PN separation (`15π/4` vs `4π`, `L_PV - L_Schw`).
-   - Genuine `HasDerivAt` proofs of Schwarzschild photon sphere `r_ph = 3 r_g` & shadow `3√3 r_g`,
-     Puthoff PV photon sphere `r_ph = 2 r_g` & shadow `2 e r_g`, Schwarzschild exact ISCO `r = 6 r_g`
+   - Genuine `HasDerivAt` proofs of Schwarzschild photon sphere `r_ph = 3 r_g` & critical impact parameter `3√3 r_g`,
+     Puthoff PV photon sphere `r_ph = 2 r_g` & critical impact parameter `2 e r_g`, Schwarzschild exact ISCO `r = 6 r_g`
      (`V' = 0 ∧ V'' = 0`), 1915 double-counting `6 G M / (c² b)`, and Kerr ergosurface pole `Σ_K = R_s r`.
    - Genuine `4 × 4` diagonal-metric Plebański constitutive tensor (`diagPlebanskiK`) and linearized
      Riemann curvature (`linRiemann0i0i`) proving zero transverse tidal shear & zero optical phase
@@ -1484,7 +1484,7 @@ theorem casimir_gw_reciprocity_vs_bulk_vacuum
   have htc : (Real.sin θ) ^ 2 + (Real.cos θ) ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
   linear_combination -(ρ_Cas * (Real.sin θ) ^ 2) * hsc - ρ_Cas * htc
 
-/-! ### Part 7: Two-Scale Acyclicity, CKN Cutoffs, Shadows, ISCO & Kerr Ergosurface -/
+/-! ### Part 7: Two-Scale Acyclicity, CKN Cutoffs, Critical Impact Parameters, ISCO & Kerr Ergosurface -/
 
 /-- **Two-Scale Source-to-Probe Acyclicity & Self-Backreaction Decoupling (`cor:two_scale_acyclicity`,
 `eq:planck_vox_ratios`)**:
@@ -1602,13 +1602,13 @@ theorem ckn_energy_and_entropy_cutoffs
       field_simp [hℏ0, hG0, hc0, hH0] at h ⊢
       linear_combination h
 
-/-- **Schwarzschild & Puthoff Photon-Sphere Shadows, Exact ISCO (`6 r_g`), 1915 Double-Counting,
+/-- **Schwarzschild & Puthoff Photon-Sphere Critical Impact Parameters, Exact ISCO (`6 r_g`), 1915 Double-Counting,
 and Kerr Ergosurface Pole (`thm:ruler_contraction_1915`, `prop:1pn_all_geodesics_2pn_discriminant`)**:
 Proved via genuine `HasDerivAt` calculus:
-1. **Schwarzschild photon sphere (`r_ph = 3 r_g`) & shadow (`b_crit = 3√3 r_g`)**:
+1. **Schwarzschild photon sphere (`r_ph = 3 r_g`) & critical impact parameter (`b_crit = 3√3 r_g`)**:
    For `f_Schw(r) = (1 - 2 r_g / r) / r²`, `f_Schw'(r) = (6 r_g - 2 r) / r⁴`, so `f_Schw'(r) = 0 ↔ r = 3 r_g`
    and `1 / f_Schw(3 r_g) = 27 r_g² = (3 √3 r_g)²`;
-2. **Puthoff PV photon sphere (`r_ph = 2 r_g`) & shadow (`b_crit = 2 e r_g`)**:
+2. **Puthoff PV photon sphere (`r_ph = 2 r_g`) & critical impact parameter (`b_crit = 2 e r_g`)**:
    For `b_PV(r) = r exp(2 r_g / r)`, `b_PV'(r) = exp(2 r_g / r)(1 - 2 r_g / r)`, so
    `b_PV'(r) = 0 ↔ r = 2 r_g` and `b_PV(2 r_g) = 2 e r_g`;
 3. **Schwarzschild exact ISCO (`r_ISCO = 6 r_g`, `L² = 12 r_g²`)**:
@@ -1631,10 +1631,10 @@ theorem schwarzschild_shadows_isco_double_counting_and_kerr_ergo
     let Veff : ℝ → ℝ := fun x => (1 - 2 * rg / x) * (1 + L2_isco / x ^ 2)
     let dVeff : ℝ → ℝ := fun x => 2 * rg / x ^ 2 - 2 * L2_isco / x ^ 3 + 6 * rg * L2_isco / x ^ 4
     let ddVeff : ℝ → ℝ := fun x => -4 * rg / x ^ 3 + 6 * L2_isco / x ^ 4 - 24 * rg * L2_isco / x ^ 5
-    -- (1) Schwarzschild photon sphere & shadow `b_crit = 3√3 r_g`:
+    -- (1) Schwarzschild photon sphere & critical impact parameter `b_crit = 3√3 r_g`:
     (HasDerivAt fSchw (dfSchw r) r ∧ (dfSchw r = 0 ↔ r = 3 * rg) ∧
       1 / fSchw (3 * rg) = (3 * Real.sqrt 3 * rg) ^ 2) ∧
-    -- (2) Puthoff PV photon sphere & shadow `b_crit = 2 e r_g`:
+    -- (2) Puthoff PV photon sphere & critical impact parameter `b_crit = 2 e r_g`:
     (HasDerivAt bPV (dbPV r) r ∧ (dbPV r = 0 ↔ r = 2 * rg) ∧
       bPV (2 * rg) = 2 * Real.exp 1 * rg) ∧
     -- (3) Exact Schwarzschild ISCO `r = 6 r_g, L² = 12 r_g²` (`V' = 0 ∧ V'' = 0`):
@@ -2367,10 +2367,10 @@ theorem isotropic_schwarzschild_kretschmann_alpha
   rw [hrW]
   field_simp [hRs0, h1ma2_ne]
 
-/-- **Scalar-`α_iso⁻²` Critical Shadow Impact Parameter (`prop:1pn_all_geodesics_2pn_discriminant`, Table II)**:
+/-- **Scalar-`α_iso⁻²` Critical Impact Parameter (`prop:1pn_all_geodesics_2pn_discriminant`, Table III)**:
 For the scalar-`K = α_iso⁻²` optical model (`n(r) = ((r + r_g/2)/(r - r_g/2))²`), the impact parameter
 `b(r) = r * n(r)` has exact critical point `HasDerivAt b 0 r_crit` at `r_crit = (1 + √5 / 2) r_g`
-with exact critical shadow radius `b(r_crit) / r_g = (11 + 5 √5) / 4`. -/
+with exact critical radius `b(r_crit) / r_g = (11 + 5 √5) / 4`. -/
 theorem scalar_alpha_inv2_shadow_radius {rg : ℝ} (hrg : 0 < rg) :
     let bFn : ℝ → ℝ := fun r => r * ((r + rg / 2) / (r - rg / 2)) ^ 2
     let r_crit : ℝ := (1 + Real.sqrt 5 / 2) * rg

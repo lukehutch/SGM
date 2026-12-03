@@ -78,6 +78,35 @@ def _reject_mask_or_time(val, label, *, masked_exc=ValueError):
         raise TypeError(f"{label} rejects datetime/timedelta values")
 
 
+def _mark_singular_powers(expr):
+    if isinstance(expr, sp.MatrixBase):
+        return expr.applyfunc(_mark_singular_powers)
+    if not isinstance(expr, sp.Expr):
+        return expr
+    invalid = {}
+    for power in sorted(expr.atoms(sp.Pow), key=lambda p: len(p.atoms())):
+        base, exp = power.base, power.exp
+        if not base.is_number:
+            continue
+        if exp.is_number:
+            re_e, im_e = exp.as_real_imag()
+            im_e = _normalize_real_expr(im_e)
+            if im_e != 0 or _strict_sign(_normalize_real_expr(re_e), 15) != -1:
+                continue
+        elif exp.is_negative is not True:
+            continue
+        if base.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+            invalid[power] = sp.nan
+            continue
+        re_b, im_b = base.as_real_imag()
+        re_b = _normalize_real_expr(re_b)
+        im_b = _normalize_real_expr(im_b)
+        if _strict_sign(re_b, 15) in (0, None) and _strict_sign(im_b, 15) in (0, None):
+            invalid[power] = sp.nan
+    # Mark in place so a Piecewise expression can discard an inactive branch.
+    return expr.xreplace(invalid) if invalid else expr
+
+
 def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
     _reject_mask_or_time(expr, "symbolic check", masked_exc=TypeError)
     if isinstance(expr, (bool, np.bool_, str, bytes)) or expr is None:
@@ -160,7 +189,7 @@ def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
             return result
         finally:
             active.remove(vid)
-    raw = sp.sympify(expr)
+    raw = _mark_singular_powers(sp.sympify(expr))
     val = sp.simplify(raw)
     if not isinstance(val, sp.Expr):
         raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
@@ -186,7 +215,8 @@ def symcheck(name, expr):
 
 def mutant(name, expr, *, at=None):
     if at is not None:
-        expr = expr.subs(at).doit()
+        expr = _mark_singular_powers(expr).subs(at)
+        expr = _mark_singular_powers(expr).doit()
     return _record(not _is_zero(expr, require_decision=True), "mutant caught: " + name)
 
 
@@ -231,11 +261,25 @@ def _to_finite_complex(val, label, *, real_only=False):
 
 
 def _eval_strict_real(expr, digits=15, maxn=60):
+    if expr == 0:
+        return sp.Integer(0)
     try:
         val = expr.evalf(digits, maxn=maxn, strict=True)
-        return val if (isinstance(val, sp.Number) and val.is_real is True) else None
+        return val if (isinstance(val, sp.Number) and val.is_real is True and val != 0) else None
     except sp.core.evalf.PrecisionExhausted:
         return None
+
+
+def _strict_sign(expr, digits=20, maxns=(60, 250, 1000)):
+    if expr == 0:
+        return 0
+    if isinstance(expr, sp.Rational):
+        return 1 if expr > 0 else -1
+    for maxn in maxns:
+        val = _eval_strict_real(expr, digits, maxn)
+        if val is not None and val != 0:
+            return 1 if val > 0 else -1
+    return None
 
 
 def _normalize_real_expr(expr):
@@ -248,20 +292,26 @@ def _normalize_real_expr(expr):
         return expr
     if expr.has(sp.CRootOf) and expr.has(sp.re, sp.im):
         return expr
-    if expr.is_zero is True:
-        return sp.Integer(0)
     cand = sp.sqrtdenest(expr) if expr.has(sp.Pow) else expr
-    if cand == 0 or cand.is_zero is True:
+    if cand == 0:
         return sp.Integer(0)
     if cand.has(sp.log):
         cand = cand.replace(
-            lambda a: isinstance(a, sp.log) and isinstance(a.args[0], sp.Integer) and 1 < int(a.args[0]) <= 10**9,
-            lambda a: sum(exp * sp.log(p) for p, exp in sp.factorint(int(a.args[0])).items()),
+            lambda a: (
+                isinstance(a, sp.log)
+                and isinstance(a.args[0], sp.Rational)
+                and a.args[0] > 0
+                and max(int(a.args[0].p), int(a.args[0].q)) <= 10**18
+            ),
+            lambda a: (
+                sum(exp * sp.log(p) for p, exp in sp.factorint(int(a.args[0].p), limit=10**6).items())
+                - sum(exp * sp.log(p) for p, exp in sp.factorint(int(a.args[0].q), limit=10**6).items())
+            ),
         )
         cand = sp.trigsimp(sp.expand(cand))
-        return sp.Integer(0) if (cand == 0 or cand.is_zero is True) else cand
+        return sp.Integer(0) if cand == 0 else cand
     simp = sp.simplify(cand)
-    return sp.Integer(0) if (simp == 0 or simp.is_zero is True) else simp
+    return sp.Integer(0) if simp == 0 else simp
 
 
 def _validate_positive_real(val, label):
@@ -271,28 +321,20 @@ def _validate_positive_real(val, label):
     if im_res != 0:
         raise ValueError(f"{label} must be a finite positive real number")
     re_res = _normalize_real_expr(re_res)
-    v = _eval_strict_real(re_res, 15, 60)
-    is_pos = bool(v > 0) if (v is not None and v != 0) else re_res.is_positive
-    if is_pos is not True:
+    if _strict_sign(re_res, 15) != 1:
         raise ValueError(f"{label} must be a finite positive real number")
     return re_res
 
 
 def _decide_lt(lhs_expr, rhs_expr):
     delta = lhs_expr - rhs_expr
-    if isinstance(delta, sp.Rational):
-        return bool(delta < 0)
-    for maxn in (60, 250, 1000):
-        val = _eval_strict_real(delta, 20, maxn)
-        if val is not None and val != 0:
-            return bool(val < 0)
+    sgn = _strict_sign(delta, 20)
+    if sgn is not None:
+        return sgn < 0
     delta_n = _normalize_real_expr(delta)
-    if delta_n == 0:
-        return False
-    if delta_n.is_negative is True:
-        return True
-    if delta_n.is_nonnegative is True:
-        return False
+    sgn = _strict_sign(delta_n, 20)
+    if sgn is not None:
+        return sgn < 0
     raise ValueError(f"undecided numerical inequality: {lhs_expr} < {rhs_expr}")
 
 
@@ -304,32 +346,54 @@ def _decide_ratio_lt(re_diff, im_diff, denom_sq, tol_sq):
     if isinstance(num_sq, sp.Rational) and isinstance(rhs_sq, sp.Rational):
         return bool(num_sq < rhs_sq)
     bound = sp.sqrt(rhs_sq)
+    if im_diff == 0 or re_diff == 0:
+        d = re_diff if im_diff == 0 else im_diff
+        lo_s = _strict_sign(bound + d, 20)
+        hi_s = _strict_sign(bound - d, 20)
+        if lo_s == 1 and hi_s == 1:
+            return True
+        if lo_s in (-1, 0) or hi_s in (-1, 0):
+            return False
     for maxn in (60, 250, 1000):
         b_val = _eval_strict_real(bound, 20, maxn)
         if b_val is None or b_val <= 0:
             continue
         re_val = sp.Integer(0) if re_diff == 0 else _eval_strict_real(re_diff, 20, maxn)
         im_val = sp.Integer(0) if im_diff == 0 else _eval_strict_real(im_diff, 20, maxn)
-        if (re_val is not None and abs(re_val) > b_val * sp.Rational(10001, 10000)) or (
-            im_val is not None and abs(im_val) > b_val * sp.Rational(10001, 10000)
-        ):
+        if (re_val is not None and abs(re_val) >= b_val and (
+            _strict_sign(bound - re_diff, 20, (maxn,)) in (-1, 0)
+            or _strict_sign(bound + re_diff, 20, (maxn,)) in (-1, 0)
+        )) or (im_val is not None and abs(im_val) >= b_val and (
+            _strict_sign(bound - im_diff, 20, (maxn,)) in (-1, 0)
+            or _strict_sign(bound + im_diff, 20, (maxn,)) in (-1, 0)
+        )):
             return False
         if re_val is not None and im_val is not None:
             delta = _eval_strict_real(num_sq - rhs_sq, 20, maxn)
             if delta is not None and delta != 0:
                 return bool(delta < 0)
-        elif re_val is None and im_val is not None and abs(im_val) < b_val * sp.Rational(9999, 10000):
-            margin = sp.sqrt(rhs_sq - im_diff**2) / 2
-            lo_ok = _eval_strict_real(margin + re_diff, 15, maxn)
-            hi_ok = _eval_strict_real(margin - re_diff, 15, maxn)
-            if lo_ok is not None and hi_ok is not None and lo_ok > 0 and hi_ok > 0:
+            r2 = re_val**2 + im_val**2
+            b2 = b_val**2
+            if r2 < b2 * sp.Rational(10**12 - 1, 10**12):
                 return True
-        elif im_val is None and re_val is not None and abs(re_val) < b_val * sp.Rational(9999, 10000):
-            margin = sp.sqrt(rhs_sq - re_diff**2) / 2
-            lo_ok = _eval_strict_real(margin + im_diff, 15, maxn)
-            hi_ok = _eval_strict_real(margin - im_diff, 15, maxn)
-            if lo_ok is not None and hi_ok is not None and lo_ok > 0 and hi_ok > 0:
-                return True
+            if r2 > b2 * sp.Rational(10**12 + 1, 10**12):
+                return False
+        elif re_val is None and im_val is not None and abs(im_val) < b_val:
+            rem_sq = _eval_strict_real(rhs_sq - im_diff**2, 15, maxn)
+            if rem_sq is not None and rem_sq > 0:
+                margin = sp.sqrt(rhs_sq - im_diff**2) / 2
+                lo_ok = _eval_strict_real(margin + re_diff, 15, maxn)
+                hi_ok = _eval_strict_real(margin - re_diff, 15, maxn)
+                if lo_ok is not None and hi_ok is not None and lo_ok > 0 and hi_ok > 0:
+                    return True
+        elif im_val is None and re_val is not None and abs(re_val) < b_val:
+            rem_sq = _eval_strict_real(rhs_sq - re_diff**2, 15, maxn)
+            if rem_sq is not None and rem_sq > 0:
+                margin = sp.sqrt(rhs_sq - re_diff**2) / 2
+                lo_ok = _eval_strict_real(margin + im_diff, 15, maxn)
+                hi_ok = _eval_strict_real(margin - im_diff, 15, maxn)
+                if lo_ok is not None and hi_ok is not None and lo_ok > 0 and hi_ok > 0:
+                    return True
         elif re_val is None and im_val is None:
             half_b = bound / 2
             vals = (
@@ -355,9 +419,7 @@ def _compare_scalars(lhs, rhs, tol, scale):
             raise ValueError("zero target requires finite positive scale")
         denom_sq = _validate_positive_real(scale, "scale")**2
         rhs_norm = sp.Integer(0)
-    elif (_eval_strict_real(re_rhs, 15, 60) not in (None, 0)) or (
-        _eval_strict_real(im_rhs, 15, 60) not in (None, 0)
-    ) or re_rhs.is_zero is False or im_rhs.is_zero is False:
+    elif _strict_sign(re_rhs, 15) in (-1, 1) or _strict_sign(im_rhs, 15) in (-1, 1):
         if scale is not None:
             raise ValueError("scale only applies to a zero target")
         denom_sq = re_rhs**2 + im_rhs**2
@@ -1609,9 +1671,28 @@ doppler_blue = 1 / doppler_red
 z_plus = (1 + z_weyl_s) * doppler_red - 1
 z_minus = (1 + z_weyl_s) * doppler_blue - 1
 normalized_split = (z_plus - z_minus) / (1 + z_weyl_s)
-symcheck("first-order disk skew and finite-speed correction",
+# General inclined rotating disk: total rest-frame speed v_rot and line-of-sight split dv
+v_rot_s = sp.Symbol("v_rot_s", positive=True)
+gamma_rot = 1 / sp.sqrt(1 - v_rot_s**2 / c**2)
+z_plus_inc = (1 + z_weyl_s) * gamma_rot * (1 + half_split) - 1
+z_minus_inc = (1 + z_weyl_s) * gamma_rot * (1 - half_split) - 1
+inclined_gen = (z_plus_inc - z_minus_inc) / (1 + z_weyl_s)
+# Concrete (-,+,+,+) four-velocity contraction at v_rot = 4c/5, dv/(2c) = 10^-6 (gamma = 5/3)
+los_w = sp.Rational(1, 10**6)
+trans_w = sp.sqrt(sp.Rational(16, 25) - los_w**2)
+gamma_w = 1 / sp.sqrt(1 - trans_w**2 - los_w**2)
+eta4_d = sp.diag(-1, 1, 1, 1)
+k_null = sp.Matrix([1, 0, 0, 1])
+u_rec = gamma_w * sp.Matrix([1, trans_w, 0, -los_w])
+u_app = gamma_w * sp.Matrix([1, -trans_w, 0, los_w])
+inclined_split = (-(k_null.T * eta4_d * u_rec)[0]) - (-(k_null.T * eta4_d * u_app)[0])
+symcheck("nonrelativistic disk skew, exact gamma(v_rot) remainder, and inclined witness",
          [sp.diff(normalized_split, dv_s).subs(dv_s, 0) - 1 / c,
-          normalized_split.subs(dv_s, 10 * c / 13) - sp.Rational(5, 6)])
+          sp.diff(normalized_split, dv_s, 3).subs(dv_s, 0) - sp.Rational(3, 4) / c**3,
+          normalized_split.subs(dv_s, 10 * c / 13) - sp.Rational(5, 6),
+          inclined_gen - gamma_rot * dv_s / c,
+          sp.diff(inclined_gen / (dv_s / c), v_rot_s, 2).subs(v_rot_s, 0) - 1 / c**2,
+          inclined_split - sp.Rational(1, 300000)])
 mutant("wrong sign in q gives +1 for de Sitter", sp.simplify(-1 + sp.diff(tp_dS, t_s, 2) * tp_dS / sp.diff(tp_dS, t_s)**2) + 1)
 
 # eq:weyl_momentum_redshift (sgm_horizons.tex L842)

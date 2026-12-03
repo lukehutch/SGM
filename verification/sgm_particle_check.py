@@ -51,6 +51,55 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
+_INDET = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit)
+_TRIG_FN = (sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc)
+
+
+def _has_partial_piecewise(expr):
+    return any(
+        not any(cond is True or cond is sp.true for _, cond in pw.args)
+        for pw in expr.atoms(sp.Piecewise)
+    )
+
+
+def _has_zero_denominator(expr, depth=0):
+    if depth > 4:
+        return True
+    for power in expr.atoms(sp.Pow):
+        exp_val = power.exp
+        is_neg = exp_val.is_negative
+        if is_neg is None and exp_val.is_number:
+            try:
+                is_neg = sp.simplify(exp_val.doit()).is_negative
+            except Exception:
+                return True
+        if is_neg is True:
+            base = power.base
+            if isinstance(base, (sp.Number, sp.Symbol, sp.NumberSymbol)):
+                if base.is_zero is True:
+                    return True
+                continue
+            if _has_zero_denominator(base, depth + 1):
+                return True
+            if _is_zero(base) is not False:
+                return True
+    return False
+
+
+def _has_numeric_witness(val):
+    syms = sorted(val.free_symbols, key=str)
+    for t in range(5 if syms else 1):
+        pt = val.subs({s: sp.Rational((37 * k + 53 * t + 11) % 89 + 1, 97) for k, s in enumerate(syms)}) if syms else val
+        for prec in (30, 80):
+            try:
+                approx = pt.evalf(prec, strict=True)
+            except Exception:
+                continue
+            if approx.is_number and approx.is_finite is True and approx.is_zero is False:
+                return True
+    return False
+
+
 def _is_zero(expr, active=frozenset()):
     if expr is None:
         return None
@@ -99,21 +148,41 @@ def _is_zero(expr, active=frozenset()):
         return None
     if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
         return None
-    _indet = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit)
-    if val.has(*_indet):
+    if val.has(*_INDET) or _has_partial_piecewise(val):
         return None
     try:
+        if _has_zero_denominator(val):
+            return None
         val = sp.simplify(val.doit())
     except Exception:
         return None
-    if val.has(*_indet):
+    if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
+        return None
+    if val.has(*_INDET) or _has_partial_piecewise(val):
+        return None
+    val = _reduce_exact(val)
+    if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
+        return None
+    if val.has(*_INDET) or _has_partial_piecewise(val):
         return None
     if val.is_zero is not None:
         return val.is_zero
-    val = _reduce_exact(val)
-    if val.is_zero is not None:
-        return val.is_zero
-    return val.equals(0)
+    if isinstance(val, sp.Mul):
+        factors = val.as_coeff_mul()[1]
+        if len(factors) > 1:
+            states = [_is_zero(f, active) for f in factors]
+            if True in states:
+                return True
+            return None if None in states else False
+    if val.is_Symbol:
+        return False
+    res = val.equals(0)
+    if res is False and not val.has(sp.Add, sp.Mod):
+        if isinstance(val, sp.Pow) and val.exp.is_number and val.exp.is_positive is True:
+            return _is_zero(val.base, active)
+        if not _has_numeric_witness(val):
+            return None
+    return res
 
 
 def symcheck(name, expr):
@@ -170,15 +239,23 @@ def _to_finite_num(x, active=frozenset()):
     if isinstance(x, sp.Basic):
         if not isinstance(x, sp.Expr) or isinstance(x, (sp.Lambda, sp.MatrixExpr)):
             return None
-        _indet = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit)
-        if x.has(*_indet):
+        if x.free_symbols or x.has(*_INDET) or _has_partial_piecewise(x):
             return None
         try:
+            if _has_zero_denominator(x):
+                return None
             x_eval = x.doit()
-            if not isinstance(x_eval, sp.Expr) or x_eval.has(*_indet):
+            if not isinstance(x_eval, sp.Expr) or isinstance(x_eval, (sp.Lambda, sp.MatrixExpr)):
+                return None
+            if x_eval.free_symbols or x_eval.has(*_INDET) or _has_partial_piecewise(x_eval):
                 return None
             if not x_eval.is_number or x_eval.is_finite is not True:
                 return None
+            if not isinstance(x_eval, (sp.Number, sp.NumberSymbol)) and not x_eval.has(sp.Sum, sp.Product):
+                x_chk = _reduce_exact(sp.simplify(x_eval))
+                if (not isinstance(x_chk, sp.Expr) or x_chk.has(*_INDET)
+                        or _has_partial_piecewise(x_chk) or x_chk.is_finite is not True):
+                    return None
         except Exception:
             return None
         return x_eval.xreplace({f: sp.Rational(f) for f in x_eval.atoms(sp.Float)})
@@ -197,16 +274,49 @@ def _to_finite_num(x, active=frozenset()):
     return _to_finite_num(value, active) if isinstance(value, sp.Expr) else None
 
 
+def _needs_alg_reduce(expr):
+    return expr.is_algebraic is True and not expr.free_symbols and (
+        expr.has(*_TRIG_FN, sp.Add) or len(expr.atoms(sp.Pow)) > 1
+    )
+
+
 def _reduce_exact(expr):
-    if expr.is_algebraic is True:
+    if not isinstance(expr, sp.Expr) or isinstance(expr, (sp.Number, sp.Symbol, sp.NumberSymbol)):
+        return expr
+    if _needs_alg_reduce(expr):
         try:
-            expr = sp.to_number_field(expr).as_expr()
+            return sp.to_number_field(expr).as_expr()
         except Exception:
             pass
+    if isinstance(expr, sp.Mul):
+        alg, rest = [], []
+        for f in expr.args:
+            rf = _reduce_exact(f)
+            if isinstance(rf, sp.Expr) and rf.is_algebraic is True and not rf.free_symbols:
+                alg.append(rf)
+            else:
+                rest.append(rf)
+        if any(not isinstance(a, sp.Number) for a in alg):
+            alg_prod = sp.Mul(*alg)
+            if _needs_alg_reduce(alg_prod):
+                try:
+                    alg_val = sp.to_number_field(alg_prod).as_expr()
+                    return sp.Mul(alg_val, *rest)
+                except Exception:
+                    pass
+        return sp.Mul(*alg, *rest)
+    if expr.args:
+        new_args = tuple(_reduce_exact(a) for a in expr.args)
+        if new_args != expr.args:
+            try:
+                return expr.func(*new_args)
+            except Exception:
+                return expr
     return expr
 
 
 def _is_num_zero(v):
+    v = _reduce_exact(v)
     if v.is_zero is not None:
         return v.is_zero
     sv = sp.simplify(v)
@@ -215,7 +325,10 @@ def _is_num_zero(v):
     rv = _reduce_exact(sv)
     if rv.is_zero is not None:
         return rv.is_zero
-    return rv.equals(0)
+    res = rv.equals(0)
+    if res is False and not rv.has(sp.Add, sp.Mod) and not _has_numeric_witness(rv):
+        return None
+    return res
 
 
 def _rel_err(lhs, rhs, scale, is_zero_rhs):
@@ -417,9 +530,31 @@ def _verify_harness_guards():
         _valid_zero_div2 = sp.Mul(0, sp.Pow(2, -1, evaluate=False), evaluate=False)
         _shared_sib = [0]
         _trig_tr = sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1
+        _prod8 = 8 * sp.cos(_th7) * sp.cos(2 * _th7) * sp.cos(3 * _th7)
+        _hidden_poles = (
+            sp.Mul(0, sp.Pow(_trig_tr, -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(_trig0, -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(sp.sin(sp.pi * _prod8), -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(sp.log(_prod8), -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(_xg * _trig0, -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(_trig_tr, sp.Add(-2, 1, evaluate=False), evaluate=False), evaluate=False),
+        )
         _just_in_alg = 1 + _trig0 - sp.Rational(1, 10**200)
         _just_in_tr = 1 + _trig_tr - sp.Rational(1, 10**200)
         _bad_num_ok = _bad_num_ok and not any((
+            any(symcheck("probe concealed pole", v) or check("probe numeric concealed pole", v, 0, scale=1)
+                or numutant("probe numutant concealed pole", v, 1) for v in _hidden_poles),
+            check("probe numeric 0/x", sp.Mul(0, sp.Pow(_xg, -1, evaluate=False), evaluate=False), 0, scale=1),
+            mutant("probe sin(pi*prod8) exact zero", sp.sin(sp.pi * _prod8)),
+            mutant("probe log(prod8) exact zero", sp.log(_prod8)),
+            mutant("probe x*sin(pi*prod8) exact zero", _xg * sp.sin(sp.pi * _prod8)),
+            mutant("probe wrapped truth value", sp.UnevaluatedExpr(sp.true)),
+            mutant("probe wrapped tuple", sp.UnevaluatedExpr(sp.Tuple(0))),
+            symcheck("probe partial Piecewise", sp.Piecewise((0, _xg > 0))),
+            numutant("probe log(trig_tr) pole", sp.log(_trig_tr), 1),
+            numutant("probe 1/sin(pi+trig_tr) pole", 1 / sp.sin(sp.pi + _trig_tr), 1),
+            mutant("probe log(trig0) pole", sp.log(_trig0)),
+            numutant("probe log(trig0) numeric pole", sp.log(_trig0), 1),
             mutant("probe scaled exact zero", 10**300 * _trig0),
             mutant("probe unsupported object", object()),
             mutant("probe dtype", np.dtype("int64")),
@@ -457,6 +592,13 @@ def _verify_harness_guards():
         ))
         _good_num_ok = _good_num_ok and all((
             symcheck("probe scaled exact identity", 10**300 * _trig0),
+            symcheck("probe sin(pi*prod8) identity", sp.sin(sp.pi * _prod8)),
+            symcheck("probe log(prod8) identity", sp.log(_prod8)),
+            symcheck("probe x*sin(pi*prod8) identity", _xg * sp.sin(sp.pi * _prod8)),
+            symcheck("probe wrapped scalar zero", sp.UnevaluatedExpr(sp.Integer(0))),
+            mutant("probe log(2)", sp.log(2)),
+            mutant("probe x*log(2)", _xg * sp.log(2)),
+            mutant("probe x*log(1+10^-45) P4.R2", _xg * sp.log(1 + sp.Rational(1, 10**45))),
             symcheck("probe valid unevaluated 0/2", _valid_zero_div2),
             check("probe valid unevaluated 0/2 numeric", _valid_zero_div2, 0, scale=1),
             symcheck("probe shared sibling [x, x]", [_shared_sib, _shared_sib]),
@@ -4899,7 +5041,7 @@ def part_S7():
     d_cusp_right = sp.limit(sp.diff(rad_deg, th_r), th_r, sp.pi, dir="+")
     symcheck("equal-mass cusp |cos(theta/2)| has exact one-sided derivatives -1/2 (left) and +1/2 (right) at theta = pi",
              sp.Matrix([d_cusp_left + sp.Rational(1, 2), d_cusp_right - sp.Rational(1, 2)]))
-    # PQ quality single-monomial benchmark (|g_d| = |sin delta_d| = 1) displacing torque (scales as N_DW^(d-1)):
+    # PQ quality single-monomial benchmark (|g_d| = |sin delta_d| = 1) displacing torque in the singlet-dominated limit (scales as N_DW^(d-1)):
     # N_DW=1: d <= 8..12 (unreduced M_P c^2) / 9..13 (reduced M_P_bar c^2); DFSZ N_DW=6: 9..14 / 10..15
     chi_qcd_gev4 = (75.5e-3) ** 4
     M_P_unred_pq = math.sqrt(hbar_v * c_v / G_v) * c_v**2 / (1e9 * e_v)
@@ -4913,7 +5055,7 @@ def part_S7():
                 return d_op - 1
         return -1
     d9_torque_1e9 = _pq_torque(9, 1e9, M_P_unred_pq, ndw=1)
-    boolcheck("PQ quality 2d displacing torque at |g_d|=|sin delta_d|=1 gives d=9 shift 9.03e-11 and exact N_DW^(d-1) scaling (N_DW=1: 8..12 / 9..13; DFSZ N_DW=6: 9..14 / 10..15)",
+    boolcheck("PQ quality 2d displacing torque at |g_d|=|sin delta_d|=1 gives d=9 shift 9.03e-11 and singlet-limit N_DW^(d-1) scaling (N_DW=1: 8..12 / 9..13; DFSZ N_DW=6: 9..14 / 10..15)",
               abs(d9_torque_1e9 - 9.025e-11) < 2e-12
               and all(math.isclose(_pq_torque(d, 1e9, M_P_unred_pq, 6) / _pq_torque(d, 1e9, M_P_unred_pq, 1),
                                    6 ** (d - 1), rel_tol=1e-12, abs_tol=0.0) for d in range(5, 16))

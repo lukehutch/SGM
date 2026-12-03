@@ -298,22 +298,20 @@ def check_checkfile(path, labels, text, strict=False):
     )
 
     ext_id_pat = None
+    doi_label_pat = None
     if strict:
         label_pat = re.compile(r"(?<![A-Za-z0-9_:])([A-Za-z][\w-]*:[\w:.\-]+)")
-        _pfx_alt = "|".join(re.escape(p) for p in all_prefixes)
-        _doi_pfx_stop = rf"(?!\.(?:{_pfx_alt}):)" if all_prefixes else ""
-        _doi_end = rf"\.(?:{_pfx_alt}):" if all_prefixes else r"(?!)"
+        if all_prefixes:
+            doi_label_pat = re.compile(
+                r"(?<![A-Za-z0-9])(?:"
+                + "|".join(re.escape(p) for p in all_prefixes)
+                + r"):"
+            )
         ext_id_pat = re.compile(
             r"(?<![\w:])(?:(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
-            r"|(?i:doi):10\.\d{4,9}/(?:"
-            + _doi_pfx_stop
-            + r"(?:[^\s,;()\[\]{}'\"`]|"
-            + r"\((?:"
-            + _doi_pfx_stop
-            + r"[^\s,;()\[\]{}'\"`])*\)))+(?<![.,;:]))"
-            + r"(?=$|[\s.,;)\]}'\"`]|:(?!\w)|"
-            + _doi_end
-            + r")"
+            r"|(?i:doi):10\.\d{4,9}/(?:[^\s,;()\[\]{}'\"`]|"
+            r"\([^\s,;()\[\]{}'\"`]*\))+(?<![.,;:>]))"
+            r"(?=$|[\s,;]|[\])}'\"`>](?![\w:])|\.(?=$|[\s,;]|[\])}'\"`>](?![\w:]))|:(?![\w:]))"
         )
     header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
     comment_rows = {
@@ -360,7 +358,16 @@ def check_checkfile(path, labels, text, strict=False):
             if on and label_pat is not None:
                 payload = comment[h.end(1):h.end() - 1] + " " + comment[h.end():] if h else comment
                 if strict:
-                    payload = ext_id_pat.sub(" ", payload)
+                    payload = ext_id_pat.sub(
+                        lambda m: m.group(0)
+                        if (
+                            m.group(0)[:4].lower() == "doi:"
+                            and doi_label_pat is not None
+                            and doi_label_pat.search(m.group(0).split("/", 1)[1])
+                        )
+                        else " ",
+                        payload,
+                    )
                     if re.search(r"(?<![\w:])(?:arXiv|doi):", payload, re.I):
                         bad.append(f"{path}:{i}: {label} has malformed external identifier")
                 derived += label_pat.findall(payload)

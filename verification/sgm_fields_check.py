@@ -71,6 +71,8 @@ def _zero_status(expr, _seen=frozenset()):
     elif isinstance(expr, (sp.MatrixBase, sp.NDimArray)):
         if isinstance(expr, sp.NDimArray) and expr.rank() == 0:
             return _zero_status(expr[()], _seen)
+        if 0 in expr.shape:
+            return None
         expr = expr.tolist()
     if isinstance(expr, (tuple, list)):
         if not expr:
@@ -108,7 +110,17 @@ def _zero_status(expr, _seen=frozenset()):
                 continue
             try:
                 sub_val = sub.doit()
-            except (ZeroDivisionError, ValueError):
+                if (
+                    isinstance(sub, sp.Function)
+                    and not isinstance(sub, sp.core.function.AppliedUndef)
+                    and any(not isinstance(a, (sp.Symbol, sp.Number)) for a in sub.args)
+                ):
+                    s_args = [
+                        sp.simplify(a.doit()) if not isinstance(a, (sp.Symbol, sp.Number)) else a
+                        for a in sub.args
+                    ]
+                    sub_val = sub.func(*s_args).doit()
+            except (ZeroDivisionError, ValueError, TypeError):
                 return None
             if sub_val.has(*_bad_post) or getattr(sub_val, "is_finite", None) is False:
                 return None
@@ -1094,8 +1106,12 @@ def part_2():
     T_xz = -eps0 * (Ef[0] * Ef[2] + c**2 * Bf[0] * Bf[2])
     mom_x = (sp.diff(Sf[0] / c**2, t) + sp.diff(T_xx, x) + sp.diff(T_xy, y) + sp.diff(T_xz, z)).subs(subs_maxwell)
     lor_x = -(eps0 * divE * Ef[0] + (Jf[1] * Bf[2] - Jf[2] * Bf[1]))
-    symcheck("x-momentum balance == -(rho E + J x B)_x (modulo div B = 0)",
-             sp.expand(mom_x - lor_x + eps0 * c**2 * divB * Bf[0]))
+    # F12.2: on static Gauss-law field E_x = rho_q x / eps0, matter & EM divergences individually nonzero yet sum to 0
+    rho_md = sp.Symbol("rho_md", positive=True)
+    Ex_md = rho_md * x / eps0
+    div_tot_md = sp.simplify(rho_md * Ex_md + sp.diff(-sp.Rational(1, 2) * eps0 * Ex_md**2, x))
+    symcheck("x-momentum balance == -(rho E + J x B)_x (modulo div B = 0) and total Maxwell-Dirac divergence == 0",
+             [sp.expand(mom_x - lor_x + eps0 * c**2 * divB * Bf[0]), div_tot_md])
     mom_x_bad = (sp.diff(Sf[0] / c**2, t) - sp.diff(T_xx, x) + sp.diff(T_xy, y) + sp.diff(T_xz, z)).subs(subs_maxwell)
     mutant("wrong sign on T_xx breaks Lorentz momentum balance",
            sp.expand(mom_x_bad - lor_x + eps0 * c**2 * divB * Bf[0]))
@@ -1529,11 +1545,17 @@ def part_3():
     # => (dL/dR) eps_{ab} eps_{cd} = (c^3/(32 pi G)) * 2 * (-2) = -c^3/(8 pi G)
     # => S_Wald = -(2 pi k_B / hbar) * (-c^3/(8 pi G)) * A = k_B c^3 A / (4 hbar G) = k_B eta A!
     S_wald_dens = sp.simplify(-(2 * sp.pi * kB / hb) * (c**3 / (32 * sp.pi * G)) * (-4))
-    # F11.1 (Bueno et al. 2017 Eq. B9): pure 4D Weyl-squared conformal gravity has E_0 = xi*(1/3 - 2/4 + 2/12)*R_bar == 0
+    # F11.1 & F12.1 (Bueno et al. 2017 Eq. B9, Sec. V.D.3): E_0(xi C^2)==0, E_0(GB)==xi R_bar/6, 4D conformal scalar Weyl invariance
     xi_cg, Rbar_cg = sp.symbols("xi_cg Rbar_cg", real=True)
-    E0_weyl_4d = (sp.Rational(1, 3) * xi_cg + (-2 * xi_cg) / 4 + 2 * xi_cg / (4 * 3)) * Rbar_cg
-    symcheck("SI Wald entropy density for L_EH == k_B eta and pure 4D conformal gravity has E_0 == 0",
-             [S_wald_dens - kB * eta_bh, E0_weyl_4d])
+    E0_B9 = lambda a1, a2, a3, d=4: (a1 + a2 / d + 2 * a3 / (d * (d - 1))) * Rbar_cg
+    E0_weyl_4d = E0_B9(xi_cg / 3, -2 * xi_cg, xi_cg)
+    E0_gb_4d = E0_B9(xi_cg, -4 * xi_cg, xi_cg)
+    Om_cs = sp.Function("Om_cs")(t)
+    phi_cs = sp.Function("phi_cs")(t)
+    L_cs_curved = Om_cs**4 * (sp.Rational(1, 2) * Om_cs**(-2) * sp.diff(phi_cs / Om_cs, t)**2 - sp.Rational(1, 12) * (6 * sp.diff(Om_cs, t, 2) / Om_cs**3) * (phi_cs / Om_cs)**2)
+    L_cs_res = sp.simplify(L_cs_curved - sp.Rational(1, 2) * sp.diff(phi_cs, t)**2 - sp.diff(-sp.Rational(1, 2) * (sp.diff(Om_cs, t) / Om_cs) * phi_cs**2, t))
+    symcheck("SI Wald entropy density == k_B eta, Bueno Eq. B9 (Weyl E_0==0, GB==xi Rbar/6), and 4D conformal scalar Weyl invariance",
+             [S_wald_dens - kB * eta_bh, E0_weyl_4d, sp.simplify(E0_gb_4d - xi_cg * Rbar_cg / 6), L_cs_res])
     mutant("using c^3 instead of c^4 fails Einstein SI dimensions", (D_G - 3 * D_C + D_T) - (-2 * D_M))
     # Wrong coefficient +1/2 R instead of -1/2 R gives nabla^mu(R_{mu r} + 1/2 R g_{mu r}) = d_r R != 0 on non-constant-R metrics:
     G_bad = sp.Matrix(4, 4, lambda i, j: sp.simplify(Ric_sph[i, j] + sp.Rational(1, 2) * R_sph * g_sph[i, j]))
@@ -2015,11 +2037,19 @@ def part_3():
     lap_prop = sp.simplify((1 / r_pr**2) * sp.diff(r_pr**2 * sp.diff(psi_fn(r_pr), r_pr), r_pr)).subs(r_pr, W_s * r_c)
     H_coord_psi = al_p * (me_s * c**2 * psi_of_rc - (hb**2 / (2 * me_s)) * lap_coord - (Z_at * e_s**2 / (4 * sp.pi * eps0_s * W_s * r_c)) * psi_of_rc)
     H_prop_psi = al_p * (me_s * c**2 * psi_of_rc - (hb**2 / (2 * me_s)) * lap_prop - (Z_at * e_s**2 / (4 * sp.pi * eps0_s * (W_s * r_c))) * psi_of_rc)
-    # F11.5: hydrogenic 1s-2s matrix element of (r/a_B)^2 under quadratic lapse variation
-    u_hy = sp.Symbol("u_hy", positive=True)
+    # F11.5 & F12.4: hydrogenic <2s|(r/a_B)^2|1s>, [hbar/(m_e c a_B)]^2 == (Z alpha_fs)^2, and rescaling invariance of (a_B/W_0)|d_r ln W|
+    u_hy, lam_at = sp.symbols("u_hy lam_at", positive=True)
     M21_hyd = sp.integrate(4 / sp.sqrt(32) * (2 - u_hy) * u_hy**4 * sp.exp(-sp.Rational(3, 2) * u_hy), (u_hy, 0, sp.oo))
-    symcheck("exact H_coord rescaling and hydrogen <2s|(r/a_B)^2|1s> == -512 sqrt(2)/243",
-             [sp.simplify(H_coord_psi - H_prop_psi), sp.simplify(M21_hyd + sp.Rational(512, 243) * sp.sqrt(2))])
+    a_hyd = 4 * sp.pi * eps0_s * hb**2 / (Z_at * me_s * e_s**2)
+    afs_hyd = e_s**2 / (4 * sp.pi * eps0_s * hb * c)
+    W_prof = sp.Function("W_prof")
+    # Under x -> lam x, W(x) -> W(x/lam)/lam: (a_B / W_0) d/dx ln W is strictly invariant
+    g_orig = (a_hyd / W_prof(0)) * sp.diff(sp.log(W_prof(r_c)), r_c)
+    g_scaled = (a_hyd / (W_prof(0) / lam_at)) * sp.diff(sp.log(W_prof(r_c / lam_at) / lam_at), r_c)
+    g_inv_res = sp.simplify(g_scaled.subs(r_c, lam_at * r_pr) - g_orig.subs(r_c, r_pr))
+    symcheck("exact H_coord rescaling, hydrogen <2s|(r/a_B)^2|1s>, (Z alpha_fs)^2 identity, and rescaling-invariant (a_B/W_0)|grad ln W|",
+             [sp.simplify(H_coord_psi - H_prop_psi), sp.simplify(M21_hyd + sp.Rational(512, 243) * sp.sqrt(2)),
+              sp.simplify((hb / (me_s * c * a_hyd))**2 - (Z_at * afs_hyd)**2), g_inv_res])
     # SI dimensions: [hbar^2/(m_e r^2)] == [e^2/(eps0 r)] == J
     D_Q_EL = D_A + D_S
     symcheck("SI [hbar^2/(m_e r^2)] == J", (2 * D_HBAR - D_KG - 2 * D_M) - D_J)
@@ -2569,7 +2599,20 @@ def part_3():
     r_ph_gr = 1 + sp.sqrt(3) / 2
     r_ph_sc = 1 + sp.sqrt(5) / 2
     r_ph_pv = sp.Integer(2)
-    symcheck("GR photon sphere b_crit/r_g == 3 sqrt(3)", [sp.simplify(sp.diff(b_gr_fn, rho_d).subs(rho_d, r_ph_gr)), sp.simplify(b_gr_fn.subs(rho_d, r_ph_gr) - 3 * sp.sqrt(3))])
+    # F12.5: equatorial Kerr ISCO polynomial r^2 - 6 r + 8 a sqrt(r) - 3 a^2 == 0 from V''_eff(r) == 0 (retrograde a<0 matches PV/scalar Om_ISCO)
+    r_ki, u_ki, a_ki = sp.symbols("r_ki u_ki a_ki", positive=True)
+    a_ki = sp.Symbol("a_ki", real=True)
+    g_tt_k, g_tp_k, g_pp_k = -(1 - 2 / r_ki), -2 * a_ki / r_ki, r_ki**2 + a_ki**2 + 2 * a_ki**2 / r_ki
+    Om_ki = 1 / (u_ki**3 + a_ki)
+    g_tt_u, g_tp_u, g_pp_u = [ex.subs(r_ki, u_ki**2) for ex in (g_tt_k, g_tp_k, g_pp_k)]
+    ut_inv2_k = sp.simplify(-g_tt_u - 2 * Om_ki * g_tp_u - Om_ki**2 * g_pp_u)
+    M2_k = sp.Matrix([[g_tt_k, g_tp_k], [g_tp_k, g_pp_k]]).inv()
+    E_ki, L_ki = sp.symbols("E_ki L_ki", real=True)
+    V_ki = sp.simplify(1 + (sp.Matrix([-E_ki, L_ki]).T * M2_k * sp.Matrix([-E_ki, L_ki]))[0, 0])
+    d2V_ki = sp.simplify(sp.diff(V_ki, r_ki, 2).subs(r_ki, u_ki**2).subs({E_ki: -(g_tt_u + Om_ki * g_tp_u) / sp.sqrt(ut_inv2_k), L_ki: (g_tp_u + Om_ki * g_pp_u) / sp.sqrt(ut_inv2_k)}))
+    kerr_isco_rem = sp.rem(sp.numer(sp.together(d2V_ki)), u_ki**4 - 6 * u_ki**2 + 8 * a_ki * u_ki - 3 * a_ki**2, u_ki)
+    symcheck("GR photon sphere b_crit/r_g == 3 sqrt(3) and Kerr ISCO polynomial factor",
+             [sp.simplify(sp.diff(b_gr_fn, rho_d).subs(rho_d, r_ph_gr)), sp.simplify(b_gr_fn.subs(rho_d, r_ph_gr) - 3 * sp.sqrt(3)), kerr_isco_rem])
     symcheck("scalar photon sphere b_crit/r_g == (11 + 5 sqrt(5))/4", [sp.simplify(sp.diff(b_sc_fn, rho_d).subs(rho_d, r_ph_sc)), sp.simplify(b_sc_fn.subs(rho_d, r_ph_sc) - (11 + 5 * sp.sqrt(5)) / 4)])
     symcheck("PV photon sphere b_crit/r_g == 2 e", [sp.simplify(sp.diff(b_pv_fn, rho_d).subs(rho_d, r_ph_pv)), sp.simplify(b_pv_fn.subs(rho_d, r_ph_pv) - 2 * sp.E)])
     # Numerical ISCO checks matching Table tab:optical_2pn_discriminants
@@ -3449,7 +3492,8 @@ def part_5():
     g_th_pl = (-sp.sin(th_pl) * gam_e[0] + sp.cos(th_pl) * gam_e[1]) / r_pl
     DE_psi_pl = sp.I * g_r_pl  # D_E(r * chi) = i * gamma^r * chi
     DE2_exact_pl = sp.simplify(sp.I * (g_r_pl * sp.diff(DE_psi_pl, r_pl) + g_th_pl * sp.diff(DE_psi_pl, th_pl)))
-    cov_lap_pl = sp.simplify((1 / r_pl**2) * (-r_pl) * sp.eye(4))  # -g^{th th}(-Gamma^r_{th th} d_r(r)) = -I_4 / r
+    Gam_r_thth_pl = -sp.Rational(1, 2) * sp.diff(r_pl**2, r_pl)  # Gamma^r_{th th} computed from diag(1, r^2)
+    cov_lap_pl = sp.simplify(-(1 / r_pl**2) * (-Gam_r_thth_pl * sp.diff(r_pl, r_pl)) * sp.eye(4))
     symcheck("Lichnerowicz -(1/8) R_{abcd} gamma^{ab} gamma^{cd} == +(1/4) R I_4 and polar D_E^2(r chi) == -chi/r",
              [lich_sum - sp.Rational(1, 4) * (12 * K_curv) * sp.eye(4), DE2_exact_pl - cov_lap_pl])
     mutant("flipped sign +(1/8) gives -(1/4) R instead of +(1/4) R",
