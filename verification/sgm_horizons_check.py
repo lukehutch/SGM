@@ -108,10 +108,10 @@ def _is_certified_zero(arg):
 
 
 def _is_singular_zero_exp(exp, _simplified=False):
-    if exp.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
-        return True
     if exp.has(*_UNEVAL_OPS):
         return False
+    if exp.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+        return True
     if exp.is_number:
         re_e, im_e = exp.as_real_imag()
         re_s = _strict_sign(_normalize_real_expr(re_e), 15)
@@ -129,10 +129,10 @@ def _is_singular_zero_exp(exp, _simplified=False):
 
 
 def _is_singular_zero_arg(arg):
-    if arg.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
-        return True
     if arg.has(*_UNEVAL_OPS):
         return False
+    if arg.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+        return True
     if arg.is_number:
         re_a, im_a = arg.as_real_imag()
         re_a = _normalize_real_expr(re_a)
@@ -146,25 +146,74 @@ def _is_singular_zero_arg(arg):
         return False
 
 
-def _mark_singular_powers(expr, _bound=frozenset(), _in_subs=False):
+def _is_sinh_zero_arg(arg):
+    if arg.has(*_UNEVAL_OPS):
+        return False
+    if arg.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+        return True
+    if _is_singular_zero_arg(arg):
+        return True
+    re_a, im_a = arg.as_real_imag()
+    return _is_singular_zero_arg(re_a) and _is_singular_zero_arg(sp.sin(im_a))
+
+
+def _is_gamma_pole(arg):
+    if arg.has(*_UNEVAL_OPS):
+        return False
+    if arg.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+        return True
+    if _is_singular_zero_arg(arg):
+        return True
+    if arg.is_number:
+        re_a, im_a = arg.as_real_imag()
+        re_n = _normalize_real_expr(re_a)
+        im_n = _normalize_real_expr(im_a)
+        if _strict_sign(im_n, 15) in (0, None) and _strict_sign(re_n, 15) == -1:
+            try:
+                k = int(round(complex(re_n.evalf(30)).real))
+            except Exception:
+                return False
+            if k <= 0 and _is_singular_zero_arg(arg - k):
+                return True
+        return False
+    if not isinstance(arg, sp.Symbol):
+        try:
+            simp = sp.simplify(arg)
+            if simp.is_integer is True and simp.is_nonpositive is True:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _mark_singular_powers(expr, _bound=frozenset(), _subs_depth=0):
     if isinstance(expr, sp.MatrixBase):
-        return expr.applyfunc(lambda e: _mark_singular_powers(e, _bound, _in_subs))
+        return expr.applyfunc(lambda e: _mark_singular_powers(e, _bound, _subs_depth))
     if not isinstance(expr, sp.Expr):
+        if isinstance(expr, sp.Basic) and expr.args:
+            new_args = tuple(_mark_singular_powers(a, _bound, _subs_depth) for a in expr.args)
+            if any(a is sp.nan or (isinstance(a, sp.Basic) and a.has(sp.nan)) for a in new_args):
+                return sp.nan
+            if all(na is oa for na, oa in zip(new_args, expr.args)):
+                return expr
+            return expr.func(*new_args)
         return expr
     if isinstance(expr, sp.Piecewise):
         pairs = []
         changed = False
         for val, cond in expr.args:
-            nv = _mark_singular_powers(val, _bound, _in_subs)
-            nc = _mark_singular_powers(cond, _bound, _in_subs) if isinstance(cond, sp.Expr) else cond
+            nv = _mark_singular_powers(val, _bound, _subs_depth)
+            nc = _mark_singular_powers(cond, _bound, _subs_depth)
+            if nc is sp.nan or (isinstance(nc, sp.Basic) and nc.has(sp.nan)):
+                return sp.nan
             if nv is not val or nc is not cond:
                 changed = True
             pairs.append((nv, nc))
         return sp.Piecewise(*pairs) if changed else expr
     if isinstance(expr, sp.Limit):
         new_bound = _bound | {expr.args[1]}
-        new_e = _mark_singular_powers(expr.args[0], new_bound, _in_subs)
-        new_z0 = _mark_singular_powers(expr.args[2], _bound, _in_subs)
+        new_e = _mark_singular_powers(expr.args[0], new_bound, _subs_depth)
+        new_z0 = _mark_singular_powers(expr.args[2], _bound, _subs_depth)
         if isinstance(new_z0, sp.Basic) and new_z0.has(sp.nan):
             return sp.nan
         if new_e is expr.args[0] and new_z0 is expr.args[2]:
@@ -175,33 +224,35 @@ def _mark_singular_powers(expr, _bound=frozenset(), _in_subs=False):
         rev_lims = []
         lims_changed = False
         for lim in reversed(expr.limits):
-            ml = tuple(_mark_singular_powers(x, lim_bound, _in_subs) for x in lim[1:])
+            ml = tuple(_mark_singular_powers(x, lim_bound, _subs_depth) for x in lim[1:])
             if any(isinstance(x, sp.Basic) and x.has(sp.nan) for x in ml):
                 return sp.nan
             if any(nx is not ox for nx, ox in zip(ml, lim[1:])):
                 lims_changed = True
             rev_lims.append((lim[0],) + ml)
             lim_bound = lim_bound | {lim[0]}
-        new_e = _mark_singular_powers(expr.function, lim_bound, _in_subs)
+        new_e = _mark_singular_powers(expr.function, lim_bound, _subs_depth)
         if new_e is expr.function and not lims_changed:
             return expr
         return expr.func(new_e, *reversed(rev_lims))
     if isinstance(expr, sp.Subs):
         new_bound = _bound | set(expr.variables)
-        new_e = _mark_singular_powers(expr.expr, new_bound, _in_subs)
-        new_pts = tuple(_mark_singular_powers(p, _bound, _in_subs) for p in expr.point)
+        new_e = _mark_singular_powers(expr.expr, new_bound, _subs_depth)
+        new_pts = tuple(_mark_singular_powers(p, _bound, _subs_depth) for p in expr.point)
         if any(isinstance(p, sp.Basic) and p.has(sp.nan) for p in new_pts):
             return sp.nan
-        if not _in_subs and not (_bound and (expr.free_symbols & _bound)):
-            evaled = _subs_preserving_singular(new_e, dict(zip(expr.variables, new_pts)), _in_subs=True)
-            if evaled is sp.nan or (isinstance(evaled, sp.Basic) and evaled.has(sp.nan, sp.zoo, sp.oo, -sp.oo)):
-                return sp.nan
+        if _subs_depth < 8 and not (_bound and (expr.free_symbols & _bound)):
+            evaled = new_e.doit(deep=False) if isinstance(new_e, sp.Derivative) else new_e
+            for vi, pi in zip(expr.variables, new_pts):
+                evaled = _subs_preserving_singular(evaled, {vi: pi}, _subs_depth=_subs_depth + 1)
+                if evaled is sp.nan or (isinstance(evaled, sp.Basic) and evaled.has(sp.nan, sp.zoo, sp.oo, -sp.oo)):
+                    return sp.nan
         if new_e is expr.expr and all(np_ is p for np_, p in zip(new_pts, expr.point)):
             return expr
         return sp.Subs(new_e, expr.variables, new_pts)
     if isinstance(expr, sp.Pow):
-        new_base = _mark_singular_powers(expr.base, _bound, _in_subs)
-        new_exp = _mark_singular_powers(expr.exp, _bound, _in_subs)
+        new_base = _mark_singular_powers(expr.base, _bound, _subs_depth)
+        new_exp = _mark_singular_powers(expr.exp, _bound, _subs_depth)
         if not (_bound and (new_base.free_symbols & _bound)):
             if _is_singular_zero_exp(new_exp) and _is_singular_zero_arg(new_base):
                 return sp.nan
@@ -209,35 +260,89 @@ def _mark_singular_powers(expr, _bound=frozenset(), _in_subs=False):
             return expr
         return sp.Pow(new_base, new_exp)
     if isinstance(expr, sp.log):
-        new_arg = _mark_singular_powers(expr.args[0], _bound, _in_subs)
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
         if not (_bound and (new_arg.free_symbols & _bound)):
             if _is_singular_zero_arg(new_arg):
                 return sp.nan
         return expr if new_arg is expr.args[0] else sp.log(new_arg)
     if isinstance(expr, (sp.csc, sp.cot)):
-        new_arg = _mark_singular_powers(expr.args[0], _bound, _in_subs)
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
         if not (_bound and (new_arg.free_symbols & _bound)):
             if _is_singular_zero_arg(sp.sin(new_arg)):
                 return sp.nan
         return expr if new_arg is expr.args[0] else expr.func(new_arg)
     if isinstance(expr, (sp.tan, sp.sec)):
-        new_arg = _mark_singular_powers(expr.args[0], _bound, _in_subs)
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
         if not (_bound and (new_arg.free_symbols & _bound)):
             if _is_singular_zero_arg(sp.cos(new_arg)):
                 return sp.nan
         return expr if new_arg is expr.args[0] else expr.func(new_arg)
+    if isinstance(expr, (sp.coth, sp.csch)):
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
+        if not (_bound and (new_arg.free_symbols & _bound)):
+            if _is_sinh_zero_arg(new_arg):
+                return sp.nan
+        return expr if new_arg is expr.args[0] else expr.func(new_arg)
+    if isinstance(expr, sp.gamma):
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
+        if not (_bound and (new_arg.free_symbols & _bound)):
+            if _is_gamma_pole(new_arg):
+                return sp.nan
+        return expr if new_arg is expr.args[0] else expr.func(new_arg)
+    if isinstance(expr, sp.atanh):
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
+        if not (_bound and (new_arg.free_symbols & _bound)):
+            if _is_singular_zero_arg(new_arg - 1) or _is_singular_zero_arg(new_arg + 1):
+                return sp.nan
+        return expr if new_arg is expr.args[0] else expr.func(new_arg)
     if isinstance(expr, sp.DiracDelta):
-        new_arg = _mark_singular_powers(expr.args[0], _bound, _in_subs)
+        new_arg = _mark_singular_powers(expr.args[0], _bound, _subs_depth)
         if not (_bound and (new_arg.free_symbols & _bound)):
             if _is_singular_zero_arg(new_arg):
                 return sp.nan
         return expr if new_arg is expr.args[0] else expr.func(new_arg, *expr.args[1:])
     if not expr.args:
         return expr
-    new_args = tuple(_mark_singular_powers(a, _bound, _in_subs) for a in expr.args)
+    new_args = tuple(_mark_singular_powers(a, _bound, _subs_depth) for a in expr.args)
     if all(na is a for na, a in zip(new_args, expr.args)):
         return expr
     return expr.func(*new_args)
+
+
+def _finite_calculus(expr):
+    """Evaluate calculus nodes bottom-up before enclosing arithmetic can cancel singularities."""
+    operators = (sp.Limit, sp.Integral, sp.Sum, sp.Product)
+    invalid = (sp.nan, sp.zoo, sp.oo, -sp.oo)
+
+    def checked(value):
+        marked = _mark_singular_powers(value)
+        if isinstance(marked, sp.Basic) and marked.has(*invalid):
+            raise ValueError(f"Non-finite symbolic expression: {marked}")
+        return marked
+
+    def visit(node):
+        if isinstance(node, sp.MatrixBase):
+            return node.applyfunc(visit)
+        if not isinstance(node, sp.Basic) or not node.has(*operators):
+            return checked(node)
+        if isinstance(node, sp.Limit):
+            func, var, endpoint, direction = node.args
+            endpoint = boundary(endpoint)
+            return checked(sp.Limit(visit(func), var, endpoint, dir=str(direction)).doit())
+        if isinstance(node, (sp.Integral, sp.Sum, sp.Product)):
+            limits = [(var, *(boundary(point) for point in ends)) for var, *ends in node.limits]
+            return checked(node.func(visit(node.function), *limits).doit())
+        if isinstance(node, sp.Subs):
+            new_pts = tuple(visit(p) for p in node.point)
+            new_e = node.expr if (set(node.variables) & node.expr.free_symbols) else visit(node.expr)
+            return checked(sp.Subs(new_e, node.variables, new_pts))
+        children = tuple(visit(arg) for arg in node.args)
+        return checked(node.func(*children))
+
+    def boundary(point):
+        return point if point in (sp.oo, -sp.oo) else visit(point)
+
+    return visit(expr)
 
 
 def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
@@ -323,17 +428,9 @@ def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
         finally:
             active.remove(vid)
     raw = _mark_singular_powers(sp.sympify(expr))
+    raw = _mark_singular_powers(_finite_calculus(raw))
     if raw.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
         raise ValueError(f"Non-finite symbolic expression: {raw}")
-    if raw.has(sp.Integral, sp.Sum, sp.Product, sp.Limit):
-        for node in sp.preorder_traversal(raw):
-            if isinstance(node, (sp.Integral, sp.Sum, sp.Product, sp.Limit)):
-                ev = node.doit()
-                if ev.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
-                    raise ValueError(f"Non-finite symbolic expression: {ev}")
-        raw = _mark_singular_powers(raw.doit())
-        if raw.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
-            raise ValueError(f"Non-finite symbolic expression: {raw}")
     if raw.is_number and not raw.has(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Derivative):
         re_r, im_r = raw.as_real_imag()
         s_re = _strict_sign(_normalize_real_expr(re_r), 20)
@@ -378,52 +475,57 @@ def symcheck(name, expr):
     return _record(_is_zero(expr), name)
 
 
-def _subs_preserving_singular(expr, at, _in_subs=False):
+def _subs_preserving_singular(expr, at, _subs_depth=0):
     if isinstance(expr, sp.MatrixBase):
-        return expr.applyfunc(lambda e: _subs_preserving_singular(e, at, _in_subs))
+        return expr.applyfunc(lambda e: _subs_preserving_singular(e, at, _subs_depth))
     if not isinstance(expr, sp.Basic):
         return expr
     if expr in at:
-        return _mark_singular_powers(sp.sympify(at[expr]), _in_subs=_in_subs)
+        return _mark_singular_powers(sp.sympify(at[expr]), _subs_depth=_subs_depth)
     if isinstance(expr, sp.Piecewise):
         out_pairs = []
         for val, cond in expr.args:
-            nc = _subs_preserving_singular(cond, at, _in_subs=_in_subs)
+            nc = _subs_preserving_singular(cond, at, _subs_depth=_subs_depth)
+            if nc is sp.nan or (isinstance(nc, sp.Basic) and nc.has(sp.nan)):
+                return sp.nan
             if isinstance(nc, sp.Basic):
                 nc = nc.doit()
             if isinstance(nc, (sp.Eq, sp.Ne)):
-                cdiff = _mark_singular_powers(nc.lhs - nc.rhs, _in_subs=_in_subs)
+                cdiff = _mark_singular_powers(nc.lhs - nc.rhs, _subs_depth=_subs_depth)
+                if cdiff is sp.nan or (isinstance(cdiff, sp.Basic) and cdiff.has(sp.nan, sp.zoo, sp.oo, -sp.oo)):
+                    return sp.nan
                 cz = _is_certified_zero(cdiff)
                 if cz is True:
                     nc = sp.true if isinstance(nc, sp.Eq) else sp.false
                 elif cz is False:
                     nc = sp.false if isinstance(nc, sp.Eq) else sp.true
             if nc is sp.true or nc is True:
-                out_pairs.append((_subs_preserving_singular(val, at, _in_subs=_in_subs), sp.true))
+                out_pairs.append((_subs_preserving_singular(val, at, _subs_depth=_subs_depth), sp.true))
                 break
             if nc is sp.false or nc is False:
                 continue
-            out_pairs.append((_subs_preserving_singular(val, at, _in_subs=_in_subs), nc))
+            out_pairs.append((_subs_preserving_singular(val, at, _subs_depth=_subs_depth), nc))
         return sp.Piecewise(*out_pairs) if out_pairs else sp.nan
     if isinstance(expr, sp.Limit):
         var, endpoint = expr.args[1:3]
         fresh = sp.Dummy(getattr(var, "name", None), **var.assumptions0)
         scoped = {k: v for k, v in at.items() if not isinstance(k, sp.Basic) or not k.has(var)}
         scoped[var] = fresh
-        body = _subs_preserving_singular(expr.args[0], scoped, _in_subs=_in_subs)
-        point = _subs_preserving_singular(endpoint, at, _in_subs=_in_subs)
+        body = _subs_preserving_singular(expr.args[0], scoped, _subs_depth=_subs_depth)
+        point = _subs_preserving_singular(endpoint, at, _subs_depth=_subs_depth)
         if (isinstance(body, sp.Basic) and body.has(sp.nan)) or (
             isinstance(point, sp.Basic) and point.has(sp.nan)
         ):
             return sp.nan
-        return sp.Limit(body, fresh, point, *expr.args[3:])
+        result = sp.Limit(body, fresh, point, *expr.args[3:])
+        return result if result.free_symbols else _finite_calculus(result)
     if isinstance(expr, (sp.Integral, sp.Sum, sp.Product)):
         scoped = dict(at)
         limits = []
         for var, *bounds in reversed(expr.limits):
             fresh = sp.Dummy(getattr(var, "name", None), **var.assumptions0)
             endpoints = bounds if bounds else ([var] if isinstance(expr, sp.Integral) else [])
-            sub_endpoints = tuple(_subs_preserving_singular(b, scoped, _in_subs=_in_subs) for b in endpoints)
+            sub_endpoints = tuple(_subs_preserving_singular(b, scoped, _subs_depth=_subs_depth) for b in endpoints)
             if any(isinstance(b, sp.Basic) and b.has(sp.nan) for b in sub_endpoints):
                 return sp.nan
             limits.append((fresh, *sub_endpoints))
@@ -432,16 +534,17 @@ def _subs_preserving_singular(expr, at, _in_subs=False):
                 if not isinstance(k, sp.Basic) or var not in k.free_symbols
             }
             scoped[var] = fresh
-        body = _subs_preserving_singular(expr.function, scoped, _in_subs=_in_subs)
+        body = _subs_preserving_singular(expr.function, scoped, _subs_depth=_subs_depth)
         if isinstance(body, sp.Basic) and body.has(sp.nan):
             return sp.nan
-        return expr.func(body, *reversed(limits))
+        result = expr.func(body, *reversed(limits))
+        return result if result.free_symbols else _finite_calculus(result)
     if isinstance(expr, sp.Subs):
         func_at = {k: v for k, v in at.items() if isinstance(k, sp.core.function.UndefinedFunction)}
         val_at = {k: v for k, v in at.items() if k not in func_at}
         res = expr.subs(func_at) if func_at else expr
         if not isinstance(res, sp.Subs):
-            return _subs_preserving_singular(res, val_at, _in_subs=_in_subs)
+            return _subs_preserving_singular(res, val_at, _subs_depth=_subs_depth)
         bound = set(res.variables)
         inner_at = {k: v for k, v in val_at.items() if not isinstance(k, sp.Basic) or not (k.free_symbols & bound)}
         captured = any(isinstance(v, sp.Basic) and (v.free_symbols & bound) for v in inner_at.values())
@@ -451,50 +554,58 @@ def _subs_preserving_singular(expr, at, _in_subs=False):
         else:
             vars_out = res.variables
             base_expr = res.expr
-        new_e = _subs_preserving_singular(base_expr, inner_at, _in_subs=_in_subs) if inner_at else base_expr
-        new_pts = tuple(_subs_preserving_singular(p, val_at, _in_subs=_in_subs) for p in res.point)
+        new_e = _subs_preserving_singular(base_expr, inner_at, _subs_depth=_subs_depth) if inner_at else base_expr
+        new_pts = tuple(_subs_preserving_singular(p, val_at, _subs_depth=_subs_depth) for p in res.point)
         if (isinstance(new_e, sp.Basic) and new_e.has(sp.nan)) or any(
             isinstance(p, sp.Basic) and p.has(sp.nan) for p in new_pts
         ):
             return sp.nan
-        return _mark_singular_powers(sp.Subs(new_e, vars_out, new_pts), _in_subs=_in_subs)
+        return _mark_singular_powers(sp.Subs(new_e, vars_out, new_pts), _subs_depth=_subs_depth)
     if isinstance(expr, sp.Derivative):
         func_at = {k: v for k, v in at.items() if isinstance(k, sp.core.function.UndefinedFunction)}
         val_at = {k: v for k, v in at.items() if k not in func_at}
         res = expr.subs(func_at) if func_at else expr
         if not isinstance(res, sp.Derivative):
-            return _subs_preserving_singular(res, val_at, _in_subs=_in_subs)
+            return _subs_preserving_singular(res, val_at, _subs_depth=_subs_depth)
         bound = set(res.variables)
         inner_at = {k: v for k, v in val_at.items() if k not in bound}
         outer_at = {k: v for k, v in val_at.items() if k in bound}
+        dep_at = {
+            k: v for k, v in inner_at.items()
+            if isinstance(k, sp.Basic) and (k.free_symbols & bound)
+        }
+        indep_at = {k: v for k, v in inner_at.items() if k not in dep_at}
         captured = any(
-            isinstance(v, sp.Basic)
-            and (v.free_symbols & bound)
-            and not (isinstance(k, sp.Basic) and (k.free_symbols & bound))
-            for k, v in inner_at.items()
+            isinstance(v, sp.Basic) and (v.free_symbols & bound)
+            for v in indep_at.values()
         )
         if captured:
             uniq_vars = tuple(dict.fromkeys(res.variables))
             rename = {v: sp.Dummy(getattr(v, "name", None), **v.assumptions0) for v in uniq_vars}
-            scoped = dict(inner_at)
-            scoped.update(rename)
-            new_e = _subs_preserving_singular(res.expr, scoped, _in_subs=_in_subs)
-            if isinstance(new_e, sp.Basic) and new_e.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+            base_expr = res.expr.xreplace(rename)
+            if dep_at:
+                renamed_dep = {
+                    k.xreplace(rename): (v.xreplace(rename) if isinstance(v, sp.Basic) else v)
+                    for k, v in dep_at.items()
+                }
+                base_expr = _subs_preserving_singular(base_expr, renamed_dep, _subs_depth=_subs_depth)
+            new_e = _subs_preserving_singular(base_expr, indep_at, _subs_depth=_subs_depth) if indep_at else base_expr
+            if new_e is sp.nan or (isinstance(new_e, sp.Basic) and new_e.has(sp.nan, sp.zoo, sp.oo, -sp.oo)):
                 return sp.nan
             new_vc = tuple((rename[v], c) for v, c in res.variable_count)
             rebuilt = sp.Derivative(new_e, *new_vc)
             pts = tuple(outer_at.get(v, v) for v in uniq_vars)
-            return _mark_singular_powers(sp.Subs(rebuilt, tuple(rename[v] for v in uniq_vars), pts), _in_subs=_in_subs)
-        new_e = _subs_preserving_singular(res.expr, inner_at, _in_subs=_in_subs) if inner_at else res.expr
+            return _mark_singular_powers(sp.Subs(rebuilt, tuple(rename[v] for v in uniq_vars), pts), _subs_depth=_subs_depth)
+        new_e = _subs_preserving_singular(res.expr, inner_at, _subs_depth=_subs_depth) if inner_at else res.expr
         if new_e is sp.nan or (isinstance(new_e, sp.Basic) and new_e.has(sp.nan, sp.zoo, sp.oo, -sp.oo)):
             return sp.nan
         rebuilt = sp.Derivative(new_e, *res.variable_count)
         if outer_at:
             rebuilt = rebuilt.subs(outer_at, simultaneous=True)
-        return _mark_singular_powers(rebuilt, _in_subs=_in_subs)
+        return _mark_singular_powers(rebuilt, _subs_depth=_subs_depth)
     if not expr.args:
         return expr
-    new_args = tuple(_subs_preserving_singular(a, at, _in_subs=_in_subs) for a in expr.args)
+    new_args = tuple(_subs_preserving_singular(a, at, _subs_depth=_subs_depth) for a in expr.args)
     if isinstance(expr, sp.Pow):
         if _is_singular_zero_exp(new_args[1]) and _is_singular_zero_arg(new_args[0]):
             return sp.nan
@@ -511,22 +622,42 @@ def _subs_preserving_singular(expr, at, _in_subs=False):
         if _is_singular_zero_arg(sp.cos(new_args[0])):
             return sp.nan
         return expr.func(*new_args)
+    if isinstance(expr, (sp.coth, sp.csch)):
+        if _is_sinh_zero_arg(new_args[0]):
+            return sp.nan
+        return expr.func(*new_args)
+    if isinstance(expr, sp.gamma):
+        if _is_gamma_pole(new_args[0]):
+            return sp.nan
+        return expr.func(*new_args)
+    if isinstance(expr, sp.atanh):
+        if _is_singular_zero_arg(new_args[0] - 1) or _is_singular_zero_arg(new_args[0] + 1):
+            return sp.nan
+        return expr.func(*new_args)
     if isinstance(expr, sp.DiracDelta):
         if _is_singular_zero_arg(new_args[0]):
             return sp.nan
         return expr.func(*new_args)
+    if not isinstance(expr, sp.Expr) and any(
+        a is sp.nan or (isinstance(a, sp.Basic) and a.has(sp.nan, sp.zoo)) for a in new_args
+    ):
+        return sp.nan
     rebuilt = expr.func(*new_args)
     if expr.func in at:
-        return _mark_singular_powers(rebuilt.subs({expr.func: at[expr.func]}), _in_subs=_in_subs)
+        return _mark_singular_powers(rebuilt.subs({expr.func: at[expr.func]}), _subs_depth=_subs_depth)
     return rebuilt
 
 
-def mutant(name, expr, *, at=None):
+def _eval_mutant_expr(expr, *, at=None):
     if at is not None:
         expr = _subs_preserving_singular(_mark_singular_powers(sp.sympify(expr)), dict(at))
-        expr = _mark_singular_powers(expr).doit()
+        expr = _finite_calculus(_mark_singular_powers(expr)).doit()
         expr = _mark_singular_powers(expr)
-    return _record(not _is_zero(expr, require_decision=True), "mutant caught: " + name)
+    return not _is_zero(expr, require_decision=True)
+
+
+def mutant(name, expr, *, at=None):
+    return _record(_eval_mutant_expr(expr, at=at), "mutant caught: " + name)
 
 
 def boolcheck(name, cond):
@@ -772,6 +903,52 @@ def summary():
         print("  FAILED: " + f)
     print("=" * 78)
     sys.exit(0 if k == n else 1)
+
+
+def _harness_selftest():
+    """Uncounted startup probes exercising R14/R15 singularity, capture, and calculus guards."""
+    xh, yh, zh = sp.symbols("x_h y_h z_h")
+    xrh = sp.Symbol("xr_h", real=True)
+    fh = sp.Function("f_h")
+    uh = sp.sin(1)**2 + sp.cos(1)**2 - 1
+    div_i = sp.Integral(1 / xrh, (xrh, 0, 1))
+
+    def refuses(fn):
+        try:
+            fn()
+            return False
+        except ValueError:
+            return True
+
+    probes = [
+        ("Piecewise undecided default", lambda: refuses(lambda: _eval_mutant_expr(sp.Piecewise((0, xrh > 0), (1, True)), at={yh: 1}))),
+        ("Piecewise Eq singular cond", lambda: refuses(lambda: _eval_mutant_expr(sp.Piecewise((0, sp.Eq(1 / xh, 0)), (1, True)), at={xh: uh}))),
+        ("Piecewise Gt singular cond", lambda: refuses(lambda: _eval_mutant_expr(sp.Piecewise((0, sp.Gt(1 / xh, 0)), (1, True)), at={xh: uh}))),
+        ("nested Integral exact zero", lambda: _eval_mutant_expr(sp.Integral(1, (xh, 0, yh), (yh, 0, 2)) - 2, at={yh: 3}) is False),
+        ("Limit capture", lambda: _eval_mutant_expr(sp.Limit(yh - xh, xh, 0) - xh, at={yh: xh}) is False),
+        ("Derivative AppliedUndef capture", lambda: _eval_mutant_expr(sp.Derivative(fh(xh, yh), xh) - xh, at={fh(xh, yh): xh * yh, yh: xh}) is False),
+        ("canceling Derivative at pole", lambda: refuses(lambda: _eval_mutant_expr(sp.Add(1, sp.Derivative(1 / xh, xh), -sp.Derivative(1 / xh, xh), evaluate=False), at={xh: uh}))),
+        ("nested Subs pole", lambda: refuses(lambda: _is_zero(sp.Add(sp.Subs(sp.Subs(1 / xh, xh, yh), yh, uh), -sp.Subs(sp.Subs(1 / xh, xh, yh), yh, uh), evaluate=False)))),
+        ("coth/gamma/atanh poles", lambda: all(refuses(lambda e=e: _is_zero(sp.Add(e, -e, evaluate=False))) for e in (sp.coth(uh), sp.gamma(-2 + uh), sp.atanh(1 + uh)))),
+        ("indefinite Integral cancel pole", lambda: refuses(lambda: _eval_mutant_expr(sp.Add(sp.Integral(1 / xh, xh), -sp.Integral(1 / xh, xh), evaluate=False), at={xh: uh}))),
+        ("mutant inv/zero-mul divergent Integral", lambda: refuses(lambda: _eval_mutant_expr(1 + sp.Pow(div_i, -1, evaluate=False), at={})) and refuses(lambda: _eval_mutant_expr(1 + sp.Mul(0, div_i, evaluate=False), at={}))),
+        ("convergent improper calculus positive", lambda: _is_zero(sp.Integral(sp.exp(-xh), (xh, 0, sp.oo)) - 1) is True and _is_zero(sp.Sum(sp.Rational(1, 2)**xh, (xh, 1, sp.oo)) - 1) is True and _is_zero(sp.Limit(1 / xh, xh, sp.oo)) is True),
+        ("convergent Integral reciprocal positive", lambda: _is_zero(1 / sp.Integral(xh, (xh, 0, 1)) - 2) is True and _eval_mutant_expr(1 / sp.Integral(xh, (xh, 0, 1)) - 3) is True),
+    ]
+    bad = []
+    for pname, fn in probes:
+        try:
+            ok = fn()
+        except Exception as exc:
+            ok = False
+            pname += f" ({type(exc).__name__}: {exc})"
+        if ok is not True:
+            bad.append(pname)
+    if bad:
+        raise AssertionError("harness self-test failed: " + "; ".join(bad))
+
+
+_harness_selftest()
 
 
 # ----------------------------------------------------------------------------

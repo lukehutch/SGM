@@ -1052,8 +1052,8 @@ Proved directly from explicit `4 × 4` diagonal Lorentzian metrics `g_TT = diag(
 and `g_scal = diag(-α², W², W², W²)`, exact Plebański determinant/inverse constitutive operator
 `diagPlebanskiK`, explicit 4D phase projection `planarPhase c t x y z = c * t - z`, and genuine
 `HasDerivAt` second partial derivatives of linearized metric perturbations fed into `linRiemann0i0i`:
-1. **Non-null TT geodesic deviation from Fermi time-dilation saddle:** `-m c² ∇α_Fermi` reproduces
-   the exact TT geodesic deviation force `(F_x, F_y, F_z) = ((1/2) m (ḧ_+ x + ḧ_× y), (1/2) m (ḧ_× x - ḧ_+ y), 0)`,
+1. **Comoving TT geodesic deviation from Fermi time-dilation saddle:** `-m c² ∇α_Fermi` reproduces
+   the linear-in-separation TT Jacobi force `(F_x, F_y, F_z) = ((1/2) m (ḧ_+ x + ḧ_× y), (1/2) m (ḧ_× x - ḧ_+ y), 0)`,
    while `linRiemann0i0i` on `h_TT` yields `R_{0x0x}^TT = -ḧ_+/(2c²)`, `R_{0y0y}^TT = +ḧ_+/(2c²)`,
    exact tracelessness `R_{0x0x}^TT + R_{0y0y}^TT + R_{0z0z}^TT = 0`, and nonzero transverse shear
    `R_{0x0x}^TT - R_{0y0y}^TT = -ḧ_+/c²`;
@@ -1089,7 +1089,7 @@ theorem tt_wave_fermi_sgm_and_spin2_necessity
     let hxx_00 := 2 * γ * ε * fpp
     let R0x0x_scal := linRiemann0i0i 0 hxx_00
     let R0y0y_scal := linRiemann0i0i 0 hxx_00
-    -- (1) Exact SGM spectral-gradient force `-m c² ∇α_Fermi` = exact TT geodesic deviation + tidal shear:
+    -- (1) Exact SGM spectral-gradient force `-m c² ∇α_Fermi` = comoving TT Jacobi force + tidal shear:
     (HasDerivAt (fun x' => -(m * c ^ 2 * α_Fermi x' y z))
       ((1 / 2 : ℝ) * m * (hpp * x + hxx * y)) x) ∧
     (HasDerivAt (fun y' => -(m * c ^ 2 * α_Fermi x y' z))
@@ -1976,7 +1976,7 @@ resolution of the sub-Planckian kugelblitz paradox**
 1. *Strict static causal asymmetry:* On a static metric with constant lapse `α(x) ≡ α₀ > 0`
    and arbitrary spatial metric/connection/curvature `(h^{ij}, Γ3, R^{(3)}_{ij})`, the constant-lapse
    1D `HasDerivAt` certificate paired with vanishing spatial gradient `dα = 0` and Hessian `ddα = 0`
-   yields `covHessian Γ3 dα ddα i j = 0`, rest-probe acceleration `Γ^k_{00} = α₀ ∑_j h^{kj} dα_j = 0`,
+   yields `covHessian Γ3 dα ddα i j = 0`, connection coefficient `Γ^k_{00} = α₀ ∑_j h^{kj} dα_j = 0` (coordinate acceleration `-c² Γ^k_{00} = 0`),
    static force `-m c² dα_k = 0`, and static gravitoelectric tidal tensor `R_{0i0j} = α₀ D_i D_j α = 0`,
    while vacuum closure (`R_{ij} = R^{(3)}_{ij} - α₀⁻¹ D_i D_j α = 0`) forces `R^{(3)}_{ij} = 0`.
 2. *Local Position Invariance of the proper Planck aperture (`W_{Planck,prop} ≡ 1`):*

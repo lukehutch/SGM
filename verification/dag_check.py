@@ -73,8 +73,8 @@ FLOAT_RE = re.compile(
 
 def strip_comments(text):
     """Mask standard verbatim material and comments while retaining source offsets."""
-    tokens = re.compile(r"\\begin\{(verbatim\*?)\}|\\verb(?![A-Za-z@])\*?|\\[^A-Za-z@\n]|%")
-    inline = re.compile(r"([^\n])[^\n]*?\1")
+    tokens = re.compile(r"\\begin\s*\{(verbatim\*?)\}|\\verb(?![A-Za-z@])\*?|\\[^A-Za-z@\n]|%")
+    inline = re.compile(r" *([^\n])[^\n]*?\1")
     spans = []
     pos = 0
     while match := tokens.search(text, pos):
@@ -93,7 +93,7 @@ def strip_comments(text):
             else:
                 end = text.find("\n", pos)
                 pos = len(text) if end < 0 else end
-        else:
+        elif match.group() != r"\\":
             continue
         spans.append((match.start(), pos))
     parts = []
@@ -115,8 +115,8 @@ def regions(text):
         return m.start() if m else None
 
     end = len(text)
-    abs_a = find(re.compile(r"\\begin\{abstract\}"))
-    abs_b = find(re.compile(r"\\end\{abstract\}"), abs_a + 1) if abs_a is not None else None
+    abs_a = find(re.compile(r"\\begin\s*\{abstract\}"))
+    abs_b = find(re.compile(r"\\end\s*\{abstract\}"), abs_a + 1) if abs_a is not None else None
     intro = find(INTRO_RE)
     bib = find(BIB_RE)
     appendix = find(APPENDIX_RE)
@@ -138,7 +138,7 @@ def regions(text):
         bounds.append((abs_a, abs_b if abs_b is not None else end, "abstract"))
     if intro is not None:
         bounds.append((intro, after_intro, "intro"))
-    main_start = after_intro if after_intro is not None else 0
+    main_start = after_intro if after_intro is not None else (abs_b if abs_b is not None else 0)
     if main_start < pre_bib_end:
         bounds.append((main_start, pre_bib_end, "main"))
     if appendix is not None:
@@ -338,11 +338,11 @@ def check_checkfile(path, labels, text, strict=False):
                 + r"):"
             )
         ext_trail_pat = re.compile(
-            r"(?:$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:])))|:(?![\w:]))"
+            r"(?:$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])))|:(?![\w:]))"
         )
         arxiv_id_pat = re.compile(
             r"(?<![\w:/.?!\)\]\}>])(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
-            r"(?=$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:])))|:(?![\w:]))"
+            r"(?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])))|:(?![\w:]))"
         )
         doi_start_pat = re.compile(r"(?<![\w:/.?!\)\]\}>])(?i:doi):10\.\d{4,9}/")
 

@@ -117,6 +117,24 @@ def _zero_status(expr, _seen=frozenset()):
                     return None
                 continue
             try:
+                if isinstance(sub, sp.Piecewise):
+                    for pair in sub.args:
+                        for rel in pair.cond.atoms(sp.core.relational.Relational):
+                            left, right = rel.args
+                            if right.is_Symbol and not left.free_symbols:
+                                left, right = right, left
+                            if left.is_Symbol and not right.free_symbols:
+                                selected = sub.subs(left, right)
+                                if (
+                                    selected.has(*_bad_post)
+                                    or getattr(selected, "is_finite", None) is False
+                                    or (
+                                        selected != sub
+                                        and not isinstance(selected, sp.MatrixExpr)
+                                        and _zero_status(selected, _seen) is None
+                                    )
+                                ):
+                                    return None
                 if isinstance(sub, sp.Piecewise) and sub.args[-1].cond is not sp.true:
                     if sp.simplify(sp.Or(*(pair.cond for pair in sub.args))) is not sp.true:
                         return None
@@ -158,6 +176,12 @@ def _zero_status(expr, _seen=frozenset()):
             return None
         try:
             value = value.doit()
+            if (
+                value.has(sp.HadamardPower)
+                and not value.atoms(sp.MatrixSymbol)
+                and all(isinstance(d, (int, sp.Integer)) for d in value.shape)
+            ):
+                value = value.as_explicit()
         except (ZeroDivisionError, ValueError):
             return None
         if value.has(*_bad_post):
@@ -1532,8 +1556,22 @@ def part_3():
              [sp.expand(sp.diff(theta_lin, lam) + R0s + R1s * lam), theta_lin.subs(lam, 0)])
     dA_exact = sp.integrate(theta_lin, (lam, -lam0, 0))                  # int theta d lam, per unit area
     dA_print = sp.integrate(-lam * (R0s + R1s * lam), (lam, -lam0, 0))   # printed integrand (-lam) R_kk
-    symcheck("remainder of eq:rindler_dA == R_1 lambda_0^3 / 6 (cubic in lambda_0)", sp.expand(dA_exact - dA_print - R1s * lam0**3 / 6))
-    mutant("eq:rindler_dA printed without a remainder (exact at finite lambda_0)", sp.expand(dA_exact - dA_print))
+    # F15.2: exact vacuum Rosen plane wave ds^2 = -2 du dv + cos^2(bu) dx^2 + cosh^2(bu) dy^2 has R_uu == 0,
+    # theta(0) == sigma(0) == 0, yet finite delta A / A_0 = 1 - cos(b u0) cosh(b u0) = b^4 u0^4 / 6 + O(u0^8) != 0
+    # while leading affine-order limit lim_{u0->0} delta A / (A_0 u0^2) == 0 matches R_uu == 0.
+    u_rw, b_rw, u0_rw = sp.symbols("u_rw b_rw u0_rw", positive=True)
+    p_rw, q_rw = sp.cos(b_rw * u_rw), sp.cosh(b_rw * u_rw)
+    Ruu_rw = sp.simplify(-sp.diff(p_rw, u_rw, 2) / p_rw - sp.diff(q_rw, u_rw, 2) / q_rw)
+    th_rw = sp.simplify(sp.diff(sp.log(p_rw * q_rw), u_rw))
+    sig_rw = sp.simplify(sp.diff(sp.log(p_rw), u_rw) - th_rw / 2)
+    raych_rw = sp.simplify(sp.diff(th_rw, u_rw) + sp.Rational(1, 2) * th_rw**2 + 2 * sig_rw**2)
+    dA_rw_ser = sp.series(1 - (p_rw * q_rw).subs(u_rw, -u0_rw), u0_rw, 0, 5).removeO()
+    lim_rw_lead = sp.limit((1 - (p_rw * q_rw).subs(u_rw, -u0_rw)) / u0_rw**2, u0_rw, 0)
+    symcheck("remainder of eq:rindler_dA == R_1 lambda_0^3 / 6 and vacuum Rosen plane wave leading-order closure",
+             [sp.expand(dA_exact - dA_print - R1s * lam0**3 / 6), Ruu_rw, th_rw.subs(u_rw, 0), sig_rw.subs(u_rw, 0),
+              raych_rw, sp.simplify(dA_rw_ser - b_rw**4 * u0_rw**4 / 6), lim_rw_lead])
+    mutant("eq:rindler_dA printed without a remainder or finite-integral vacuum Rosen plane wave balance fails",
+           sp.expand(dA_exact - dA_print), dA_rw_ser)
     mutant("retired remainder O(lambda_0^3 A_B) has SI dimension m^5, not m^2", 3 * D_M + 2 * D_M - 2 * D_M)
     mutant("flipped sign +lambda R_kk violates Raychaudhuri focusing", sp.diff(+lam * Rkk, lam) + Rkk)
 
@@ -1660,11 +1698,21 @@ def part_3():
     fr_cut_sol = sp.simplify(fr_cut_res.subs(th_fr, 72 * beta_fr / L_fr**3))
     fr_deg_res = sp.simplify(((2 * beta_fr * R_fr) * th_fr + sp.diff(2 * beta_fr * R_fr, x_fr)).subs(x_fr, 0))
     L_cs_min_bad = sp.simplify(Om_cs**4 * sp.Rational(1, 2) * Om_cs**(-2) * sp.diff(phi_cs / Om_cs, t)**2 - sp.Rational(1, 2) * sp.diff(phi_cs, t)**2 - sp.diff(-sp.Rational(1, 2) * (sp.diff(Om_cs, t) / Om_cs) * phi_cs**2, t))
-    symcheck("SI Wald == k_B eta, Bueno Eq. B9, conformal scalar Weyl invariance, C^3/C^4/C^5 f(R) regularity, and f(R) entropy-stationarity cut",
+    # F15.3: EGJ f(R) bulk production coefficient C = 3/2 uniquely cancels (3/2 - C)(F')^2/F on a shear-free stationary cut
+    lam_egj, Rkk_egj, C_egj = sp.symbols("lam_egj Rkk_egj C_egj", real=True)
+    F_egj = sp.Function("F_egj", positive=True)(lam_egj)
+    th_egj = sp.Function("th_egj")(lam_egj)
+    d_egj = sp.simplify(sp.diff(F_egj * th_egj + sp.diff(F_egj, lam_egj), lam_egj).subs(
+        sp.diff(th_egj, lam_egj), -sp.Rational(1, 2) * th_egj**2 - Rkk_egj
+    ).subs(th_egj, -sp.diff(F_egj, lam_egj) / F_egj))
+    egj_bulk_res = sp.simplify(-d_egj - C_egj * sp.diff(F_egj, lam_egj) ** 2 / F_egj - (F_egj * Rkk_egj - sp.diff(F_egj, lam_egj, 2)))
+    egj_bulk_C32 = sp.simplify(egj_bulk_res.subs(C_egj, sp.Rational(3, 2)))
+    egj_bulk_C1_mut = sp.simplify(egj_bulk_res.subs(C_egj, 1))
+    symcheck("SI Wald == k_B eta, Bueno Eq. B9, conformal scalar Weyl invariance, C^3/C^4/C^5 f(R) regularity, and f(R) stationary cut + EGJ C=3/2 bulk law",
              [S_wald_dens - kB * eta_bh, E0_weyl_4d, sp.simplify(E0_gb_4d - xi_cg * Rbar_cg / 6), L_cs_res,
-              lim_boxR_c3 + sp.Rational(315, 8), lim_boxR_c4, lim_dboxR_c4 + sp.Rational(2835, 16), fr_cut_sol])
-    mutant("c^3 Einstein dims, GB E_0 != 0, minimal scalar, C^3/C^4 singularities, and theta=0 or f'=0 f(R) cuts fail",
-           (D_G - 3 * D_C + D_T) - (-2 * D_M), E0_gb_4d, L_cs_min_bad, lim_boxR_c3, lim_dboxR_c4, fr_cut_zero_th, fr_deg_res)
+              lim_boxR_c3 + sp.Rational(315, 8), lim_boxR_c4, lim_dboxR_c4 + sp.Rational(2835, 16), fr_cut_sol, egj_bulk_C32])
+    mutant("c^3 Einstein dims, GB E_0 != 0, minimal scalar, C^3/C^4 singularities, theta=0/f'=0 cuts, and C=1 != 3/2 EGJ bulk law fail",
+           (D_G - 3 * D_C + D_T) - (-2 * D_M), E0_gb_4d, L_cs_min_bad, lim_boxR_c3, lim_dboxR_c4, fr_cut_zero_th, fr_deg_res, egj_bulk_C1_mut)
     # Wrong coefficient +1/2 R instead of -1/2 R gives nabla^mu(R_{mu r} + 1/2 R g_{mu r}) = d_r R != 0 on non-constant-R metrics:
     G_bad = sp.Matrix(4, 4, lambda i, j: sp.simplify(Ric_sph[i, j] + sp.Rational(1, 2) * R_sph * g_sph[i, j]))
     div_G_bad = sp.Integer(0)
@@ -1968,8 +2016,15 @@ def part_3():
     # K = 4 * (sum p_i^2(p_i-1)^2 + sum_{i<j} p_i^2 p_j^2) / s^4
     kas_ric_res = [sum(pk * (pk - 1) for pk in p_kas), sum(p_kas) - 1]
     kas_K_coeff = 4 * (sum(pk**2 * (pk - 1)**2 for pk in p_kas) + p_kas[0]**2 * p_kas[1]**2 + p_kas[0]**2 * p_kas[2]**2 + p_kas[1]**2 * p_kas[2]**2)
-    symcheck("Scale 1 Schwarzschild => Scale 2 force -GMm/r^2 and vacuum Kasner free initial data (Ric==0, K=64/(27 s^4))",
-             [F_proper + G * M * m / r**2, *kas_ric_res, kas_K_coeff - sp.Rational(64, 27)])
+    # F15.4: de Sitter TT retarded Green's function (delta(s)/r + Theta(s)/(eta*eta'))/(4 pi) has exact interior tail 1/3 at (-3,-1,1)
+    eta_ds, etap_ds, r_ds = sp.symbols("eta_ds etap_ds r_ds", real=True)
+    u_ds_tail = 1 / (eta_ds * etap_ds)
+    ds_tail_pde = sp.simplify(sp.diff(u_ds_tail, eta_ds, 2) - sp.diff(u_ds_tail, r_ds, 2) - (2 / r_ds) * sp.diff(u_ds_tail, r_ds) - 2 / eta_ds**2 * u_ds_tail)
+    ds_cone_cancel = sp.simplify((-2 / (eta_ds**2 * etap_ds) + 2 / (r_ds * eta_ds * etap_ds) - 2 / (eta_ds**2 * r_ds)).subs(etap_ds, eta_ds - r_ds))
+    ds_tail_val = u_ds_tail.subs({etap_ds: -3, eta_ds: -1})
+    symcheck("Scale 1 Schwarzschild => Scale 2 force -GMm/r^2, vacuum Kasner free initial data, and curved de Sitter TT retarded tail",
+             [F_proper + G * M * m / r**2, *kas_ric_res, kas_K_coeff - sp.Rational(64, 27),
+              ds_tail_pde, ds_cone_cancel, ds_tail_val - sp.Rational(1, 3)])
     u_self_m = 2 * (m / m_P_sym) ** 2 if "m_P_sym" in locals() else 2 * (m / sp.sqrt(hb * c / G)) ** 2
     symcheck("Planck-mass probe saturates u_self(m_P) == 2", sp.simplify(u_self_m.subs(m, sp.sqrt(hb * c / G)) - 2))
     u_self_mP = 2.0 * G_SI * M_P_SI / (C_SI**2 * (HBAR_SI / (M_P_SI * C_SI)))
@@ -2488,7 +2543,14 @@ def part_3():
     coords3_st = [r, th, ph]
     Ric4_st, _, G4_st = ricci_tensor_and_scalar(g4_st, coords4_st)
     Ric3_st, R3_st, G3_st = ricci_tensor_and_scalar(h3_st, coords3_st)
-    symcheck("general static Gamma^r_{00} == alpha h^{rr} alpha'", sp.simplify(G4_st[1][0][0] - al_fn * sp.diff(al_fn, r) / f_fn**2))
+    # F15.6: coordinate acceleration from rest is d^2x^k/dt^2 = -c^2 Gamma^k_{00} (SI m s^-2), giving -g in Rindler at x=0
+    g_rind, x_rind = sp.symbols("g_rind x_rind", positive=True)
+    al_rind = 1 + g_rind * x_rind / c**2
+    gam_rind_0 = sp.simplify((al_rind * sp.diff(al_rind, x_rind)).subs(x_rind, 0))
+    acc_rind_0 = sp.simplify(-c**2 * gam_rind_0)
+    symcheck("general static Gamma^r_{00} == alpha h^{rr} alpha' and Rindler rest acceleration d^2x/dt^2 == -c^2 Gamma^x_{00} == -g [m s^-2]",
+             [sp.simplify(G4_st[1][0][0] - al_fn * sp.diff(al_fn, r) / f_fn**2),
+              acc_rind_0 + g_rind, (2 * D_C + (-D_M)) - (D_M - 2 * D_S)])
     DDal_st = sp.zeros(3, 3)
     for i in range(3):
         for j in range(3):
@@ -2521,8 +2583,9 @@ def part_3():
     symcheck("constant alpha on curved 3-sphere has R_{0th 0th} == 0", sp.simplify(r0i0i_st(2).subs({al_fn: al0_c, f_fn: f_sph}).doit()))
     # Mutant: non-constant Schwarzschild lapse yields nonzero Gamma^r_{00} and R_{0r0r}
     al_schw_st = sp.sqrt(1 - R_s / r)
-    mutant("non-constant Schwarzschild alpha(r) produces nonzero static tidal curvature R_{0r0r}",
-           sp.simplify(r0i0i_st(1).subs({al_fn: al_schw_st, f_fn: 1 / al_schw_st}).doit()))
+    mutant("non-constant Schwarzschild alpha(r) produces nonzero R_{0r0r} and Gamma^k_{00} alone has wrong sign/SI units for rest acceleration",
+           sp.simplify(r0i0i_st(1).subs({al_fn: al_schw_st, f_fn: 1 / al_schw_st}).doit()),
+           (-D_M) - (D_M - 2 * D_S), sp.simplify(c**2 * gam_rind_0 - (-g_rind)))
 
     # ------------------------------------------------------------------------
     # eq:planck_nonwarp_nogo (sgm_fields.tex L912) -- Block V2.1-3h
@@ -2688,12 +2751,56 @@ def part_3():
     g00_k = -(1 - Rs_k * r_k / Sig_k)
     grr_k = Sig_k / Del_k
     g0ph_k = -Rs_k * a_k * r_k * sp.sin(th) ** 2 / Sig_k
-    symcheck("Kerr -g_00 g_rr == 1 - a_K^2 sin^2 th / Delta_K",
-             sp.simplify(-g00_k * grr_k - (1 - a_k**2 * sp.sin(th) ** 2 / Del_k)))
+    # F15.1: full 4D Christoffel/Einstein check of areal spherical d/dr ln(-g00 g_rr) == r g_rr (G^r_r - G^0_0)
+    # vs vacuum counterexamples in Prop 3's isotropic Schwarzschild r_iso and non-spherical Curzon-Chazy Weyl metric
+    t_sm, r_sm, th_sm, ph_sm, rg_sm = sp.symbols("t_sm r_sm th_sm ph_sm rg_sm", positive=True)
+    A_sm = sp.Function("A_sm", positive=True)(r_sm)
+    B_sm = sp.Function("B_sm", positive=True)(r_sm)
+
+    def _diag_G00_Grr_Rrt(g_diag):
+        cs = (t_sm, r_sm, th_sm, ph_sm)
+        Gam = [[[sp.Rational(1, 2) / g_diag[l] * (
+            (sp.diff(g_diag[l], cs[m]) if l == n else 0)
+            + (sp.diff(g_diag[l], cs[n]) if l == m else 0)
+            - (sp.diff(g_diag[m], cs[l]) if m == n else 0)
+        ) for n in range(4)] for m in range(4)] for l in range(4)]
+        Ric_d = [sum(
+            sp.diff(Gam[l][m][m], cs[l]) - sp.diff(Gam[l][m][l], cs[m])
+            + sum(Gam[l][l][p] * Gam[p][m][m] - Gam[l][m][p] * Gam[p][m][l] for p in range(4))
+            for l in range(4)
+        ) for m in range(4)]
+        Ric_12 = sp.simplify(sp.expand_trig(sum(
+            sp.diff(Gam[l][1][2], cs[l]) - sp.diff(Gam[l][1][l], cs[2])
+            + sum(Gam[l][l][p] * Gam[p][1][2] - Gam[l][1][p] * Gam[p][l][2] for p in range(4))
+            for l in range(4)
+        )))
+        R_sc = sum(Ric_d[m] / g_diag[m] for m in range(4))
+        return (
+            sp.simplify(Ric_d[0] / g_diag[0] - sp.Rational(1, 2) * R_sc),
+            sp.simplify(Ric_d[1] / g_diag[1] - sp.Rational(1, 2) * R_sc),
+            Ric_12,
+        )
+
+    G00_ar, Grr_ar, _ = _diag_G00_Grr_Rrt([-A_sm, B_sm, r_sm**2, r_sm**2 * sp.sin(th_sm) ** 2])
+    res_ar_sm = sp.simplify(sp.diff(sp.log(A_sm * B_sm), r_sm) - r_sm * B_sm * (Grr_ar - G00_ar))
+    u_sm = rg_sm / (2 * r_sm)
+    g_iso_sm = [-((1 - u_sm) / (1 + u_sm)) ** 2, (1 + u_sm) ** 4, (1 + u_sm) ** 4 * r_sm**2, (1 + u_sm) ** 4 * r_sm**2 * sp.sin(th_sm) ** 2]
+    G00_iso, Grr_iso, R12_iso = _diag_G00_Grr_Rrt(g_iso_sm)
+    lhs_iso_vac = sp.simplify(sp.diff(sp.log(-g_iso_sm[0] * g_iso_sm[1]), r_sm))
+    psi_cc = -rg_sm / r_sm
+    gam_cc = -rg_sm**2 * sp.sin(th_sm) ** 2 / (2 * r_sm**2)
+    g_cc_sm = [-sp.exp(2 * psi_cc), sp.exp(2 * (gam_cc - psi_cc)), sp.exp(2 * (gam_cc - psi_cc)) * r_sm**2, sp.exp(-2 * psi_cc) * r_sm**2 * sp.sin(th_sm) ** 2]
+    G00_cc, Grr_cc, R12_cc = _diag_G00_Grr_Rrt(g_cc_sm)
+    lhs_cc_vac = sp.simplify(sp.diff(sp.log(-g_cc_sm[0] * g_cc_sm[1]), r_sm))
+    symcheck("Kerr -g_00 g_rr == 1 - a_K^2 sin^2 th / Delta_K and areal spherical d/dr ln(-g00 g_rr) == r g_rr (G^r_r - G^0_0) vs isotropic/Curzon-Chazy vacua",
+             [sp.simplify(-g00_k * grr_k - (1 - a_k**2 * sp.sin(th) ** 2 / Del_k)),
+              res_ar_sm, G00_iso, Grr_iso, R12_iso, G00_cc, Grr_cc, R12_cc,
+              sp.simplify(lhs_iso_vac - 4 * rg_sm**2 / (r_sm * (4 * r_sm**2 - rg_sm**2))),
+              sp.simplify(lhs_cc_vac - 2 * rg_sm**2 * sp.sin(th_sm) ** 2 / r_sm**3)])
     symcheck("Kerr w_phi == -R_s a_K r sin^2 th / (Sigma_K - R_s r)",
              sp.simplify(-g0ph_k / g00_k - (-Rs_k * a_k * r_k * sp.sin(th) ** 2 / (Sig_k - Rs_k * r_k))))
-    mutant("nonzero Kerr spin a_K != 0 violates spherical -g_00 g_rr == 1",
-           sp.simplify(-g00_k * grr_k - 1))
+    mutant("nonzero Kerr spin a_K != 0 or non-areal isotropic Schw / non-spherical Curzon-Chazy vacua violate static -g_00 g_rr identity",
+           sp.simplify(-g00_k * grr_k - 1), lhs_iso_vac, lhs_cc_vac)
 
     # ------------------------------------------------------------------------
     # eq:bouguer_2pn (sgm_fields.tex L959) & Table tab:optical_2pn_discriminants -- Block V2.1-4c
@@ -2858,20 +2965,47 @@ def part_3():
     # eq:tt_sgm_force (sgm_fields.tex L1019) -- Block V2.1-5c
     # States: F_i = -m c^2 d_i alpha_Fermi = -m c^2 R_{0i0j} x^j = +(1/2) m h''_{ij}^TT x^j
     # Derived from: eq:tt_fermi_lapse, eq:unidirectional_map.
-    # Test: exact gradient of alpha_Fermi reproduces both + and x geodesic deviation; SI force [N].
-    # Mutant: flipping sign in alpha_Fermi yields wrong force sign -(1/2) m h''_{ij}^TT x^j.
+    # Test: exact gradient of alpha_Fermi reproduces comoving + and x Jacobi forces; SI force [N]; Manasse-Misner beta-velocity check.
+    # Mutant: flipping sign in alpha_Fermi fails F_x; nonzero longitudinal probe speed beta=1/2 departs from lapse-only acceleration.
     # ------------------------------------------------------------------------
-    eq("eq:tt_sgm_force", 1019, "F_i = -m c^2 d_i alpha_Fermi == +(1/2) m h''_{ij}^TT x^j (exact non-null geodesic deviation)")
+    eq("eq:tt_sgm_force", 1019, "F_i = -m c^2 d_i alpha_Fermi == +(1/2) m h''_{ij}^TT x^j (comoving TT Jacobi acceleration)")
     Fx_sgm = sp.simplify(-m * c**2 * sp.diff(al_fermi, x_f))
     Fy_sgm = sp.simplify(-m * c**2 * sp.diff(al_fermi, y_f))
     Fz_sgm = sp.simplify(-m * c**2 * sp.diff(al_fermi, z_f))
-    symcheck("F_x == +(1/2) m (h''_+ x + h''_x y)", Fx_sgm - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f))
+    # F15.5: full quadratic Manasse-Misner Fermi metric for h_xx=-h_yy=-(t-z)^2/L^2 gives d^2X/dt^2 = -(X/L^2)(1 - 2 beta + (2/3) beta^2)
+    X_mm, beta_mm, L_mm = sp.symbols("X_mm beta_mm L_mm", real=True)
+    h_mm = sp.zeros(4, 4)
+    h_mm[1, 1] = -(t - z_f) ** 2 / L_mm**2
+    h_mm[2, 2] = +(t - z_f) ** 2 / L_mm**2
+    cs_mm = (t, x_f, y_f, z_f)
+    R_mm = [[[[sp.Rational(1, 2) * (
+        sp.diff(h_mm[a, d], cs_mm[b], cs_mm[c]) + sp.diff(h_mm[b, c], cs_mm[a], cs_mm[d])
+        - sp.diff(h_mm[b, d], cs_mm[a], cs_mm[c]) - sp.diff(h_mm[a, c], cs_mm[b], cs_mm[d])
+    ) for d in range(4)] for c in range(4)] for b in range(4)] for a in range(4)]
+    xv_mm = (None, x_f, y_f, z_f)
+    hf_mm = sp.zeros(4, 4)
+    for i in range(1, 4):
+        for j in range(1, 4):
+            hf_mm[0, 0] -= R_mm[0][i][0][j] * xv_mm[i] * xv_mm[j]
+            hf_mm[0, i] -= sp.Rational(2, 3) * sum(R_mm[0][j][i][k] * xv_mm[j] * xv_mm[k] for k in range(1, 4))
+            hf_mm[i, 0] = hf_mm[0, i]
+            hf_mm[i, j] -= sp.Rational(1, 3) * sum(R_mm[i][k][j][l] * xv_mm[k] * xv_mm[l] for k in range(1, 4) for l in range(1, 4))
+    _gx_mm = lambda mu, nu: sp.simplify((sp.Rational(1, 2) * (
+        sp.diff(hf_mm[1, nu], cs_mm[mu]) + sp.diff(hf_mm[1, mu], cs_mm[nu]) - sp.diff(hf_mm[mu, nu], x_f)
+    )).subs({x_f: X_mm, y_f: 0, z_f: 0}))
+    ax_mm_true = sp.simplify(-(_gx_mm(0, 0) + 2 * _gx_mm(0, 3) * beta_mm + _gx_mm(3, 3) * beta_mm**2))
+    ax_mm_lapse = sp.simplify(-_gx_mm(0, 0))
+    symcheck("F_x == +(1/2) m (h''_+ x + h''_x y) and Manasse-Misner Fermi geodesic matches lapse gradient at comoving beta=0",
+             [Fx_sgm - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f),
+              sp.simplify(ax_mm_true.subs(beta_mm, 0) - ax_mm_lapse),
+              sp.simplify(ax_mm_true - (-X_mm / L_mm**2 * (1 - 2 * beta_mm + sp.Rational(2, 3) * beta_mm**2)))])
     symcheck("F_y == +(1/2) m (h''_x x - h''_+ y)", Fy_sgm - sp.Rational(1, 2) * m * (hxp_s * x_f - hpp_s * y_f))
     symcheck("F_z == 0 (strictly transverse)", Fz_sgm)
     symcheck("SI [m h'' x] == N", (D_KG - 2 * D_S + D_M) - D_N)
     al_fermi_bad = 1 + (hpp_s * (x_f**2 - y_f**2) + 2 * hxp_s * x_f * y_f) / (4 * c**2)
-    mutant("flipped sign in alpha_Fermi fails geodesic deviation F_x",
-           sp.simplify(-m * c**2 * sp.diff(al_fermi_bad, x_f)) - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f))
+    mutant("flipped sign in alpha_Fermi fails F_x and longitudinal speed beta=1/2 departs from lapse-only Fermi acceleration",
+           sp.simplify(-m * c**2 * sp.diff(al_fermi_bad, x_f)) - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f),
+           sp.simplify((ax_mm_true - ax_mm_lapse).subs(beta_mm, sp.Rational(1, 2))))
 
 
 # ============================================================================

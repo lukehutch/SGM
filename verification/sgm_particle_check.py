@@ -56,13 +56,13 @@ _TRIG_FN = (sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc)
 
 
 _SINGULAR_HEADS = (
-    sp.Pow, sp.MatPow, sp.DiracDelta, sp.Piecewise, sp.Subs, sp.Derivative, sp.Sum, sp.Product,
-    sp.log, sp.Mod, sp.atan2,
+    sp.Pow, sp.MatPow, sp.HadamardPower, sp.DiracDelta, sp.Piecewise, sp.Subs, sp.Derivative, sp.Sum, sp.Product,
+    sp.log, sp.Mod, sp.atan2, sp.arg,
     sp.tan, sp.sec, sp.cot, sp.csc,
     sp.tanh, sp.sech, sp.coth, sp.csch,
     sp.atan, sp.acot, sp.atanh, sp.acoth, sp.acsc, sp.asec, sp.acsch, sp.asech, sp.erfinv, sp.erfcinv,
-    sp.gamma, sp.polygamma, sp.digamma, sp.loggamma, sp.factorial, sp.harmonic, sp.beta,
-    sp.zeta, sp.besselk, sp.bessely, sp.Ei, sp.Ci, sp.Chi, sp.li, sp.expint,
+    sp.gamma, sp.polygamma, sp.digamma, sp.loggamma, sp.lowergamma, sp.factorial, sp.harmonic, sp.beta,
+    sp.zeta, sp.besselk, sp.bessely, sp.hankel1, sp.hankel2, sp.yn, sp.Ei, sp.Ci, sp.Chi, sp.li, sp.expint,
 )
 _ENTIRE_FNS = (
     sp.sin, sp.cos, sp.sinh, sp.cosh, sp.exp, sp.erf, sp.erfc,
@@ -113,25 +113,94 @@ def _arg_may_be_nonpos_int(arg, shift=0):
 
 def _has_zero_denominator(expr):
     from functools import lru_cache
+    from itertools import product as _cart_prod
 
     def _apply_bindings(value, cur_bindings):
         return value.subs(list(cur_bindings)) if cur_bindings else value
 
-    @lru_cache(maxsize=None)
-    def invalid(node, bindings):
-        if not node.has(*_SINGULAR_HEADS) and not any(
+    def _may_have_singularity(sub):
+        return sub.has(*_INDET, *_SINGULAR_HEADS) or any(
             isinstance(fn, sp.Function)
             and not isinstance(fn, sp.core.function.AppliedUndef)
             and fn.func not in _ENTIRE_FNS
-            for fn in node.atoms(sp.Function)
-        ):
+            for fn in sub.atoms(sp.Function)
+        )
+
+    def _exp_may_be_neg(ev):
+        is_n = ev.is_negative
+        is_nn = ev.is_nonnegative
+        if is_n is None or is_nn is None:
+            try:
+                ev_s = _reduce_exact(sp.simplify(ev.doit()))
+                is_n = ev_s.is_negative
+                is_nn = ev_s.is_nonnegative
+            except Exception:
+                return True
+        return is_n is True or is_nn is not True
+
+    def _forced_cond_bindings(cond):
+        if isinstance(cond, sp.Or):
+            out = []
+            seen = set()
+            for disj in cond.args:
+                for b in _forced_cond_bindings(disj):
+                    if b not in seen:
+                        seen.add(b)
+                        out.append(b)
+                    if len(out) >= 16:
+                        return tuple(out)
+            return tuple(out)
+        conjuncts = cond.args if isinstance(cond, sp.And) else (cond,)
+        by_sym = {}
+        multi_eqs = []
+        for c in conjuncts:
+            syms = getattr(c, "free_symbols", set())
+            if len(syms) == 1:
+                s = next(iter(syms))
+                by_sym.setdefault(s, []).append(c)
+            elif isinstance(c, sp.Eq) and len(syms) >= 2:
+                multi_eqs.append(c)
+        forced_map = {}
+        for s, grp in sorted(by_sym.items(), key=lambda kv: kv[0].name):
+            try:
+                comb = sp.And(*grp) if len(grp) > 1 else grp[0]
+                cset = comb.as_set()
+                if isinstance(cset, sp.FiniteSet) and 0 < len(cset) <= 8:
+                    forced_map[s] = list(cset)
+            except Exception:
+                pass
+        for eq_c in multi_eqs:
+            rem = sorted((s for s in eq_c.free_symbols if s not in forced_map), key=lambda v: v.name)
+            if not rem:
+                continue
+            target = rem[0]
+            try:
+                sols = sp.solve(eq_c.lhs - eq_c.rhs, target)
+                sols = [sv for sv in sols if isinstance(sv, sp.Expr) and target not in sv.free_symbols]
+                if 0 < len(sols) <= 4:
+                    forced_map[target] = sols
+            except Exception:
+                pass
+        if not forced_map:
+            return ()
+        keys = list(forced_map.keys())
+        combos = []
+        for vals in _cart_prod(*(forced_map[k] for k in keys)):
+            combos.append(tuple(zip(keys, vals)))
+            if len(combos) >= 16:
+                break
+        return tuple(combos)
+
+    @lru_cache(maxsize=None)
+    def invalid(node, bindings):
+        if node in (sp.nan, sp.oo, -sp.oo, sp.zoo) or isinstance(node, _INDET[4:]):
+            return True
+        if not _may_have_singularity(node):
             return False
 
         def substitute(value):
             return _apply_bindings(value, bindings)
 
-        if isinstance(node, sp.DiracDelta):
-            return True
         if isinstance(node, sp.Subs):
             seq = tuple(zip(node.variables, node.point)) + bindings
             for idx, point in enumerate(node.point):
@@ -149,6 +218,9 @@ def _has_zero_denominator(expr):
                     continue
                 if invalid(branch, bindings):
                     return True
+                for forced_b in _forced_cond_bindings(test):
+                    if invalid(branch, forced_b + bindings):
+                        return True
                 if test is True or test is sp.true:
                     covered_all = True
                     break
@@ -161,9 +233,15 @@ def _has_zero_denominator(expr):
                     return True
             return False
         if isinstance(node, (sp.Sum, sp.Product)):
-            def check_limits(idx, cur_bindings):
-                if idx == len(node.limits):
-                    return invalid(node.function, cur_bindings)
+            # SymPy stores the innermost limit first; bind outer limits before inner endpoints.
+            remaining = 8192
+
+            def check_limits(idx, cur_bindings, reciprocal=False):
+                nonlocal remaining
+                if idx < 0:
+                    if invalid(node.function, cur_bindings):
+                        return True
+                    return reciprocal and _arg_may_be_zero(_apply_bindings(node.function, cur_bindings))
                 var, lo, hi = node.limits[idx]
                 if invalid(lo, cur_bindings) or invalid(hi, cur_bindings):
                     return True
@@ -171,36 +249,66 @@ def _has_zero_denominator(expr):
                 hi_s = _apply_bindings(hi, cur_bindings)
                 if lo_s.has(*_INDET) or hi_s.has(*_INDET):
                     return True
-                inner_base = tuple((v, p) for v, p in cur_bindings if v != var)
                 try:
                     lo_v = _reduce_exact(sp.simplify(lo_s.doit()))
                     hi_v = _reduce_exact(sp.simplify(hi_s.doit()))
                 except Exception:
                     return True
-                if isinstance(lo_v, sp.Integer) and isinstance(hi_v, sp.Integer):
-                    a, b = int(lo_v), int(hi_v)
-                    if a > b:
-                        return False
-                    if b - a <= 64:
-                        for k_val in range(a, b + 1):
-                            if check_limits(idx + 1, ((var, sp.Integer(k_val)),) + inner_base):
-                                return True
-                        return False
-                if lo_v.is_finite is True and check_limits(idx + 1, ((var, lo_v),) + inner_base):
+                if lo_v.has(*_INDET) or hi_v.has(*_INDET) or lo_v.is_finite is not True or hi_v.is_finite is not True:
                     return True
-                if hi_v.is_finite is True and check_limits(idx + 1, ((var, hi_v),) + inner_base):
-                    return True
-                if lo_v.is_positive is not True and hi_v.is_negative is not True:
-                    if check_limits(idx + 1, ((var, sp.Integer(0)),) + inner_base):
+                inner = tuple((v, p) for v, p in cur_bindings if v != var)
+                if (lo_v - hi_v).is_positive is True:
+                    # SymPy Karr convention: a == b + 1 is empty; a > b + 1 reverses (b+1..a-1).
+                    lo_v, hi_v = hi_v + 1, lo_v - 1
+                    reciprocal = reciprocal or isinstance(node, sp.Product)
+                if (lo_v - hi_v).is_positive is True:
+                    return False
+                if var not in node.function.free_symbols and all(
+                    var not in ep.free_symbols for lim in node.limits[:idx] for ep in lim[1:]
+                ):
+                    need_nonzero = isinstance(node, sp.Product) and (hi_v - lo_v).is_nonnegative is not True
+                    return check_limits(idx - 1, inner, reciprocal or need_nonzero)
+                concrete = isinstance(lo_v, sp.Integer) and isinstance(hi_v, sp.Integer)
+                if not concrete or int(hi_v) - int(lo_v) + 1 > remaining:
+                    if idx != 0 or reciprocal or (
+                        isinstance(node, sp.Product) and (hi_v - lo_v).is_nonnegative is not True
+                    ):
                         return True
-                if lo_v.is_integer is True and lo_v.is_positive is True:
-                    b_sym = sp.Symbol(f"_bpos_{idx}", integer=True, positive=True)
-                    return check_limits(idx + 1, ((var, b_sym),) + inner_base)
-                if hi_v.is_integer is True and hi_v.is_negative is True:
-                    b_sym = sp.Symbol(f"_bneg_{idx}", integer=True, negative=True)
-                    return check_limits(idx + 1, ((var, b_sym),) + inner_base)
-                return True if node.function.has(*_SINGULAR_HEADS) else check_limits(idx + 1, inner_base)
-            return check_limits(0, bindings)
+                    if lo_v.is_integer is not True or hi_v.is_integer is not True:
+                        return True
+
+                    def regular(term):
+                        if var not in term.free_symbols:
+                            return not invalid(term, inner)
+                        if term == var:
+                            return True
+                        if term.is_Add or term.is_Mul:
+                            return all(regular(arg) for arg in term.args)
+                        if term.is_Pow and isinstance(term.exp, sp.Integer):
+                            if term.exp >= 0:
+                                return regular(term.base)
+                            return (
+                                term.base == var
+                                and (hi_v - lo_v).is_nonnegative is True
+                                and (lo_v.is_positive is True or hi_v.is_negative is True)
+                            )
+                        if (
+                            isinstance(term, sp.Function)
+                            and not isinstance(term, sp.core.function.AppliedUndef)
+                            and term.func in _ENTIRE_FNS
+                        ):
+                            return all(regular(arg) for arg in term.args)
+                        return False
+
+                    return not regular(node.function)
+                a, b = int(lo_v), int(hi_v)
+                remaining -= b - a + 1
+                return any(
+                    check_limits(idx - 1, ((var, sp.Integer(k_val)),) + inner, reciprocal)
+                    for k_val in range(a, b + 1)
+                )
+
+            return check_limits(len(node.limits) - 1, bindings)
         if isinstance(node, sp.Derivative):
             if any(invalid(arg, bindings) for arg in node.args):
                 return True
@@ -215,18 +323,28 @@ def _has_zero_denominator(expr):
             return False
         if any(invalid(arg, bindings) for arg in node.args):
             return True
-        if isinstance(node, (sp.Pow, sp.MatPow)):
+        if isinstance(node, (sp.Pow, sp.MatPow, sp.HadamardPower)):
             exp_val = substitute(node.exp)
-            is_neg = exp_val.is_negative
-            is_nonneg = exp_val.is_nonnegative
-            if is_neg is None or is_nonneg is None:
+            if isinstance(node, sp.HadamardPower):
+                base = substitute(node.base)
                 try:
-                    exp_s = _reduce_exact(sp.simplify(exp_val.doit()))
-                    is_neg = exp_s.is_negative
-                    is_nonneg = exp_s.is_nonnegative
+                    mat = base.as_explicit() if isinstance(base, sp.MatrixExpr) else sp.Matrix(base)
+                    if any(invalid(el, ()) for el in mat):
+                        return True
+                    if isinstance(exp_val, (sp.MatrixBase, sp.MatrixExpr)):
+                        emat = exp_val.as_explicit() if isinstance(exp_val, sp.MatrixExpr) else sp.Matrix(exp_val)
+                        if emat.shape != mat.shape:
+                            return True
+                        for el, ee in zip(mat, emat):
+                            if invalid(ee, ()) or (_exp_may_be_neg(ee) and _arg_may_be_zero(el)):
+                                return True
+                        return False
+                    if _exp_may_be_neg(exp_val):
+                        return any(_arg_may_be_zero(el) for el in mat)
+                    return False
                 except Exception:
                     return True
-            if is_neg is True or is_nonneg is not True:
+            if _exp_may_be_neg(exp_val):
                 base = substitute(node.base)
                 if isinstance(node, sp.MatPow):
                     try:
@@ -244,7 +362,25 @@ def _has_zero_denominator(expr):
             return _arg_may_be_zero(substitute(node.args[1]))
         if node.func == sp.atan2:
             return _arg_may_be_zero(substitute(node.args[0])) and _arg_may_be_zero(substitute(node.args[1]))
-        if node.func in (sp.log, sp.acsc, sp.asec, sp.acsch, sp.asech, sp.besselk, sp.bessely, sp.Ei, sp.Ci, sp.Chi, sp.expint, sp.erfcinv):
+        if node.func == sp.arg:
+            return _arg_may_be_zero(substitute(node.args[0]))
+        if node.func == sp.log:
+            if _arg_may_be_zero(substitute(node.args[0])):
+                return True
+            if len(node.args) == 2:
+                base = substitute(node.args[1])
+                return _arg_may_be_zero(base) or _arg_may_be_zero(base - 1)
+            return False
+        if node.func == sp.erfcinv:
+            z_arg = substitute(node.args[0])
+            return _arg_may_be_zero(z_arg) or _arg_may_be_zero(z_arg - 2)
+        if node.func == sp.expint:
+            order, z_arg = substitute(node.args[0]), substitute(node.args[1])
+            return _arg_may_be_zero(z_arg) and (sp.re(order) - 1).is_positive is not True
+        if node.func == sp.lowergamma:
+            s_arg, z_arg = substitute(node.args[0]), substitute(node.args[1])
+            return _arg_may_be_nonpos_int(s_arg) or (sp.re(s_arg).is_positive is not True and _arg_may_be_zero(z_arg))
+        if node.func in (sp.acsc, sp.asec, sp.acsch, sp.asech, sp.besselk, sp.bessely, sp.hankel1, sp.hankel2, sp.yn, sp.Ei, sp.Ci, sp.Chi):
             return _arg_may_be_zero(substitute(node.args[-1]))
         if node.func in (sp.cot, sp.csc):
             arg = substitute(node.args[0])
@@ -279,6 +415,8 @@ def _has_zero_denominator(expr):
             if not isinstance(s_arg, sp.Symbol) and _is_zero(s_arg - 1) is not False:
                 return True
             if len(node.args) > 1:
+                if s_arg.is_integer is True and s_arg.is_nonpositive is True:
+                    return False
                 return _arg_may_be_nonpos_int(substitute(node.args[1]))
             return False
         if node.func == sp.li:
@@ -294,6 +432,48 @@ def _has_zero_denominator(expr):
                     return True
                 if val_fn.is_finite is False or (not val_fn.free_symbols and val_fn.is_finite is not True):
                     return True
+                if val_fn.free_symbols:
+                    syms_sorted = sorted(val_fn.free_symbols, key=lambda s: s.name)
+                    sub0 = {s: _sample_symbol_val(s, k_idx, 0) for k_idx, s in enumerate(syms_sorted)}
+                    snapped = []
+                    changed = False
+                    for a in sargs:
+                        if isinstance(a, sp.Expr) and a.free_symbols:
+                            try:
+                                av = complex(a.subs(sub0).evalf(30))
+                                if abs(av.imag) < 1e-20:
+                                    n_near = int(round(av.real))
+                                    if abs(n_near) <= 4 and abs(av.real - n_near) < 1e-20 and _is_zero(a - n_near) is True:
+                                        snapped.append(sp.Integer(n_near))
+                                        changed = True
+                                        continue
+                            except Exception:
+                                pass
+                        snapped.append(a)
+                    if changed:
+                        val_snap = node.func(*snapped)
+                        if not isinstance(val_snap, sp.Expr) or val_snap.has(*_INDET):
+                            return True
+                        if val_snap.is_finite is False or (not val_snap.free_symbols and val_snap.is_finite is not True):
+                            return True
+                    for trial in range(2):
+                        sub_map = {s: _sample_symbol_val(s, k_idx, trial) for k_idx, s in enumerate(syms_sorted)}
+                        ev_num = val_fn.subs(sub_map).evalf(30)
+                        if not isinstance(ev_num, sp.Expr) or ev_num.has(*_INDET) or ev_num.is_finite is False:
+                            return True
+                        try:
+                            mag = abs(complex(ev_num))
+                        except Exception:
+                            return True
+                        if not math.isfinite(mag):
+                            return True
+                        if mag > 1e12:
+                            ev_hi = val_fn.subs(sub_map).evalf(60)
+                            if not isinstance(ev_hi, sp.Expr) or ev_hi.has(*_INDET):
+                                return True
+                            mag_hi = abs(complex(ev_hi))
+                            if not math.isfinite(mag_hi) or mag_hi > 10.0 * mag:
+                                return True
             except Exception:
                 return True
         return False
@@ -441,8 +621,6 @@ def _is_zero(expr, active=frozenset()):
         return None
     if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
         return None
-    if val.has(*_INDET):
-        return None
     try:
         if _has_zero_denominator(val):
             return None
@@ -561,11 +739,21 @@ def _to_finite_num(x, active=frozenset()):
     if isinstance(x, sp.Basic):
         if not isinstance(x, sp.Expr) or isinstance(x, (sp.Lambda, sp.MatrixExpr)):
             return None
-        if x.free_symbols or x.has(*_INDET):
-            return None
         try:
             if _has_zero_denominator(x):
                 return None
+            if x.free_symbols:
+                if not isinstance(x, sp.Subs) or not isinstance(x.expr, sp.Piecewise):
+                    return None
+                for branch, cond in x.expr.args:
+                    test = sp.Subs(cond, x.variables, x.point).doit()
+                    if test is sp.false:
+                        continue
+                    if test is not sp.true or sp.Subs(branch, x.variables, x.point).free_symbols:
+                        return None
+                    break
+                else:
+                    return None
             x_eval = x.doit()
             if not isinstance(x_eval, sp.Expr) or isinstance(x_eval, (sp.Lambda, sp.MatrixExpr)):
                 return None
@@ -989,6 +1177,26 @@ def _verify_harness_guards():
             sp.Subs(sp.Mul(0, sp.Derivative(sp.sqrt(_xg), _xg), evaluate=False), _xg, 0),
             sp.Sum(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 0, 2)),
             sp.Product(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 0, 2)),
+            sp.Subs(_yg * sp.erfcinv(2 + _trig_tr), _yg, 0),
+            sp.Mul(0, sp.erfcinv(2 + _trig_tr, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.log(2, 1 + _trig_tr, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.log(_trig_tr, 2, evaluate=False), evaluate=False),
+            sp.Sum(sp.Mul(0, sp.Pow(_kg - 17, -1, evaluate=False), evaluate=False), (_kg, 1, 70)),
+            sp.Product(sp.Mul(0, sp.Pow(_kg - 17, -1, evaluate=False), evaluate=False), (_kg, 1, 70)),
+            sp.Sum(_trig_tr / (_kg - 3), (_kg, 1, sp.Symbol("_ngp", integer=True, positive=True))),
+            sp.Sum(sp.Mul(0, sp.Pow(_kg - 2, -1, evaluate=False), evaluate=False), (_kg, 1, _yg), (_yg, 1, 3)),
+            sp.Sum(sp.Mul(0, sp.Pow(_kg - 1, -1, evaluate=False), evaluate=False), (_kg, 3, 0)),
+            sp.Product(1 + sp.Mul(0, sp.Pow(_kg - 1, -1, evaluate=False), evaluate=False), (_kg, 3, 0)) - 1,
+            sp.Trace(sp.HadamardProduct(sp.ZeroMatrix(2, 2), sp.HadamardPower(sp.Matrix([[0, 1], [1, 1]]), -1))),
+            sp.Trace(sp.HadamardProduct(sp.ZeroMatrix(2, 2), sp.HadamardPower(sp.Matrix([[0, 1], [1, 1]]), sp.Matrix([[-1, 1], [1, 1]])))),
+            sp.Piecewise((_trig_tr / _xr, sp.Eq(_xr, 0)), (0, True)),
+            sp.Piecewise((_trig_tr / _xr, (_xr >= 0) & (_xr <= 0)), (0, True)),
+            sp.Piecewise((_trig_tr / (_xr + _yg), sp.Eq(_xr + _yg, 0)), (0, True)),
+            sp.Mul(0, sp.polylog(1, 1 + sp.atan(_pg) + sp.atan(1 / _pg) - sp.pi / 2), evaluate=False),
+            sp.Mul(0, sp.elliptic_k(1 + sp.atan(_pg) + sp.atan(1 / _pg) - sp.pi / 2), evaluate=False),
+            sp.Mul(0, sp.arg(sp.atan(_pg) + sp.atan(1 / _pg) - sp.pi / 2), evaluate=False),
+            sp.Mul(0, sp.lowergamma(0, _trig_tr), evaluate=False),
+            sp.Mul(0, sp.lowergamma(0, 1), evaluate=False),
         )
         _inv6 = sp.Integer(2)
         for _ in range(6):
@@ -1034,6 +1242,19 @@ def _verify_harness_guards():
             symcheck("probe valid Sum 1..2", sp.Sum(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 1, 2))),
             symcheck("probe valid Product 1..2", sp.Product(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 1, 2))),
             symcheck("probe unreachable inner partial Piecewise", sp.Subs(sp.Piecewise((sp.Piecewise((2, _yg > 0)), _xg < 0), (0, True)), _xg, 1)),
+            symcheck("probe valid erfcinv(1+trig_tr)", _trig_tr * sp.erfcinv(1 + _trig_tr)),
+            symcheck("probe valid 2-arg log(2,3)", sp.Mul(0, sp.log(2, 3, evaluate=False), evaluate=False)),
+            symcheck("probe valid HadamardPower scalar", sp.Trace(sp.HadamardProduct(sp.ZeroMatrix(2, 2), sp.HadamardPower(sp.Matrix([[2, 1], [1, 3]]), -1)))),
+            symcheck("probe valid HadamardPower matrix exp", sp.Trace(sp.HadamardProduct(sp.ZeroMatrix(2, 2), sp.HadamardPower(sp.Matrix([[0, 1], [1, 1]]), sp.Matrix([[2, -1], [1, 1]]))))),
+            symcheck("probe valid empty Karr Sum", sp.Sum(sp.Mul(0, sp.Pow(_kg - 1, -1, evaluate=False), evaluate=False), (_kg, 2, 1))),
+            symcheck("probe valid polynomial symbolic Sum", sp.Sum(_trig_tr * _kg**2, (_kg, 1, sp.Symbol("_ngp2", integer=True, positive=True)))),
+            symcheck("probe valid long 1/k Sum", sp.Sum(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 1, 70))),
+            symcheck("probe valid Piecewise 0 at Eq(xr,0)", sp.Piecewise((0, sp.Eq(_xr, 0)), (_trig_tr / _xr, True))),
+            symcheck("probe valid polylog(2,1+atan_p)", sp.Mul(0, sp.polylog(2, 1 + sp.atan(_pg) + sp.atan(1 / _pg) - sp.pi / 2), evaluate=False)),
+            symcheck("probe valid finite E2(0)", sp.Mul(0, sp.expint(2, 0, evaluate=False), evaluate=False)),
+            symcheck("probe valid Hurwitz zeta(-1,0)", sp.Mul(0, sp.zeta(-1, 0, evaluate=False), evaluate=False)),
+            symcheck("probe valid lowergamma(1,0)", sp.Mul(0, sp.lowergamma(1, 0, evaluate=False), evaluate=False)),
+            symcheck("probe unreachable DiracDelta", sp.Subs(sp.Piecewise((sp.DiracDelta(0), _xg < 0), (0, True)), _xg, 1)),
         ))
     results[:] = saved_res
     _failures[:] = saved_fail
@@ -3174,7 +3395,10 @@ def part_S4():
     # Resonance minimum: d(dw_eff^2)/d(omCC) == 0 at omCC = dw21 cos(2 theta), second deriv == +2 > 0
     res_sol = sp.solve(sp.diff(dw_eff_sq, omCC_s), omCC_s)[0]
     symcheck("MSW resonance minimum occurs at omega_CC == Delta_omega_21 cos(2 theta)",
-             res_sol - dw21_s * sp.cos(2 * th_nu))
+             [res_sol - dw21_s * sp.cos(2 * th_nu)] + [
+                 dw_eff.subs({omCC_s: d * sp.cos(2 * angle), dw21_s: d, th_nu: angle})
+                 - abs(d * sp.sin(2 * angle)) for d, angle in ((2, sp.pi / 6), (-2, sp.pi / 3))
+             ])
     symcheck("MSW resonance curvature d^2(Delta_omega_eff^2)/d(omega_CC)^2 == +2 > 0",
              sp.diff(dw_eff_sq, omCC_s, 2) - 2)
     sin2_2thm = (dw21_s * sp.sin(2 * th_nu)) ** 2 / dw_eff_sq
