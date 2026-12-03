@@ -371,7 +371,7 @@ noncomputable def hubbleVolume (c H : ℝ) : ℝ :=
 noncomputable def hubbleMass (G c H : ℝ) : ℝ :=
   criticalDensity G H * hubbleVolume c H
 
-/-- Gibbons--Hawking cosmological horizon temperature `T_GH = ℏ H / (2π k_B)`. -/
+/-- Assigned instantaneous Hubble temperature `T_GH = ℏ H / (2π k_B)` (Gibbons--Hawking in de Sitter). -/
 noncomputable def gibbonsHawkingTemp (ℏ kB H : ℝ) : ℝ :=
   ℏ * H / (2 * Real.pi * kB)
 

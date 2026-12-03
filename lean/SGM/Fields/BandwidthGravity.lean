@@ -1052,7 +1052,7 @@ Proved directly from explicit `4 × 4` diagonal Lorentzian metrics `g_TT = diag(
 and `g_scal = diag(-α², W², W², W²)`, exact Plebański determinant/inverse constitutive operator
 `diagPlebanskiK`, explicit 4D phase projection `planarPhase c t x y z = c * t - z`, and genuine
 `HasDerivAt` second partial derivatives of linearized metric perturbations fed into `linRiemann0i0i`:
-1. **Comoving TT geodesic deviation from Fermi time-dilation saddle:** `-m c² ∇α_Fermi` reproduces
+1. **Comoving TT geodesic deviation from TT-rest, axis-aligned Fermi saddle:** `-m c² ∇α_Fermi` reproduces
    the linear-in-separation TT Jacobi force `(F_x, F_y, F_z) = ((1/2) m (ḧ_+ x + ḧ_× y), (1/2) m (ḧ_× x - ḧ_+ y), 0)`,
    while `linRiemann0i0i` on `h_TT` yields `R_{0x0x}^TT = -ḧ_+/(2c²)`, `R_{0y0y}^TT = +ḧ_+/(2c²)`,
    exact tracelessness `R_{0x0x}^TT + R_{0y0y}^TT + R_{0z0z}^TT = 0`, and nonzero transverse shear

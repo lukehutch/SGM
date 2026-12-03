@@ -441,16 +441,16 @@ theorem sakharov_induced_newton_and_qed_beta
 
 /-- **Belenchia–Wald / Danielson–Satishchandran–Wald Radiative Causality–Complementarity Theorem
 (`thm:rad_complementarity`)**:
-For Alice's quadrupole superposition `Q_A` recombined in time `T_A` and Bob's tidal measurement
-in time `T_B` at distance `D` (`G, ℏ, c, Q_A, D, T_A, T_B > 0`), with Planck mass
-`m_P = √(ℏ c / G)` and Planck length `ℓ_P = √(ℏ G / c³)`:
-1. Exact dimensionless tidal SNR: `ΔR_A / ΔR_vac = (Q_A / (m_P D²)) (c T_B / D)³`;
-2. Exact emitted graviton number: `N_grav = (Q_A / (m_P D²))² (D / (c T_A))⁴`;
-3. **Exact Complementarity at Spacelike Separation (`c T_A < D`, `c T_B < D`)**:
-   - Whenever Bob can resolve Alice's branch (`ΔR_A / ΔR_vac ≥ 1`), Alice necessarily radiates
-     `N_grav > 1` gravitons (which-path decoherence forbidding superluminal signaling!);
-   - Conversely, whenever Alice preserves coherence (`N_grav ≤ 1`), Bob's SNR satisfies
-     `ΔR_A / ΔR_vac < 1` (buried below radiative vacuum fluctuations!). -/
+For Alice's quadrupole superposition `Q_A` recombined in time `T_A` and Bob's smoothly
+time-smeared tidal probe over `T_B` at distance `D` (`G, ℏ, c, Q_A, D, T_A, T_B > 0`), with
+`m_P = √(ℏ c / G)` and `ℓ_P = √(ℏ G / c³)` in the normalized short-protocol scaling model:
+1. Normalized tidal SNR: `ΔR_A / ΔR_vac = (Q_A / (m_P D²)) (c T_B / D)³`;
+2. Normalized radiative count: `N_grav = (Q_A / (m_P D²))² (D / (c T_A))⁴`;
+3. **Algebraic implication for normalized scales (`c T_A < D`, `c T_B < D`)**:
+   - Whenever `ΔR_A / ΔR_vac ≥ 1`, the normalized scale satisfies `N_grav > 1` (parametrically
+     `N_grav ≫ 1` in the short-protocol regime `c T_A, c T_B ≪ D`);
+   - Conversely, whenever `N_grav ≤ 1`, Bob's normalized SNR satisfies `ΔR_A / ΔR_vac < 1`
+     (while exact DSW state-overlap enforces which-path/visibility complementarity up to `D`). -/
 theorem belenchia_wald_complementarity_bound
     {G ℏ c Q_A D T_A T_B : ℝ}
     (hG : 0 < G) (hℏ : 0 < ℏ) (hc : 0 < c)

@@ -120,21 +120,19 @@ def _zero_status(expr, _seen=frozenset()):
                 if isinstance(sub, sp.Piecewise):
                     for pair in sub.args:
                         for rel in pair.cond.atoms(sp.core.relational.Relational):
-                            left, right = rel.args
-                            if right.is_Symbol and not left.free_symbols:
-                                left, right = right, left
-                            if left.is_Symbol and not right.free_symbols:
-                                selected = sub.subs(left, right)
-                                if (
-                                    selected.has(*_bad_post)
-                                    or getattr(selected, "is_finite", None) is False
-                                    or (
-                                        selected != sub
-                                        and not isinstance(selected, sp.MatrixExpr)
-                                        and _zero_status(selected, _seen) is None
-                                    )
-                                ):
-                                    return None
+                            for left in sorted(rel.free_symbols, key=str):
+                                for right in sp.solve(sp.Eq(*rel.args), left):
+                                    selected = sub.subs(left, right)
+                                    if (
+                                        selected.has(*_bad_post)
+                                        or getattr(selected, "is_finite", None) is False
+                                        or (
+                                            selected != sub
+                                            and not isinstance(selected, sp.MatrixExpr)
+                                            and _zero_status(selected, _seen) is None
+                                        )
+                                    ):
+                                        return None
                 if isinstance(sub, sp.Piecewise) and sub.args[-1].cond is not sp.true:
                     if sp.simplify(sp.Or(*(pair.cond for pair in sub.args))) is not sp.true:
                         return None
@@ -164,7 +162,7 @@ def _zero_status(expr, _seen=frozenset()):
                     and sp.simplify(sub_val.args[0] - 1).is_nonpositive is True
                 ):
                     return None
-            except (ZeroDivisionError, ValueError, TypeError):
+            except (ZeroDivisionError, ValueError, TypeError, NotImplementedError):
                 return None
             if isinstance(sub, (sp.Subs, sp.MatPow, sp.Inverse, sp.HadamardPower)) and sub_val != sub:
                 if _zero_status(sub_val, _seen) is None:
@@ -195,7 +193,10 @@ def _zero_status(expr, _seen=frozenset()):
         return None
     if not isinstance(value, sp.Expr):
         return None
-    value = sp.simplify(value.doit())
+    try:
+        value = sp.simplify(value.doit())
+    except (ZeroDivisionError, ValueError, TypeError, NotImplementedError):
+        return None
     if value.has(*_bad_post) or value.is_finite is False:
         return None
     if value.is_zero is not None:
@@ -570,11 +571,22 @@ def part_1():
     jac_mat = (M1 * (M2 * M3 - M3 * M2) - (M2 * M3 - M3 * M2) * M1
                + M2 * (M3 * M1 - M1 * M3) - (M3 * M1 - M1 * M3) * M2
                + M3 * (M1 * M2 - M2 * M1) - (M1 * M2 - M2 * M1) * M3)
-    symcheck("matrix associative Jacobi identity", jac_mat)
+    # F16.1: symmetric g^{mu rho} contracted into [mu nu rho] vanishes identically (0=0), whereas 4D nabla_{[lambda}R_{mu nu] rho sigma} -> nabla^mu G_{mu lambda} == 0
+    g_sym_bi = sp.Matrix(3, 3, lambda i, j: sp.Symbol(f'gb_{min(i,j)}{max(i,j)}'))
+    T_bi = {(i, j, k): sp.Symbol(f'Tb_{i}{j}{k}') for i in range(3) for j in range(3) for k in range(3)}
+    T_bi_a = lambda i, j, k: (T_bi[(i, j, k)] + T_bi[(j, k, i)] + T_bi[(k, i, j)] - T_bi[(j, i, k)] - T_bi[(i, k, j)] - T_bi[(k, j, i)]) / 6
+    bad_bi_c = [sp.simplify(sum(g_sym_bi[mu, rho] * T_bi_a(mu, nu, rho) for mu in range(3) for rho in range(3))) for nu in range(3)]
+    t_bi, r_bi, th_bi, ph_bi = sp.symbols('t_bi r_bi th_bi ph_bi', positive=True)
+    g_bi = sp.diag(-(1 + r_bi**2), 1 + r_bi**4, r_bi**2, r_bi**2 * sp.sin(th_bi)**2)
+    Ric_bi, R_bi, Gam_bi = ricci_tensor_and_scalar(g_bi, [t_bi, r_bi, th_bi, ph_bi])
+    G_bi = Ric_bi - sp.Rational(1, 2) * R_bi * g_bi
+    ginv_bi = g_bi.inv()
+    divG_bi_r = sp.simplify(sum(ginv_bi[mu, nu] * (sp.diff(G_bi[nu, 1], [t_bi, r_bi, th_bi, ph_bi][mu]) - sum(Gam_bi[a][mu][nu] * G_bi[a, 1] + Gam_bi[a][mu][1] * G_bi[nu, a] for a in range(4))) for mu in range(4) for nu in range(4)))
+    symcheck("matrix associative Jacobi identity and 4D contracted Bianchi identity (vs trivial g^{mu rho} T_{[mu nu rho]}=0)", [jac_mat, *bad_bi_c, divG_bi_r])
     B_mono = [x, y, z]
     div_mono = sum(sp.diff(B_mono[i], coords4[i + 1]) for i in range(3))
     symcheck("neutral q=0 Jacobi projection is blind to nonclosed test field", (q * div_mono).subs(q, 0))
-    mutant("charged q=1 Jacobi projection detects nonclosed test field", (q * div_mono).subs(q, 1))
+    mutant("charged q=1 Jacobi projection detects nonclosed test field and curved metric has non-constant R (dR/dr != 0)", (q * div_mono).subs(q, 1), sp.simplify(sp.diff(R_bi, r_bi)))
     mutant("monopole field B=(x,y,z) violates homogeneous Bianchi div(B)=0", div_mono)
 
     # ------------------------------------------------------------------------
@@ -2020,7 +2032,7 @@ def part_3():
     eta_ds, etap_ds, r_ds = sp.symbols("eta_ds etap_ds r_ds", real=True)
     u_ds_tail = 1 / (eta_ds * etap_ds)
     ds_tail_pde = sp.simplify(sp.diff(u_ds_tail, eta_ds, 2) - sp.diff(u_ds_tail, r_ds, 2) - (2 / r_ds) * sp.diff(u_ds_tail, r_ds) - 2 / eta_ds**2 * u_ds_tail)
-    ds_cone_cancel = sp.simplify((-2 / (eta_ds**2 * etap_ds) + 2 / (r_ds * eta_ds * etap_ds) - 2 / (eta_ds**2 * r_ds)).subs(etap_ds, eta_ds - r_ds))
+    ds_cone_cancel = sp.simplify((2 * (sp.diff(u_ds_tail, eta_ds) + sp.diff(u_ds_tail, r_ds) + u_ds_tail / r_ds) - 2 / (eta_ds**2 * r_ds)).subs(etap_ds, eta_ds - r_ds))
     ds_tail_val = u_ds_tail.subs({etap_ds: -3, eta_ds: -1})
     symcheck("Scale 1 Schwarzschild => Scale 2 force -GMm/r^2, vacuum Kasner free initial data, and curved de Sitter TT retarded tail",
              [F_proper + G * M * m / r**2, *kas_ric_res, kas_K_coeff - sp.Rational(64, 27),
@@ -2660,7 +2672,15 @@ def part_3():
     A_kb = 4 * sp.pi * Rs_kb**2
     Npix_hor = sp.simplify(A_kb / lP_kb**2)
     Cholo_hor = sp.simplify(A_kb / (4 * lP_kb**2))
-    symcheck("N_pix^hor(R_s) == 16 pi (M/m_P)^2", sp.simplify(Npix_hor - 16 * sp.pi * (M_kb / mP_kb) ** 2))
+    # F16.8 & F16.7: Kerr horizon area ratio (1+sqrt(1-chi^2))/2 == 9/10 at chi=3/5 (< 1 for chi>0) and Schwinger E_inf/E_BH = (f/f_crit)^(1/3)
+    chi_kb, f_kb, fcrit_kb = sp.symbols('chi_kb f_kb fcrit_kb', positive=True)
+    A_kerr_ratio = sp.simplify(4 * sp.pi * (((Rs_kb / 2) * (1 + sp.sqrt(1 - chi_kb**2)))**2 + (chi_kb * Rs_kb / 2)**2) / A_kb)
+    E_schw_ratio = (f_kb / fcrit_kb) ** sp.Rational(1, 3)
+    symcheck("N_pix^hor(R_s) == 16 pi (M/m_P)^2 for Schwarzschild (Kerr ratio (1+sqrt(1-chi^2))/2; Schwinger E_inf/E_BH=(f/f_crit)^(1/3))",
+             [sp.simplify(Npix_hor - 16 * sp.pi * (M_kb / mP_kb) ** 2),
+              sp.simplify(A_kerr_ratio - (1 + sp.sqrt(1 - chi_kb**2)) / 2),
+              sp.simplify(A_kerr_ratio.subs(chi_kb, sp.Rational(3, 5)) - sp.Rational(9, 10)),
+              sp.simplify(E_schw_ratio.subs(f_kb, 8 * fcrit_kb) - 2)])
     symcheck("N_pix^hor(R_{s,min}) == 8 pi", sp.simplify(Npix_hor.subs(M_kb, M_min_sym) - 8 * sp.pi))
     symcheck("C_holo(R_s) == 4 pi (M/m_P)^2", sp.simplify(Cholo_hor - 4 * sp.pi * (M_kb / mP_kb) ** 2))
     symcheck("C_holo(R_{s,min}) == 2 pi", sp.simplify(Cholo_hor.subs(M_kb, M_min_sym) - 2 * sp.pi))
@@ -2679,7 +2699,8 @@ def part_3():
     symcheck("SI [N_pix^hor = A(R_s)/ell_P^2] == 1", (2 * (D_G + D_KG - 2 * D_C) - 2 * D_LP_SI) - dim())
     # Mutant: sub-Planckian concentration M = M_min / 2 fails u_self == 1 (gives u_self = 1/4 != 1)
     u_sub_kb = sp.simplify(u_self_kb.subs(M_kb, M_min_sym / 2))
-    mutant("sub-Planckian M = M_min/2 fails horizon saturation u_self = 1 (gives 1/4)", u_sub_kb - 1)
+    mutant("sub-Planckian M=M_min/2 fails saturation, Kerr chi=3/5 area < Schwarzschild 16 pi r_g^2, and Schwinger f=8 f_crit exceeds E_BH",
+           u_sub_kb - 1, sp.simplify(A_kerr_ratio.subs(chi_kb, sp.Rational(3, 5)) - 1), sp.simplify(E_schw_ratio.subs(f_kb, 8 * fcrit_kb) - 1))
 
     # ------------------------------------------------------------------------
     # eq:optical_geodesic_L (sgm_fields.tex L945) -- Block V2.1-4a
@@ -2792,15 +2813,21 @@ def part_3():
     g_cc_sm = [-sp.exp(2 * psi_cc), sp.exp(2 * (gam_cc - psi_cc)), sp.exp(2 * (gam_cc - psi_cc)) * r_sm**2, sp.exp(-2 * psi_cc) * r_sm**2 * sp.sin(th_sm) ** 2]
     G00_cc, Grr_cc, R12_cc = _diag_G00_Grr_Rrt(g_cc_sm)
     lhs_cc_vac = sp.simplify(sp.diff(sp.log(-g_cc_sm[0] * g_cc_sm[1]), r_sm))
-    symcheck("Kerr -g_00 g_rr == 1 - a_K^2 sin^2 th / Delta_K and areal spherical d/dr ln(-g00 g_rr) == r g_rr (G^r_r - G^0_0) vs isotropic/Curzon-Chazy vacua",
+    # F16.3: tilted-time flat metric x0' = ct + r^2/(2 L) preserves staticity, spherical symmetry, areal g_{th th}=r^2, yet violates -g00 g_rr identity
+    L_tilt = sp.Symbol('L_tilt', positive=True)
+    g_tilt_sm = sp.Matrix([[-1, r_sm / L_tilt, 0, 0], [r_sm / L_tilt, 1 - r_sm**2 / L_tilt**2, 0, 0], [0, 0, r_sm**2, 0], [0, 0, 0, r_sm**2 * sp.sin(th_sm)**2]])
+    Ric_tilt_sm, _, _ = ricci_tensor_and_scalar(g_tilt_sm, [t_sm, r_sm, th_sm, ph_sm])
+    lhs_tilt_vac = sp.simplify(sp.diff(sp.log(-g_tilt_sm[0, 0] * g_tilt_sm[1, 1]), r_sm))
+    symcheck("Kerr -g_00 g_rr == 1 - a_K^2 sin^2 th / Delta_K and orthogonal areal spherical identity vs isotropic, Curzon-Chazy, and tilted-time vacua",
              [sp.simplify(-g00_k * grr_k - (1 - a_k**2 * sp.sin(th) ** 2 / Del_k)),
-              res_ar_sm, G00_iso, Grr_iso, R12_iso, G00_cc, Grr_cc, R12_cc,
+              res_ar_sm, G00_iso, Grr_iso, R12_iso, G00_cc, Grr_cc, R12_cc, Ric_tilt_sm,
               sp.simplify(lhs_iso_vac - 4 * rg_sm**2 / (r_sm * (4 * r_sm**2 - rg_sm**2))),
-              sp.simplify(lhs_cc_vac - 2 * rg_sm**2 * sp.sin(th_sm) ** 2 / r_sm**3)])
+              sp.simplify(lhs_cc_vac - 2 * rg_sm**2 * sp.sin(th_sm) ** 2 / r_sm**3),
+              sp.simplify(lhs_tilt_vac + 2 * r_sm / (L_tilt**2 - r_sm**2))])
     symcheck("Kerr w_phi == -R_s a_K r sin^2 th / (Sigma_K - R_s r)",
              sp.simplify(-g0ph_k / g00_k - (-Rs_k * a_k * r_k * sp.sin(th) ** 2 / (Sig_k - Rs_k * r_k))))
-    mutant("nonzero Kerr spin a_K != 0 or non-areal isotropic Schw / non-spherical Curzon-Chazy vacua violate static -g_00 g_rr identity",
-           sp.simplify(-g00_k * grr_k - 1), lhs_iso_vac, lhs_cc_vac)
+    mutant("nonzero Kerr spin a_K != 0 or non-areal isotropic / non-spherical Curzon-Chazy / non-orthogonal tilted-time vacua violate -g_00 g_rr identity",
+           sp.simplify(-g00_k * grr_k - 1), lhs_iso_vac, lhs_cc_vac, lhs_tilt_vac.subs(r_sm, L_tilt / 2))
 
     # ------------------------------------------------------------------------
     # eq:bouguer_2pn (sgm_fields.tex L959) & Table tab:optical_2pn_discriminants -- Block V2.1-4c
@@ -2995,17 +3022,26 @@ def part_3():
     )).subs({x_f: X_mm, y_f: 0, z_f: 0}))
     ax_mm_true = sp.simplify(-(_gx_mm(0, 0) + 2 * _gx_mm(0, 3) * beta_mm + _gx_mm(3, 3) * beta_mm**2))
     ax_mm_lapse = sp.simplify(-_gx_mm(0, 0))
-    symcheck("F_x == +(1/2) m (h''_+ x + h''_x y) and Manasse-Misner Fermi geodesic matches lapse gradient at comoving beta=0",
+    # F16.4: boosted Fermi reference geodesic U_z = gamma(1,0,0,beta) shifts R_{UxUx} = (1-beta)/(L^2(1+beta)) (3x off at beta=1/2); x-boost induces R_{UzUz} = gamma^2 beta^2 / L^2 != 0
+    gam_mm = 1 / sp.sqrt(1 - beta_mm**2)
+    _R_obs = lambda u, v: sp.simplify(sum(R_mm[a][b][c_i][d_i] * u[a] * v[b] * u[c_i] * v[d_i] for a in range(4) for b in range(4) for c_i in range(4) for d_i in range(4)))
+    R_zboost_xx = _R_obs([gam_mm, 0, 0, gam_mm * beta_mm], [0, 1, 0, 0])
+    R_xboost_zz = _R_obs([gam_mm, gam_mm * beta_mm, 0, 0], [0, 0, 0, 1])
+    symcheck("F_x == +(1/2) m (h''_+ x + h''_x y), Manasse-Misner comoving beta=0 match, and boosted Fermi observer Doppler/longitudinal shifts",
              [Fx_sgm - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f),
               sp.simplify(ax_mm_true.subs(beta_mm, 0) - ax_mm_lapse),
-              sp.simplify(ax_mm_true - (-X_mm / L_mm**2 * (1 - 2 * beta_mm + sp.Rational(2, 3) * beta_mm**2)))])
+              sp.simplify(ax_mm_true - (-X_mm / L_mm**2 * (1 - 2 * beta_mm + sp.Rational(2, 3) * beta_mm**2))),
+              sp.simplify(R_zboost_xx - (1 - beta_mm) / (L_mm**2 * (1 + beta_mm))),
+              sp.simplify(R_xboost_zz - beta_mm**2 / (L_mm**2 * (1 - beta_mm**2)))])
     symcheck("F_y == +(1/2) m (h''_x x - h''_+ y)", Fy_sgm - sp.Rational(1, 2) * m * (hxp_s * x_f - hpp_s * y_f))
     symcheck("F_z == 0 (strictly transverse)", Fz_sgm)
     symcheck("SI [m h'' x] == N", (D_KG - 2 * D_S + D_M) - D_N)
     al_fermi_bad = 1 + (hpp_s * (x_f**2 - y_f**2) + 2 * hxp_s * x_f * y_f) / (4 * c**2)
-    mutant("flipped sign in alpha_Fermi fails F_x and longitudinal speed beta=1/2 departs from lapse-only Fermi acceleration",
+    mutant("flipped alpha_Fermi sign, moving probe beta=1/2, or boosted reference geodesic departs from TT-rest Fermi curvature",
            sp.simplify(-m * c**2 * sp.diff(al_fermi_bad, x_f)) - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f),
-           sp.simplify((ax_mm_true - ax_mm_lapse).subs(beta_mm, sp.Rational(1, 2))))
+           sp.simplify((ax_mm_true - ax_mm_lapse).subs(beta_mm, sp.Rational(1, 2))),
+           sp.simplify((R_zboost_xx - 1 / L_mm**2).subs(beta_mm, sp.Rational(1, 2))),
+           sp.simplify(R_xboost_zz.subs(beta_mm, sp.Rational(1, 2))))
 
 
 # ============================================================================
@@ -3311,8 +3347,17 @@ def part_4():
     # Mutant: corrupting prefactor or Lambda sign fails Einstein-Hilbert reduction.
     # ------------------------------------------------------------------------
     eq("eq:pleb_action", 1133, "S_Pleb = (c^3/(4 pi G)) Re_i int [Sc(Sigma^F - (i_c Lambda/12) Sigma^Sigma) - (1/2) Psi_{ab} Sigma^a^Sigma^b]")
-    symcheck("SI [S_Pleb] == J s (action)", (3 * D_C - D_G - 2 * D_M + 4 * D_M) - D_HBAR)
-    mutant("replacing c^3 by c^4 breaks SI action dimension", (4 * D_C - D_G - 2 * D_M + 4 * D_M) - D_HBAR)
+    # F16.2: non-Abelian Plebanski IBP requires Sc(.): A^Sigma^dA + Sigma^dA^A has Sc == 0 identically, while without Sc constant (e1,e2,e1) gives 2 e2 != 0
+    a_l1, a_l2, a_l3, s_l1, s_l2, s_l3, d_l1, d_l2, d_l3 = sp.symbols('a_l1:4 s_l1:4 d_l1:4', real=True)
+    A_lb = (0, a_l1, a_l2, a_l3)
+    S_lb = (0, s_l1, s_l2, s_l3)
+    dA_lb = (0, d_l1, d_l2, d_l3)
+    comm_lb = bq_sub(bq_mul(bq_mul(A_lb, S_lb), dA_lb), bq_mul(bq_mul(S_lb, dA_lb), A_lb))
+    comm_lb_ce = bq_sub(bq_mul(bq_mul(E_UNIT[1], E_UNIT[2]), E_UNIT[1]), bq_mul(bq_mul(E_UNIT[2], E_UNIT[1]), E_UNIT[1]))
+    symcheck("SI [S_Pleb] == J s and non-Abelian Sc-projected Leibniz identity (Sc(A^Sigma^dA + Sigma^dA^A) == 0)",
+             [(3 * D_C - D_G - 2 * D_M + 4 * D_M) - D_HBAR, comm_lb[0], bq_sub(comm_lb_ce, bq_scale(2, E_UNIT[2]))])
+    mutant("replacing c^3 by c^4 breaks SI action dimension and omitting Sc(.) leaves nonzero non-Abelian 2 e2 mismatch",
+           (4 * D_C - D_G - 2 * D_M + 4 * D_M) - D_HBAR, comm_lb_ce[2])
 
     # ------------------------------------------------------------------------
     # eq:simplicity_eq (sgm_fields.tex L1140)
@@ -4181,11 +4226,17 @@ def part_6():
     dR_vac = ellP / (c * TB) ** 3
     snr = sp.simplify(dR_A / dR_vac)
     snr_tgt = (QA / (mP * D**2)) * (c * TB / D) ** 3
-    symcheck("Delta R_A / Delta R_vac == (Q_A / (m_P D^2)) (c T_B / D)^3", sp.simplify(snr / snr_tgt - 1))
+    # F16.6: smooth Gaussian smearing int_0^oo u^5 exp(-u^2) du == 1 (finite RMS) vs sharp boxcar 4 int_0^{2 pi n} u^3 sin^2(u/2) du == 8 pi^2 n^2 (pi^2 n^2 - 3) -> oo
+    u_sm_vac, n_box = sp.symbols('u_sm_vac n_box', positive=True, integer=True)
+    gauss_vac_int = sp.integrate(u_sm_vac**5 * sp.exp(-u_sm_vac**2), (u_sm_vac, 0, sp.oo))
+    box_vac_int = sp.simplify(sp.integrate(4 * u_sm_vac**3 * sp.sin(u_sm_vac / 2) ** 2, (u_sm_vac, 0, 2 * sp.pi * n_box)))
+    symcheck("Delta R_A / Delta R_vac == (Q_A / (m_P D^2)) (c T_B / D)^3 and smooth vs sharp-boxcar vacuum curvature spectrum",
+             [sp.simplify(snr / snr_tgt - 1), gauss_vac_int - 1, box_vac_int - 8 * sp.pi**2 * n_box**2 * (sp.pi**2 * n_box**2 - 3)])
     symcheck("SI [Delta R_A] == m^-2", (D_G + (D_KG + 2 * D_M) - 2 * D_C - 5 * D_M) - (-2 * D_M))
     symcheck("SI [Delta R_vac] == m^-2", (sp.Rational(1, 2) * (D_HBAR + D_G - 3 * D_C) - 3 * (D_C + D_S)) - (-2 * D_M))
-    mutant("corrupting T_B^3 to T_B^2 fails dimensionless scaling",
-           sp.simplify(snr / ((QA / (mP * D**2)) * (c * TB / D) ** 2) - 1))
+    mutant("corrupting T_B^3 to T_B^2 fails scaling and sharp boxcar integral diverges O(n^4) instead of remaining bounded",
+           sp.simplify(snr / ((QA / (mP * D**2)) * (c * TB / D) ** 2) - 1),
+           sp.simplify(box_vac_int.subs(n_box, 10) - box_vac_int.subs(n_box, 1)))
 
     # ------------------------------------------------------------------------
     # eq:bw_ngrav (sgm_fields.tex L1449)
@@ -4213,7 +4264,10 @@ def part_6():
     eq("eq:bw_complementarity", 1456, "c T_A < D, c T_B < D, SNR >= 1 => N_grav >= (D/(c T_B))^6 (D/(c T_A))^4 > 1")
     xA, xB, snr_s = sp.symbols("x_A x_B SNR", positive=True)
     N_from_snr = sp.simplify((snr_s / xB**3) ** 2 / xA**4)
-    symcheck("exact identity N_grav == SNR^2 / (x_B^6 x_A^4)", N_from_snr - snr_s**2 / (xB**6 * xA**4))
+    # F16.5: as x_A, x_B -> 1^- (light cone), N_grav(SNR=1) -> 1 (not >> 1), confirming short-protocol scope x_A, x_B << 1
+    N_lc_lim = sp.limit(N_from_snr.subs({snr_s: 1, xB: xA}), xA, 1)
+    symcheck("exact identity N_grav == SNR^2 / (x_B^6 x_A^4) and light-cone boundary limit N_grav(1^-) == 1",
+             [N_from_snr - snr_s**2 / (xB**6 * xA**4), N_lc_lim - 1])
     rng = np.random.default_rng(42)
     xA_arr = rng.uniform(0.05, 0.95, 200)
     xB_arr = rng.uniform(0.05, 0.95, 200)

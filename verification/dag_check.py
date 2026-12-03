@@ -73,8 +73,9 @@ FLOAT_RE = re.compile(
 
 def strip_comments(text):
     """Mask standard verbatim material and comments while retaining source offsets."""
-    tokens = re.compile(r"\\begin\s*\{(verbatim\*?)\}|\\verb(?![A-Za-z@])\*?|\\[^A-Za-z@\n]|%")
+    tokens = re.compile(r"\\begin(?:[ \t\r\n]|%[^\n]*(?:\n|$))*\{(verbatim\*?)\}|\\verb(?![A-Za-z@])\*?|\\[^A-Za-z@\n]|%")
     inline = re.compile(r" *([^\n])[^\n]*?\1")
+    eol = re.compile(r" *\r?\n")
     spans = []
     pos = 0
     while match := tokens.search(text, pos):
@@ -87,12 +88,17 @@ def strip_comments(text):
             end = text.find("\n", pos)
             pos = len(text) if end < 0 else end
         elif match.group().startswith(r"\verb") and pos < len(text):
-            literal = inline.match(text, pos)
-            if literal:
-                pos = literal.end()
-            else:
-                end = text.find("\n", pos)
+            line_end = eol.match(text, pos)
+            if line_end:
+                end = text.find("\n", line_end.end())
                 pos = len(text) if end < 0 else end
+            else:
+                literal = inline.match(text, pos)
+                if literal:
+                    pos = literal.end()
+                else:
+                    end = text.find("\n", pos)
+                    pos = len(text) if end < 0 else end
         elif match.group() != r"\\":
             continue
         spans.append((match.start(), pos))
@@ -338,11 +344,11 @@ def check_checkfile(path, labels, text, strict=False):
                 + r"):"
             )
         ext_trail_pat = re.compile(
-            r"(?:$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])))|:(?![\w:]))"
+            r"(?:$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])|[.?!](?!$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:]))))|[.?!](?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])))|:(?![\w:]))"
         )
         arxiv_id_pat = re.compile(
             r"(?<![\w:/.?!\)\]\}>])(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
-            r"(?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])))|:(?![\w:]))"
+            r"(?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])|[.?!](?!$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:]))))|[.?!](?=$|[\s,;]|[\])}'\"`>]+(?![\w\])}'\"`>\(\[\{<]|\x01|:(?=[\w:])))|:(?![\w:]))"
         )
         doi_start_pat = re.compile(r"(?<![\w:/.?!\)\]\}>])(?i:doi):10\.\d{4,9}/")
 

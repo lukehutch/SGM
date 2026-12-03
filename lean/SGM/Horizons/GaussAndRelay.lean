@@ -21,7 +21,7 @@ Formalizes Section II of `papers/sgm_horizons.tex`:
    - Exact Bekenstein-to-Bekenstein--Hawking identity
      `S_Bek(r) / k_B = (A(r) / (4 ℓ_P²)) (1 - α(r)²)` with `ℏ`-free utilization `u(r) = R_s / r`
      saturating to `A(R_s) / (4 ℓ_P²)` at `r = R_s`.
-   - Exact Weak Gravity accessibility bounds `r_int ≥ r_g(m) ↔ α_int ≥ α_G(m)` (superextremal RN)
+   - Exact Weak Gravity accessibility bounds `r_int ≥ r_g(m) ↔ α_int ≥ α_G(m)` (extremal RN)
      versus `r_int ≥ R_s(m) ↔ α_int ≥ 2 α_G(m)` (uncharged Schwarzschild horizon).
 3. **Discrete Cell-Relay Saturation Uniqueness & PPN `β_PPN = 1` Selection
    (`thm:cell_relay_uniqueness`(i)--(ii), `eq:relay_G_cell`, `eq:ppn_beta_b2`,
