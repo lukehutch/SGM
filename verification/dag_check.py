@@ -332,9 +332,17 @@ def check_checkfile(path, labels, text, strict=False):
                 on = False
             if on and label_pat is not None:
                 payload = comment[h.end(1):h.end() - 1] + " " + comment[h.end():] if h else comment
+                if strict:
+                    payload = re.sub(
+                        r"(?<![\w:])(?:arXiv:(?:\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(?:v\d+)?"
+                        r"|doi:10\.\d{4,9}/[^\s,;]+?)(?=$|[\s.,;)\]])",
+                        " ",
+                        payload,
+                        flags=re.I,
+                    )
                 derived += label_pat.findall(payload)
 
-        pos = line_start[tex_line - 1]
+        pos = labels.get(label, line_start[tex_line - 1])
         src_reg = region(pos)
         block_deps = deps.setdefault(label, [])
         for d in derived:
@@ -364,7 +372,8 @@ def check_checkfile(path, labels, text, strict=False):
                 or (src_reg == "main" and tgt_reg == "appendix")
             ):
                 continue
-            if d_line > tex_line:
+            later_on_line = d_line == tex_line and label in labels and d in labels and tgt_pos > pos
+            if d_line > tex_line or later_on_line:
                 bad.append(
                     f"{path}:{i}: {label} (L{tex_line}) is derived from later {d} (L{d_line})"
                 )

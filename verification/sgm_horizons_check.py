@@ -78,7 +78,7 @@ def _reject_mask_or_time(val, label, *, masked_exc=ValueError):
         raise TypeError(f"{label} rejects datetime/timedelta values")
 
 
-def _is_zero(expr, *, require_decision=False, _active=None):
+def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
     _reject_mask_or_time(expr, "symbolic check", masked_exc=TypeError)
     if isinstance(expr, (bool, np.bool_, str, bytes)) or expr is None:
         raise TypeError(f"symbolic check requires numeric/symbolic expression, got {type(expr).__name__}")
@@ -91,6 +91,7 @@ def _is_zero(expr, *, require_decision=False, _active=None):
         if not (math.isfinite(expr.real) and math.isfinite(expr.imag)):
             raise ValueError(f"Non-finite complex expression: {expr}")
     active = set() if _active is None else _active
+    completed = {} if _completed is None else _completed
     if isinstance(expr, (tuple, list)) or (isinstance(expr, np.ndarray) and expr.ndim > 0):
         items = expr.flat if isinstance(expr, np.ndarray) else expr
         if len(items) == 0:
@@ -98,9 +99,13 @@ def _is_zero(expr, *, require_decision=False, _active=None):
         vid = id(expr)
         if vid in active:
             raise ValueError("cyclic container in symbolic check")
+        if vid in completed:
+            return completed[vid][1]
         active.add(vid)
         try:
-            return all([_is_zero(x, require_decision=require_decision, _active=active) for x in items])
+            result = all([_is_zero(x, require_decision=require_decision, _active=active, _completed=completed) for x in items])
+            completed[vid] = (expr, result)
+            return result
         finally:
             active.remove(vid)
     if isinstance(expr, sp.MatrixBase):
@@ -109,9 +114,13 @@ def _is_zero(expr, *, require_decision=False, _active=None):
         vid = id(expr)
         if vid in active:
             raise ValueError("cyclic container in symbolic check")
+        if vid in completed:
+            return completed[vid][1]
         active.add(vid)
         try:
-            return all([_is_zero(x, require_decision=require_decision, _active=active) for x in expr])
+            result = all([_is_zero(x, require_decision=require_decision, _active=active, _completed=completed) for x in expr])
+            completed[vid] = (expr, result)
+            return result
         finally:
             active.remove(vid)
     if isinstance(expr, np.ndarray):
@@ -125,7 +134,7 @@ def _is_zero(expr, *, require_decision=False, _active=None):
                 active.add(vid)
                 unwrapped.append(vid)
                 expr = expr.item()
-            return _is_zero(expr, require_decision=require_decision, _active=active)
+            return _is_zero(expr, require_decision=require_decision, _active=active, _completed=completed)
         finally:
             for vid in unwrapped:
                 active.remove(vid)
@@ -134,7 +143,7 @@ def _is_zero(expr, *, require_decision=False, _active=None):
             raise ValueError(f"Non-finite NumPy number: {expr}")
         return bool(expr == 0)
     if isinstance(expr, np.generic):
-        return _is_zero(expr.item(), require_decision=require_decision, _active=active)
+        return _is_zero(expr.item(), require_decision=require_decision, _active=active, _completed=completed)
     if hasattr(expr, "shape"):
         flat = list(expr)
         if not flat:
@@ -142,9 +151,13 @@ def _is_zero(expr, *, require_decision=False, _active=None):
         vid = id(expr)
         if vid in active:
             raise ValueError("cyclic container in symbolic check")
+        if vid in completed:
+            return completed[vid][1]
         active.add(vid)
         try:
-            return all([_is_zero(x, require_decision=require_decision, _active=active) for x in flat])
+            result = all([_is_zero(x, require_decision=require_decision, _active=active, _completed=completed) for x in flat])
+            completed[vid] = (expr, result)
+            return result
         finally:
             active.remove(vid)
     raw = sp.sympify(expr)
@@ -253,10 +266,10 @@ def validate_comparison(lhs, rhs, tol, scale):
     else:
         if scale is not None:
             raise ValueError("scale only applies to a zero target")
-        rhs_c = sp.expand_complex(rhs)
-        denom_sq = sp.re(rhs_c)**2 + sp.im(rhs_c)**2
-    diff = sp.expand_complex(lhs - rhs)
-    ratio_sq = (sp.re(diff)**2 + sp.im(diff)**2) / denom_sq
+        re_rhs, im_rhs = rhs.as_real_imag()
+        denom_sq = re_rhs**2 + im_rhs**2
+    re_diff, im_diff = (lhs - rhs).as_real_imag()
+    ratio_sq = (re_diff**2 + im_diff**2) / denom_sq
     return ratio_sq, tol**2
 
 
@@ -1473,12 +1486,16 @@ tp_dS = -1 / (H * t_s)
 tp_coast = sp.exp(H * t_s)
 symcheck("de Sitter q = -1", sp.simplify(1 - sp.diff(tp_dS, t_s, 2) * tp_dS / sp.diff(tp_dS, t_s)**2) + 1)
 symcheck("coasting q = 0", sp.simplify(1 - sp.diff(tp_coast, t_s, 2) * tp_coast / sp.diff(tp_coast, t_s)**2))
-# Transient/periodic time dilation P_obs = (1+z) P and disk velocity skew Delta z / (1+z) = Delta v / c
+# Differential proper-time dilation dtau_o = (1+z) dtau_e and exact flat de Sitter two-pulse interval
 P_rest, dv_s, tp_o_s, tp_e_s = sp.symbols("P_rest dv_s tp_o_s tp_e_s", positive=True)
 dt_emit = P_rest / tp_e_s
 P_obs_s = tp_o_s * dt_emit
 z_weyl_s = tp_o_s / tp_e_s - 1
-symcheck("P_obs = (1+z) P_rest", P_obs_s - (1 + z_weyl_s) * P_rest)
+# Flat de Sitter (a_o=1, a_e=1/500000, exp(-H P)=1-1e-6): exact conformal interval match yields H Q = ln 2 != 0.5
+emission_span = sp.integrate(sp.exp(-t_s), (t_s, -sp.log(500000), -sp.log(500000) - sp.log(1 - sp.Rational(1, 10**6))))
+reception_span = sp.integrate(sp.exp(-t_s), (t_s, 0, sp.log(2)))
+symcheck("differential period dilation and exact flat de Sitter two-pulse interval",
+         [P_obs_s - (1 + z_weyl_s) * P_rest, reception_span - emission_span])
 z_plus = (1 + z_weyl_s) * (1 + dv_s / (2 * c)) - 1
 z_minus = (1 + z_weyl_s) * (1 - dv_s / (2 * c)) - 1
 symcheck("disk skew Delta z / (1+z) = Delta v / c", (z_plus - z_minus) / (1 + z_weyl_s) - dv_s / c)
@@ -1531,11 +1548,11 @@ symcheck("dH/dtau explicit", dH_dtau - (sp.diff(tp, t_s, 2) * tp - 2 * sp.diff(t
 mutant("wrong coeff -1 in dH/dtau", dH_dtau - (sp.diff(tp, t_s, 2) * tp - sp.diff(tp, t_s)**2) / tp**4, at={tp: sp.exp(t_s)})
 
 # eq:weyl_drift_age (sgm_horizons.tex L878)
-# States: Exact Sandage-Loeb redshift drift dz/dt_o = (1+z)[tau''(t_o)/tau'(t_o) - tau''(t_e)/tau'(t_e)] <=> dz/dtau_o = (1+z) H_0 - H(z), and proper age tau(z).
+# States: Exact Sandage-Loeb redshift drift dz/dt_o = (1+z)[tau''(t_o)/tau'(t_o) - tau''(t_e)/tau'(t_e)] <=> dz/dtau_o = (1+z) H_0 - H(z), and proper lookback time tau(0)-tau(z).
 # Derived from: eq:weyl_observables, Sandage1962Change, Loeb1998Direct
-# Test: Differentiate ln(1+z) = ln tau'(t_o) - ln tau'(t_e) with dt_e = dt_o, check coasting zero drift and de Sitter drift = z H_0.
+# Test: Differentiate ln(1+z) = ln tau'(t_o) - ln tau'(t_e) with dt_e = dt_o, check coasting zero drift/finite age and de Sitter drift = z H_0 & finite lookback ln(1+z)/H.
 # Mutant: Adding instead of subtracting the emission-epoch rate breaks zero drift for coasting.
-eq("eq:weyl_drift_age", 878, "Sandage-Loeb redshift drift, proper age, and reading-vs-history separation")
+eq("eq:weyl_drift_age", 878, "Sandage-Loeb redshift drift, proper lookback time, and reading-vs-history separation")
 tpo_s, tpe_s, tppo_s, tppe_s = sp.symbols("tpo_s tpe_s tppo_s tppe_s", positive=True)
 z_sl = tpo_s / tpe_s - 1
 H_o_sl = tppo_s / tpo_s**2
@@ -1549,8 +1566,15 @@ t_o_s, t_e_s = sp.symbols("t_o_s t_e_s", real=True)
 ln_rate_coast_o = sp.diff(sp.log(sp.exp(H * t_o_s)), t_o_s)
 ln_rate_coast_e = sp.diff(sp.log(sp.exp(H * t_e_s)), t_e_s)
 symcheck("coasting history has identically zero redshift drift", ln_rate_coast_o - ln_rate_coast_e)
-# de Sitter tau'(t) = -1/(H t) (t < 0): H(z) = H_0 => dz/dtau_o = z H_0
-symcheck("de Sitter redshift drift = z H_0", (1 + z_s) * H - H - z_s * H)
+# de Sitter tau'(t) = -1/(H t) (t < 0): H(z) = H_0 => dz/dtau_o = z H_0, finite lookback ln(1+z)/H; coasting finite age 1/(H(1+z))
+zp_age = sp.Dummy("zprime", nonnegative=True)
+ds_lookback = sp.integrate(1 / (H * (1 + zp_age)), (zp_age, 0, z_s))
+coast_age = sp.integrate(1 / (H * (1 + zp_age)**2), (zp_age, z_s, sp.oo))
+symcheck("de Sitter drift, finite lookback, and coasting finite age", [
+    (1 + z_s) * H - H - z_s * H,
+    sp.expand_log(ds_lookback, force=True) - sp.log(1 + z_s) / H,
+    sp.simplify(coast_age - 1 / (H * (1 + z_s))),
+])
 # 3D conformal Ricci scalar R^(3) = -4 Omega^(-3) Laplacian(Omega) + 2 Omega^(-4) |grad Omega|^2 on h_ij = Omega^2 delta_ij:
 # (a) purely temporal Omega = tau'(t) has R^(3) = 0; (b) isotropic k = +/-1 slice Omega(r) = a/(1 + k r^2/4) has R^(3) = 6 k / a^2 != 0
 r_iso_s, k_curv_s, a_sl_s = sp.symbols("r_iso_s k_curv_s a_sl_s", real=True, positive=True)
@@ -2121,7 +2145,18 @@ psi_bmv = U_grav_pi @ psi_0
 # Reduced purity of particle 1 at Delta_theta = pi equals 1/2 (maximally entangled)
 rho_bmv = np.outer(psi_bmv, psi_bmv.conj())
 rho_1 = np.trace(rho_bmv.reshape(2, 2, 2, 2), axis1=1, axis2=3)
-check("BMV reduced purity at Delta_theta = pi equals 1/2", float(np.real(np.trace(rho_1 @ rho_1))), 0.5, tol=1e-14)
+psi_p3 = psi_0 * np.array([1.0, 1.0, 1.0, np.exp(1j * math.pi / 3.0)])
+rho_p3 = psi_p3.reshape(2, 2) @ psi_p3.reshape(2, 2).conj().T
+psi_2pi = psi_0 * np.array([1.0, 1.0, 1.0, np.exp(1j * 2.0 * math.pi)])
+rho_2pi = psi_2pi.reshape(2, 2) @ psi_2pi.reshape(2, 2).conj().T
+boolcheck(
+    "BMV reduced purity at pi (1/2), pi/3 (7/8), and 2pi coherent null (1)",
+    bool(
+        abs(np.trace(rho_1 @ rho_1) - 0.5) < 1e-14
+        and abs(np.trace(rho_p3 @ rho_p3) - 7.0 / 8.0) < 1e-14
+        and abs(np.trace(rho_2pi @ rho_2pi) - 1.0) < 1e-14
+    ),
+)
 # Rotate second qubit by Hadamard to get |Phi+> = (|00>+|11>)/sqrt(2) and measure CHSH
 H_gate = np.array([[1.0, 1.0], [1.0, -1.0]], dtype=complex) / math.sqrt(2.0)
 psi_bell = np.kron(np.eye(2), H_gate) @ psi_bmv

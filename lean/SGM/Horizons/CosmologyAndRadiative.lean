@@ -540,11 +540,11 @@ theorem deterministic_local_chsh_bound_and_tsirelson_gap :
       lt_of_pow_lt_pow_left₀ 2 (Real.sqrt_nonneg 2) h_lt
     linarith
 
-/-- **Weyl-Frame Transient/Periodic Time Dilation and Rotating-Disk Velocity Skew**
+/-- **Instantaneous Weyl-Frame Period Dilation and First-Order Disk Velocity Skew**
 (`thm:weyl_flat_cosmology`(i), Eq.~\eqref{eq:weyl_observables}):
 For positive emission and observation clock rates `τ'_e, τ'_o > 0`, redshift
-`1 + z = τ'_o / τ'_e`, rest-frame period `P > 0`, and first-order Doppler velocity split `Δv`:
-1. `P_obs = τ'_o · (P / τ'_e) = (1 + z) P`.
+`1 + z = τ'_o / τ'_e`, instantaneous rest-frame period `P > 0`, and first-order Doppler velocity split `Δv`:
+1. `P_obs = τ'_o · (P / τ'_e) = (1 + z) P` (differential conversion `dτ_o = (1 + z) dτ_e`).
 2. `Δz / (1 + z) = Δv / c` identically, with no distance dependence. -/
 theorem weyl_period_dilation_and_disk_skew
     {tp_o tp_e P dv c : ℝ}

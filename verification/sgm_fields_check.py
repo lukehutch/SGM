@@ -90,21 +90,35 @@ def _zero_status(expr, _seen=frozenset()):
         return None
     _bad_pre = (sp.nan, sp.zoo, sp.oo, -sp.oo, sp.AccumBounds, sp.Order)
     _bad_post = _bad_pre + (sp.Integral, sp.Sum, sp.Product, sp.Limit)
-    if isinstance(value, sp.MatrixExpr):
-        if value.has(*_bad_pre):
+    if isinstance(value, (sp.Expr, sp.MatrixExpr)):
+        if value.has(*_bad_pre) or any(s.is_finite is False for s in value.free_symbols):
             return None
-        for op_cls in (sp.Integral, sp.Sum, sp.Product, sp.Limit):
-            for sub in value.atoms(op_cls):
-                sub_val = sub.doit()
-                if sub_val.has(*_bad_post) or sub_val.is_finite is False:
+        for sub in value.atoms(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Pow):
+            if isinstance(sub, sp.Pow):
+                if sub.exp.is_negative is not True:
+                    continue
+                if sub.base.is_zero is True:
                     return None
+                if sub.base.is_zero is None and (
+                    isinstance(value, sp.MatrixExpr)
+                    or any(a is sp.S.Zero for a in value.atoms(sp.Integer))
+                ):
+                    if sp.simplify(sub.base.doit()) == 0:
+                        return None
+                continue
+            sub_val = sub.doit()
+            if sub_val.has(*_bad_post) or sub_val.is_finite is False:
+                return None
+    if isinstance(value, sp.MatrixExpr):
+        if 0 in value.shape:
+            return None
         value = value.doit()
         if value.has(*_bad_post):
             return None
         if isinstance(value, sp.MatrixBase):
             return _zero_status(value.tolist(), _seen)
-        return True if isinstance(value, sp.ZeroMatrix) else None
-    if not isinstance(value, sp.Expr) or value.has(sp.AccumBounds, sp.Order):
+        return True if isinstance(value, sp.ZeroMatrix) and 0 not in value.shape else None
+    if not isinstance(value, sp.Expr):
         return None
     value = sp.simplify(value.doit())
     if value.has(*_bad_post) or value.is_finite is False:
@@ -659,6 +673,19 @@ def part_1():
     symcheck("GR (1, 1) obeys SEP: eta_Nordtvedt == 0", eta_nord.subs({gam: 1, bet: 1}))
     symcheck("Class S2 exp conformal (-1, 1) violates SEP: eta_Nordtvedt == +2",
              eta_nord.subs({gam: -1, bet: 1}) - 2)
+    # F10.2 (sgm_fields.tex L221): equal scalar charge-to-mass ratios cancel dipole and scale quadrupole by a_1
+    m1_s, m2_s, sep_s = sp.symbols("m1_s m2_s sep_s", positive=True)
+    a1_s, a2_s = sp.symbols("a1_s a2_s", real=True)
+    x1_s = m2_s * sep_s / (m1_s + m2_s)
+    x2_s = -m1_s * sep_s / (m1_s + m2_s)
+    dip_s = a1_s * m1_s * x1_s + a2_s * m2_s * x2_s
+    quad_s = a1_s * m1_s * x1_s**2 + a2_s * m2_s * x2_s**2
+    quad_m_s = m1_s * x1_s**2 + m2_s * x2_s**2
+    symcheck("equal scalar charge ratios cancel binary dipole and scale quadrupole by a_1 (1/6 GR only at a_1=1)",
+             [dip_s.subs(a2_s, a1_s), quad_s.subs(a2_s, a1_s) - a1_s * quad_m_s])
+    mutant("unequal scalar charge ratios leave a nonzero binary dipole", dip_s.subs({a1_s: 1, a2_s: 2}))
+    mutant("equal nonunit charge ratio a=49/50 shifts scalar quadrupole away from unit point-particle normalization",
+           (quad_s.subs({a1_s: sp.Rational(49, 50), a2_s: sp.Rational(49, 50)}) / quad_m_s) ** 2 - 1)
     # F8.5 (sgm_fields.tex L221): retarded scalar wave has zero O(beta) aberration vs delayed-position force
     beta_w, X_w, Y_w = sp.symbols("beta_w X_w Y_w", real=True)
     phi_ret = (X_w**2 + (1 - beta_w**2) * Y_w**2) ** (-sp.S.Half)
@@ -1755,6 +1782,18 @@ def part_3():
     avg_sq = sp.integrate(dddI**2, (t, 0, 2 * sp.pi / Om)) / (2 * sp.pi / Om)
     P_osc = sp.simplify((G / (5 * c**5)) * 2 * avg_sq)
     symcheck("oscillating + quadrupole luminosity == G Q0^2 Omega^6 / (5 c^5)", P_osc - G * Q0**2 * Om**6 / (5 * c**5))
+    # F10.8 (sgm_fields.tex L725): nonlinear harmonic Schwarzschild (r = R - m) satisfies div h_bar = 0 exactly,
+    # whereas linear trace-reversed metric perturbation has nonzero O(m^2/r^3) spatial divergence +4 m^2 / r^3.
+    r_h, m_h = sp.symbols("r_h m_h", positive=True)
+    u_h = m_h / r_h
+    h_goth_div = sp.simplify(sp.diff(u_h**2, r_h) + 2 * u_h**2 / r_h)
+    a_h = (1 + u_h) ** 2
+    b_h = sp.factor((1 + u_h) / (1 - u_h) - a_h)
+    h00_h = 2 * u_h / (1 + u_h)
+    h_lin_div = sp.factor(sp.diff(b_h - a_h + h00_h, r_h) / 2 + 2 * b_h / r_h)
+    symcheck("nonlinear harmonic Schwarzschild gothic metric density satisfies exact spatial divergence == 0",
+             [h_goth_div, sp.limit(h_lin_div / m_h**2, m_h, 0) - 4 / r_h**3])
+    mutant("ordinary linear trace-reversed metric perturbation violates harmonic gauge at O(m^2/r^3)", h_lin_div)
     mutant("using c^4 instead of c^5 violates SI power dimension", (D_G - 4 * D_C + 2 * (D_Q - 3 * D_S)) - D_P)
 
     # ------------------------------------------------------------------------
@@ -3159,12 +3198,25 @@ def part_4():
         -sp.Rational(1, 4) * _C24(b_i, a_i, c_i) * (-sp.LeviCivita(a_i, b_i, c_i, d_i)) * eta_ec[d_i] * J5_up[d_i]
         for a_i in range(4) for b_i in range(4) for c_i in range(4) for d_i in range(4) if len({a_i, b_i, c_i, d_i}) == 4
     ))
-    symcheck("full 24-component Cartan variation dR/dC^{lmn} == 2(T_{lmn}+g_{lm}T_n-g_{ln}T_m) and C eps == -K eps off-shell",
-             cartan24_res + [sp.simplify(LD24_C - LD24_K)])
     v2_ec = sp.Symbol("v2_ec", real=True)
-    # Vector torsion T_{lmn} = g_{lm} v_n - g_{ln} v_m has K_{112} = 2 v_2 != 0 (refuting K_{lmn} = -K_{mln})
-    mutant("general metric-compatible contorsion violates K_{lmn} = -K_{mln} on vector torsion (K_{112} + K_{112} = 4 v_2 != 0)",
-           4 * v2_ec)
+    v_vec_ec = (0, 0, v2_ec, 0)
+    vec_eqs_ec = [
+        _T24(l_i, m_i, n_i)
+        - ((eta_ec[l_i] if l_i == m_i else 0) * v_vec_ec[n_i] - (eta_ec[l_i] if l_i == n_i else 0) * v_vec_ec[m_i])
+        for l_i in range(4) for m_i in range(4) for n_i in range(m_i + 1, 4)
+    ]
+    sol_vec_ec = sp.solve(vec_eqs_ec, list(C24_vars.values()), dict=True)[0]
+    def _Kvec24(l_i, m_i, n_i):
+        return _C24(m_i, l_i, n_i).subs(sol_vec_ec)
+    kvec_compat = [
+        sp.expand(_Kvec24(l_i, m_i, n_i) + _Kvec24(n_i, m_i, l_i))
+        for l_i in range(4) for m_i in range(4) for n_i in range(4)
+    ]
+    symcheck("full 24-component Cartan variation dR/dC^{lmn} == 2(T_{lmn}+g_{lm}T_n-g_{ln}T_m), C eps == -K eps, and solved vector contorsion K_{lmn}=-K_{nml}",
+             cartan24_res + [sp.simplify(LD24_C - LD24_K)] + kvec_compat)
+    # Solved vector-torsion contorsion K_{112} = 2 v_2 != 0 (refuting off-shell K_{lmn} = -K_{mln})
+    mutant("general metric-compatible contorsion violates K_{lmn} = -K_{mln} on solved vector torsion (K_{112} + K_{112} = 4 v_2 != 0)",
+           _Kvec24(1, 1, 2) + _Kvec24(1, 1, 2))
     V_notrans = sp.solve([sp.diff(L_g_tors_V - L_D_tors_V, v) for v in V_up], V_up, dict=True)[0]
     mutant("omitting tetrad-postulate transposition C_{abc} = -K_{abc} flips V^a to +2 pi l_P^2 J_5^a",
            [sp.simplify(V_notrans[v] + 2 * sp.pi * lp2_ec * j) for v, j in zip(V_up, J5_up)])
@@ -3650,6 +3702,25 @@ def part_5():
     symcheck("CC 1/(mu0_ind c) == (f_0 / (6 pi^2)) q^2/hbar", inv_mu0c_cc - (f0 / (6 * sp.pi**2)) * (q**2 / hb))
     val_f2, _ = integrate.quad(lambda u: np.exp(-u), 0.0, np.inf)
     check("moment f_2 for f(u)=exp(-u) equals 1", val_f2, 1.0, tol=1e-12)
+    # F10.4 (sgm_fields.tex L1386): f_2 fixes gravitational couplings while f_0 independently fixes Maxwell coupling
+    u_cc_s = sp.Symbol('u_cc_s', positive=True)
+    f_cc_1 = sp.exp(-u_cc_s)
+    f_cc_2 = 2 * sp.exp(-2 * u_cc_s)
+    symcheck("equal f_2=1 profiles e^-u and 2 e^-2u have distinct f_0 (1 vs 2), separating Maxwell from gravitational couplings",
+             [sp.integrate(f_cc_1, (u_cc_s, 0, sp.oo)) - 1, sp.integrate(f_cc_2, (u_cc_s, 0, sp.oo)) - 1,
+              f_cc_1.subs(u_cc_s, 0) - 1, f_cc_2.subs(u_cc_s, 0) - 2])
+    # F10.1 (sgm_fields.tex L1387): fixed-trace S^2(r) x T^2 profile remainder witness f(u) = e^-u + e^(-10^6 u)
+    t_hk = 1e-4
+    b_hk = 1e6
+    def _H_s2(b_val):
+        return sum(n_i * np.exp(-b_val * t_hk * n_i * n_i) for n_i in range(1, 1501)) / b_val
+    def _H_s2_trunc(b_val):
+        return 1.0 / (2.0 * b_val * b_val * t_hk) - 1.0 / (12.0 * b_val) - t_hk / 120.0
+    rem_b = abs((_H_s2(1.0) + _H_s2(b_hk) - _H_s2_trunc(1.0) - _H_s2_trunc(b_hk)) / (-2.0 * t_hk / 120.0))
+    rem_ctl = abs((2.0 * _H_s2(1.0) - 2.0 * _H_s2_trunc(1.0)) / (-2.0 * t_hk / 120.0))
+    ratio_tt_b = 3.0 * 2.0 * t_hk / (10.0 * (1.0 + 1.0 / b_hk))
+    boolcheck("fixed-trace profile f(u)=e^-u+e^(-10^6 u) on S^2xT^2 satisfies scale tests (<1e-4) yet has ~55% a_4 remainder (control <1e-4)",
+              ratio_tt_b < 1e-4 and abs(rem_b - 0.5469881) < 1e-5 and rem_ctl < 1e-4)
     mutant("f_2 = 1 gives twice 1-loop value (does not match f_2 = 1/2)", invG_cc.subs(f2, 1) - invG_ind)
     mutant("corrupting f_0/(6 pi^2) to f_0/(12 pi^2) fails CC Maxwell matching",
            inv_mu0c_cc - (f0 / (12 * sp.pi**2)) * (q**2 / hb))

@@ -54,7 +54,7 @@ def eq(label, line, statement):
 def _is_zero(expr, active=frozenset()):
     if expr is None:
         return None
-    if isinstance(expr, (np.ndarray, tuple, list, set, frozenset, sp.Tuple)) or hasattr(expr, "shape"):
+    if isinstance(expr, (np.ndarray, tuple, list, set, frozenset, sp.Tuple, sp.MatrixBase, sp.NDimArray)):
         if id(expr) in active:
             return None
         active = active | {id(expr)}
@@ -81,7 +81,7 @@ def _is_zero(expr, active=frozenset()):
             return None
     if isinstance(expr, (str, bytes, dict, sp.Dict)):
         return None
-    if isinstance(expr, (tuple, list, set, frozenset, range, sp.Tuple)) or hasattr(expr, "shape"):
+    if isinstance(expr, (tuple, list, set, frozenset, range, sp.Tuple, sp.MatrixBase, sp.NDimArray)):
         entries = list(expr)
         if not entries:
             return None
@@ -89,18 +89,25 @@ def _is_zero(expr, active=frozenset()):
         return None if None in states else all(states)
     if isinstance(expr, (bool, sp.logic.boolalg.BooleanAtom, sp.logic.boolalg.BooleanFunction, sp.core.relational.Relational)):
         return None
-    val = sp.simplify(sp.sympify(expr))
-    if isinstance(val, (sp.logic.boolalg.BooleanAtom, sp.logic.boolalg.BooleanFunction, sp.core.relational.Relational)):
+    if isinstance(expr, sp.MatrixExpr) and all(isinstance(n, sp.Integer) for n in expr.shape):
+        return _is_zero(expr.as_explicit(), active)
+    if isinstance(expr, sp.Poly):
+        expr = expr.as_expr()
+    try:
+        val = sp.sympify(expr)
+    except (sp.SympifyError, TypeError, ValueError, OverflowError):
         return None
-    if val.has(sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds) or val is sp.nan:
+    if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
         return None
-    if val.is_zero is True or val == 0:
-        return True
-    if val.is_zero is None and not val.free_symbols and val.is_number and abs(sp.N(val, 60)) < sp.Float("1e-40"):
+    val = sp.simplify(val)
+    if val.has(sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds):
         return None
-    if val.is_zero is None and val.free_symbols:
-        return val.equals(0)
-    return False
+    if val.is_zero is not None:
+        return val.is_zero
+    val = _reduce_exact(val)
+    if val.is_zero is not None:
+        return val.is_zero
+    return val.equals(0)
 
 
 def symcheck(name, expr):
@@ -152,9 +159,11 @@ def _to_finite_num(x, active=frozenset()):
         if x.ndim != 0:
             return None
         return _to_finite_num(x[()], active)
-    if isinstance(x, (bool, np.bool_, np.timedelta64, np.datetime64, str, bytes)):
+    if isinstance(x, (bool, np.bool_, np.timedelta64, np.datetime64, str, bytes, list, tuple, dict, set, frozenset, range)):
         return None
     if isinstance(x, sp.Basic):
+        if not isinstance(x, sp.Expr) or isinstance(x, (sp.Lambda, sp.MatrixExpr)):
+            return None
         if not x.is_number or x.is_finite is not True or x.has(sp.Integral, sp.AccumBounds):
             return None
         return x.xreplace({f: sp.Rational(f) for f in x.atoms(sp.Float)})
@@ -168,7 +177,7 @@ def _to_finite_num(x, active=frozenset()):
         return sp.Rational(*x.real.as_integer_ratio()) + sp.I * sp.Rational(*x.imag.as_integer_ratio())
     try:
         value = sp.sympify(x)
-    except (TypeError, ValueError, OverflowError):
+    except (sp.SympifyError, TypeError, ValueError, OverflowError):
         return None
     return _to_finite_num(value, active) if isinstance(value, sp.Expr) else None
 
@@ -376,11 +385,22 @@ def _verify_harness_guards():
         _box_a[()], _box_b[()] = _box_b, _box_a
         _cyc_list = []
         _cyc_list.append(_cyc_list)
+        _cyc_dict = {}
+        _cyc_dict["a"] = _cyc_dict
         _shared_sib = [0]
         _trig_tr = sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1
         _just_in_alg = 1 + _trig0 - sp.Rational(1, 10**200)
         _just_in_tr = 1 + _trig_tr - sp.Rational(1, 10**200)
         _bad_num_ok = _bad_num_ok and not any((
+            mutant("probe scaled exact zero", 10**300 * _trig0),
+            mutant("probe unsupported object", object()),
+            mutant("probe dtype", np.dtype("int64")),
+            mutant("probe predicate", sp.Q.positive(_xg)),
+            mutant("probe symbolic lambda", sp.Lambda(_xg, _xg)),
+            mutant("probe sympy set", sp.FiniteSet(0)),
+            check("probe numeric lambda", sp.Lambda(_xg, _xg), 1),
+            check("probe cyclic list numeric", _cyc_list, 1),
+            check("probe cyclic dict numeric", _cyc_dict, 1),
             mutant("probe symbolic 2-cycle", _box_a),
             check("probe numeric 2-cycle", _box_a, 1),
             mutant("probe cyclic list", _cyc_list),
@@ -392,6 +412,7 @@ def _verify_harness_guards():
             numutant("probe alg zero at 1e-300", 1 + _trig0, 1, tol=1e-300),
         ))
         _good_num_ok = _good_num_ok and all((
+            symcheck("probe scaled exact identity", 10**300 * _trig0),
             symcheck("probe shared sibling [x, x]", [_shared_sib, _shared_sib]),
             mutant("probe bare symbol", _xg),
             check("probe exact alg residual inside tol", _just_in_alg, 0, scale=1, tol=1),
@@ -4487,7 +4508,7 @@ def part_S6():
     numutant("large in-plane aligned |lambda|=5.0 saturates individual marginal |P_a - 1/2| -> 0.50 vs Storz |P - 1/2| < 0.025",
              abs(p_z_large - 0.5), 0.025, tol=15.0)
     boolcheck("Jin 2017 NV-center three-path Sorkin Gaussian dispersion |kappa_3_hat|+1.96 sigma ~= 0.0105 (M1) and ~= 0.0099 (M2)",
-              abs(jin_m1_95 - 0.01052) < 1e-4 and abs(jin_m2_95 - 0.00993) < 1e-4)
+              abs(jin_m1_95 - 0.010520) < 1e-12 and abs(jin_m2_95 - 0.009932) < 1e-12)
     # 6. Stochastic homothetic R^+ x E_{6(-26)} Born-martingale instrument on full 27D J_3(O): zero Gisin signaling (Delta P == 0)
     ch_2l = sp.cosh(2 * lam_g)
     d1p, d2p, d3p = sp.exp(lam_g) / sp.sqrt(2 * ch_2l), sp.exp(-lam_g) / sp.sqrt(2 * ch_2l), sp.sqrt(ch_2l) / sp.sqrt(2 * ch_2l)
@@ -4719,10 +4740,17 @@ def part_S7():
     # Check mass term removed: U_ch^dag (gamma^0 exp(-i theta_q gamma^5)) U_ch == gamma^0
     symcheck("chiral rotation eliminates bare mass phase: U_ch^dag gamma^0 exp(-i theta_q gamma^5) U_ch == gamma^0",
              (U_ch_dag * H_rest_dimless * U_ch - BETA_W).applyfunc(lambda e: sp.expand(e.rewrite(sp.cos))))
-    # Check vector currents (I_4, alpha_k) invariant under U_ch
+    # Check vector currents (I_4, alpha_k) invariant under U_ch, plus P9.1 Weyl-basis mass-phase sign
+    # theta_q = -theta_eff (mod 2 pi) matching Grilli di Cortona Eqs. (3)-(5) (-qbar_L M_a q_R, M_a = e^{+i theta_eff Q_a} M_q)
+    # and vanishing rest polarization at theta_q = pi (sin pi = 0).
     vec_inv_ch = all(_is_zero((U_ch_dag * M * U_ch - M).applyfunc(lambda e: sp.expand(e.rewrite(sp.cos))))
                      for M in (I4,) + ALPHA_W)
-    boolcheck("minimal vector current J^mu = bar_Psi gamma^mu Psi is strictly invariant under chiral rotation", vec_inv_ch)
+    th_eff_cp = sp.Symbol("theta_eff", real=True)
+    qbarL_qR_ok = (H_rest_dimless[0:2, 2:4].subs(th_q, -th_eff_cp) - sp.exp(sp.I * th_eff_cp) * I2).applyfunc(sp.expand)
+    qbarL_qR_r8 = (H_rest_dimless[0:2, 2:4].subs(th_q, th_eff_cp) - sp.exp(sp.I * th_eff_cp) * I2).applyfunc(sp.expand)
+    Ps_at_pi = tuple(x.subs(th_q, sp.pi) for x in Ps_quat)
+    boolcheck("minimal vector current invariant under chiral rotation, Weyl qbar_L q_R phase theta_q = -theta_eff (R8 +theta_eff rejected), and Ps(pi) == 0",
+              vec_inv_ch and (_is_zero(qbarL_qR_ok) is True) and (_is_zero(qbarL_qR_r8) is False) and (_is_zero(Ps_at_pi) is True))
     # Check exact Pauli dipole operator rotation:
     # U_ch^dag (beta Sigma_k) U_ch == cos(theta_q) (beta Sigma_k) + sin(theta_q) (beta i alpha_k)
     # U_ch^dag (beta i alpha_k) U_ch == cos(theta_q) (beta i alpha_k) - sin(theta_q) (beta Sigma_k)
@@ -4825,7 +4853,7 @@ def part_S7():
     d_cusp_right = sp.limit(sp.diff(rad_deg, th_r), th_r, sp.pi, dir="+")
     symcheck("equal-mass cusp |cos(theta/2)| has exact one-sided derivatives -1/2 (left) and +1/2 (right) at theta = pi",
              sp.Matrix([d_cusp_left + sp.Rational(1, 2), d_cusp_right - sp.Rational(1, 2)]))
-    # PQ quality phase-weighted benchmark (|g_d sin delta_d| = 1) displacing torque (scales as N_DW^(d-1)):
+    # PQ quality single-monomial benchmark (|g_d| = |sin delta_d| = 1) displacing torque (scales as N_DW^(d-1)):
     # N_DW=1: d <= 8..12 (unreduced M_P c^2) / 9..13 (reduced M_P_bar c^2); DFSZ N_DW=6: 9..14 / 10..15
     chi_qcd_gev4 = (75.5e-3) ** 4
     M_P_unred_pq = math.sqrt(hbar_v * c_v / G_v) * c_v**2 / (1e9 * e_v)
@@ -4839,7 +4867,7 @@ def part_S7():
                 return d_op - 1
         return -1
     d9_torque_1e9 = _pq_torque(9, 1e9, M_P_unred_pq, ndw=1)
-    boolcheck("PQ quality 2d displacing torque at |g_d sin delta_d|=1 gives d=9 shift 9.03e-11 and exact N_DW^(d-1) scaling (N_DW=1: 8..12 / 9..13; DFSZ N_DW=6: 9..14 / 10..15)",
+    boolcheck("PQ quality 2d displacing torque at |g_d|=|sin delta_d|=1 gives d=9 shift 9.03e-11 and exact N_DW^(d-1) scaling (N_DW=1: 8..12 / 9..13; DFSZ N_DW=6: 9..14 / 10..15)",
               abs(d9_torque_1e9 - 9.025e-11) < 2e-12
               and all(math.isclose(_pq_torque(d, 1e9, M_P_unred_pq, 6) / _pq_torque(d, 1e9, M_P_unred_pq, 1),
                                    6 ** (d - 1), rel_tol=1e-12, abs_tol=0.0) for d in range(5, 16))
