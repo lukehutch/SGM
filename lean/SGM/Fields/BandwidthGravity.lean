@@ -1277,11 +1277,11 @@ theorem vacuum_energy_null_horizon_decoupling
 /-- **Horizon-Entropy Capacity Identity for `Λ` & Energy-Form CKN Bound (`prop:horizon_entropy_lambda`,
 `eq:horizon_entropy_ratio`, `eq:lambda_ds_entropy`, `eq:ckn_energy_vs_entropy`)**:
 Model-independent exact identities linking Planck energy density `u_P`, critical density `ρ_c c²`,
-holographic horizon capacity `S_BH/k_B = π R_H²/ℓ_P²`, Gibbons–Hawking temperature `k_B T_GH = ℏ H/(2π)`,
+holographic horizon capacity `S_BH/k_B = π R_H²/ℓ_P²`, assigned instantaneous Hubble temperature `k_B T_H = ℏ H/(2π)`,
 asymptotic de Sitter constant `Λ = 3/R_∞²`, and macroscopic gravitational action `S_Λ = c³/(G Λ)`:
 1. `u_P = c⁷ / (ℏ G²)`;
-2. `u_P / (ρ_c c²) = (8π/3)(R_H/ℓ_P)² = (8/3)(S_BH/k_B) = (E_P/(k_B T_GH))((V_H/ℓ_P³)/(S_BH/k_B))`;
-3. `S_BH T_GH = (ρ_c c²) V_H` and Schwarzschild non-collapse `(R_H c⁴/(2 G)) / V_H = ρ_c c²`;
+2. `u_P / (ρ_c c²) = (8π/3)(R_H/ℓ_P)² = (8/3)(S_BH/k_B) = (E_P/(k_B T_H))((V_H/ℓ_P³)/(S_BH/k_B))`;
+3. `S_BH T_H = (ρ_c c²) V_H` and Schwarzschild non-collapse `(R_H c⁴/(2 G)) / V_H = ρ_c c²`;
 4. `Λ ℓ_P² = 3π / (S_dS/k_B)`, `u_P / ρ_Λ = (8/3)(S_dS/k_B)`, and `S_Λ = ℏ/(Λ ℓ_P²) = (S_dS/(3π k_B)) ℏ`. -/
 theorem horizon_entropy_lambda_identity
     {ℏ G c H Λ : ℝ} (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hH : 0 < H) (hΛ : 0 < Λ) :
@@ -1291,7 +1291,7 @@ theorem horizon_entropy_lambda_identity
     let RH := c / H
     let ρc := 3 * H ^ 2 * c ^ 2 / (8 * Real.pi * G)
     let SBH := Real.pi * RH ^ 2 / lP ^ 2
-    let kBTGH := ℏ * H / (2 * Real.pi)
+    let kBTH := ℏ * H / (2 * Real.pi)
     let VH := (4 / 3 : ℝ) * Real.pi * RH ^ 3
     let Rinf := Real.sqrt (3 / Λ)
     let SdS := Real.pi * Rinf ^ 2 / lP ^ 2
@@ -1300,14 +1300,14 @@ theorem horizon_entropy_lambda_identity
     (uP = c ^ 7 / (ℏ * G ^ 2)) ∧
     (uP / ρc = (8 * Real.pi / 3) * (RH / lP) ^ 2) ∧
     (uP / ρc = (8 / 3 : ℝ) * SBH) ∧
-    ((EP / kBTGH) * ((VH / lP ^ 3) / SBH) = uP / ρc) ∧
-    (SBH * kBTGH = ρc * VH) ∧
+    ((EP / kBTH) * ((VH / lP ^ 3) / SBH) = uP / ρc) ∧
+    (SBH * kBTH = ρc * VH) ∧
     ((RH * c ^ 4 / (2 * G)) / VH = ρc) ∧
     (Λ * lP ^ 2 = 3 * Real.pi / SdS) ∧
     (uP / ρL = (8 / 3 : ℝ) * SdS) ∧
     (SL = ℏ / (Λ * lP ^ 2)) ∧
     (SL = (SdS / (3 * Real.pi)) * ℏ) := by
-  intro lP EP uP RH ρc SBH kBTGH VH Rinf SdS ρL SL
+  intro lP EP uP RH ρc SBH kBTH VH Rinf SdS ρL SL
   have hℏ0 : ℏ ≠ 0 := ne_of_gt hℏ
   have hG0 : G ≠ 0 := ne_of_gt hG
   have hc0 : c ≠ 0 := ne_of_gt hc
@@ -1339,19 +1339,19 @@ theorem horizon_entropy_lambda_identity
     rw [huP, hSBH_val]; simp only [ρc]; field_simp [hℏ0, hG0, hc0, hH0, hpi]
   have hratio_R : uP / ρc = (8 * Real.pi / 3) * (RH / lP) ^ 2 := by
     rw [hratio_SBH]; simp only [SBH]; rw [div_pow]; ring
-  have h2fac : (EP / kBTGH) * ((VH / lP ^ 3) / SBH) = uP / ρc := by
+  have h2fac : (EP / kBTH) * ((VH / lP ^ 3) / SBH) = uP / ρc := by
     have hSBH0 : SBH ≠ 0 := by rw [hSBH_val]; positivity
-    have hkB0 : kBTGH ≠ 0 := by simp only [kBTGH]; positivity
+    have hkB0 : kBTH ≠ 0 := by simp only [kBTH]; positivity
     have hVH_SBH : (VH / lP ^ 3) / SBH = (4 / 3 : ℝ) * RH / lP := by
       simp only [VH, SBH]; field_simp [hlP0, hpi, ne_of_gt (div_pos hc hH)]
     rw [hVH_SBH, hratio_R]
     have hEP_val : EP = ℏ * c / lP := by
       rw [eq_div_iff hlP0]; exact hEP_lP
     rw [hEP_val]
-    simp only [kBTGH, RH]
+    simp only [kBTH, RH]
     field_simp [hℏ0, hc0, hH0, hlP0, hpi]; ring
   refine ⟨huP, hratio_R, hratio_SBH, h2fac, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hSBH_val]; simp only [kBTGH, ρc, VH, RH]; field_simp [hℏ0, hG0, hc0, hH0, hpi]; ring
+  · rw [hSBH_val]; simp only [kBTH, ρc, VH, RH]; field_simp [hℏ0, hG0, hc0, hH0, hpi]; ring
   · simp only [VH, RH, ρc]; field_simp [hG0, hc0, hH0, hpi]; ring
   · rw [hlP2, hSdS_val]; field_simp [hℏ0, hG0, hc0, hΛ0, hpi]
   · rw [huP, hSdS_val]; simp only [ρL]; field_simp [hℏ0, hG0, hc0, hΛ0, hpi]

@@ -557,8 +557,8 @@ noncomputable def cknEntropyCeilingOverKB (ℏ G c g_s R : ℝ) : ℝ :=
 /-- **Holographic Bridge Cubic Laws & Wigner--Salecker Operational Floor
 (`thm:dual_uv_ir_holder`(i), `eq:holo_bridge_cube_root`, `eq:bridge_freq_mass_cubic`)**:
 `ℓ_br(R)³ = ℓ_P² R`, `ω_S(R)³ = ω_P² (c / R)`, `m_S(R)³ = ℏ² (c / R) / (G c)`, and combining
-Salecker--Wigner quantum spreading `dR_QM² ≥ 2 ℏ R / (m c)` with Schwarzschild non-collapse
-`dR_GR ≥ 2 G m / c²` eliminates `m` to enforce `4 ℓ_P² R ≤ dR_QM² dR_GR ≤ dR³`. -/
+Salecker--Wigner quantum spreading `dR_QM² ≥ 2 ℏ R / (m c)` (`dR_QM ≤ dR`) and a light-clock readout
+whose areal radius satisfies `2 G m / c² ≤ dR_GR ≤ dR` eliminates `m` to enforce `4 ℓ_P² R ≤ dR_QM² dR_GR ≤ dR³`. -/
 theorem holo_bridge_cubic_and_wigner_salecker_floor
     {ℏ G c m R dR_QM dR_GR dR : ℝ}
     (hℏ : 0 < ℏ) (hG : 0 < G) (hc : 0 < c) (hm : 0 < m) (hR : 0 < R)

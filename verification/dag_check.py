@@ -60,21 +60,48 @@ POINTER = re.compile(
     r"will be (?:shown|derived|proved|discussed|treated|given|analyzed|analysed)|we will)\b",
     re.I,
 )
-COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
-INTRO_RE = re.compile(r"\\(?:section\*?(?:\[[^\]]*\])?|prlsec)\{Introduction\b[^}]*\}")
-SECTION_RE = re.compile(r"\\(?:section\*?(?:\[[^\]]*\])?|prlsec)\{")
-APPENDIX_RE = re.compile(r"\\appendix(?![A-Za-z@])|\\begin\{appendices\}")
+INTRO_RE = re.compile(r"\\(?:section\s*\*?\s*(?:\[[^\]]*\]\s*)?|prlsec\s*)\{Introduction\b[^}]*\}")
+SECTION_RE = re.compile(r"\\(?:section\s*\*?\s*(?:\[[^\]]*\]\s*)?|prlsec\s*)\{")
+APPENDIX_RE = re.compile(r"\\appendix(?![A-Za-z@])|\\begin\s*\{appendices\}")
 BIB_RE = re.compile(
-    r"\\bibliography\{|\\printbibliography(?![A-Za-z@])|\\begin\{thebibliography\}"
+    r"\\bibliography\s*\{|\\printbibliography(?![A-Za-z@])|\\begin\s*\{thebibliography\}"
 )
 FLOAT_RE = re.compile(
-    r"\\begin\{(table|figure|longtable)\*?\}.*?\\end\{\1\*?\}", re.S
+    r"\\begin\s*\{(table|figure|longtable)\*?\}.*?\\end\s*\{\1\*?\}", re.S
 )
 
 
 def strip_comments(text):
-    """Blank out unescaped % comments (preserving \\% and \\\\% breaks)."""
-    return "\n".join(COMMENT_RE.sub(r"\1 ", ln) for ln in text.split("\n"))
+    """Mask standard verbatim material and comments while retaining source offsets."""
+    tokens = re.compile(r"\\begin\{(verbatim\*?)\}|\\verb(?![A-Za-z@])\*?|\\[^A-Za-z@\n]|%")
+    inline = re.compile(r"([^\n])[^\n]*?\1")
+    spans = []
+    pos = 0
+    while match := tokens.search(text, pos):
+        pos = match.end()
+        if match.group(1):
+            closer = r"\end{" + match.group(1) + "}"
+            end = text.find(closer, pos)
+            pos = len(text) if end < 0 else end + len(closer)
+        elif match.group() == "%":
+            end = text.find("\n", pos)
+            pos = len(text) if end < 0 else end
+        elif match.group().startswith(r"\verb") and pos < len(text):
+            literal = inline.match(text, pos)
+            if literal:
+                pos = literal.end()
+            else:
+                end = text.find("\n", pos)
+                pos = len(text) if end < 0 else end
+        else:
+            continue
+        spans.append((match.start(), pos))
+    parts = []
+    start = 0
+    for left, right in spans:
+        parts.extend((text[start:left], re.sub(r"[^\n]", " ", text[left:right])))
+        start = right
+    return "".join(parts) + text[start:]
 
 
 def line_of(text, pos):
@@ -301,7 +328,7 @@ def check_checkfile(path, labels, text, strict=False):
     doi_start_pat = None
     ext_trail_pat = None
     doi_label_pat = None
-    ext_nested_pat = re.compile(r"(?<![\w:])(?:arXiv|doi):", re.I)
+    ext_nested_pat = re.compile(r"(?<![A-Za-z0-9])(?:arXiv|doi):", re.I)
     if strict:
         label_pat = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z][\w-]*:[\w:.\-]+)")
         if all_prefixes:
@@ -311,13 +338,13 @@ def check_checkfile(path, labels, text, strict=False):
                 + r"):"
             )
         ext_trail_pat = re.compile(
-            r"^(?:$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:])))|:(?![\w:]))"
+            r"(?:$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:])))|:(?![\w:]))"
         )
         arxiv_id_pat = re.compile(
-            r"(?<![\w:/])(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
-            r"(?=$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:])))|:(?![\w:]))"
+            r"(?<![\w:/.?!\)\]\}>])(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
+            r"(?=$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|\x01|:(?=[\w:])))|:(?![\w:]))"
         )
-        doi_start_pat = re.compile(r"(?<![\w:])(?i:doi):10\.\d{4,9}/")
+        doi_start_pat = re.compile(r"(?<![\w:/.?!\)\]\}>])(?i:doi):10\.\d{4,9}/")
 
     def _strip_strict_ext_ids(text_payload):
         out = []
@@ -332,6 +359,7 @@ def check_checkfile(path, labels, text, strict=False):
             idx = m.end()
             j = idx
             depth = 0
+            angle_depth = 0
             while j < n:
                 ch = text_payload[j]
                 if ch == "(":
@@ -342,27 +370,35 @@ def check_checkfile(path, labels, text, strict=False):
                         break
                     depth -= 1
                     j += 1
+                elif ch == "<":
+                    angle_depth += 1
+                    j += 1
+                elif ch == ">":
+                    if angle_depth == 0:
+                        break
+                    angle_depth -= 1
+                    j += 1
                 elif ch in " \t\r\n,;[]{}'\"`?!":
                     break
                 else:
                     j += 1
-            if depth == 0:
+            if depth == 0 and angle_depth == 0:
                 end = j
-                while end > idx and text_payload[end - 1] in ".,;:>":
+                while end > idx and text_payload[end - 1] in ".,;:":
                     end -= 1
                 suffix = text_payload[idx:end]
                 if (
                     suffix
-                    and ext_trail_pat.match(text_payload[end:])
+                    and ext_trail_pat.match(text_payload, end)
                     and not ext_nested_pat.search(suffix)
                     and not (doi_label_pat is not None and doi_label_pat.search(suffix))
                 ):
-                    out.append(" ")
+                    out.append("\x01")
                     pos = end
                     continue
             out.append(text_payload[m.start():idx])
             pos = idx
-        return arxiv_id_pat.sub(" ", "".join(out))
+        return arxiv_id_pat.sub("\x01", "".join(out)).replace("\x01", " ")
     header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
     comment_rows = {
         tok.start[0]: re.sub(r"^(?:#\s*)+", "", tok.string)

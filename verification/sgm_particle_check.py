@@ -51,13 +51,22 @@ def eq(label, line, statement):
     print(f"-- {label}  [L{line}]  {statement}")
 
 
-_INDET = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit)
+_INDET = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit, sp.DiracDelta)
 _TRIG_FN = (sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc)
 
 
 _SINGULAR_HEADS = (
-    sp.Pow, sp.log, sp.Subs, sp.tan, sp.sec, sp.cot, sp.csc,
-    sp.atanh, sp.acoth, sp.gamma, sp.polygamma, sp.zeta,
+    sp.Pow, sp.MatPow, sp.DiracDelta, sp.Piecewise, sp.Subs, sp.Derivative, sp.Sum, sp.Product,
+    sp.log, sp.Mod, sp.atan2,
+    sp.tan, sp.sec, sp.cot, sp.csc,
+    sp.tanh, sp.sech, sp.coth, sp.csch,
+    sp.atan, sp.acot, sp.atanh, sp.acoth, sp.acsc, sp.asec, sp.acsch, sp.asech, sp.erfinv, sp.erfcinv,
+    sp.gamma, sp.polygamma, sp.digamma, sp.loggamma, sp.factorial, sp.harmonic, sp.beta,
+    sp.zeta, sp.besselk, sp.bessely, sp.Ei, sp.Ci, sp.Chi, sp.li, sp.expint,
+)
+_ENTIRE_FNS = (
+    sp.sin, sp.cos, sp.sinh, sp.cosh, sp.exp, sp.erf, sp.erfc,
+    sp.Abs, sp.re, sp.im, sp.conjugate, sp.sign, sp.Heaviside, sp.Min, sp.Max,
 )
 
 
@@ -83,17 +92,46 @@ def _arg_may_be_zero(arg):
     return _is_zero(arg) is not False
 
 
+def _arg_may_be_nonpos_int(arg, shift=0):
+    if isinstance(arg, sp.Symbol):
+        if shift == 0:
+            return arg.is_zero is True or (arg.is_nonpositive is True and arg.is_integer is True)
+        return arg.is_negative is True and arg.is_integer is True
+    shifted = arg + shift if shift else arg
+    try:
+        arg_s = _reduce_exact(sp.simplify(shifted.doit()))
+    except Exception:
+        return True
+    if arg_s.is_nonpositive is True and arg_s.is_integer is True:
+        return True
+    if _arg_may_be_zero(shifted):
+        return True
+    if arg_s.is_positive is not True and _is_zero(sp.sin(sp.pi * shifted)) is not False:
+        return True
+    return False
+
+
 def _has_zero_denominator(expr):
     from functools import lru_cache
 
+    def _apply_bindings(value, cur_bindings):
+        return value.subs(list(cur_bindings)) if cur_bindings else value
+
     @lru_cache(maxsize=None)
     def invalid(node, bindings):
-        if not node.has(*_SINGULAR_HEADS):
+        if not node.has(*_SINGULAR_HEADS) and not any(
+            isinstance(fn, sp.Function)
+            and not isinstance(fn, sp.core.function.AppliedUndef)
+            and fn.func not in _ENTIRE_FNS
+            for fn in node.atoms(sp.Function)
+        ):
             return False
 
         def substitute(value):
-            return value.subs(list(bindings)) if bindings else value
+            return _apply_bindings(value, bindings)
 
+        if isinstance(node, sp.DiracDelta):
+            return True
         if isinstance(node, sp.Subs):
             seq = tuple(zip(node.variables, node.point)) + bindings
             for idx, point in enumerate(node.point):
@@ -101,18 +139,83 @@ def _has_zero_denominator(expr):
                     return True
             return invalid(node.expr, seq)
         if isinstance(node, sp.Piecewise):
+            covered_all = False
+            remaining_conds = []
             for branch, condition in node.args:
+                if invalid(condition, bindings):
+                    return True
                 test = substitute(condition)
                 if test is sp.false:
                     continue
-                if invalid(condition, bindings) or invalid(branch, bindings):
+                if invalid(branch, bindings):
                     return True
-                if test is sp.true:
+                if test is True or test is sp.true:
+                    covered_all = True
                     break
+                remaining_conds.append(test)
+            if not covered_all:
+                if not remaining_conds:
+                    return True
+                sub_pw = sp.Piecewise(*((sp.Integer(0), c) for c in remaining_conds), evaluate=False)
+                if _has_partial_piecewise(sub_pw):
+                    return True
+            return False
+        if isinstance(node, (sp.Sum, sp.Product)):
+            def check_limits(idx, cur_bindings):
+                if idx == len(node.limits):
+                    return invalid(node.function, cur_bindings)
+                var, lo, hi = node.limits[idx]
+                if invalid(lo, cur_bindings) or invalid(hi, cur_bindings):
+                    return True
+                lo_s = _apply_bindings(lo, cur_bindings)
+                hi_s = _apply_bindings(hi, cur_bindings)
+                if lo_s.has(*_INDET) or hi_s.has(*_INDET):
+                    return True
+                inner_base = tuple((v, p) for v, p in cur_bindings if v != var)
+                try:
+                    lo_v = _reduce_exact(sp.simplify(lo_s.doit()))
+                    hi_v = _reduce_exact(sp.simplify(hi_s.doit()))
+                except Exception:
+                    return True
+                if isinstance(lo_v, sp.Integer) and isinstance(hi_v, sp.Integer):
+                    a, b = int(lo_v), int(hi_v)
+                    if a > b:
+                        return False
+                    if b - a <= 64:
+                        for k_val in range(a, b + 1):
+                            if check_limits(idx + 1, ((var, sp.Integer(k_val)),) + inner_base):
+                                return True
+                        return False
+                if lo_v.is_finite is True and check_limits(idx + 1, ((var, lo_v),) + inner_base):
+                    return True
+                if hi_v.is_finite is True and check_limits(idx + 1, ((var, hi_v),) + inner_base):
+                    return True
+                if lo_v.is_positive is not True and hi_v.is_negative is not True:
+                    if check_limits(idx + 1, ((var, sp.Integer(0)),) + inner_base):
+                        return True
+                if lo_v.is_integer is True and lo_v.is_positive is True:
+                    b_sym = sp.Symbol(f"_bpos_{idx}", integer=True, positive=True)
+                    return check_limits(idx + 1, ((var, b_sym),) + inner_base)
+                if hi_v.is_integer is True and hi_v.is_negative is True:
+                    b_sym = sp.Symbol(f"_bneg_{idx}", integer=True, negative=True)
+                    return check_limits(idx + 1, ((var, b_sym),) + inner_base)
+                return True if node.function.has(*_SINGULAR_HEADS) else check_limits(idx + 1, inner_base)
+            return check_limits(0, bindings)
+        if isinstance(node, sp.Derivative):
+            if any(invalid(arg, bindings) for arg in node.args):
+                return True
+            try:
+                d_eval = node.doit()
+            except Exception:
+                return True
+            if not isinstance(d_eval, sp.Expr) or d_eval.has(*_INDET):
+                return True
+            if d_eval != node:
+                return invalid(d_eval, bindings)
             return False
         if any(invalid(arg, bindings) for arg in node.args):
             return True
-        if isinstance(node, sp.Pow):
+        if isinstance(node, (sp.Pow, sp.MatPow)):
             exp_val = substitute(node.exp)
             is_neg = exp_val.is_negative
             is_nonneg = exp_val.is_nonnegative
@@ -124,10 +227,25 @@ def _has_zero_denominator(expr):
                 except Exception:
                     return True
             if is_neg is True or is_nonneg is not True:
-                return _arg_may_be_zero(substitute(node.base))
+                base = substitute(node.base)
+                if isinstance(node, sp.MatPow):
+                    try:
+                        mat = base.as_explicit() if isinstance(base, sp.MatrixExpr) else sp.Matrix(base)
+                        if mat.rows != mat.cols:
+                            return True
+                        if any(invalid(el, ()) for el in mat):
+                            return True
+                        return _arg_may_be_zero(mat.det())
+                    except Exception:
+                        return True
+                return _arg_may_be_zero(base)
             return False
-        if node.func == sp.log:
-            return _arg_may_be_zero(substitute(node.args[0]))
+        if node.func == sp.Mod:
+            return _arg_may_be_zero(substitute(node.args[1]))
+        if node.func == sp.atan2:
+            return _arg_may_be_zero(substitute(node.args[0])) and _arg_may_be_zero(substitute(node.args[1]))
+        if node.func in (sp.log, sp.acsc, sp.asec, sp.acsch, sp.asech, sp.besselk, sp.bessely, sp.Ei, sp.Ci, sp.Chi, sp.expint, sp.erfcinv):
+            return _arg_may_be_zero(substitute(node.args[-1]))
         if node.func in (sp.cot, sp.csc):
             arg = substitute(node.args[0])
             if isinstance(arg, sp.Symbol) and arg.is_zero is not True:
@@ -136,23 +254,48 @@ def _has_zero_denominator(expr):
         if node.func in (sp.tan, sp.sec):
             arg = substitute(node.args[0])
             return not isinstance(arg, sp.Symbol) and _is_zero(sp.cos(arg)) is not False
-        if node.func in (sp.atanh, sp.acoth):
+        if node.func in (sp.coth, sp.csch):
+            arg = substitute(node.args[0])
+            if isinstance(arg, sp.Symbol) and arg.is_zero is not True:
+                return False
+            return _is_zero(sp.sinh(arg)) is not False
+        if node.func in (sp.tanh, sp.sech):
+            arg = substitute(node.args[0])
+            return not isinstance(arg, sp.Symbol) and _is_zero(sp.cosh(arg)) is not False
+        if node.func in (sp.atan, sp.acot):
+            arg = substitute(node.args[0])
+            return not isinstance(arg, sp.Symbol) and _is_zero(arg**2 + 1) is not False
+        if node.func in (sp.atanh, sp.acoth, sp.erfinv):
             arg = substitute(node.args[0])
             return not isinstance(arg, sp.Symbol) and _is_zero(arg**2 - 1) is not False
-        if node.func in (sp.gamma, sp.polygamma):
-            arg = substitute(node.args[-1])
-            if isinstance(arg, sp.Symbol):
-                return arg.is_zero is True
-            try:
-                arg_s = _reduce_exact(sp.simplify(arg.doit()))
-            except Exception:
-                return True
-            if arg_s.is_nonpositive is True and arg_s.is_integer is True:
-                return True
-            return _arg_may_be_zero(arg)
+        if node.func in (sp.gamma, sp.polygamma, sp.digamma, sp.loggamma):
+            return _arg_may_be_nonpos_int(substitute(node.args[-1]))
+        if node.func in (sp.factorial, sp.harmonic):
+            return _arg_may_be_nonpos_int(substitute(node.args[0]), shift=1)
+        if node.func == sp.beta:
+            return _arg_may_be_nonpos_int(substitute(node.args[0])) or _arg_may_be_nonpos_int(substitute(node.args[1]))
         if node.func == sp.zeta:
+            s_arg = substitute(node.args[0])
+            if not isinstance(s_arg, sp.Symbol) and _is_zero(s_arg - 1) is not False:
+                return True
+            if len(node.args) > 1:
+                return _arg_may_be_nonpos_int(substitute(node.args[1]))
+            return False
+        if node.func == sp.li:
             arg = substitute(node.args[0])
             return not isinstance(arg, sp.Symbol) and _is_zero(arg - 1) is not False
+        if (isinstance(node, sp.Function)
+                and not isinstance(node, sp.core.function.AppliedUndef)
+                and node.func not in _ENTIRE_FNS):
+            try:
+                sargs = tuple(_reduce_exact(sp.simplify(substitute(a).doit())) for a in node.args)
+                val_fn = node.func(*sargs)
+                if not isinstance(val_fn, sp.Expr) or val_fn.has(*_INDET):
+                    return True
+                if val_fn.is_finite is False or (not val_fn.free_symbols and val_fn.is_finite is not True):
+                    return True
+            except Exception:
+                return True
         return False
 
     return invalid(expr, ())
@@ -209,7 +352,10 @@ def _has_numeric_witness(val):
                 sub[s] = sv
             if not ok:
                 continue
-            pt = val.subs(sub, simultaneous=True)
+            try:
+                pt = val.subs(sub, simultaneous=True)
+            except Exception:
+                continue
         else:
             pt = val
         if pt.has(*_INDET):
@@ -279,8 +425,14 @@ def _is_zero(expr, active=frozenset()):
         return None if None in states else all(states)
     if isinstance(expr, (bool, sp.logic.boolalg.BooleanAtom, sp.logic.boolalg.BooleanFunction, sp.core.relational.Relational)):
         return None
-    if isinstance(expr, sp.MatrixExpr) and all(isinstance(n, sp.Integer) for n in expr.shape):
-        return _is_zero(expr.as_explicit(), active)
+    if isinstance(expr, sp.MatrixExpr) and all(isinstance(n, (int, sp.Integer)) for n in expr.shape):
+        try:
+            if _has_zero_denominator(expr):
+                return None
+            exp_mat = expr.as_explicit()
+        except Exception:
+            return None
+        return _is_zero(exp_mat, active)
     if isinstance(expr, sp.Poly):
         expr = expr.as_expr()
     try:
@@ -289,7 +441,7 @@ def _is_zero(expr, active=frozenset()):
         return None
     if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
         return None
-    if val.has(*_INDET) or _has_partial_piecewise(val):
+    if val.has(*_INDET):
         return None
     try:
         if _has_zero_denominator(val):
@@ -350,14 +502,20 @@ def _is_zero(expr, active=frozenset()):
 
 
 def symcheck(name, expr):
-    res = _is_zero(expr)
+    try:
+        res = _is_zero(expr)
+    except (TypeError, ValueError, RecursionError) as exc:
+        return _record(False, name, f"unevaluable expression ({type(exc).__name__})")
     if res is None:
         return _record(False, name, "non-finite or empty expression")
     return _record(res is True, name)
 
 
 def mutant(name, expr):
-    res = _is_zero(expr)
+    try:
+        res = _is_zero(expr)
+    except (TypeError, ValueError, RecursionError) as exc:
+        return _record(False, "mutant caught: " + name, f"unevaluable expression ({type(exc).__name__})")
     if res is None:
         return _record(False, "mutant caught: " + name, "non-finite or empty expression")
     return _record(res is False, "mutant caught: " + name)
@@ -403,7 +561,7 @@ def _to_finite_num(x, active=frozenset()):
     if isinstance(x, sp.Basic):
         if not isinstance(x, sp.Expr) or isinstance(x, (sp.Lambda, sp.MatrixExpr)):
             return None
-        if x.free_symbols or x.has(*_INDET) or _has_partial_piecewise(x):
+        if x.free_symbols or x.has(*_INDET):
             return None
         try:
             if _has_zero_denominator(x):
@@ -810,6 +968,27 @@ def _verify_harness_guards():
             sp.Mul(0, sp.gamma(_trig_tr), evaluate=False),
             sp.Subs(sp.Mul(0, sp.Pow(_xg, -1, evaluate=False), evaluate=False), _xg, 0),
             sp.Subs(sp.Subs(sp.Mul(0, sp.Pow(_xg, -1, evaluate=False), evaluate=False), _xg, _yg), _yg, 0),
+            sp.Subs(sp.Piecewise((1, sp.Eq(sp.Pow(_xg, -1), 1)), (0, True)), _xg, 0),
+            sp.Subs(sp.Piecewise((1, sp.Eq(sp.Pow(_xg, -1), 1) & sp.Eq(_yg, 1)), (0, True)), (_xg, _yg), (0, 0)),
+            sp.Mul(0, sp.coth(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.csch(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.digamma(_trig_tr, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.acsc(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.Ei(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.li(1 + _trig_tr), evaluate=False),
+            sp.Mul(0, sp.zeta(2, _trig_tr), evaluate=False),
+            sp.Mul(0, sp.Mod(1, sp.sin(_xg)**2 + sp.cos(_xg)**2 - 1), evaluate=False),
+            sp.Mul(0, sp.atan2(_trig_tr, _trig_tr, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.gamma(sp.Symbol("_kng", integer=True, negative=True)), evaluate=False),
+            sp.Mul(0, sp.gamma(-1 + sp.atan(_pg) + sp.atan(1 / _pg) - sp.pi / 2), evaluate=False),
+            sp.Mul(0, sp.DiracDelta(0), evaluate=False),
+            sp.Mul(0, sp.DiracDelta(_trig_tr), evaluate=False),
+            sp.Trace(sp.MatMul(sp.ZeroMatrix(2, 2), sp.MatPow(sp.Matrix([[0, 0], [0, 0]]), -1), evaluate=False)),
+            sp.Trace(sp.MatMul(sp.ZeroMatrix(2, 2), sp.MatPow(sp.Matrix([[_trig_tr, 0], [0, 1]]), -1), evaluate=False)),
+            sp.Determinant(sp.MatMul(sp.ZeroMatrix(2, 2), sp.MatPow(sp.Matrix([[0, 0], [0, 0]]), -1), evaluate=False)),
+            sp.Subs(sp.Mul(0, sp.Derivative(sp.sqrt(_xg), _xg), evaluate=False), _xg, 0),
+            sp.Sum(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 0, 2)),
+            sp.Product(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 0, 2)),
         )
         _inv6 = sp.Integer(2)
         for _ in range(6):
@@ -830,6 +1009,10 @@ def _verify_harness_guards():
             check("probe check(z_erf, z_erf) no scale", _z_erf, _z_erf),
             check("probe check(z_machin, z_machin) no scale", _z_machin, _z_machin),
             symcheck("probe gap Piecewise", sp.Piecewise((0, _xr < 0), (0, _xr > 0), evaluate=False)),
+            symcheck("probe DiracDelta(x) no crash", sp.DiracDelta(_xg)),
+            mutant("probe mutant DiracDelta(x) no crash", sp.DiracDelta(_xg)),
+            symcheck("probe ZeroMatrix inverse no crash", sp.MatPow(sp.ZeroMatrix(2, 2), -1)),
+            symcheck("probe MatrixSymbol no crash", sp.MatrixSymbol("_Ag", 2, 2)),
         ))
         _r13_pos = all((
             symcheck("probe log(g7) identity", sp.log(_g7)),
@@ -842,6 +1025,15 @@ def _verify_harness_guards():
             mutant("probe Abs(xr)-xr", sp.Abs(_xr) - _xr),
             mutant("probe conjugate(x)-x", sp.conjugate(_xg) - _xg),
             mutant("probe Piecewise((0,xr>0),(1,True))", sp.Piecewise((0, _xr > 0), (1, True))),
+            symcheck("probe valid acot(trig_tr)", sp.Mul(0, sp.acot(_trig_tr), evaluate=False)),
+            symcheck("probe valid li(trig_tr)", sp.Mul(0, sp.li(_trig_tr), evaluate=False)),
+            symcheck("probe valid gamma(-1/2+trig_tr)", sp.Mul(0, sp.gamma(-sp.Rational(1, 2) + _trig_tr), evaluate=False)),
+            symcheck("probe valid invertible MatPow", sp.Trace(sp.MatMul(sp.ZeroMatrix(2, 2), sp.MatPow(sp.eye(2), -1), evaluate=False))),
+            mutant("probe valid ImmutableDenseMatrix inverse", sp.MatPow(sp.ImmutableDenseMatrix(sp.eye(2)), -1)),
+            symcheck("probe valid Subs Derivative", sp.Subs(sp.Derivative(_xg**2, _xg), _xg, 0)),
+            symcheck("probe valid Sum 1..2", sp.Sum(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 1, 2))),
+            symcheck("probe valid Product 1..2", sp.Product(sp.Mul(0, sp.Pow(_kg, -1, evaluate=False), evaluate=False), (_kg, 1, 2))),
+            symcheck("probe unreachable inner partial Piecewise", sp.Subs(sp.Piecewise((sp.Piecewise((2, _yg > 0)), _xg < 0), (0, True)), _xg, 1)),
         ))
     results[:] = saved_res
     _failures[:] = saved_fail
@@ -3601,7 +3793,7 @@ def part_S4():
     #         unitary dilation D_W r D_W^{-1} = W r, D_W p D_W^{-1} = W^{-1} p => dE/dW = 0;
     #         clock-path visibility V = |cos(Delta E Delta tau / (2 hbar))|.
     # Derived from: eq:rs_energy_poynting.
-    # Test: symbolic 1PN Taylor expansion, 3D radial virial commutator on smooth psi(r),
+    # Test: symbolic 1PN Taylor expansion, virial substitution V_Coul = -2 T_int,
     #       explicit dilation conjugation on smooth psi(r), and clock overlap modulus.
     # Mutant: wrong Coulomb scaling alpha_n W instead of alpha_n/W fails virial cancellation.
     # ------------------------------------------------------------------------

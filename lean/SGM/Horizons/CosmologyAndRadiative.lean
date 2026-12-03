@@ -580,7 +580,7 @@ theorem merged_bijection_coproduct_sbni
       simp [hx₁, hx₂]
     cases hinj heq
 
-/-- **Exact GR Gravitational Back-Pressure Ceilings and Evaporation-Integrated Hawking ML Budget**
+/-- **Exact GR Gravitational Back-Pressure Ceilings and Quasistatic Evaporation-Integrated Hawking ML Budget**
 (`prop:grav_backpressure_hawking`, Eqs.~\eqref{eq:grav_backpressure_ceilings}--
 \eqref{eq:hawking_ml_budget}):
 1. Israel thin shell: `2 √(1-x) (1 - √(1-x)) ≤ 1/2` on `[0, 1]`, attained at `x = 3/4`
@@ -589,7 +589,7 @@ theorem merged_bijection_coproduct_sbni
    and strictly `< 2 √(1-x) (1 - √(1-x))` on `(0, 1)`.
 3. Schwarzschild constant-density interior central clock: `x ((3/2) √(1-x) - 1/2)` vanishes at Buchdahl limit `x = 8/9`
    and has critical root `x*_ctr = (52 - 4 √7) / 81 ∈ (0, 8/9)` solving `81 x² - 104 x + 32 = 0`.
-4. Evaporation-integrated Hawking ML budget:
+4. Quasistatic evaporation-integrated Hawking ML budget:
    `(3/4) · ν_max(R) · t_Haw^BB(R) = 480 (R/ℓ_P)⁴ = (480 (ln 2)² / π²) N_BH(R)²`. -/
 theorem grav_backpressure_shell_test_central_and_hawking_budget
     {ℏ c G R : ℝ}
