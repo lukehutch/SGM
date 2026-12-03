@@ -69,6 +69,8 @@ def _zero_status(expr, _seen=frozenset()):
             return None
         expr = list(expr.flat)
     elif isinstance(expr, (sp.MatrixBase, sp.NDimArray)):
+        if isinstance(expr, sp.NDimArray) and expr.rank() == 0:
+            return _zero_status(expr[()], _seen)
         expr = expr.tolist()
     if isinstance(expr, (tuple, list)):
         if not expr:
@@ -93,26 +95,30 @@ def _zero_status(expr, _seen=frozenset()):
     if isinstance(value, (sp.Expr, sp.MatrixExpr)):
         if value.has(*_bad_pre) or any(s.is_finite is False for s in value.free_symbols):
             return None
-        for sub in value.atoms(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Pow):
+        if any(0 in m.shape for m in value.atoms(sp.MatrixExpr)):
+            return None
+        for sub in value.atoms(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Pow, sp.Function, sp.Inverse):
             if isinstance(sub, sp.Pow):
-                if sub.exp.is_negative is not True:
+                if sub.exp.is_nonnegative is True:
                     continue
                 if sub.base.is_zero is True:
                     return None
-                if sub.base.is_zero is None and (
-                    isinstance(value, sp.MatrixExpr)
-                    or any(a is sp.S.Zero for a in value.atoms(sp.Integer))
-                ):
-                    if sp.simplify(sub.base.doit()) == 0:
-                        return None
+                if sub.base.is_zero is None and sp.simplify(sub.base.doit()) == 0:
+                    return None
                 continue
-            sub_val = sub.doit()
-            if sub_val.has(*_bad_post) or sub_val.is_finite is False:
+            try:
+                sub_val = sub.doit()
+            except (ZeroDivisionError, ValueError):
+                return None
+            if sub_val.has(*_bad_post) or getattr(sub_val, "is_finite", None) is False:
                 return None
     if isinstance(value, sp.MatrixExpr):
         if 0 in value.shape:
             return None
-        value = value.doit()
+        try:
+            value = value.doit()
+        except (ZeroDivisionError, ValueError):
+            return None
         if value.has(*_bad_post):
             return None
         if isinstance(value, sp.MatrixBase):
@@ -681,7 +687,7 @@ def part_1():
     dip_s = a1_s * m1_s * x1_s + a2_s * m2_s * x2_s
     quad_s = a1_s * m1_s * x1_s**2 + a2_s * m2_s * x2_s**2
     quad_m_s = m1_s * x1_s**2 + m2_s * x2_s**2
-    symcheck("equal scalar charge ratios cancel binary dipole and scale quadrupole by a_1 (1/6 GR only at a_1=1)",
+    symcheck("equal scalar charge ratios cancel binary dipole and scale quadrupole by a_1 (1/6 GR at unit charge magnitude)",
              [dip_s.subs(a2_s, a1_s), quad_s.subs(a2_s, a1_s) - a1_s * quad_m_s])
     mutant("unequal scalar charge ratios leave a nonzero binary dipole", dip_s.subs({a1_s: 1, a2_s: 2}))
     mutant("equal nonunit charge ratio a=49/50 shifts scalar quadrupole away from unit point-particle normalization",
@@ -1523,7 +1529,11 @@ def part_3():
     # => (dL/dR) eps_{ab} eps_{cd} = (c^3/(32 pi G)) * 2 * (-2) = -c^3/(8 pi G)
     # => S_Wald = -(2 pi k_B / hbar) * (-c^3/(8 pi G)) * A = k_B c^3 A / (4 hbar G) = k_B eta A!
     S_wald_dens = sp.simplify(-(2 * sp.pi * kB / hb) * (c**3 / (32 * sp.pi * G)) * (-4))
-    symcheck("SI Wald entropy density for L_EH == k_B c^3 / (4 hbar G) == k_B eta", S_wald_dens - kB * eta_bh)
+    # F11.1 (Bueno et al. 2017 Eq. B9): pure 4D Weyl-squared conformal gravity has E_0 = xi*(1/3 - 2/4 + 2/12)*R_bar == 0
+    xi_cg, Rbar_cg = sp.symbols("xi_cg Rbar_cg", real=True)
+    E0_weyl_4d = (sp.Rational(1, 3) * xi_cg + (-2 * xi_cg) / 4 + 2 * xi_cg / (4 * 3)) * Rbar_cg
+    symcheck("SI Wald entropy density for L_EH == k_B eta and pure 4D conformal gravity has E_0 == 0",
+             [S_wald_dens - kB * eta_bh, E0_weyl_4d])
     mutant("using c^3 instead of c^4 fails Einstein SI dimensions", (D_G - 3 * D_C + D_T) - (-2 * D_M))
     # Wrong coefficient +1/2 R instead of -1/2 R gives nabla^mu(R_{mu r} + 1/2 R g_{mu r}) = d_r R != 0 on non-constant-R metrics:
     G_bad = sp.Matrix(4, 4, lambda i, j: sp.simplify(Ric_sph[i, j] + sp.Rational(1, 2) * R_sph * g_sph[i, j]))
@@ -2005,7 +2015,11 @@ def part_3():
     lap_prop = sp.simplify((1 / r_pr**2) * sp.diff(r_pr**2 * sp.diff(psi_fn(r_pr), r_pr), r_pr)).subs(r_pr, W_s * r_c)
     H_coord_psi = al_p * (me_s * c**2 * psi_of_rc - (hb**2 / (2 * me_s)) * lap_coord - (Z_at * e_s**2 / (4 * sp.pi * eps0_s * W_s * r_c)) * psi_of_rc)
     H_prop_psi = al_p * (me_s * c**2 * psi_of_rc - (hb**2 / (2 * me_s)) * lap_prop - (Z_at * e_s**2 / (4 * sp.pi * eps0_s * (W_s * r_c))) * psi_of_rc)
-    symcheck("exact operator identity H_coord psi(W r) == alpha H_flat(r_prop) psi(r_prop)", sp.simplify(H_coord_psi - H_prop_psi))
+    # F11.5: hydrogenic 1s-2s matrix element of (r/a_B)^2 under quadratic lapse variation
+    u_hy = sp.Symbol("u_hy", positive=True)
+    M21_hyd = sp.integrate(4 / sp.sqrt(32) * (2 - u_hy) * u_hy**4 * sp.exp(-sp.Rational(3, 2) * u_hy), (u_hy, 0, sp.oo))
+    symcheck("exact H_coord rescaling and hydrogen <2s|(r/a_B)^2|1s> == -512 sqrt(2)/243",
+             [sp.simplify(H_coord_psi - H_prop_psi), sp.simplify(M21_hyd + sp.Rational(512, 243) * sp.sqrt(2))])
     # SI dimensions: [hbar^2/(m_e r^2)] == [e^2/(eps0 r)] == J
     D_Q_EL = D_A + D_S
     symcheck("SI [hbar^2/(m_e r^2)] == J", (2 * D_HBAR - D_KG - 2 * D_M) - D_J)
@@ -3213,7 +3227,7 @@ def part_4():
         for l_i in range(4) for m_i in range(4) for n_i in range(4)
     ]
     symcheck("full 24-component Cartan variation dR/dC^{lmn} == 2(T_{lmn}+g_{lm}T_n-g_{ln}T_m), C eps == -K eps, and solved vector contorsion K_{lmn}=-K_{nml}",
-             cartan24_res + [sp.simplify(LD24_C - LD24_K)] + kvec_compat)
+             cartan24_res + [sp.simplify(LD24_C - LD24_K)] + kvec_compat + [_Kvec24(1, 1, 2) - 2 * v2_ec])
     # Solved vector-torsion contorsion K_{112} = 2 v_2 != 0 (refuting off-shell K_{lmn} = -K_{mln})
     mutant("general metric-compatible contorsion violates K_{lmn} = -K_{mln} on solved vector torsion (K_{112} + K_{112} = 4 v_2 != 0)",
            _Kvec24(1, 1, 2) + _Kvec24(1, 1, 2))
@@ -3429,8 +3443,15 @@ def part_5():
                     Rabcd = K_curv * ((1 if a == cc else 0) * (1 if b == d else 0) - (1 if a == d else 0) * (1 if b == cc else 0))
                     if Rabcd != 0:
                         lich_sum += -sp.Rational(1, 8) * Rabcd * gam_ab[a][b] * gam_ab[cc][d]
-    symcheck("Lichnerowicz -(1/8) R_{abcd} gamma^{ab} gamma^{cd} == +(1/4) R I_4 (R=12K)",
-             lich_sum - sp.Rational(1, 4) * (12 * K_curv) * sp.eye(4))
+    # F11.4: polar-annulus flat-torus test proving Christoffel term -Gamma^rho_{mu nu} D_rho is required in D_E^2
+    r_pl, th_pl = sp.symbols("r_pl th_pl", positive=True)
+    g_r_pl = sp.cos(th_pl) * gam_e[0] + sp.sin(th_pl) * gam_e[1]
+    g_th_pl = (-sp.sin(th_pl) * gam_e[0] + sp.cos(th_pl) * gam_e[1]) / r_pl
+    DE_psi_pl = sp.I * g_r_pl  # D_E(r * chi) = i * gamma^r * chi
+    DE2_exact_pl = sp.simplify(sp.I * (g_r_pl * sp.diff(DE_psi_pl, r_pl) + g_th_pl * sp.diff(DE_psi_pl, th_pl)))
+    cov_lap_pl = sp.simplify((1 / r_pl**2) * (-r_pl) * sp.eye(4))  # -g^{th th}(-Gamma^r_{th th} d_r(r)) = -I_4 / r
+    symcheck("Lichnerowicz -(1/8) R_{abcd} gamma^{ab} gamma^{cd} == +(1/4) R I_4 and polar D_E^2(r chi) == -chi/r",
+             [lich_sum - sp.Rational(1, 4) * (12 * K_curv) * sp.eye(4), DE2_exact_pl - cov_lap_pl])
     mutant("flipped sign +(1/8) gives -(1/4) R instead of +(1/4) R",
            (-lich_sum) - sp.Rational(1, 4) * (12 * K_curv) * sp.eye(4))
 
@@ -3709,18 +3730,28 @@ def part_5():
     symcheck("equal f_2=1 profiles e^-u and 2 e^-2u have distinct f_0 (1 vs 2), separating Maxwell from gravitational couplings",
              [sp.integrate(f_cc_1, (u_cc_s, 0, sp.oo)) - 1, sp.integrate(f_cc_2, (u_cc_s, 0, sp.oo)) - 1,
               f_cc_1.subs(u_cc_s, 0) - 1, f_cc_2.subs(u_cc_s, 0) - 2])
-    # F10.1 (sgm_fields.tex L1387): fixed-trace S^2(r) x T^2 profile remainder witness f(u) = e^-u + e^(-10^6 u)
-    t_hk = 1e-4
-    b_hk = 1e6
-    def _H_s2(b_val):
-        return sum(n_i * np.exp(-b_val * t_hk * n_i * n_i) for n_i in range(1, 1501)) / b_val
-    def _H_s2_trunc(b_val):
-        return 1.0 / (2.0 * b_val * b_val * t_hk) - 1.0 / (12.0 * b_val) - t_hk / 120.0
-    rem_b = abs((_H_s2(1.0) + _H_s2(b_hk) - _H_s2_trunc(1.0) - _H_s2_trunc(b_hk)) / (-2.0 * t_hk / 120.0))
-    rem_ctl = abs((2.0 * _H_s2(1.0) - 2.0 * _H_s2_trunc(1.0)) / (-2.0 * t_hk / 120.0))
-    ratio_tt_b = 3.0 * 2.0 * t_hk / (10.0 * (1.0 + 1.0 / b_hk))
+    # F10.1/F11.10 (sgm_fields.tex L1387): 40-digit Decimal S^2(r) x T^2 profile remainder witness f(u) = e^-u + e^(-10^6 u)
+    import decimal as _dec
+    with _dec.localcontext() as _ctx:
+        _ctx.prec = 40
+        _t_hk = _dec.Decimal("1e-4")
+        _b_hk = _dec.Decimal("1e6")
+        def _H_s2(_bv):
+            _s = _dec.Decimal(0)
+            for n_i in range(1, 1501):
+                _arg = -_bv * _t_hk * n_i * n_i
+                if _arg < -120:
+                    break
+                _s += n_i * _arg.exp()
+            return _s / _bv
+        def _H_s2_trunc(_bv):
+            return _dec.Decimal(1) / (2 * _bv * _bv * _t_hk) - _dec.Decimal(1) / (12 * _bv) - _t_hk / 120
+        _a4_d = -2 * _t_hk / 120
+        rem_b = float(abs((_H_s2(_dec.Decimal(1)) + _H_s2(_b_hk) - _H_s2_trunc(_dec.Decimal(1)) - _H_s2_trunc(_b_hk)) / _a4_d))
+        rem_ctl = float(abs((2 * _H_s2(_dec.Decimal(1)) - 2 * _H_s2_trunc(_dec.Decimal(1))) / _a4_d))
+        ratio_tt_b = float(3 * 2 * _t_hk / (10 * (1 + _dec.Decimal(1) / _b_hk)))
     boolcheck("fixed-trace profile f(u)=e^-u+e^(-10^6 u) on S^2xT^2 satisfies scale tests (<1e-4) yet has ~55% a_4 remainder (control <1e-4)",
-              ratio_tt_b < 1e-4 and abs(rem_b - 0.5469881) < 1e-5 and rem_ctl < 1e-4)
+              ratio_tt_b < 1e-4 and abs(rem_b - 0.546988095) < 1e-8 and abs(rem_ctl - 2.3810357e-5) < 1e-8 and rem_ctl < 1e-4)
     mutant("f_2 = 1 gives twice 1-loop value (does not match f_2 = 1/2)", invG_cc.subs(f2, 1) - invG_ind)
     mutant("corrupting f_0/(6 pi^2) to f_0/(12 pi^2) fails CC Maxwell matching",
            inv_mu0c_cc - (f0 / (12 * sp.pi**2)) * (q**2 / hb))

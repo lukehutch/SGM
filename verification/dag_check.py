@@ -237,9 +237,18 @@ def check_checkfile(path, labels, text, strict=False):
 
     bad.extend(parse_errors)
 
-    for (i0, t0, l0), (i1, t1, l1) in zip(blocks, blocks[1:]):
-        if t1 < t0:
-            bad.append(f"{path}:{i1}: block {l1} (L{t1}) comes after {l0} (L{t0})")
+    last_labeled = None
+    for idx, (i1, t1, l1) in enumerate(blocks):
+        if idx > 0:
+            _, t0, l0 = blocks[idx - 1]
+            if t1 < t0:
+                bad.append(f"{path}:{i1}: block {l1} (L{t1}) comes after {l0} (L{t0})")
+        if l1 in labels and line_of(text, labels[l1]) == t1:
+            pos1 = labels[l1]
+            if last_labeled is not None and last_labeled[0] == t1 and pos1 < last_labeled[2]:
+                bad.append(f"{path}:{i1}: block {l1} (L{t1}) comes after {last_labeled[1]} (L{t1})")
+            elif last_labeled is None or last_labeled[0] != t1 or pos1 > last_labeled[2]:
+                last_labeled = (t1, l1, pos1)
 
     region = regions(text)
     floats = float_spans(text)
@@ -253,7 +262,9 @@ def check_checkfile(path, labels, text, strict=False):
         bad.append(f"{path}: no equation blocks")
     seen_ids = set()
     block_pos = {}
-    for i, tex_line, label in blocks:
+    block_order = {}
+    for idx, (i, tex_line, label) in enumerate(blocks):
+        block_order.setdefault(label, idx)
         if label in seen_ids:
             bad.append(f"{path}:{i}: duplicate block {label}")
         seen_ids.add(label)
@@ -286,8 +297,24 @@ def check_checkfile(path, labels, text, strict=False):
         else None
     )
 
+    ext_id_pat = None
     if strict:
         label_pat = re.compile(r"(?<![A-Za-z0-9_:])([A-Za-z][\w-]*:[\w:.\-]+)")
+        _pfx_alt = "|".join(re.escape(p) for p in all_prefixes)
+        _doi_pfx_stop = rf"(?!\.(?:{_pfx_alt}):)" if all_prefixes else ""
+        _doi_end = rf"\.(?:{_pfx_alt}):" if all_prefixes else r"(?!)"
+        ext_id_pat = re.compile(
+            r"(?<![\w:])(?:(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
+            r"|(?i:doi):10\.\d{4,9}/(?:"
+            + _doi_pfx_stop
+            + r"(?:[^\s,;()\[\]{}'\"`]|"
+            + r"\((?:"
+            + _doi_pfx_stop
+            + r"[^\s,;()\[\]{}'\"`])*\)))+(?<![.,;:]))"
+            + r"(?=$|[\s.,;)\]}'\"`]|:(?!\w)|"
+            + _doi_end
+            + r")"
+        )
     header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
     comment_rows = {
         tok.start[0]: re.sub(r"^(?:#\s*)+", "", tok.string)
@@ -333,13 +360,9 @@ def check_checkfile(path, labels, text, strict=False):
             if on and label_pat is not None:
                 payload = comment[h.end(1):h.end() - 1] + " " + comment[h.end():] if h else comment
                 if strict:
-                    payload = re.sub(
-                        r"(?<![\w:])(?:arXiv:(?:\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(?:v\d+)?"
-                        r"|doi:10\.\d{4,9}/[^\s,;]+?)(?=$|[\s.,;)\]])",
-                        " ",
-                        payload,
-                        flags=re.I,
-                    )
+                    payload = ext_id_pat.sub(" ", payload)
+                    if re.search(r"(?<![\w:])(?:arXiv|doi):", payload, re.I):
+                        bad.append(f"{path}:{i}: {label} has malformed external identifier")
                 derived += label_pat.findall(payload)
 
         pos = labels.get(label, line_start[tex_line - 1])
@@ -372,7 +395,12 @@ def check_checkfile(path, labels, text, strict=False):
                 or (src_reg == "main" and tgt_reg == "appendix")
             ):
                 continue
-            later_on_line = d_line == tex_line and label in labels and d in labels and tgt_pos > pos
+            later_on_line = False
+            if d_line == tex_line:
+                if label in labels and d in labels:
+                    later_on_line = tgt_pos > pos
+                elif d in block_order:
+                    later_on_line = block_order[d] > k
             if d_line > tex_line or later_on_line:
                 bad.append(
                     f"{path}:{i}: {label} (L{tex_line}) is derived from later {d} (L{d_line})"

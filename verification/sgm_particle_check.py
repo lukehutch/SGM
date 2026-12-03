@@ -95,12 +95,18 @@ def _is_zero(expr, active=frozenset()):
         expr = expr.as_expr()
     try:
         val = sp.sympify(expr)
-    except (sp.SympifyError, TypeError, ValueError, OverflowError):
+    except (sp.SympifyError, TypeError, ValueError, OverflowError, RecursionError):
         return None
     if not isinstance(val, sp.Expr) or isinstance(val, (sp.Lambda, sp.MatrixExpr)):
         return None
-    val = sp.simplify(val)
-    if val.has(sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds):
+    _indet = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit)
+    if val.has(*_indet):
+        return None
+    try:
+        val = sp.simplify(val.doit())
+    except Exception:
+        return None
+    if val.has(*_indet):
         return None
     if val.is_zero is not None:
         return val.is_zero
@@ -164,9 +170,18 @@ def _to_finite_num(x, active=frozenset()):
     if isinstance(x, sp.Basic):
         if not isinstance(x, sp.Expr) or isinstance(x, (sp.Lambda, sp.MatrixExpr)):
             return None
-        if not x.is_number or x.is_finite is not True or x.has(sp.Integral, sp.AccumBounds):
+        _indet = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, sp.Limit)
+        if x.has(*_indet):
             return None
-        return x.xreplace({f: sp.Rational(f) for f in x.atoms(sp.Float)})
+        try:
+            x_eval = x.doit()
+            if not isinstance(x_eval, sp.Expr) or x_eval.has(*_indet):
+                return None
+            if not x_eval.is_number or x_eval.is_finite is not True:
+                return None
+        except Exception:
+            return None
+        return x_eval.xreplace({f: sp.Rational(f) for f in x_eval.atoms(sp.Float)})
     if isinstance(x, (int, np.integer)):
         return sp.Integer(int(x))
     if isinstance(x, (float, np.floating)):
@@ -177,7 +192,7 @@ def _to_finite_num(x, active=frozenset()):
         return sp.Rational(*x.real.as_integer_ratio()) + sp.I * sp.Rational(*x.imag.as_integer_ratio())
     try:
         value = sp.sympify(x)
-    except (sp.SympifyError, TypeError, ValueError, OverflowError):
+    except (sp.SympifyError, TypeError, ValueError, OverflowError, RecursionError):
         return None
     return _to_finite_num(value, active) if isinstance(value, sp.Expr) else None
 
@@ -387,6 +402,19 @@ def _verify_harness_guards():
         _cyc_list.append(_cyc_list)
         _cyc_dict = {}
         _cyc_dict["a"] = _cyc_dict
+        from collections import deque as _deque, UserList as _UserList
+        _cyc_deque = _deque()
+        _cyc_deque.append(_cyc_deque)
+        _cyc_ulist = _UserList()
+        _cyc_ulist.append(_cyc_ulist)
+        _zero_ser = (sp.sin(_xg)**2 + sp.cos(_xg)**2 - 1).series(_xg, 0, 4)
+        _order_sum = _xg + sp.Order(_xg**2)
+        _order_one = 1 + sp.Order(_xg**2)
+        _unres_lim = sp.Limit(sp.Function("f_guard")(_xg), _xg, 0)
+        _zero_div0 = sp.Mul(0, sp.Pow(0, -1, evaluate=False), evaluate=False)
+        _zero_div02 = sp.Mul(0, sp.Pow(0, -2, evaluate=False), evaluate=False)
+        _zero_div_sub = sp.Mul(0, sp.Pow(sp.Add(1, -1, evaluate=False), -1, evaluate=False), evaluate=False)
+        _valid_zero_div2 = sp.Mul(0, sp.Pow(2, -1, evaluate=False), evaluate=False)
         _shared_sib = [0]
         _trig_tr = sp.sin(sp.Integer(1))**2 + sp.cos(sp.Integer(1))**2 - 1
         _just_in_alg = 1 + _trig0 - sp.Rational(1, 10**200)
@@ -398,6 +426,22 @@ def _verify_harness_guards():
             mutant("probe predicate", sp.Q.positive(_xg)),
             mutant("probe symbolic lambda", sp.Lambda(_xg, _xg)),
             mutant("probe sympy set", sp.FiniteSet(0)),
+            mutant("probe zero series Order", _zero_ser),
+            symcheck("probe zero series Order", _zero_ser),
+            mutant("probe x + Order(x**2)", _order_sum),
+            mutant("probe 1 + Order(x**2)", _order_one),
+            mutant("probe unresolved Limit", _unres_lim),
+            symcheck("probe unevaluated 0/0", _zero_div0),
+            mutant("probe unevaluated 0/0", _zero_div0),
+            check("probe unevaluated 0/0 numeric", _zero_div0, 0, scale=1),
+            numutant("probe unevaluated 0/0 numutant", _zero_div0, 1),
+            check("probe unevaluated 0/0^2 numeric", _zero_div02, 0, scale=1),
+            symcheck("probe unevaluated 0/(1-1)", _zero_div_sub),
+            check("probe unevaluated 0/(1-1) numeric", _zero_div_sub, 0, scale=1),
+            mutant("probe cyclic deque", _cyc_deque),
+            check("probe cyclic deque numeric", _cyc_deque, 1),
+            mutant("probe cyclic UserList", _cyc_ulist),
+            check("probe cyclic UserList numeric", _cyc_ulist, 1),
             check("probe numeric lambda", sp.Lambda(_xg, _xg), 1),
             check("probe cyclic list numeric", _cyc_list, 1),
             check("probe cyclic dict numeric", _cyc_dict, 1),
@@ -413,6 +457,8 @@ def _verify_harness_guards():
         ))
         _good_num_ok = _good_num_ok and all((
             symcheck("probe scaled exact identity", 10**300 * _trig0),
+            symcheck("probe valid unevaluated 0/2", _valid_zero_div2),
+            check("probe valid unevaluated 0/2 numeric", _valid_zero_div2, 0, scale=1),
             symcheck("probe shared sibling [x, x]", [_shared_sib, _shared_sib]),
             mutant("probe bare symbol", _xg),
             check("probe exact alg residual inside tol", _just_in_alg, 0, scale=1, tol=1),
@@ -4687,7 +4733,7 @@ def part_S7():
     #         phi_L = -phi_R exp(e_3 theta_q), rotating rest dipoles to M_s = (q/m) cos(theta_q) S_dens,
     #         P_s = +(q/(mc)) sin(theta_q) S_dens (0 at theta_q = 0); chiral redefinition removes theta_q
     #         in minimal QED while rotating Pauli bilinears (Sigma, i alpha) by theta_q;
-    #         |d_n| < 1.8e-26 e cm implies |theta_bar_QCD| <=~ 1e-10 under strong-CP dominance (1e-10 benchmark at c_n = 1.8e-16 e cm).
+    #         |d_n| < 1.8e-26 e cm implies |theta_bar_QCD| <=~ 1e-10 on the near-zero branch under strong-CP dominance (1e-10 benchmark at c_n = 1.8e-16 e cm).
     # Derived from: eq:quat_bilin_SP, eq:quat_Ms_Ps, eq:gs_exact, eq:de_tree_zero, eq:jarlskog_ckm.
     # Test: exact 4x4 Weyl eigenstate, exact quaternionic rest-dipole rotation, exact 4x4 chiral
     #       Pauli-tensor mixing, vector-current invariance, and numerical strong-CP bound.
@@ -4785,7 +4831,7 @@ def part_S7():
               D_Lth == D_edens6 and D_Sth_hb == (0, 0, 0))
     boolcheck("mutant caught: omitting c^2 in L_theta violates [L_theta] == J/m^3",
               D_G2_6 != D_edens6)
-    # Strong CP bound: |d_n| < 1.8e-26 e cm and |d_n| ~= 1.8e-16 |theta_bar| e cm => |theta_bar| <=~ 1e-10 under strong-CP dominance
+    # Strong CP bound: |d_n| < 1.8e-26 e cm and |d_n| ~= 1.8e-16 |theta_bar| e cm => |theta_bar| <=~ 1e-10 on the near-zero branch under strong-CP dominance
     theta_bar_max = 1.8e-26 / 1.8e-16
     check("strong CP benchmark ceiling (coefficient 1.8e-16 e cm) from |d_n| < 1.8e-26 e cm", theta_bar_max, 1.0e-10, tol=1e-12)
     numutant("O(1) CKM CP phase 1.15 rad exceeds strong-CP bound by 10 orders of magnitude",
