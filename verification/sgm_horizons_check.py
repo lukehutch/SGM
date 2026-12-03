@@ -78,33 +78,77 @@ def _reject_mask_or_time(val, label, *, masked_exc=ValueError):
         raise TypeError(f"{label} rejects datetime/timedelta values")
 
 
-def _mark_singular_powers(expr):
+def _is_singular_zero_exp(exp):
+    if exp.is_number:
+        re_e, im_e = exp.as_real_imag()
+        re_s = _strict_sign(_normalize_real_expr(re_e), 15)
+        im_s = _strict_sign(_normalize_real_expr(im_e), 15)
+        return not (re_s == 1 or (re_s == 0 and im_s == 0))
+    return exp.is_negative is True
+
+
+def _is_singular_zero_arg(arg):
+    if arg.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+        return True
+    if arg.is_number:
+        re_a, im_a = arg.as_real_imag()
+        re_a = _normalize_real_expr(re_a)
+        im_a = _normalize_real_expr(im_a)
+        return _strict_sign(re_a, 15) in (0, None) and _strict_sign(im_a, 15) in (0, None)
+    if isinstance(arg, sp.Symbol):
+        return False
+    if not arg.has(sp.Limit, sp.Integral, sp.Sum, sp.Product, sp.Derivative, sp.Subs):
+        try:
+            return sp.simplify(arg) == 0
+        except Exception:
+            return False
+    return False
+
+
+def _mark_singular_powers(expr, _bound=frozenset()):
     if isinstance(expr, sp.MatrixBase):
-        return expr.applyfunc(_mark_singular_powers)
+        return expr.applyfunc(lambda e: _mark_singular_powers(e, _bound))
     if not isinstance(expr, sp.Expr):
         return expr
-    invalid = {}
-    for power in sorted(expr.atoms(sp.Pow), key=lambda p: len(p.atoms())):
-        base, exp = power.base, power.exp
-        if not base.is_number:
-            continue
-        if exp.is_number:
-            re_e, im_e = exp.as_real_imag()
-            im_e = _normalize_real_expr(im_e)
-            if im_e != 0 or _strict_sign(_normalize_real_expr(re_e), 15) != -1:
-                continue
-        elif exp.is_negative is not True:
-            continue
-        if base.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
-            invalid[power] = sp.nan
-            continue
-        re_b, im_b = base.as_real_imag()
-        re_b = _normalize_real_expr(re_b)
-        im_b = _normalize_real_expr(im_b)
-        if _strict_sign(re_b, 15) in (0, None) and _strict_sign(im_b, 15) in (0, None):
-            invalid[power] = sp.nan
-    # Mark in place so a Piecewise expression can discard an inactive branch.
-    return expr.xreplace(invalid) if invalid else expr
+    if isinstance(expr, sp.Piecewise):
+        pairs = []
+        changed = False
+        for val, cond in expr.args:
+            nv = _mark_singular_powers(val, _bound)
+            nc = _mark_singular_powers(cond, _bound) if isinstance(cond, sp.Expr) else cond
+            if nv is not val or nc is not cond:
+                changed = True
+            pairs.append((nv, nc))
+        return sp.Piecewise(*pairs) if changed else expr
+    if isinstance(expr, sp.Limit):
+        new_bound = _bound | {expr.args[1]}
+        new_e = _mark_singular_powers(expr.args[0], new_bound)
+        return expr if new_e is expr.args[0] else sp.Limit(new_e, *expr.args[1:])
+    if isinstance(expr, (sp.Integral, sp.Sum, sp.Product)):
+        new_bound = _bound | {lim[0] for lim in expr.limits}
+        new_e = _mark_singular_powers(expr.function, new_bound)
+        return expr if new_e is expr.function else expr.func(new_e, *expr.limits)
+    if isinstance(expr, sp.Pow):
+        new_base = _mark_singular_powers(expr.base, _bound)
+        new_exp = _mark_singular_powers(expr.exp, _bound)
+        if not (_bound and (new_base.free_symbols & _bound)):
+            if _is_singular_zero_exp(new_exp) and _is_singular_zero_arg(new_base):
+                return sp.nan
+        if new_base is expr.base and new_exp is expr.exp:
+            return expr
+        return sp.Pow(new_base, new_exp)
+    if isinstance(expr, sp.log):
+        new_arg = _mark_singular_powers(expr.args[0], _bound)
+        if not (_bound and (new_arg.free_symbols & _bound)):
+            if _is_singular_zero_arg(new_arg):
+                return sp.nan
+        return expr if new_arg is expr.args[0] else sp.log(new_arg)
+    if not expr.args:
+        return expr
+    new_args = tuple(_mark_singular_powers(a, _bound) for a in expr.args)
+    if all(na is a for na, a in zip(new_args, expr.args)):
+        return expr
+    return expr.func(*new_args)
 
 
 def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
@@ -190,6 +234,20 @@ def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
         finally:
             active.remove(vid)
     raw = _mark_singular_powers(sp.sympify(expr))
+    if raw.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+        raise ValueError(f"Non-finite symbolic expression: {raw}")
+    if raw.has(sp.Sum, sp.Product):
+        raw = _mark_singular_powers(raw.doit())
+        if raw.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
+            raise ValueError(f"Non-finite symbolic expression: {raw}")
+    if raw.is_number and not raw.has(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Derivative):
+        re_r, im_r = raw.as_real_imag()
+        s_re = _strict_sign(_normalize_real_expr(re_r), 20)
+        s_im = _strict_sign(_normalize_real_expr(im_r), 20)
+        if s_re in (-1, 1) or s_im in (-1, 1):
+            return False
+        if s_re == 0 and s_im == 0:
+            return True
     val = sp.simplify(raw)
     if not isinstance(val, sp.Expr):
         raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
@@ -199,13 +257,26 @@ def _is_zero(expr, *, require_decision=False, _active=None, _completed=None):
         val.is_zero is None
         or raw.has(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Derivative)
     ):
-        val = sp.simplify(raw.doit())
+        val = sp.simplify(_mark_singular_powers(raw.doit()))
         if not isinstance(val, sp.Expr):
             raise TypeError(f"symbolic check requires scalar expression, got {type(val).__name__}")
         if val.has(sp.nan, sp.zoo, sp.oo, -sp.oo):
             raise ValueError(f"Non-finite symbolic mutant: {val}")
-        if val.is_zero is None:
+    if val.is_number and not val.has(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Derivative):
+        if val == 0:
+            return True
+        re_v, im_v = val.as_real_imag()
+        s_re = _strict_sign(_normalize_real_expr(re_v), 20)
+        s_im = _strict_sign(_normalize_real_expr(im_v), 20)
+        if s_re == 0 and s_im == 0:
+            return True
+        if s_re in (-1, 1) or s_im in (-1, 1):
+            return False
+        if require_decision:
             raise ValueError(f"Undecided symbolic mutant: {val}")
+        return False
+    if require_decision and val.is_zero is None:
+        raise ValueError(f"Undecided symbolic mutant: {val}")
     return val.is_zero is True
 
 
@@ -213,10 +284,69 @@ def symcheck(name, expr):
     return _record(_is_zero(expr), name)
 
 
+def _subs_preserving_singular(expr, at):
+    if isinstance(expr, sp.MatrixBase):
+        return expr.applyfunc(lambda e: _subs_preserving_singular(e, at))
+    if not isinstance(expr, sp.Basic):
+        return expr
+    if expr in at:
+        return _mark_singular_powers(sp.sympify(at[expr]))
+    if isinstance(expr, sp.Piecewise):
+        out_pairs = []
+        for val, cond in expr.args:
+            nc = _subs_preserving_singular(cond, at)
+            if isinstance(nc, sp.Basic):
+                nc = nc.doit()
+            if nc is sp.true or nc is True:
+                return _subs_preserving_singular(val, at)
+            if nc is sp.false or nc is False:
+                continue
+            out_pairs.append((_subs_preserving_singular(val, at), nc))
+        return sp.Piecewise(*out_pairs) if out_pairs else sp.nan
+    if isinstance(expr, sp.Limit):
+        z_var = expr.args[1]
+        inner_at = {k: v for k, v in at.items() if k != z_var}
+        new_e = _subs_preserving_singular(expr.args[0], inner_at) if inner_at else expr.args[0]
+        new_z0 = _subs_preserving_singular(expr.args[2], at)
+        return sp.Limit(new_e, z_var, new_z0, *expr.args[3:])
+    if isinstance(expr, (sp.Integral, sp.Sum, sp.Product)):
+        bound = {lim[0] for lim in expr.limits}
+        inner_at = {k: v for k, v in at.items() if k not in bound}
+        new_e = _subs_preserving_singular(expr.function, inner_at) if inner_at else expr.function
+        new_lims = tuple(
+            (lim[0],) + tuple(_subs_preserving_singular(x, at) for x in lim[1:])
+            for lim in expr.limits
+        )
+        return expr.func(new_e, *new_lims)
+    if isinstance(expr, (sp.Derivative, sp.Subs)):
+        func_at = {k: v for k, v in at.items() if isinstance(k, sp.core.function.UndefinedFunction)}
+        val_at = {k: v for k, v in at.items() if k not in func_at}
+        res = expr.subs(func_at) if func_at else expr
+        if val_at:
+            res = res.subs(val_at, simultaneous=True)
+        return _mark_singular_powers(res)
+    if not expr.args:
+        return expr
+    new_args = tuple(_subs_preserving_singular(a, at) for a in expr.args)
+    if isinstance(expr, sp.Pow):
+        if _is_singular_zero_exp(new_args[1]) and _is_singular_zero_arg(new_args[0]):
+            return sp.nan
+        return sp.Pow(*new_args)
+    if isinstance(expr, sp.log):
+        if _is_singular_zero_arg(new_args[0]):
+            return sp.nan
+        return sp.log(*new_args)
+    rebuilt = expr.func(*new_args)
+    if expr.func in at:
+        return _mark_singular_powers(rebuilt.subs({expr.func: at[expr.func]}))
+    return rebuilt
+
+
 def mutant(name, expr, *, at=None):
     if at is not None:
-        expr = _mark_singular_powers(expr).subs(at)
+        expr = _subs_preserving_singular(_mark_singular_powers(sp.sympify(expr)), dict(at))
         expr = _mark_singular_powers(expr).doit()
+        expr = _mark_singular_powers(expr)
     return _record(not _is_zero(expr, require_decision=True), "mutant caught: " + name)
 
 
@@ -1677,12 +1807,18 @@ gamma_rot = 1 / sp.sqrt(1 - v_rot_s**2 / c**2)
 z_plus_inc = (1 + z_weyl_s) * gamma_rot * (1 + half_split) - 1
 z_minus_inc = (1 + z_weyl_s) * gamma_rot * (1 - half_split) - 1
 inclined_gen = (z_plus_inc - z_minus_inc) / (1 + z_weyl_s)
+# Symbolic (-,+,+,+) four-velocity contraction for arbitrary line-of-sight speed l <= v_rot
+los_s = sp.Symbol("los_s", positive=True)
+trans_s = sp.sqrt(v_rot_s**2 - los_s**2)
+eta4_d = sp.diag(-1, 1, 1, 1)
+k_null = sp.Matrix([1, 0, 0, 1])
+u_rec_s = gamma_rot * sp.Matrix([1, trans_s / c, 0, -los_s / c])
+u_app_s = gamma_rot * sp.Matrix([1, -trans_s / c, 0, los_s / c])
+inclined_contract_gen = ((-(k_null.T * eta4_d * u_rec_s)[0]) - (-(k_null.T * eta4_d * u_app_s)[0])).subs(los_s, dv_s / 2)
 # Concrete (-,+,+,+) four-velocity contraction at v_rot = 4c/5, dv/(2c) = 10^-6 (gamma = 5/3)
 los_w = sp.Rational(1, 10**6)
 trans_w = sp.sqrt(sp.Rational(16, 25) - los_w**2)
 gamma_w = 1 / sp.sqrt(1 - trans_w**2 - los_w**2)
-eta4_d = sp.diag(-1, 1, 1, 1)
-k_null = sp.Matrix([1, 0, 0, 1])
 u_rec = gamma_w * sp.Matrix([1, trans_w, 0, -los_w])
 u_app = gamma_w * sp.Matrix([1, -trans_w, 0, los_w])
 inclined_split = (-(k_null.T * eta4_d * u_rec)[0]) - (-(k_null.T * eta4_d * u_app)[0])
@@ -1690,8 +1826,12 @@ symcheck("nonrelativistic disk skew, exact gamma(v_rot) remainder, and inclined 
          [sp.diff(normalized_split, dv_s).subs(dv_s, 0) - 1 / c,
           sp.diff(normalized_split, dv_s, 3).subs(dv_s, 0) - sp.Rational(3, 4) / c**3,
           normalized_split.subs(dv_s, 10 * c / 13) - sp.Rational(5, 6),
-          inclined_gen - gamma_rot * dv_s / c,
-          sp.diff(inclined_gen / (dv_s / c), v_rot_s, 2).subs(v_rot_s, 0) - 1 / c**2,
+          (u_rec_s.T * eta4_d * u_rec_s)[0] + 1,
+          (u_app_s.T * eta4_d * u_app_s)[0] + 1,
+          (k_null.T * eta4_d * k_null)[0],
+          inclined_contract_gen - gamma_rot * dv_s / c,
+          inclined_gen - inclined_contract_gen,
+          sp.diff(inclined_contract_gen / (dv_s / c), v_rot_s, 2).subs(v_rot_s, 0) - 1 / c**2,
           inclined_split - sp.Rational(1, 300000)])
 mutant("wrong sign in q gives +1 for de Sitter", sp.simplify(-1 + sp.diff(tp_dS, t_s, 2) * tp_dS / sp.diff(tp_dS, t_s)**2) + 1)
 

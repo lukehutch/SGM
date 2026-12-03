@@ -1261,7 +1261,7 @@ From `E_H(H) = c⁵/(2 G H)` and `N_BH(H) = π c⁵/(G ℏ H² ln 2)`:
 2. Along varying `H`, `dE_H/dH` and `dN_BH/dH` yield the exact marginal ratio
    `(dE_H/dH) / (dN_BH/dH) = (1/2) k_B T_GH ln 2`, half the fixed-epoch average.
 3. Padmanabhan--Verlinde equipartition energy `(1/2)(A_H/ℓ_P²) k_B T_GH = 2 S_BH T_GH = 2 E_H`.
-4. Single-bit Margolus--Levitin orthogonalization bound `t_ML = πℏ/(2 k_B T_GH ln 2) = (π²/ln 2) H⁻¹`. -/
+4. Single-bit Margolus--Levitin orthogonalization bound for a time-independent Hamiltonian `t_ML = πℏ/(2 k_B T_GH ln 2) = (π²/ln 2) H⁻¹`. -/
 theorem horizon_average_marginal_equipartition_and_tperp
     {ℏ c G kB H : ℝ}
     (hℏ : 0 < ℏ) (hc : 0 < c) (hG : 0 < G) (hkB : 0 < kB) (hH : 0 < H) :

@@ -48,8 +48,8 @@ import tokenize
 import sys
 from pathlib import Path
 
-REF = re.compile(r"\\(?:eqref|ref|cref|Cref|autoref|pageref)\*?\{([^}]*)\}")
-LABEL = re.compile(r"\\label\{([^}]*)\}")
+REF = re.compile(r"\\(?:eqref|ref|cref|Cref|autoref|pageref)\s*\*?\s*\{([^}]*)\}")
+LABEL = re.compile(r"\\label\s*\{([^}]*)\}")
 POINTER = re.compile(
     r"\b((?:see|shown|given|derived|discussed|treated|proved|defined|stated|"
     r"computed|described|explained|listed|analyzed|analysed|detailed|summarized|"
@@ -289,7 +289,7 @@ def check_checkfile(path, labels, text, strict=False):
     all_prefixes = sorted(paper_prefixes | check_prefixes)
     label_pat = (
         re.compile(
-            r"(?<![A-Za-z0-9_:])((?:"
+            r"(?<![A-Za-z0-9_])((?:"
             + "|".join(re.escape(p) for p in all_prefixes)
             + r"):[\w:.\-]+)"
         )
@@ -297,22 +297,72 @@ def check_checkfile(path, labels, text, strict=False):
         else None
     )
 
-    ext_id_pat = None
+    arxiv_id_pat = None
+    doi_start_pat = None
+    ext_trail_pat = None
     doi_label_pat = None
+    ext_nested_pat = re.compile(r"(?<![\w:])(?:arXiv|doi):", re.I)
     if strict:
-        label_pat = re.compile(r"(?<![A-Za-z0-9_:])([A-Za-z][\w-]*:[\w:.\-]+)")
+        label_pat = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z][\w-]*:[\w:.\-]+)")
         if all_prefixes:
             doi_label_pat = re.compile(
                 r"(?<![A-Za-z0-9])(?:"
                 + "|".join(re.escape(p) for p in all_prefixes)
                 + r"):"
             )
-        ext_id_pat = re.compile(
-            r"(?<![\w:])(?:(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
-            r"|(?i:doi):10\.\d{4,9}/(?:[^\s,;()\[\]{}'\"`]|"
-            r"\([^\s,;()\[\]{}'\"`]*\))+(?<![.,;:>]))"
-            r"(?=$|[\s,;]|[\])}'\"`>](?![\w:])|\.(?=$|[\s,;]|[\])}'\"`>](?![\w:]))|:(?![\w:]))"
+        ext_trail_pat = re.compile(
+            r"^(?:$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:])))|:(?![\w:]))"
         )
+        arxiv_id_pat = re.compile(
+            r"(?<![\w:/])(?i:arXiv):(?:\d{4}\.\d{4,5}|[A-Za-z.-]+/\d{7})(?:[vV]\d+)?"
+            r"(?=$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:]))|[.?!](?=$|[\s,;]|[\])}'\"`>](?!\w|:(?=[\w:])))|:(?![\w:]))"
+        )
+        doi_start_pat = re.compile(r"(?<![\w:])(?i:doi):10\.\d{4,9}/")
+
+    def _strip_strict_ext_ids(text_payload):
+        out = []
+        pos = 0
+        n = len(text_payload)
+        while pos < n:
+            m = doi_start_pat.search(text_payload, pos)
+            if not m:
+                out.append(text_payload[pos:])
+                break
+            out.append(text_payload[pos:m.start()])
+            idx = m.end()
+            j = idx
+            depth = 0
+            while j < n:
+                ch = text_payload[j]
+                if ch == "(":
+                    depth += 1
+                    j += 1
+                elif ch == ")":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                    j += 1
+                elif ch in " \t\r\n,;[]{}'\"`?!":
+                    break
+                else:
+                    j += 1
+            if depth == 0:
+                end = j
+                while end > idx and text_payload[end - 1] in ".,;:>":
+                    end -= 1
+                suffix = text_payload[idx:end]
+                if (
+                    suffix
+                    and ext_trail_pat.match(text_payload[end:])
+                    and not ext_nested_pat.search(suffix)
+                    and not (doi_label_pat is not None and doi_label_pat.search(suffix))
+                ):
+                    out.append(" ")
+                    pos = end
+                    continue
+            out.append(text_payload[m.start():idx])
+            pos = idx
+        return arxiv_id_pat.sub(" ", "".join(out))
     header_pattern = re.compile(r"(States|Test|Mutants?|Derived from|Labels used)(?:\s*\([^)]*\))?:")
     comment_rows = {
         tok.start[0]: re.sub(r"^(?:#\s*)+", "", tok.string)
@@ -358,17 +408,8 @@ def check_checkfile(path, labels, text, strict=False):
             if on and label_pat is not None:
                 payload = comment[h.end(1):h.end() - 1] + " " + comment[h.end():] if h else comment
                 if strict:
-                    payload = ext_id_pat.sub(
-                        lambda m: m.group(0)
-                        if (
-                            m.group(0)[:4].lower() == "doi:"
-                            and doi_label_pat is not None
-                            and doi_label_pat.search(m.group(0).split("/", 1)[1])
-                        )
-                        else " ",
-                        payload,
-                    )
-                    if re.search(r"(?<![\w:])(?:arXiv|doi):", payload, re.I):
+                    payload = _strip_strict_ext_ids(payload)
+                    if ext_nested_pat.search(payload):
                         bad.append(f"{path}:{i}: {label} has malformed external identifier")
                 derived += label_pat.findall(payload)
 

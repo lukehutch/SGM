@@ -93,13 +93,13 @@ def _zero_status(expr, _seen=frozenset()):
     except (TypeError, ValueError, OverflowError, sp.SympifyError):
         return None
     _bad_pre = (sp.nan, sp.zoo, sp.oo, -sp.oo, sp.AccumBounds, sp.Order)
-    _bad_post = _bad_pre + (sp.Integral, sp.Sum, sp.Product, sp.Limit)
+    _bad_post = _bad_pre + (sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.DiracDelta)
     if isinstance(value, (sp.Expr, sp.MatrixExpr)):
         if value.has(*_bad_pre) or any(s.is_finite is False for s in value.free_symbols):
             return None
         if any(0 in m.shape for m in value.atoms(sp.MatrixExpr)):
             return None
-        for sub in value.atoms(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Pow, sp.Function, sp.Inverse):
+        for sub in value.atoms(sp.Integral, sp.Sum, sp.Product, sp.Limit, sp.Subs, sp.Pow, sp.Function, sp.MatPow, sp.Inverse):
             if isinstance(sub, sp.Pow):
                 if sub.exp.is_nonnegative is True:
                     continue
@@ -122,6 +122,9 @@ def _zero_status(expr, _seen=frozenset()):
                     sub_val = sub.func(*s_args).doit()
             except (ZeroDivisionError, ValueError, TypeError):
                 return None
+            if isinstance(sub, (sp.Subs, sp.MatPow, sp.Inverse)) and sub_val != sub:
+                if _zero_status(sub_val, _seen) is None:
+                    return None
             if sub_val.has(*_bad_post) or getattr(sub_val, "is_finite", None) is False:
                 return None
     if isinstance(value, sp.MatrixExpr):
@@ -174,8 +177,8 @@ def symcheck(name, expr):
     return _record(_zero_status(expr) is True, name)
 
 
-def mutant(name, expr):
-    return _record(_zero_status(expr) is False, "mutant caught: " + name)
+def mutant(name, *exprs):
+    return _record(bool(exprs) and all(_zero_status(e) is False for e in exprs), "mutant caught: " + name)
 
 
 def boolcheck(name, cond):
@@ -614,8 +617,12 @@ def part_1():
     W_ppn = 1 / (1 + gam * eps * Phi_g)
     an_ppn1 = 1 + eps * Phi_g
     n_opt_ser = sp.series(W_ppn / an_ppn1, eps, 0, 2).removeO()
-    symcheck("n_opt = W/alpha_n == 1 - (1 + gamma_PPN) Phi_g/c^2",
-             n_opt_ser - (1 - (1 + gam) * eps * Phi_g))
+    # F13.2: nonzero ADM shift A_par/c = O(u^3) splits directional null index by +/- u^3 (lower order than O(c^-4))
+    u_sh = sp.Symbol("u_sh", positive=True)
+    n_sh_p = sp.series(1 / (1 - u_sh**3), u_sh, 0, 5).removeO()
+    n_sh_m = sp.series(1 / (1 + u_sh**3), u_sh, 0, 5).removeO()
+    symcheck("static zero-shift n_opt = W/alpha_n == 1 - (1 + gamma_PPN) Phi_g/c^2 and shifted ADM O(c^-3) split",
+             [n_opt_ser - (1 - (1 + gam) * eps * Phi_g), (n_sh_p - n_sh_m) - 2 * u_sh**3])
     light_ratio = (1 + gam) / 2
     symcheck("GR (gamma=1) gives 1", light_ratio.subs(gam, 1) - 1)
     symcheck("Class S1 flat-space scalar bandwidth (gamma=0) gives 1/2", light_ratio.subs(gam, 0) - sp.Rational(1, 2))
@@ -628,8 +635,9 @@ def part_1():
     symcheck("Class S2 4D Maxwell conformal invariance sqrt(-g) g^{mu a} g^{nu b} == eta^{mu a} eta^{nu b} (n_opt === 1)",
              [sp.simplify(sqrt_mg_s2 * ginv_s2[mu, mu] * ginv_s2[nu, nu] - eta4_s2[mu, mu] * eta4_s2[nu, nu])
               for mu in range(4) for nu in range(4)])
-    mutant("corrupting W/alpha_n to W*alpha_n gives (1 - gamma) instead of -(1 + gamma)",
-           sp.series(W_ppn * an_ppn1, eps, 0, 2).removeO() - (1 - (1 + gam) * eps * Phi_g))
+    mutant("corrupting W/alpha_n to W*alpha_n or ignoring O(c^-3) ADM shift fails static n_opt",
+           sp.series(W_ppn * an_ppn1, eps, 0, 2).removeO() - (1 - (1 + gam) * eps * Phi_g),
+           n_sh_p - 1)
 
     # ------------------------------------------------------------------------
     # eq:ppn_geod (sgm_fields.tex L211)
@@ -1113,8 +1121,9 @@ def part_2():
     symcheck("x-momentum balance == -(rho E + J x B)_x (modulo div B = 0) and total Maxwell-Dirac divergence == 0",
              [sp.expand(mom_x - lor_x + eps0 * c**2 * divB * Bf[0]), div_tot_md])
     mom_x_bad = (sp.diff(Sf[0] / c**2, t) - sp.diff(T_xx, x) + sp.diff(T_xy, y) + sp.diff(T_xz, z)).subs(subs_maxwell)
-    mutant("wrong sign on T_xx breaks Lorentz momentum balance",
-           sp.expand(mom_x_bad - lor_x + eps0 * c**2 * divB * Bf[0]))
+    mutant("wrong sign on T_xx or R11 matter-only divergence rho E breaks momentum/stress balance",
+           sp.expand(mom_x_bad - lor_x + eps0 * c**2 * divB * Bf[0]),
+           sp.simplify(rho_md * Ex_md))
 
     # ------------------------------------------------------------------------
     # eq:S_em_curved (sgm_fields.tex L416)
@@ -1554,9 +1563,17 @@ def part_3():
     phi_cs = sp.Function("phi_cs")(t)
     L_cs_curved = Om_cs**4 * (sp.Rational(1, 2) * Om_cs**(-2) * sp.diff(phi_cs / Om_cs, t)**2 - sp.Rational(1, 12) * (6 * sp.diff(Om_cs, t, 2) / Om_cs**3) * (phi_cs / Om_cs)**2)
     L_cs_res = sp.simplify(L_cs_curved - sp.Rational(1, 2) * sp.diff(phi_cs, t)**2 - sp.diff(-sp.Rational(1, 2) * (sp.diff(Om_cs, t) / Om_cs) * phi_cs**2, t))
-    symcheck("SI Wald entropy density == k_B eta, Bueno Eq. B9 (Weyl E_0==0, GB==xi Rbar/6), and 4D conformal scalar Weyl invariance",
-             [S_wald_dens - kB * eta_bh, E0_weyl_4d, sp.simplify(E0_gb_4d - xi_cg * Rbar_cg / 6), L_cs_res])
-    mutant("using c^3 instead of c^4 fails Einstein SI dimensions", (D_G - 3 * D_C + D_T) - (-2 * D_M))
+    # F13.4: C^3 conformal metric g = exp(2 x^{7/2}) eta has finite R(0)=0 yet singular lim_{x->0+} sqrt(x) Box_g R = -315/8
+    x_c3 = sp.Symbol("x_c3", positive=True)
+    sig_c3 = x_c3**sp.Rational(7, 2)
+    R_c3 = -6 * sp.exp(-2 * sig_c3) * (sp.diff(sig_c3, x_c3, 2) + sp.diff(sig_c3, x_c3)**2)
+    boxR_c3 = sp.exp(-4 * sig_c3) * sp.diff(sp.exp(2 * sig_c3) * sp.diff(R_c3, x_c3), x_c3)
+    lim_boxR_c3 = sp.limit(sp.sqrt(x_c3) * boxR_c3, x_c3, 0, "+")
+    L_cs_min_bad = sp.simplify(Om_cs**4 * sp.Rational(1, 2) * Om_cs**(-2) * sp.diff(phi_cs / Om_cs, t)**2 - sp.Rational(1, 2) * sp.diff(phi_cs, t)**2 - sp.diff(-sp.Rational(1, 2) * (sp.diff(Om_cs, t) / Om_cs) * phi_cs**2, t))
+    symcheck("SI Wald == k_B eta, Bueno Eq. B9 (Weyl E_0==0, GB==xi Rbar/6), conformal scalar Weyl invariance, and C^3 f(R) Box R singularity",
+             [S_wald_dens - kB * eta_bh, E0_weyl_4d, sp.simplify(E0_gb_4d - xi_cg * Rbar_cg / 6), L_cs_res, lim_boxR_c3 + sp.Rational(315, 8)])
+    mutant("c^3 Einstein dims, GB E_0 != 0, minimal scalar breaks Weyl invariance, and C^3 Box R singular",
+           (D_G - 3 * D_C + D_T) - (-2 * D_M), E0_gb_4d, L_cs_min_bad, lim_boxR_c3)
     # Wrong coefficient +1/2 R instead of -1/2 R gives nabla^mu(R_{mu r} + 1/2 R g_{mu r}) = d_r R != 0 on non-constant-R metrics:
     G_bad = sp.Matrix(4, 4, lambda i, j: sp.simplify(Ric_sph[i, j] + sp.Rational(1, 2) * R_sph * g_sph[i, j]))
     div_G_bad = sp.Integer(0)
@@ -1845,8 +1862,14 @@ def part_3():
               max(2 * (ME_SI / M_P_SI) ** 2, 2 * (MP_SI / M_P_SI) ** 2, 2 * (MT_SI / M_P_SI) ** 2) <= 4.01e-34)
     # Acyclic Scale-1 -> Scale-2 closure: exact Schwarzschild alpha(r) = sqrt(1 - R_s/r) yields exact radial proper force -m c^2 d alpha/dr_prop = -G M m / r^2!
     F_proper = sp.simplify(-m * c**2 * al_schw * sp.diff(al_schw, r))
-    symcheck("Scale 1 alpha(r)=sqrt(1-R_s/r) => Scale 2 proper force -m c^2 (alpha d_r alpha) == -G M m / r^2",
-             F_proper + G * M * m / r**2)
+    # F13.1: vacuum Kasner p=(-1/3, 2/3, 2/3) has sum(p)=sum(p^2)=1 (Ric==0, same initial spatial metric delta_ij) yet Kretschmann 64/(27 s^4) != 0
+    p_kas = (sp.Rational(-1, 3), sp.Rational(2, 3), sp.Rational(2, 3))
+    # For diagonal Kasner ds^2 = -ds^2 + sum_i (s/s0)^{2 p_i} (dx^i)^2: R_{00} = -sum p_i(p_i-1)/s^2, R_{ii}/g_{ii} = p_i(sum p - 1)/s^2,
+    # K = 4 * (sum p_i^2(p_i-1)^2 + sum_{i<j} p_i^2 p_j^2) / s^4
+    kas_ric_res = [sum(pk * (pk - 1) for pk in p_kas), sum(p_kas) - 1]
+    kas_K_coeff = 4 * (sum(pk**2 * (pk - 1)**2 for pk in p_kas) + p_kas[0]**2 * p_kas[1]**2 + p_kas[0]**2 * p_kas[2]**2 + p_kas[1]**2 * p_kas[2]**2)
+    symcheck("Scale 1 Schwarzschild => Scale 2 force -GMm/r^2 and vacuum Kasner free initial data (Ric==0, K=64/(27 s^4))",
+             [F_proper + G * M * m / r**2, *kas_ric_res, kas_K_coeff - sp.Rational(64, 27)])
     u_self_m = 2 * (m / m_P_sym) ** 2 if "m_P_sym" in locals() else 2 * (m / sp.sqrt(hb * c / G)) ** 2
     symcheck("Planck-mass probe saturates u_self(m_P) == 2", sp.simplify(u_self_m.subs(m, sp.sqrt(hb * c / G)) - 2))
     u_self_mP = 2.0 * G_SI * M_P_SI / (C_SI**2 * (HBAR_SI / (M_P_SI * C_SI)))
@@ -2055,7 +2078,9 @@ def part_3():
     symcheck("SI [hbar^2/(m_e r^2)] == J", (2 * D_HBAR - D_KG - 2 * D_M) - D_J)
     symcheck("SI [e^2/(eps0 r)] == J", (2 * D_Q_EL - D_EPS0 - D_M) - D_J)
     H_bad_psi = al_p * (me_s * c**2 * psi_of_rc - (hb**2 / (2 * me_s)) * lap_coord - (Z_at * e_s**2 / (4 * sp.pi * eps0_s * r_c)) * psi_of_rc)
-    mutant("dropping 1/W in Coulomb term breaks exact H_coord == alpha H_flat(r_prop)", sp.simplify(H_bad_psi - H_prop_psi))
+    g_r11_bad = sp.simplify((a_hyd * sp.diff(sp.log(W_prof(r_c / lam_at) / lam_at), r_c)).subs(r_c, lam_at * r_pr) - (a_hyd * sp.diff(sp.log(W_prof(r_c)), r_c)).subs(r_c, r_pr))
+    mutant("dropping 1/W in Coulomb term or R11 unrescaled a_B d_r ln W breaks invariance",
+           sp.simplify(H_bad_psi - H_prop_psi), g_r11_bad)
 
     # ------------------------------------------------------------------------
     # eq:bohr_contraction (sgm_fields.tex L830) -- Block V2.1-3b
@@ -2610,9 +2635,11 @@ def part_3():
     E_ki, L_ki = sp.symbols("E_ki L_ki", real=True)
     V_ki = sp.simplify(1 + (sp.Matrix([-E_ki, L_ki]).T * M2_k * sp.Matrix([-E_ki, L_ki]))[0, 0])
     d2V_ki = sp.simplify(sp.diff(V_ki, r_ki, 2).subs(r_ki, u_ki**2).subs({E_ki: -(g_tt_u + Om_ki * g_tp_u) / sp.sqrt(ut_inv2_k), L_ki: (g_tp_u + Om_ki * g_pp_u) / sp.sqrt(ut_inv2_k)}))
-    kerr_isco_rem = sp.rem(sp.numer(sp.together(d2V_ki)), u_ki**4 - 6 * u_ki**2 + 8 * a_ki * u_ki - 3 * a_ki**2, u_ki)
-    symcheck("GR photon sphere b_crit/r_g == 3 sqrt(3) and Kerr ISCO polynomial factor",
-             [sp.simplify(sp.diff(b_gr_fn, rho_d).subs(rho_d, r_ph_gr)), sp.simplify(b_gr_fn.subs(rho_d, r_ph_gr) - 3 * sp.sqrt(3)), kerr_isco_rem])
+    isco_poly = u_ki**4 - 6 * u_ki**2 + 8 * a_ki * u_ki - 3 * a_ki**2
+    isco_den = u_ki**3 * (2 * a_ki + u_ki**3 - 3 * u_ki) * (a_ki**2 + u_ki**4 - 2 * u_ki**2)
+    kerr_isco_res = sp.factor(isco_den * d2V_ki - 2 * isco_poly)
+    symcheck("GR photon sphere b_crit/r_g == 3 sqrt(3) and exact rational Kerr ISCO identity",
+             [sp.simplify(sp.diff(b_gr_fn, rho_d).subs(rho_d, r_ph_gr)), sp.simplify(b_gr_fn.subs(rho_d, r_ph_gr) - 3 * sp.sqrt(3)), kerr_isco_res])
     symcheck("scalar photon sphere b_crit/r_g == (11 + 5 sqrt(5))/4", [sp.simplify(sp.diff(b_sc_fn, rho_d).subs(rho_d, r_ph_sc)), sp.simplify(b_sc_fn.subs(rho_d, r_ph_sc) - (11 + 5 * sp.sqrt(5)) / 4)])
     symcheck("PV photon sphere b_crit/r_g == 2 e", [sp.simplify(sp.diff(b_pv_fn, rho_d).subs(rho_d, r_ph_pv)), sp.simplify(b_pv_fn.subs(rho_d, r_ph_pv) - 2 * sp.E)])
     # Numerical ISCO checks matching Table tab:optical_2pn_discriminants
@@ -2629,11 +2656,19 @@ def part_3():
     check("GR ISCO areal radius == 6.000 r_g", R_is_gr, 6.0, tol=1e-6)
     check("GR ISCO freq == 6^{-3/2} = 0.068041", Om_is_gr, 6.0 ** (-1.5), tol=1e-6)
     check("scalar ISCO areal radius == 6.493 r_g", R_is_sc, 6.493, tol=1e-3)
-    check("scalar ISCO freq == 0.06135", Om_is_sc, 0.06135, tol=1e-3)
     check("PV ISCO areal radius == 6.338 r_g", R_is_pv, 6.338, tol=1e-3)
-    check("PV ISCO freq == 0.06333", Om_is_pv, 0.06333, tol=1e-3)
-    mutant("corrupting GR c_2 = 7/4 to 2 fails 15 pi / 4 2PN deflection",
-           sp.simplify(dphi_b.subs({c1_bg: 2, c2_bg: 2}).coeff(eb_imp, 2) - sp.Rational(15, 4) * sp.pi))
+    # On the exterior Kerr branch, Omega fixes a = 1/Omega - u^3 (u = sqrt(r)); exact retrograde spins match both rivals.
+    for rival, omega, reference in (("scalar", Om_is_sc, 0.06135), ("PV", Om_is_pv, 0.06333)):
+        a_omega = 1 / omega - u_ki**3
+        u_match = float(sp.nsolve(isco_poly.subs(a_ki, a_omega), u_ki, (6.0**0.5, 6.6**0.5)))
+        spin = float(a_omega.subs(u_ki, u_match))
+        boolcheck(f"{rival} ISCO frequency and matched subextremal retrograde Kerr orbit",
+                  abs(omega / reference - 1) < 1e-3 and -1 < spin < 0 and u_match**2 > 6
+                  and abs(float(isco_poly.subs({a_ki: spin, u_ki: u_match}))) < 1e-9)
+    kerr_isco_bad = sp.factor(isco_den * d2V_ki - 2 * (u_ki**4 - 6 * u_ki**2 + 8 * a_ki * u_ki + 3 * a_ki**2))
+    mutant("corrupting GR c_2 = 7/4 to 2 or +3a^2 in Kerr ISCO polynomial fails",
+           sp.simplify(dphi_b.subs({c1_bg: 2, c2_bg: 2}).coeff(eb_imp, 2) - sp.Rational(15, 4) * sp.pi),
+           kerr_isco_bad)
 
     # ------------------------------------------------------------------------
     # eq:tt_plebanski_index (sgm_fields.tex L1004) -- Block V2.1-5a
@@ -3017,12 +3052,14 @@ def part_4():
              sc_mat[:2, :2] - (-sp.Rational(1, 2) * k1_s * s1 - I * sp.Rational(1, 2) * w1_s * s1))
     p0, p1, p2, p3 = sp.symbols("p0 p1 p2 p3", real=True)
     q_s = (p0, p1, p2, p3)
-    dln_a = sp.Symbol("dln_a", real=True)
-    boost_term_R = bq_mul(bq_scale(-sp.Rational(1, 2) * dln_a, bq_mul(bq_mul(E_UNIT[1], q_s), E_UNIT[3])), E_UNIT[3])
-    symcheck("static lapse boost term in N phi_R == +(1/2)(d_x ln alpha_n) e_1 phi_R",
-             bq_sub(boost_term_R, bq_scale(+sp.Rational(1, 2) * dln_a, bq_mul(E_UNIT[1], q_s))))
-    mutant("flipped boost sign gives -(1/2) instead of +(1/2) d_x ln alpha_n",
-           bq_sub(bq_scale(-1, boost_term_R), bq_scale(+sp.Rational(1, 2) * dln_a, bq_mul(E_UNIT[1], q_s))))
+    # F13.7 (R13-N8): Levi-Civita Cartan 1st eq for e^0=alpha_n c dt, e^a=W dx^a gives w_t^a=0, k_t^a = c W^{-1} d_a alpha_n
+    dln_a, W_st = sp.symbols("dln_a W_st", positive=True)
+    boost_term_R = bq_mul(bq_scale(-sp.Rational(1, 2) * dln_a / W_st, bq_mul(bq_mul(E_UNIT[1], q_s), E_UNIT[3])), E_UNIT[3])
+    symcheck("static adapted coframe boost term in (c alpha_n)^-1 (D_t phi_R) e_3 == +(1/2) W^-1 (d_x ln alpha_n) e_1 phi_R",
+             bq_sub(boost_term_R, bq_scale(+sp.Rational(1, 2) * dln_a / W_st, bq_mul(E_UNIT[1], q_s))))
+    mutant("flipped boost sign or omitted 1/W triad factor breaks static-lapse spinor rescaling",
+           bq_sub(bq_scale(-1, boost_term_R), bq_scale(+sp.Rational(1, 2) * dln_a / W_st, bq_mul(E_UNIT[1], q_s))),
+           bq_sub(boost_term_R, bq_scale(+sp.Rational(1, 2) * dln_a, bq_mul(E_UNIT[1], q_s))))
 
     # ------------------------------------------------------------------------
     # eq:pleb_action, eq:simplicity_eq, eq:pleb_to_eh, eq:ec_torsion, eq:pleb_einstein_eq, eq:holst_action
@@ -3841,7 +3878,11 @@ def part_5():
              d_lnhb - 2 * x_m * sp.expint(1, x_m))
     mutant("fixed-mass finite-x Dirac capacity has nonzero hbar derivative",
            d_lnhb.subs(x_m, sp.Rational(1, 100)))
-    boolcheck("hbar cancels from leading eta_ind", hb not in eta_ind_gen.free_symbols)
+    # F13.3: N_D=1e12, x=1e-6 matches eta_ind * ell_P^2 == 1/4 with Lambda_UV * ell_P ~ 4.34e-6 << 1 (species scale)
+    _fac_sp = float(F_m.subs(x_m, sp.Rational(1, 10**6)).evalf(25))
+    _Luv_lp_sp = math.sqrt(6.0 * math.pi / (1.0e12 * _fac_sp))
+    boolcheck("hbar cancels from leading eta_ind and N_D=1e12 species scale gives Lambda_UV ell_P << 1 at eta ell_P^2=1/4",
+              (hb not in eta_ind_gen.free_symbols) and (_Luv_lp_sp < 1e-5) and abs(1.0e12 * _Luv_lp_sp**2 * _fac_sp / (24.0 * math.pi) - 0.25) < 1e-12)
     boolcheck("c cancels from leading eta_ind", c not in eta_ind_gen.free_symbols)
     eta_ind_dirac = sp.simplify((c**3 / (4 * hb)) * invG_ind)
     symcheck("pure Dirac eta_ind == (N_D / (24 pi)) Lambda_UV^2", sp.simplify(eta_ind_dirac - ND * Luv**2 / (24 * sp.pi)))

@@ -55,49 +55,190 @@ _INDET = (sp.nan, sp.oo, -sp.oo, sp.zoo, sp.Integral, sp.AccumBounds, sp.Order, 
 _TRIG_FN = (sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc)
 
 
+_SINGULAR_HEADS = (
+    sp.Pow, sp.log, sp.Subs, sp.tan, sp.sec, sp.cot, sp.csc,
+    sp.atanh, sp.acoth, sp.gamma, sp.polygamma, sp.zeta,
+)
+
+
 def _has_partial_piecewise(expr):
-    return any(
-        not any(cond is True or cond is sp.true for _, cond in pw.args)
-        for pw in expr.atoms(sp.Piecewise)
-    )
-
-
-def _has_zero_denominator(expr, depth=0):
-    if depth > 4:
-        return True
-    for power in expr.atoms(sp.Pow):
-        exp_val = power.exp
-        is_neg = exp_val.is_negative
-        if is_neg is None and exp_val.is_number:
+    for pw in expr.atoms(sp.Piecewise):
+        if any(cond is True or cond is sp.true for _, cond in pw.args):
+            continue
+        syms = pw.free_symbols
+        if len(syms) == 1 and next(iter(syms)).is_real is True:
             try:
-                is_neg = sp.simplify(exp_val.doit()).is_negative
+                covered = sp.Union(*(domain for _, domain in pw.as_expr_set_pairs()))
+                if covered == sp.S.Reals:
+                    continue
+            except (NotImplementedError, TypeError, ValueError):
+                pass
+        return True
+    return False
+
+
+def _arg_may_be_zero(arg):
+    if isinstance(arg, (sp.Number, sp.Symbol, sp.NumberSymbol)):
+        return arg.is_zero is True
+    return _is_zero(arg) is not False
+
+
+def _has_zero_denominator(expr):
+    from functools import lru_cache
+
+    @lru_cache(maxsize=None)
+    def invalid(node, bindings):
+        if not node.has(*_SINGULAR_HEADS):
+            return False
+
+        def substitute(value):
+            return value.subs(list(bindings)) if bindings else value
+
+        if isinstance(node, sp.Subs):
+            seq = tuple(zip(node.variables, node.point)) + bindings
+            for idx, point in enumerate(node.point):
+                if invalid(point, seq[idx + 1:]):
+                    return True
+            return invalid(node.expr, seq)
+        if isinstance(node, sp.Piecewise):
+            for branch, condition in node.args:
+                test = substitute(condition)
+                if test is sp.false:
+                    continue
+                if invalid(condition, bindings) or invalid(branch, bindings):
+                    return True
+                if test is sp.true:
+                    break
+            return False
+        if any(invalid(arg, bindings) for arg in node.args):
+            return True
+        if isinstance(node, sp.Pow):
+            exp_val = substitute(node.exp)
+            is_neg = exp_val.is_negative
+            is_nonneg = exp_val.is_nonnegative
+            if is_neg is None or is_nonneg is None:
+                try:
+                    exp_s = _reduce_exact(sp.simplify(exp_val.doit()))
+                    is_neg = exp_s.is_negative
+                    is_nonneg = exp_s.is_nonnegative
+                except Exception:
+                    return True
+            if is_neg is True or is_nonneg is not True:
+                return _arg_may_be_zero(substitute(node.base))
+            return False
+        if node.func == sp.log:
+            return _arg_may_be_zero(substitute(node.args[0]))
+        if node.func in (sp.cot, sp.csc):
+            arg = substitute(node.args[0])
+            if isinstance(arg, sp.Symbol) and arg.is_zero is not True:
+                return False
+            return _is_zero(sp.sin(arg)) is not False
+        if node.func in (sp.tan, sp.sec):
+            arg = substitute(node.args[0])
+            return not isinstance(arg, sp.Symbol) and _is_zero(sp.cos(arg)) is not False
+        if node.func in (sp.atanh, sp.acoth):
+            arg = substitute(node.args[0])
+            return not isinstance(arg, sp.Symbol) and _is_zero(arg**2 - 1) is not False
+        if node.func in (sp.gamma, sp.polygamma):
+            arg = substitute(node.args[-1])
+            if isinstance(arg, sp.Symbol):
+                return arg.is_zero is True
+            try:
+                arg_s = _reduce_exact(sp.simplify(arg.doit()))
             except Exception:
                 return True
-        if is_neg is True:
-            base = power.base
-            if isinstance(base, (sp.Number, sp.Symbol, sp.NumberSymbol)):
-                if base.is_zero is True:
-                    return True
-                continue
-            if _has_zero_denominator(base, depth + 1):
+            if arg_s.is_nonpositive is True and arg_s.is_integer is True:
                 return True
-            if _is_zero(base) is not False:
-                return True
-    return False
+            return _arg_may_be_zero(arg)
+        if node.func == sp.zeta:
+            arg = substitute(node.args[0])
+            return not isinstance(arg, sp.Symbol) and _is_zero(arg - 1) is not False
+        return False
+
+    return invalid(expr, ())
+
+
+def _sample_symbol_val(s, k, t):
+    num = (37 * k + 53 * t + 11) % 89 + 1
+    mag = sp.Rational(num + (97 if (t // 2) % 2 else 0), 97)
+    sgn = 1 if (t < 4 or (t >= 8 and ((t + k) % 2 == 0))) else -1
+    if s.is_zero is True:
+        cand = sp.Integer(0)
+    elif s.is_even is True:
+        v = 2 * (((13 * k + 7 * t + 2) % 11) + 1)
+        cand = sp.Integer(v if (s.is_positive or s.is_nonnegative) else (-v if (s.is_negative or s.is_nonpositive) else sgn * v))
+    elif s.is_odd is True:
+        v = 2 * ((13 * k + 7 * t + 2) % 11) + 1
+        cand = sp.Integer(v if (s.is_positive or s.is_nonnegative) else (-v if (s.is_negative or s.is_nonpositive) else sgn * v))
+    elif s.is_integer is True:
+        v = ((13 * k + 7 * t + 2) % 19) + 1
+        cand = sp.Integer(v if (s.is_positive or s.is_nonnegative) else (-v if (s.is_negative or s.is_nonpositive) else sgn * v))
+    elif s.is_imaginary is True:
+        cand = sp.I * sgn * mag
+    elif s.is_irrational is True:
+        v = sp.pi + mag
+        cand = v if (s.is_positive or s.is_nonnegative) else (-v if (s.is_negative or s.is_nonpositive) else sgn * v)
+    elif s.is_positive is True or s.is_nonnegative is True:
+        cand = mag
+    elif s.is_negative is True or s.is_nonpositive is True:
+        cand = -mag
+    elif s.is_real is True:
+        cand = sgn * mag
+    elif t >= 8:
+        im_num = (41 * k + 29 * t + 17) % 89 + 1
+        cand = sgn * mag + sp.I * sp.Rational(im_num, 97)
+    else:
+        cand = sgn * mag
+    for prop, expected in s.assumptions0.items():
+        if getattr(cand, f"is_{prop}", None) is not expected:
+            return None
+    return cand
 
 
 def _has_numeric_witness(val):
     syms = sorted(val.free_symbols, key=str)
-    for t in range(5 if syms else 1):
-        pt = val.subs({s: sp.Rational((37 * k + 53 * t + 11) % 89 + 1, 97) for k, s in enumerate(syms)}) if syms else val
+    for t in range(10 if syms else 1):
+        if syms:
+            sub = {}
+            ok = True
+            for k, s in enumerate(syms):
+                sv = _sample_symbol_val(s, k, t)
+                if sv is None:
+                    ok = False
+                    break
+                sub[s] = sv
+            if not ok:
+                continue
+            pt = val.subs(sub, simultaneous=True)
+        else:
+            pt = val
+        if pt.has(*_INDET):
+            continue
         for prec in (30, 80):
             try:
-                approx = pt.evalf(prec, strict=True)
+                a1 = pt.evalf(prec, strict=True)
+                a2 = pt.evalf(prec + 40, strict=True)
             except Exception:
                 continue
-            if approx.is_number and approx.is_finite is True and approx.is_zero is False:
+            if not (a1.is_number and a2.is_number and a1.is_finite is True and a2.is_finite is True
+                    and a1.is_zero is False and a2.is_zero is False):
+                continue
+            try:
+                stable = sp.Abs(a2 - a1) * 10**6 <= sp.Abs(a2)
+            except Exception:
+                continue
+            if stable is sp.true or stable is True:
                 return True
     return False
+
+
+def _exact_zero_retry(val):
+    try:
+        val2 = _reduce_exact(sp.factor_terms(sp.simplify(val), radical=True))
+    except Exception:
+        return False
+    return (isinstance(val2, sp.Expr) and not val2.has(*_INDET)
+            and not _has_partial_piecewise(val2) and val2.is_zero is True)
 
 
 def _is_zero(expr, active=frozenset()):
@@ -165,23 +306,46 @@ def _is_zero(expr, active=frozenset()):
         return None
     if val.has(*_INDET) or _has_partial_piecewise(val):
         return None
-    if val.is_zero is not None:
-        return val.is_zero
+    if val.is_zero is True:
+        return True
+    if val.is_zero is False:
+        if isinstance(val, (sp.Number, sp.Symbol, sp.NumberSymbol)) or _has_numeric_witness(val):
+            return False
+        return True if _exact_zero_retry(val) else None
     if isinstance(val, sp.Mul):
         factors = val.as_coeff_mul()[1]
         if len(factors) > 1:
             states = [_is_zero(f, active) for f in factors]
+            if None in states:
+                return None
             if True in states:
                 return True
-            return None if None in states else False
+            if val.free_symbols:
+                if len(val.free_symbols) == 1 and val.has(sp.Heaviside, sp.Min, sp.Max, sp.Piecewise):
+                    sym = next(iter(val.free_symbols))
+                    if sym.is_real is True:
+                        try:
+                            folded = sp.piecewise_fold(val.rewrite(sp.Piecewise))
+                            if isinstance(folded, sp.Piecewise):
+                                cells = folded.as_expr_set_pairs()
+                                if all(value.is_zero is True for value, domain in cells
+                                       if domain is not sp.S.EmptySet):
+                                    return True
+                        except (NotImplementedError, TypeError, ValueError):
+                            pass
+                if not _has_numeric_witness(val):
+                    return None
+            return False
     if val.is_Symbol:
         return False
     res = val.equals(0)
-    if res is False and not val.has(sp.Add, sp.Mod):
+    if res is False:
         if isinstance(val, sp.Pow) and val.exp.is_number and val.exp.is_positive is True:
             return _is_zero(val.base, active)
         if not _has_numeric_witness(val):
-            return None
+            return True if _exact_zero_retry(val) else None
+    elif res is None and _has_numeric_witness(val):
+        return False
     return res
 
 
@@ -317,17 +481,23 @@ def _reduce_exact(expr):
 
 def _is_num_zero(v):
     v = _reduce_exact(v)
-    if v.is_zero is not None:
-        return v.is_zero
+    if v.is_zero is True:
+        return True
     sv = sp.simplify(v)
-    if sv.is_zero is not None:
-        return sv.is_zero
+    if sv.is_zero is True:
+        return True
     rv = _reduce_exact(sv)
-    if rv.is_zero is not None:
-        return rv.is_zero
+    if rv.is_zero is True:
+        return True
+    if rv.is_zero is False:
+        if isinstance(rv, (sp.Number, sp.NumberSymbol)) or _has_numeric_witness(rv):
+            return False
+        return True if _exact_zero_retry(rv) else None
     res = rv.equals(0)
-    if res is False and not rv.has(sp.Add, sp.Mod) and not _has_numeric_witness(rv):
-        return None
+    if res is False and not _has_numeric_witness(rv):
+        return True if _exact_zero_retry(rv) else None
+    if res is None and _has_numeric_witness(rv):
+        return False
     return res
 
 
@@ -614,6 +784,65 @@ def _verify_harness_guards():
         p9 = symcheck("probe 0d ndarray longdouble(0)", np.array(0, dtype=np.longdouble))
         p10 = mutant("probe tiny normal longdouble", np.finfo(np.longdouble).tiny)
         p11 = mutant("probe x * Rational(1, 10**45)", sp.Symbol("x") * sp.Rational(1, 10**45))
+        _yg = sp.Symbol("_yg")
+        _pg = sp.Symbol("_pg", positive=True)
+        _ng = sp.Symbol("_ng", negative=True)
+        _kg = sp.Symbol("_kg", integer=True)
+        _xr = sp.Symbol("_xr", real=True)
+        _z_erf = sp.sin(sp.erf(sp.Integer(1)) + sp.erfc(sp.Integer(1)) - 1)
+        _z_machin = sp.sin(4 * sp.atan(sp.Rational(1, 5)) - sp.atan(sp.Rational(1, 239)) - sp.pi / 4)
+        _g7 = (
+            sp.gamma(sp.Rational(1, 7)) * sp.gamma(sp.Rational(2, 7))
+            * sp.gamma(sp.Rational(3, 7)) * sp.gamma(sp.Rational(4, 7))
+            * sp.gamma(sp.Rational(5, 7)) * sp.gamma(sp.Rational(6, 7))
+            * sp.sqrt(7) / (8 * sp.pi**3)
+        )
+        _r13_poles = (
+            sp.Mul(0, sp.Pow(_z_erf, -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(sp.log(_g7), -1, evaluate=False), evaluate=False),
+            sp.Mul(0, sp.Pow(_trig_tr, sp.Add(_xg, -_xg, -1, evaluate=False), evaluate=False), evaluate=False),
+            sp.Mul(0, sp.log(_trig_tr), evaluate=False),
+            sp.Mul(sp.Add(_xg, -_xg, evaluate=False), sp.log(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.log(_xg * _trig0), evaluate=False),
+            sp.Mul(0, sp.csc(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.cot(_trig_tr), evaluate=False),
+            sp.Mul(0, sp.tan(sp.pi / 2 + _trig_tr), evaluate=False),
+            sp.Mul(0, sp.gamma(_trig_tr), evaluate=False),
+            sp.Subs(sp.Mul(0, sp.Pow(_xg, -1, evaluate=False), evaluate=False), _xg, 0),
+            sp.Subs(sp.Subs(sp.Mul(0, sp.Pow(_xg, -1, evaluate=False), evaluate=False), _xg, _yg), _yg, 0),
+        )
+        _inv6 = sp.Integer(2)
+        for _ in range(6):
+            _inv6 = sp.Pow(_inv6, -1, evaluate=False)
+        _r13_neg = not any((
+            any(symcheck("probe r13 pole", v) or check("probe r13 pole num", v, 0, scale=1)
+                or numutant("probe r13 pole numutant", v, 1) for v in _r13_poles),
+            mutant("probe atan(p)+atan(1/p)-pi/2", sp.atan(_pg) + sp.atan(1 / _pg) - sp.pi / 2),
+            mutant("probe log(erf(x)+erfc(x))", sp.log(sp.erf(_xg) + sp.erfc(_xg))),
+            mutant("probe sin(erf(1)+erfc(1)-1)", _z_erf),
+            mutant("probe atan(-n)+atan(-1/n)-pi/2", sp.atan(-_ng) + sp.atan(-1 / _ng) - sp.pi / 2),
+            mutant("probe sin(pi*k*(k+1)/2)", sp.sin(sp.pi * _kg * (_kg + 1) / 2)),
+            mutant("probe Mod(k^3-k, 6)", sp.Mod(_kg**3 - _kg, 6)),
+            mutant("probe log(g7) exact zero", sp.log(_g7)),
+            mutant("probe disjoint Heaviside", sp.Heaviside(_xr - sp.Rational(1, 2)) * sp.Heaviside(sp.Rational(1, 4) - _xr)),
+            mutant("probe disjoint Max", sp.Max(0, _xr - sp.Rational(1, 2)) * sp.Max(0, sp.Rational(1, 4) - _xr)),
+            mutant("probe integer support gap", sp.Heaviside(_kg - sp.Rational(1, 3)) * sp.Heaviside(sp.Rational(2, 3) - _kg)),
+            check("probe check(z_erf, z_erf) no scale", _z_erf, _z_erf),
+            check("probe check(z_machin, z_machin) no scale", _z_machin, _z_machin),
+            symcheck("probe gap Piecewise", sp.Piecewise((0, _xr < 0), (0, _xr > 0), evaluate=False)),
+        ))
+        _r13_pos = all((
+            symcheck("probe log(g7) identity", sp.log(_g7)),
+            symcheck("probe valid unevaluated 0*log(2)", sp.Mul(0, sp.log(2), evaluate=False)),
+            symcheck("probe guarded Subs", sp.Subs(sp.Piecewise((1 / _xr, sp.Ne(_xr, 0)), (0, True)), _xr, 0)),
+            symcheck("probe shadowed Subs valid", sp.Subs(sp.Subs(sp.Mul(0, sp.Pow(_xg, -1, evaluate=False), evaluate=False), _xg, 1), _xg, 0)),
+            symcheck("probe complete real Piecewise", sp.Piecewise((0, _xr < 0), (0, _xr >= 0), evaluate=False)),
+            check("probe 6-fold reciprocal chain", _inv6, 2),
+            mutant("probe overlapping Heaviside", sp.Heaviside(_xr - sp.Rational(1, 2)) * sp.Heaviside(sp.Rational(3, 4) - _xr)),
+            mutant("probe Abs(xr)-xr", sp.Abs(_xr) - _xr),
+            mutant("probe conjugate(x)-x", sp.conjugate(_xg) - _xg),
+            mutant("probe Piecewise((0,xr>0),(1,True))", sp.Piecewise((0, _xr > 0), (1, True))),
+        ))
     results[:] = saved_res
     _failures[:] = saved_fail
     boolcheck("harness guards reject NaN/inf/empty/pole/bool-tol/complex-tol/containers/datetime/symbolic-zero across symcheck/mutant/boolcheck/check/numutant and accept Float(0.0)/longdouble/lists",
@@ -621,7 +850,7 @@ def _verify_harness_guards():
                        r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22,
                        r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35))
               and _bad_zero_ok and _bad_num_ok and _good_num_ok
-              and all((p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)))
+              and all((p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, _r13_neg, _r13_pos)))
 
 
 def summary():

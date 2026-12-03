@@ -62,8 +62,8 @@ Lorentzian backbone of the unified two-scale gravitational derivation:
    `prop:1pn_all_geodesics_2pn_discriminant`, `thm:tt_wave_optical_fermi_duality`)**:
    - Exact areal-to-isotropic Schwarzschild identity, optical index `W / α = 4 / (α (1 + α)²)`,
      and 1PN/2PN separation (`15π/4` vs `4π`, `L_PV - L_Schw`).
-   - Genuine `HasDerivAt` proofs of Schwarzschild photon sphere `r_ph = 3 r_g` & critical impact parameter `3√3 r_g`,
-     Puthoff PV photon sphere `r_ph = 2 r_g` & critical impact parameter `2 e r_g`, Schwarzschild exact ISCO `r = 6 r_g`
+   - Genuine `HasDerivAt` proofs of Schwarzschild areal photon-sphere radius `r_ph = 3 r_g` & critical impact parameter `3√3 r_g`,
+     Puthoff PV isotropic photon-sphere radius `r_ph = 2 r_g` & critical impact parameter `2 e r_g`, Schwarzschild exact ISCO `r = 6 r_g`
      (`V' = 0 ∧ V'' = 0`), 1915 double-counting `6 G M / (c² b)`, and Kerr ergosurface pole `Σ_K = R_s r`.
    - Genuine `4 × 4` diagonal-metric Plebański constitutive tensor (`diagPlebanskiK`) and linearized
      Riemann curvature (`linRiemann0i0i`) proving zero transverse tidal shear & zero optical phase
@@ -1605,10 +1605,10 @@ theorem ckn_energy_and_entropy_cutoffs
 /-- **Schwarzschild & Puthoff Photon-Sphere Critical Impact Parameters, Exact ISCO (`6 r_g`), 1915 Double-Counting,
 and Kerr Ergosurface Pole (`thm:ruler_contraction_1915`, `prop:1pn_all_geodesics_2pn_discriminant`)**:
 Proved via genuine `HasDerivAt` calculus:
-1. **Schwarzschild photon sphere (`r_ph = 3 r_g`) & critical impact parameter (`b_crit = 3√3 r_g`)**:
+1. **Schwarzschild areal photon-sphere radius (`r_ph = 3 r_g`) & critical impact parameter (`b_crit = 3√3 r_g`)**:
    For `f_Schw(r) = (1 - 2 r_g / r) / r²`, `f_Schw'(r) = (6 r_g - 2 r) / r⁴`, so `f_Schw'(r) = 0 ↔ r = 3 r_g`
    and `1 / f_Schw(3 r_g) = 27 r_g² = (3 √3 r_g)²`;
-2. **Puthoff PV photon sphere (`r_ph = 2 r_g`) & critical impact parameter (`b_crit = 2 e r_g`)**:
+2. **Puthoff PV isotropic photon-sphere radius (`r_ph = 2 r_g`) & critical impact parameter (`b_crit = 2 e r_g`)**:
    For `b_PV(r) = r exp(2 r_g / r)`, `b_PV'(r) = exp(2 r_g / r)(1 - 2 r_g / r)`, so
    `b_PV'(r) = 0 ↔ r = 2 r_g` and `b_PV(2 r_g) = 2 e r_g`;
 3. **Schwarzschild exact ISCO (`r_ISCO = 6 r_g`, `L² = 12 r_g²`)**:

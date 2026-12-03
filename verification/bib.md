@@ -7762,11 +7762,11 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
   - `[sgm_fields.tex, L758 / Uniqueness of nonlinear Einstein equations and gravitational closure]` Claim: Identifies physical inputs and boundaries external to causal-horizon thermodynamic/holographic derivations of Einstein's equations.
     - Evidence: "While the first three postulates are assumptions about ultraviolet behavior, the fourth is strictly an infrared statement" (`/papers/arx_1601.07558/content.lines#L65`, Sec. 2.2, analyzing the four postulates of holographic gravity).
     - Verdict: **SUPPORTED**.
-  - `[sgm_fields.tex, L762 / Uniqueness of nonlinear Einstein equations and gravitational closure]` Claim: Finite horizon area capacity $\eta = c^3/(4\hbar G)$ presupposes UV degrees of freedom at the Planck scale, whereas continuum QFT without a UV cutoff yields divergent entanglement entropy.
+  - `[sgm_fields.tex, L764 / Uniqueness of nonlinear Einstein equations and gravitational closure]` Claim: Universal finite horizon area capacity $\eta = c^3/(4\hbar G)$ fixes the area scale $1/(4\eta) = \ell_P^2$, whereas continuum QFT without a UV cutoff yields quadratically divergent entanglement entropy.
     - Evidence: "This is also infinite, which can be attributed to the contributions of ultraviolet modes of the field. Imposing an arbitrary short-distance cutoff, we find that there is a constant, fixed amount of entropy per unit horizon area." (`/papers/arx_1601.07558/content.lines#L25`; also `#L35`, `#L39`).
     - Verdict: **SUPPORTED**.
-  - `[sgm_fields.tex, L768 / Uniqueness of nonlinear Einstein equations and gravitational closure]` Claim: Finiteness of $\eta = c^3/(4\hbar G)$ requires a Planck-scale ultraviolet cutoff $\Lambda_\text{UV} \sim \ell_P^{-1}$.
-    - Evidence: "Requiring finite entropy at least implies some ultraviolet cutoff for the applicability of quantum field theory." (`/papers/arx_1601.07558/content.lines#L35`, footnote 2; `#L39` identifies UV states with quantum-gravitational degrees of freedom at scale $\Lambda_\text{UV}$).
+  - `[sgm_fields.tex, L770 / Uniqueness of nonlinear Einstein equations and gravitational closure]` Claim: Equation~\eqref{eq:unruh_bh_si} fixes the area capacity $\eta = 1/(4\ell_P^2)$, while relating $\eta$ to a matter UV cutoff $\Lambda_\text{UV}$ depends on field content and microscopic entropy coefficient.
+    - Evidence: "Requiring finite entropy at least implies some ultraviolet cutoff for the applicability of quantum field theory." (`/papers/arx_1601.07558/content.lines#L35`, footnote 2; `EntropicGravityFinalVersion.tex#L188,L340` explicitly allow a UV completion scale parametrically below the Planck scale).
     - Verdict: **SUPPORTED** (jointly with `Jacobson2016Entanglement`).
 - **Notes**: Clean `.bib` metadata and accurate attribution.
 
@@ -8657,7 +8657,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
   - `[sgm_fields.tex, L651, Uniqueness of nonlinear Einstein equations and gravitational closure (sec:einstein_from_bandwidth)]` Claim: "Claims (ii) and (iii) summarize the exact extensions proved in Jacobson2016Entanglement, BuenoMinSperanzaVisser2017..."
     - Evidence: Same (`Diamond-final.tex#L252-253, L835-839`).
     - Verdict: **SUPPORTED (repaired in V6: corrected to undetermined cosmological constant $\Lambda$, qualified nonconformal conjecture, and separated generalized volume onto `BuenoMinSperanzaVisser2017`)** *(Historical pre-V6 audit note: (amplifies L645 by labeling both the erroneous "$\Lambda$ fixed" claim and the nonconformal conjecture as "exact extensions proved" in Jacobson 2016).)*
-  - `[sgm_fields.tex, L768, Uniqueness of nonlinear Einstein equations and gravitational closure (sec:einstein_from_bandwidth)]` Claim: Finiteness of $\eta=c^3/(4\hbar G)$ requires a Planck-scale UV cutoff $\Lambda_\text{UV}\sim\ell_P^{-1}$ (co-cited with `CarrollRemmen2016Entropy`).
+  - `[sgm_fields.tex, L770, Uniqueness of nonlinear Einstein equations and gravitational closure (sec:einstein_from_bandwidth)]` Claim: Relating finite $\eta=1/(4\ell_P^2)$ to a matter UV cutoff $\Lambda_\text{UV}$ depends on field content and microscopic entropy coefficient (co-cited with `CarrollRemmen2016Entropy`, noting Jacobson's Planck-scale matching motivation).
     - Evidence: "To match the Bekenstein-Hawking entropy, vacuum entanglement entropy should be cut off at the Planck scale." (`Diamond-final.tex#L209`).
     - Verdict: **SUPPORTED**.
 - **Notes**: **High-priority `.tex` fix at L645 & L651**: correct "with $\Lambda$ fixed by vacuum entanglement balance" to "with an undetermined cosmological constant $\Lambda$" (matching Fields's own Corollary `cor:vacuum_energy_decoupling`), qualify nonconformal matter as modulo Jacobson's entanglement-variation conjecture, and attribute generalized volume to higher-curvature theories (`BuenoMinSperanzaVisser2017`) rather than nonconformal matter. Add `number = {20}`, `eprint = {1505.04753}` to `.bib`.
@@ -8795,12 +8795,12 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
 - **Metadata and index**: Pablo Bueno, Vincent S. Min, Antony J. Speranza, and Manus R. Visser, "Entanglement equilibrium for higher order gravity", *Physical Review D* **95**(4), 046003 (2017), DOI `10.1103/PhysRevD.95.046003`, `arXiv:1612.04374` (`hep-th`). Verified against Crossref, INSPIRE-HEP (`Bueno:2016gnv`), arXiv, and `paperclip` (`arx_1612.04374`). Matches `references-sgm-fields.bib` (`number = {4}`, `eprint = {1612.04374}`, `archiveprefix = {arXiv}`, `primaryclass = {hep-th}` all present).
 - **Access and status**: `paperclip` full text (`arx_1612.04374`). Status: **VERIFIED**.
 - **Contexts**:
-  - `[sgm_fields.tex, Uniqueness of nonlinear Einstein equations and gravitational closure, L647; sgm_fields_medium.tex, L368]` Claim: Extending maximal vacuum entanglement to linearized higher-derivative gravity with minimally coupled conformal matter fixes a generalized volume when its maximally symmetric background normalization $E_0$ is nonzero (reducing to spatial volume $V$ for Einstein gravity), while fully nonlinear higher-curvature equations do not follow from small-ball equilibrium alone.
+  - `[sgm_fields.tex, Uniqueness of nonlinear Einstein equations and gravitational closure, L647; sgm_fields_medium.tex, L368; sgm_horizons.tex and sgm_horizons_medium.tex, Sec. 3.2 (thm:mveh_causal_diamond (iii))]` Claim: Extending maximal vacuum entanglement to linearized higher-derivative gravity with minimally coupled conformal matter fixes a generalized volume when its maximally symmetric background normalization $E_0$ is nonzero (reducing to spatial volume $V$ for Einstein gravity), while fully nonlinear higher-curvature equations do not follow from small-ball equilibrium alone.
     - Evidence (1 -- generalized volume and nonzero $E_0$): "We refer to $W$ as the 'generalized volume' since it reduces to the volume for Einstein gravity" (`arx_1612.04374/content.lines#L37`, Eq. (34) `#L123`, Eq. (B1) `#L277`, Eq. (B9) `#L294`: $W = [(d-2)E_0]^{-1}\int_\Sigma \eta(E^{abcd}u_a u_d h_{bc} - E_0)$ requires $E_0\neq 0$; pure 4D Weyl-squared gravity has $E_0=0$).
     - Evidence (2 -- minimally coupled conformal matter): "The arguments deriving the entanglement equilibrium condition in section III B were restricted to matter that is conformally invariant" (`#L255`) and "We restricted attention to minimally coupled matter throughout this work" (`#L257`, Sec. V.D.3).
     - Evidence (3 -- linearity obstruction): "the linearized higher derivative gravitational field equations are equivalent to an equilibrium condition... the fully nonlinear higher curvature equations cannot be derived from the linearized equations applied to small balls" (`#L7`; also `#L47`).
     - Verdict: **SUPPORTED**.
-  - `[sgm_fields.tex, Uniqueness of nonlinear Einstein equations and gravitational closure, L653; sgm_fields_medium.tex, L371]` Claim: Proof summary citing `\citet{BuenoMinSperanzaVisser2017}` for the higher-derivative generalized-volume extension stated in claim (ii).
+  - `[sgm_fields.tex, Uniqueness of nonlinear Einstein equations and gravitational closure, L653; sgm_fields_medium.tex, L371; sgm_horizons.tex and sgm_horizons_medium.tex, Sec. 3.2 (proof of thm:mveh_causal_diamond (iii)); sgm_horizons_short.tex, Finite-patch Raychaudhuri control and MVEH]` Claim: Proof summary citing `\citet{BuenoMinSperanzaVisser2017}` for the higher-derivative generalized-volume extension stated in the respective theorem statements (and the nonlinear limitation in `sgm_horizons_short.tex`).
     - Evidence: Same `#L7`, `#L37`, `#L123`, `#L255`, `#L257`, `#L294` of `arx_1612.04374`.
     - Verdict: **SUPPORTED**.
 - **Notes**: Repaired in R11 (`F11.1`, nonzero $E_0$ and conformal matter) and R12 (`F12.1`, minimally coupled conformal matter); `.bib` fields (`number = {4}`, `eprint = {1612.04374}`) verified present.
@@ -9169,7 +9169,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
 
 ### Plebanski1960Electromagnetic
 - **Metadata and index**: Jerzy Pleba\'nski, "Electromagnetic Waves in Gravitational Fields", *Physical Review* **118**(5), 1396--1408 (1960), DOI `10.1103/PhysRev.118.1396`. Cross-checked against Crossref, INSPIRE-HEP (`Plebanski:1959ff`), the published *Physical Review* title page, and `references-sgm.bib` (title matches).
-- **Access and status**: Rung 6 verification-only copy fetched from `https://sci.bban.top/pdf/10.1103/physrev.118.1396.pdf` (pp. 1396, 1397, 1398 read visually from rendered PNGs; URL for audit only, not `.bib`). Status: **VERIFIED**.
+- **Access and status**: Rung 6 verification-only copy fetched from `https://sci.bban.top/pdf/10.1103/PhysRev.118.1396.pdf` (pp. 1396, 1397, 1398 read visually from rendered PNGs; URL for audit only, not `.bib`). Status: **VERIFIED**.
 - **Contexts**:
   - `[sgm_fields.tex, Self-consistent coupled Maxwell--Dirac system in biquaternions, L418, L422]` Claim: In a static metric with conformally flat spatial slices $ds^2 = -\alpha_n^2 c^2 dt^2 + W^2 d\mathbf{x}^2$, curved-spacetime electrodynamics yields $\varepsilon_\text{eff} = \varepsilon_0 W/\alpha_n$ and $\mu_\text{eff} = \mu_0 W/\alpha_n$, giving $\mathbf{D} = \varepsilon_0(W/\alpha_n)\mathbf{E}$ and $\mathbf{H} = \mu_0^{-1}(\alpha_n/W)\mathbf{B}$.
     - Evidence: "$D_a = E_a + \epsilon_{ab}E_b + \epsilon_{abc}g_b H_c$, $B_a = H_a + \epsilon_{ab}H_b - \epsilon_{abc}g_b E_c$, where $\epsilon_{ab} = -\frac{(-g)^{1/2}}{g_{00}}g^{ab} - \delta^{ab}$, $g_a = \frac{g_{a0}}{g_{00}}$." (Sec. 2, Eqs. (2.8)--(2.9), p. 1397, visually verified on `pleb60-02.png`; for static metric with conformally flat spatial slices, $-\sqrt{-g}g^{ij}/g_{00} = (W/\alpha_n)\delta^{ij}$ and $g_a = 0$).
@@ -9405,7 +9405,7 @@ Audit scope: 39 BibKeys from `/tmp/sgm_bib_audit/fields_shard_4.json` (28 `missi
   - `[sgm_fields.tex, L207, L226]` Claim: 1PN geodetic (de Sitter) spin precession $(\gamma_\text{PPN}+\tfrac{1}{2})$ from Wave Function's spin-orbit/geodetic theorem.
     - Evidence: `"The Darwin term, the electric spin-orbit coupling with its Thomas factor, and the geodetic coupling with its coefficient 3/2 all come from the single product"` (`sgm_wavefn_full.tex#L77`; Sec. `Fine structure and geodetic precession`, `#L1905`).
     - Verdict: `SUPPORTED`.
-  - `[sgm_fields.tex, L267, L328, L356, L367, L401, L418, L1157]` Claim: Flat-spacetime Maxwell equations as one biquaternion equation (`Sec. Maxwell's equations as one biquaternion equation`), chiral quaternionic Dirac pair $(\varphi_R,\varphi_L)\in\mathbb{H}\times\mathbb{H}$ with $i\leftrightarrow R_{-e_3}$, covariant derivatives, single-biquaternion field/matter equations, and the source-free self-adjoint weighted transverse $H(\mathrm{curl};\mathbb{R}^3)$ optical-gravity Maxwell generator for bounded $n_\text{opt}=W/\alpha_n$.
+  - `[sgm_fields.tex, L268, L329, L357, L368, L402, L418, L1151]` Claim: Flat-spacetime Maxwell equations as one biquaternion equation (`Sec. Maxwell's equations as one biquaternion equation`), chiral quaternionic Dirac pair $(\varphi_R,\varphi_L)\in\mathbb{H}\times\mathbb{H}$ with $i\leftrightarrow R_{-e_3}$, covariant derivatives, single-biquaternion field/matter equations, and the source-free self-adjoint weighted transverse $H(\mathrm{curl};\mathbb{R}^3)$ optical-gravity Maxwell generator for measurable $n_\text{opt}=W/\alpha_n$ bounded above and away from zero.
     - Evidence: `\subsection{From the Weyl--Dirac equation to the chiral quaternionic pair}` (`sgm_wavefn_full.tex#L405`), `\subsection{Maxwell's equations as one biquaternion equation}` (`#L631`), and `prop:stone_unification` (`#L1561-L1572`).
     - Verdict: `SUPPORTED`.
   - `[sgm_fields.tex, L429, L473, L485, L490, L566]` Claim: Near-horizon Tolman–Unruh pair-creation floor $k_B T_\text{acc}=\hbar a_\text{prop}/(2\pi c)$ and distinction between Dirac clock scaling $\alpha$ and optical/bandwidth scaling.
@@ -13789,7 +13789,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: Full arXiv LaTeX source (`astro-ph/9802122`, `9802122.tex`) verified. Status: **VERIFIED**.
 - **Contexts**:
   - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_short.tex]` Claim: Direct cosmological redshift drift $dz/d\tau_o = (1+z)H_0 - H(z)$ (general bounce form $H(\tau_e)$ in short) probing $H(z)$ and cosmic deceleration.
-    - Evidence: `"The redshift of all cosmological sources drifts by a systematic velocity of order a few m/s over a century due to the deceleration of the Universe. The specific functional dependence of the predicted velocity shift on the source redshift can be used to verify its cosmic origin, and to measure directly the values of cosmological parameters"` (arXiv `astro-ph/9802122` abstract; Eq. (2), source label `eq:two`, gives the redshift drift).
+    - Evidence: `"The redshift of all cosmological sources drifts by a systematic velocity of order a few ${\rm m~s^{-1}}$ over a century"` (arXiv `astro-ph/9802122` abstract; Eq. (2), source label `eq:two`, gives the redshift drift).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
 
@@ -13807,7 +13807,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Access and status**: Full arXiv LaTeX source (`gr-qc/0612075`, `0612075.tex`, Secs. 3--6) verified. Status: **VERIFIED**.
 - **Contexts**:
   - `[sgm_horizons.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_medium.tex Prop. prop:temporal_accel_flatness_ledger; sgm_horizons_short.tex]` Claim: Classical equivalence of conformal frames with running atomic units, highlighting the cosmological-constant and frame-dependent singularity behavior.
-    - Evidence: `"The issue of the equivalence between Jordan and Einstein conformal frames in scalar-tensor gravity is revisited, with emphasis on implementing running units in the latter. The lack of affine parametrization for timelike worldlines and the cosmological constant problem in the Einstein frame are clarified, and a paradox in the literature about cosmological singularities appearing only in one frame is solved."` (arXiv `gr-qc/0612075v1` abstract).
+    - Evidence: `"equivalence between Jordan and Einstein conformal frames ... with emphasis on implementing running units in the latter."`, `"the cosmological constant problem in the Einstein frame are clarified"`, and `"cosmological singularities appearing only in one frame is solved."` (arXiv `gr-qc/0612075v1` abstract; Secs. 3--6).
     - Verdict: **SUPPORTED**.
 - **Notes**: None.
 
@@ -14059,3 +14059,25 @@ Retired from `papers/references-sgm-horizons.bib` in Round 3 (`I3.7`): zero cita
     - Evidence: `"the heavy quarks $\Psi$ interact with gluons, that interact with the top quark, that interacts with the Higgs"` (`artv2.tex#L1064`) and `"This correction implies a finite naturalness bound on $M\circa{<}\sqrt{\Delta}\times10\TeV$."` (`#L1066`), with $\Delta$ the fine-tuning factor (`#L468--469, #L1224`); for heavy quarks carrying SM quark quantum numbers ($Q\oplus\bar Q$, $U\oplus\bar U$, $D\oplus\bar D$), the two-loop bounds are $\sqrt{\Delta}\times 0.74$, $4.5$, and $9.1\,\text{TeV}$ (`#L1054--1059`).
     - Verdict: **SUPPORTED**.
 - **Notes**: Added to `papers/references-sgm-particle.bib` in Round 5 (`P5.1`).
+
+---
+
+## 2026-12-03 Round 13 Cross-Review Primary Literature Additions (Horizons)
+
+### York1972Role
+- **Metadata and index**: James W. York, Jr., "Role of Conformal Three-Geometry in the Dynamics of Gravitation," *Physical Review Letters* **28**(16), 1082--1085 (1972). DOI: `10.1103/PhysRevLett.28.1082`. Cross-checked against Crossref, INSPIRE-HEP (`York:1972sj`), and original published *Phys. Rev. Lett.* title page (p. 1082 confirms `James W. York, Jr.` and hyphenated `Three-Geometry`).
+- **Access and status**: Verification-only publisher PDF fetched via `https://sci.bban.top/pdf/10.1103/physrevlett.28.1082.pdf` (pp. 1082--1085 visually read from rendered PNGs; mirror URL for audit only, not `.bib`). Status: **VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 4.3 (hyp:em_bridge), Sec. 6.4 (prop:graviton_mode_exclusion (i), proof); sgm_horizons_medium.tex Sec. 4.3 (hyp:em_bridge), Sec. 6.4 (prop:graviton_mode_exclusion (i), proof)]` Claim: Extrinsic-curvature boundary term in the gravitational action principle (co-cited with `Gibbons1977Action` for the Gibbons--Hawking--York Euclidean gravitational boundary action).
+    - Evidence: `"The boundary integral involving $Ku^\lambda$ does not vanish but plays a fundamental role in the present considerations."` (*Phys. Rev. Lett.* **28**, p. 1084, above Eq. (9); Eqs. (8)--(12) isolate the extrinsic-curvature boundary term $S = S_G - \int_{\partial\Omega}\pi\,d^3x$).
+    - Verdict: **SUPPORTED** (co-cited with `Gibbons1977Action`).
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 13 (`I13.6`), replacing misattributed `Gibbons1977Cosmological` (`PRD 15, 2738`) in GHY boundary-action contexts.
+
+### Gibbons1977Action
+- **Metadata and index**: G. W. Gibbons and S. W. Hawking, "Action integrals and partition functions in quantum gravity," *Physical Review D* **15**(10), 2752--2756 (1977). DOI: `10.1103/PhysRevD.15.2752`. Cross-checked against Crossref, INSPIRE-HEP (`Gibbons:1976ue`), and original published *Phys. Rev. D* title page (pp. 2752--2756).
+- **Access and status**: Verification-only publisher PDF fetched via `https://sci.bban.top/pdf/10.1103/PhysRevD.15.2752.pdf` (pp. 2752--2755 visually read from rendered PNGs; mirror URL for audit only, not `.bib`). Status: **VERIFIED**.
+- **Contexts**:
+  - `[sgm_horizons.tex Sec. 4.3 (hyp:em_bridge), Sec. 6.4 (prop:graviton_mode_exclusion (i), proof); sgm_horizons_medium.tex Sec. 4.3 (hyp:em_bridge), Sec. 6.4 (prop:graviton_mode_exclusion (i), proof)]` Claim: Euclidean gravitational boundary-action derivation of $S_\text{BH} = k_B A/(4\ell_P^2)$ accounting for the gravitational sector inside $A/(4\ell_P^2)$ separately from linearized thermal graviton fluctuations.
+    - Evidence: `"We use this approach to evaluate the entropy of these metrics and find that it is always equal to one quarter the area of the event horizon in fundamental units."` (*Phys. Rev. D* **15**, p. 2752, Abstract; Sec. II Eq. (2.1) & p. 2753 give boundary term $B = (8\pi)^{-1}[K]$; Sec. III Eq. (3.13), p. 2755 derives $S = \tfrac{1}{4}A$ while separating quadratic thermal graviton/matter loops in Eq. (3.7)).
+    - Verdict: **SUPPORTED** (co-cited with `York1972Role`).
+- **Notes**: Added to `papers/references-sgm-horizons.bib` in Round 13 (`I13.6`), replacing misattributed `Gibbons1977Cosmological` (`PRD 15, 2738`) in GHY boundary-action contexts; `Gibbons1977Cosmological` remains properly cited for de Sitter horizon temperature $T_\text{GH} = \hbar H/(2\pi k_B)$.
