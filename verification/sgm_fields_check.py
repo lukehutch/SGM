@@ -582,11 +582,19 @@ def part_1():
     G_bi = Ric_bi - sp.Rational(1, 2) * R_bi * g_bi
     ginv_bi = g_bi.inv()
     divG_bi_r = sp.simplify(sum(ginv_bi[mu, nu] * (sp.diff(G_bi[nu, 1], [t_bi, r_bi, th_bi, ph_bi][mu]) - sum(Gam_bi[a][mu][nu] * G_bi[a, 1] + Gam_bi[a][mu][1] * G_bi[nu, a] for a in range(4))) for mu in range(4) for nu in range(4)))
-    symcheck("matrix associative Jacobi identity and 4D contracted Bianchi identity (vs trivial g^{mu rho} T_{[mu nu rho]}=0)", [jac_mat, *bad_bi_c, divG_bi_r])
+    # F17.10 (Codex N2): nonzero contracted Bianchi intermediates on flat FLRW a(t)=exp(t^2): nabla^mu R_{mu 0} = 48 t == (1/2) d_0 R (96 t / 2)
+    t_flb, x_flb, y_flb, z_flb = sp.symbols('t_flb x_flb y_flb z_flb', real=True)
+    a_flb = sp.exp(t_flb**2)
+    g_flb = sp.diag(-1, a_flb**2, a_flb**2, a_flb**2)
+    Ric_flb, R_flb, Gam_flb = ricci_tensor_and_scalar(g_flb, [t_flb, x_flb, y_flb, z_flb])
+    ginv_flb = g_flb.inv()
+    divRic_flb_0 = sp.simplify(sum(ginv_flb[mu, nu] * (sp.diff(Ric_flb[nu, 0], [t_flb, x_flb, y_flb, z_flb][mu]) - sum(Gam_flb[a][mu][nu] * Ric_flb[a, 0] + Gam_flb[a][mu][0] * Ric_flb[nu, a] for a in range(4))) for mu in range(4) for nu in range(4)))
+    dR_flb_0 = sp.simplify(sp.diff(R_flb, t_flb))
+    symcheck("matrix associative Jacobi identity and 4D contracted Bianchi identity (vs trivial g^{mu rho} T_{[mu nu rho]}=0)", [jac_mat, *bad_bi_c, divG_bi_r, divRic_flb_0 - 48 * t_flb, dR_flb_0 - 96 * t_flb, divRic_flb_0 - sp.Rational(1, 2) * dR_flb_0])
     B_mono = [x, y, z]
     div_mono = sum(sp.diff(B_mono[i], coords4[i + 1]) for i in range(3))
     symcheck("neutral q=0 Jacobi projection is blind to nonclosed test field", (q * div_mono).subs(q, 0))
-    mutant("charged q=1 Jacobi projection detects nonclosed test field and curved metric has non-constant R (dR/dr != 0)", (q * div_mono).subs(q, 1), sp.simplify(sp.diff(R_bi, r_bi)))
+    mutant("charged q=1 Jacobi projection detects nonclosed test field and curved metric has non-constant R (dR/dr != 0) & nonzero FLRW nabla^mu R_{mu 0}(1)=48", (q * div_mono).subs(q, 1), sp.simplify(sp.diff(R_bi, r_bi)), sp.simplify(divRic_flb_0.subs(t_flb, 1)))
     mutant("monopole field B=(x,y,z) violates homogeneous Bianchi div(B)=0", div_mono)
 
     # ------------------------------------------------------------------------
@@ -1335,13 +1343,17 @@ def part_3():
     al_schw = sp.sqrt(1 - R_s / r)
     symcheck("I_Bek / C_holo == 2 G M / (c^2 r)", sp.simplify(u_r - R_s / r))
     symcheck("2(M/m_P)(ell_P/r) == 2 G M / (c^2 r)", sp.simplify(2 * (M / mP) * (ellP / r) - R_s / r))
-    symcheck("u(r) == 1 - alpha(r)^2", sp.simplify(u_r - (1 - al_schw**2)))
-    boolcheck("hbar cancels identically from u(r)", hb not in u_r.free_symbols)
+    # F17.3 (B8): concentric shell at r=8 (R_in=1, R_out=2) gives C=6/7 => 1-alpha(4)^2=5/14 != 1/4; regular TOV star R*=4 R_s has alpha(R_s) > 0, u_loc(R_s)=1/64
+    C_sh_b8 = (1 - sp.Rational(2, 8)) / (1 - sp.Rational(1, 8))
+    one_minus_a2_sh = 1 - C_sh_b8 * (1 - sp.Rational(1, 4))
+    al_tov_b8 = sp.Rational(3, 2) * sp.sqrt(1 - sp.Rational(1, 4)) - sp.Rational(1, 2) * sp.sqrt(1 - sp.Rational(1, 64))
+    symcheck("u(r) == 1 - alpha(r)^2 (asymptotic Schwarzschild exterior; concentric shell gives 5/14 != 1/4)", [sp.simplify(u_r - (1 - al_schw**2)), one_minus_a2_sh - sp.Rational(5, 14)])
+    boolcheck("hbar cancels identically from u(r) and regular R*=4 R_s TOV star has alpha(R_s) > 0", (hb not in u_r.free_symbols) and float(al_tov_b8) > 0.8)
     symcheck("exact horizon saturation u(R_s) == 1", sp.simplify(u_r.subs(r, R_s) - 1))
     symcheck("SI [u(r)] == 1 (dimensionless)", (D_G + D_KG - 2 * D_C - D_M))
     u_bad = sp.simplify(I_bek / ((2 * eta_cap) * 4 * sp.pi * r**2))
-    mutant("corrupting eta = 1/(4 ell_P^2) to 1/(2 ell_P^2) breaks horizon saturation u(R_s)=1",
-           sp.simplify(u_bad.subs(r, R_s) - 1))
+    mutant("corrupting eta breaks horizon saturation, shell annulus violates 1-alpha^2==R_s/r, and TOV star has nonzero alpha(R_s)",
+           sp.simplify(u_bad.subs(r, R_s) - 1), one_minus_a2_sh - sp.Rational(1, 4), al_tov_b8)
 
     # ------------------------------------------------------------------------
     # eq:u_self (sgm_fields.tex L471) & Table tab:bandwidth_scales (L499)
@@ -1464,8 +1476,12 @@ def part_3():
     x_lat, h_lat = sp.symbols("x_lat h_lat", real=True)
     al_f = sp.Function("alpha_f")
     sym_diff = sp.series((al_f(x_lat + h_lat) - al_f(x_lat - h_lat)) / (2 * h_lat) - sp.diff(al_f(x_lat), x_lat), h_lat, 0, 4).removeO()
-    symcheck("symmetric difference leading error == (h^2 / 6) alpha'''(x)",
-             sp.simplify(sym_diff - (h_lat**2 / 6) * sp.diff(al_f(x_lat), x_lat, 3)))
+    # F17.4 (B6): full-support spiked readout p1=1/2, p_{j>1}=1/(2(N-1)) has lim_{N->oo} sum p_j^2 = 1/4 != 0
+    N_vx_b6 = sp.Symbol("N_vx_b6", integer=True, positive=True)
+    var_spike_b6 = sp.simplify(sp.Rational(1, 4) + (N_vx_b6 - 1) * (sp.Rational(1, 2) / (N_vx_b6 - 1)) ** 2)
+    var_spike_lim = sp.limit(var_spike_b6, N_vx_b6, sp.oo)
+    symcheck("symmetric difference leading error == (h^2 / 6) alpha'''(x) and spiked full-support variance -> 1/4",
+             [sp.simplify(sym_diff - (h_lat**2 / 6) * sp.diff(al_f(x_lat), x_lat, 3)), var_spike_lim - sp.Rational(1, 4)])
     # Verify exact Lagrange remainder on Newtonian lapse alpha(r) = 1 - rg/r:
     # exact relative error is (h/r)^2 / (1 - (h/r)^2) = (h/r)^2 + O((h/r)^4),
     # whereas sup bound (h^2/6) * sup_{xi in [r-h, r+h]} |alpha'''(xi)| / |alpha'(r)| = (h/r)^2 / (1 - h/r)^4 = (h/r)^2 + 4 (h/r)^3 + O((h/r)^4)
@@ -1483,8 +1499,8 @@ def part_3():
     check("Earth surface (ell_P / R_Earth)^2 == 6.44e-84", (ELL_P_SI / R_EARTH_SI) ** 2, 6.44e-84, tol=3e-3)
     check("Solar Schwarzschild scale (ell_P / R_{s,Sun})^2 == 3.00e-77", (ELL_P_SI / Rs_sun) ** 2, 3.00e-77, tol=3e-3)
     onesided_diff = sp.series((al_f(x_lat + h_lat) - al_f(x_lat)) / h_lat - sp.diff(al_f(x_lat), x_lat), h_lat, 0, 3).removeO()
-    mutant("one-sided lattice difference leaves O(h) error != (h^2/6) alpha'''(x)",
-           sp.simplify(onesided_diff.coeff(h_lat, 1)))
+    mutant("one-sided lattice difference leaves O(h) error and spiked full-support variance does not vanish as N->oo",
+           sp.simplify(onesided_diff.coeff(h_lat, 1)), var_spike_lim)
 
     # ------------------------------------------------------------------------
     # eq:bw_balance_axiom (sgm_fields.tex L565)
@@ -1890,7 +1906,10 @@ def part_3():
     symcheck("S_Lambda == hbar/(Lambda ell_P^2) == (S_dS/(3 pi k_B)) hbar",
              [sp.simplify(S_Lam_sym - hb / (Lam_ds * ellP**2)),
               sp.simplify(S_Lam_sym - (S_dS_over_kB / (3 * sp.pi)) * hb)])
-    symcheck("SI [c^3/(G Lambda)] == J s == [hbar]", (3 * D_C - D_G - (-2 * D_M)) - D_HBAR)
+    # F17.2 (B4): S_Lambda = c^3/(G Lambda) has action dimension [J s], whereas c^{nc} G^{nG} = action has no solution
+    nc_b4, nG_b4 = sp.symbols("nc_b4 nG_b4")
+    D_cG_res = (nc_b4 * D_C + nG_b4 * D_G) - D_HBAR
+    symcheck("SI [c^3/(G Lambda)] == J s == [hbar] (unlike (c,G) alone)", (3 * D_C - D_G - (-2 * D_M)) - D_HBAR)
     # CODATA 2022 + Planck 2018 (H_0 = 67.4 km/s/Mpc, Omega_Lambda = 0.6847)
     Mpc_m = 3.0856775814913673e22
     H0_pl = 67.4e3 / Mpc_m
@@ -1906,8 +1925,8 @@ def part_3():
               abs(u_P_num / 4.633e113 - 1.0) < 1e-3 and abs(Lam_obs_num / 1.090e-52 - 1.0) < 2e-3 and abs(rho_L_num / 5.251e-10 - 1.0) < 2e-3)
     boolcheck("Planck 2018 S_dS/k_B = 3.31e122, u_P/rho_L = 8.82e122, S_Lambda/hbar = 3.51e121",
               abs(S_dS_num / 3.31e122 - 1.0) < 3e-3 and abs((u_P_num / rho_L_num) / 8.823e122 - 1.0) < 3e-3 and abs(S_Lam_over_hb / 3.511e121 - 1.0) < 3e-3)
-    mutant("replacing 3 pi by 4 pi in Lambda ell_P^2 = 3 pi/(S_dS/k_B) fails exact de Sitter identity",
-           sp.simplify(Lam_ds * ellP**2 - 4 * sp.pi / S_dS_over_kB))
+    mutant("replacing 3 pi by 4 pi fails de Sitter identity and c^5 G^-1 fails action time exponent",
+           sp.simplify(Lam_ds * ellP**2 - 4 * sp.pi / S_dS_over_kB), D_cG_res.subs({nc_b4: 5, nG_b4: -1}))
 
     # ------------------------------------------------------------------------
     # eq:ckn_energy_vs_entropy (sgm_fields.tex L701)
@@ -1990,7 +2009,11 @@ def part_3():
     dddI = sp.diff(Q0 * sp.cos(Om * t), t, 3)
     avg_sq = sp.integrate(dddI**2, (t, 0, 2 * sp.pi / Om)) / (2 * sp.pi / Om)
     P_osc = sp.simplify((G / (5 * c**5)) * 2 * avg_sq)
-    symcheck("oscillating + quadrupole luminosity == G Q0^2 Omega^6 / (5 c^5)", P_osc - G * Q0**2 * Om**6 / (5 * c**5))
+    # F17.10 (Claude NB3): collapsed single-polarization mean (P_+ + P_x)/2 = G Q0^2 Om^6/(5 c^5) minus mean-field (1/2)(E_+ + E_x) gives Delta P_GW = G Q0^2 Om^6/(10 c^5) (F:1488)
+    P_mf_orth = sp.simplify((G / (5 * c**5)) * sp.Rational(1, 4) * (2 + 2) * avg_sq)
+    dP_gw_bell = sp.simplify(P_osc - P_mf_orth)
+    symcheck("oscillating + quadrupole luminosity == G Q0^2 Omega^6 / (5 c^5) and Bell power bias Delta P_GW == G Q0^2 Omega^6 / (10 c^5)",
+             [P_osc - G * Q0**2 * Om**6 / (5 * c**5), dP_gw_bell - G * Q0**2 * Om**6 / (10 * c**5)])
     # F10.8 (sgm_fields.tex L725): nonlinear harmonic Schwarzschild (r = R - m) satisfies div h_bar = 0 exactly,
     # whereas linear trace-reversed metric perturbation has nonzero O(m^2/r^3) spatial divergence +4 m^2 / r^3.
     r_h, m_h = sp.symbols("r_h m_h", positive=True)
@@ -2672,15 +2695,20 @@ def part_3():
     A_kb = 4 * sp.pi * Rs_kb**2
     Npix_hor = sp.simplify(A_kb / lP_kb**2)
     Cholo_hor = sp.simplify(A_kb / (4 * lP_kb**2))
-    # F16.8 & F16.7: Kerr horizon area ratio (1+sqrt(1-chi^2))/2 == 9/10 at chi=3/5 (< 1 for chi>0) and Schwinger E_inf/E_BH = (f/f_crit)^(1/3)
-    chi_kb, f_kb, fcrit_kb = sp.symbols('chi_kb f_kb fcrit_kb', positive=True)
+    # F16.8, F16.7 & F17.10 (Codex N2 + Claude NB2/NB3): Kerr ratio (1+sqrt(1-chi^2))/2 == 9/10 at chi=3/5; solve sourced Schwinger ODE f - k E^3 == 0 (Alvarez-Dominguez Eqs. 7-9)
+    chi_kb, f_kb, fcrit_kb, E_ode_kb, k_ode_kb, EBH_kb = sp.symbols('chi_kb f_kb fcrit_kb E_ode_kb k_ode_kb EBH_kb', positive=True)
     A_kerr_ratio = sp.simplify(4 * sp.pi * (((Rs_kb / 2) * (1 + sp.sqrt(1 - chi_kb**2)))**2 + (chi_kb * Rs_kb / 2)**2) / A_kb)
-    E_schw_ratio = (f_kb / fcrit_kb) ** sp.Rational(1, 3)
-    symcheck("N_pix^hor(R_s) == 16 pi (M/m_P)^2 for Schwarzschild (Kerr ratio (1+sqrt(1-chi^2))/2; Schwinger E_inf/E_BH=(f/f_crit)^(1/3))",
+    E_eq_kb = [s for s in sp.solve(sp.Eq(f_kb - k_ode_kb * E_ode_kb**3, 0), E_ode_kb) if s.is_positive][0]
+    k_crit_kb = sp.solve(sp.Eq(E_eq_kb.subs(f_kb, fcrit_kb), EBH_kb), k_ode_kb)[0]
+    E_schw_ratio = sp.simplify(E_eq_kb.subs(k_ode_kb, k_crit_kb) / EBH_kb)
+    M_schw_upper_err = abs((1.0e-29 * C_SI**2 / (2.0 * G_SI)) / 6.73e-3 - 1.0) < 1.0e-3
+    dec_schw_err = abs(np.log10(1.0e-29 / (np.sqrt(2.0) * ELL_P_SI)) - 5.64) < 5.0e-3
+    symcheck("N_pix^hor(R_s) == 16 pi (M/m_P)^2 for Schwarzschild (Kerr ratio; Schwinger ODE equilibrium & F:927 printed 6.73e-3 kg, 5.64 decades)",
              [sp.simplify(Npix_hor - 16 * sp.pi * (M_kb / mP_kb) ** 2),
               sp.simplify(A_kerr_ratio - (1 + sp.sqrt(1 - chi_kb**2)) / 2),
               sp.simplify(A_kerr_ratio.subs(chi_kb, sp.Rational(3, 5)) - sp.Rational(9, 10)),
-              sp.simplify(E_schw_ratio.subs(f_kb, 8 * fcrit_kb) - 2)])
+              sp.simplify(E_schw_ratio.subs(f_kb, 8 * fcrit_kb) - 2),
+              sp.Integer(0 if (M_schw_upper_err and dec_schw_err) else 1)])
     symcheck("N_pix^hor(R_{s,min}) == 8 pi", sp.simplify(Npix_hor.subs(M_kb, M_min_sym) - 8 * sp.pi))
     symcheck("C_holo(R_s) == 4 pi (M/m_P)^2", sp.simplify(Cholo_hor - 4 * sp.pi * (M_kb / mP_kb) ** 2))
     symcheck("C_holo(R_{s,min}) == 2 pi", sp.simplify(Cholo_hor.subs(M_kb, M_min_sym) - 2 * sp.pi))
@@ -3034,14 +3062,21 @@ def part_3():
               sp.simplify(R_zboost_xx - (1 - beta_mm) / (L_mm**2 * (1 + beta_mm))),
               sp.simplify(R_xboost_zz - beta_mm**2 / (L_mm**2 * (1 - beta_mm**2)))])
     symcheck("F_y == +(1/2) m (h''_x x - h''_+ y)", Fy_sgm - sp.Rational(1, 2) * m * (hxp_s * x_f - hpp_s * y_f))
-    symcheck("F_z == 0 (strictly transverse)", Fz_sgm)
+    # F17.8 (B1): plane GW h_+=h0 sin(om*(t-z/c)) at t=0 has zero O(x^2) term yet O(h^1 x^3) Fermi lapse -h0*om^3*(x^2-y^2)*z/(12 c^3)
+    h0_b1, om_b1 = sp.symbols("h0_b1 om_b1", positive=True)
+    R0x0x_b1 = -sp.Rational(1, 2) / c**2 * sp.diff(h0_b1 * sp.sin(om_b1 * (t - z_f / c)), t, 2)
+    g00_b1 = -1 - R0x0x_b1.subs(z_f, 0) * (x_f**2 - y_f**2) - sp.Rational(1, 3) * sp.diff(R0x0x_b1, z_f).subs(z_f, 0) * (x_f**2 - y_f**2) * z_f
+    al_b1_t0 = sp.simplify(sp.series(sp.sqrt(-g00_b1), h0_b1, 0, 2).removeO().subs(t, 0))
+    symcheck("F_z == 0 (strictly transverse) and O(h^1 x^3) Fermi lapse correction at t=0",
+             [Fz_sgm, sp.simplify(al_b1_t0 - (1 - h0_b1 * om_b1**3 * (x_f**2 - y_f**2) * z_f / (12 * c**3))), sp.simplify(al_b1_t0.subs(z_f, 0) - 1)])
     symcheck("SI [m h'' x] == N", (D_KG - 2 * D_S + D_M) - D_N)
     al_fermi_bad = 1 + (hpp_s * (x_f**2 - y_f**2) + 2 * hxp_s * x_f * y_f) / (4 * c**2)
-    mutant("flipped alpha_Fermi sign, moving probe beta=1/2, or boosted reference geodesic departs from TT-rest Fermi curvature",
+    mutant("flipped alpha_Fermi sign, moving probe, boosted reference geodesic, or dropping O(x^3) Fermi term departs from exact linearized Fermi lapse",
            sp.simplify(-m * c**2 * sp.diff(al_fermi_bad, x_f)) - sp.Rational(1, 2) * m * (hpp_s * x_f + hxp_s * y_f),
            sp.simplify((ax_mm_true - ax_mm_lapse).subs(beta_mm, sp.Rational(1, 2))),
            sp.simplify((R_zboost_xx - 1 / L_mm**2).subs(beta_mm, sp.Rational(1, 2))),
-           sp.simplify(R_xboost_zz.subs(beta_mm, sp.Rational(1, 2))))
+           sp.simplify(R_xboost_zz.subs(beta_mm, sp.Rational(1, 2))),
+           sp.simplify(al_b1_t0 - 1))
 
 
 # ============================================================================
@@ -3628,10 +3663,17 @@ def part_4():
     eq("eq:holst_action", 1175, "S_Holst = (c^3/(16 pi G)) int (R - 2 Lambda - (1/(2 beta_BI)) eps^{IJKL} R_{IJKL}) vol_4")
     H_sym = sp.Symbol("epsR", real=True)
     holst_from_biq = 4 * (sp.Rational(1, 4) * R_sym + (1 / b_BI) * (-sp.Rational(1, 8) * H_sym))
-    symcheck("4*(Re + Im/beta_BI) Sc(Sigma^F)/vol == R - (1/(2 beta_BI)) eps^{IJKL} R_{IJKL}",
-             holst_from_biq - (R_sym - H_sym / (2 * b_BI)))
-    mutant("wrong factor 1/4 instead of 1/8 gives 1/beta_BI instead of 1/(2 beta_BI)",
-           4 * (sp.Rational(1, 4) * R_sym + (1 / b_BI) * (-sp.Rational(1, 4) * H_sym)) - (R_sym - H_sym / (2 * b_BI)))
+    # F17.1 (B3): unit Nariai dS_2 x S^2 (Ric == g, Lambda=+1) has rank-1 self-dual curvature M = diag(i/2, 0, 0), det(M) == 0 (vs dS_4 det(M) == -i/216)
+    M_nar_b3 = sp.diag(I / 2, 0, 0)
+    M_ds4_b3 = sp.diag(I / 6, I / 6, I / 6)
+    # Direct Ric check for Nariai ds^2 = -(1-x^2) dt^2 + (1-x^2)^-1 dx^2 + dth^2 + sin^2(th) dph^2
+    x_nb3, th_nb3 = sp.symbols("x_nb3 th_nb3", real=True)
+    g_nb3 = sp.diag(-(1 - x_nb3**2), 1 / (1 - x_nb3**2), 1, sp.sin(th_nb3) ** 2)
+    Ric_nb3, R_nb3, _ = ricci_tensor_and_scalar(g_nb3, [t, x_nb3, th_nb3, ph])
+    symcheck("4*(Re + Im/beta_BI) Sc(Sigma^F)/vol == R - (1/(2 beta_BI)) eps^{IJKL} R_{IJKL} and Nariai vacuum Lambda=1 has det(M)==0 vs dS4 det(M)==-i/216",
+             [holst_from_biq - (R_sym - H_sym / (2 * b_BI)), sp.simplify(Ric_nb3 - g_nb3), R_nb3 - 4, M_nar_b3.det(), M_ds4_b3.det() + I / 216])
+    mutant("wrong factor 1/4 instead of 1/8 fails Holst and dS4 (Lambda=1) has nonzero self-dual curvature determinant",
+           4 * (sp.Rational(1, 4) * R_sym + (1 / b_BI) * (-sp.Rational(1, 4) * H_sym)) - (R_sym - H_sym / (2 * b_BI)), M_ds4_b3.det())
 
     # ------------------------------------------------------------------------
     # eq:weyl_EB_def, eq:weyl_biq_def, eq:weyl_biq_vac, eq:weyl_biq_static
@@ -4227,7 +4269,8 @@ def part_6():
     snr = sp.simplify(dR_A / dR_vac)
     snr_tgt = (QA / (mP * D**2)) * (c * TB / D) ** 3
     # F16.6: smooth Gaussian smearing int_0^oo u^5 exp(-u^2) du == 1 (finite RMS) vs sharp boxcar 4 int_0^{2 pi n} u^3 sin^2(u/2) du == 8 pi^2 n^2 (pi^2 n^2 - 3) -> oo
-    u_sm_vac, n_box = sp.symbols('u_sm_vac n_box', positive=True, integer=True)
+    u_sm_vac = sp.Symbol('u_sm_vac', positive=True)
+    n_box = sp.Symbol('n_box', positive=True, integer=True)
     gauss_vac_int = sp.integrate(u_sm_vac**5 * sp.exp(-u_sm_vac**2), (u_sm_vac, 0, sp.oo))
     box_vac_int = sp.simplify(sp.integrate(4 * u_sm_vac**3 * sp.sin(u_sm_vac / 2) ** 2, (u_sm_vac, 0, 2 * sp.pi * n_box)))
     symcheck("Delta R_A / Delta R_vac == (Q_A / (m_P D^2)) (c T_B / D)^3 and smooth vs sharp-boxcar vacuum curvature spectrum",
@@ -4242,17 +4285,23 @@ def part_6():
     # eq:bw_ngrav (sgm_fields.tex L1449)
     # States: N_grav = Delta E_GW / (hbar/T_A) = G Q_A^2 / (hbar c^5 T_A^4) = (Q_A/(m_P D^2))^2 (D/(c T_A))^4
     # Derived from: eq:einstein_peters_gw, eq:bw_snr.
-    # Test: verify exact identity in (m_P, D, c T_A) and dimensionless SI check.
-    # Mutant: corrupting T_A^4 to T_A^5 breaks dimensionless N_grav.
+    # Test: verify exact identity in (m_P, D, c T_A), dimensionless SI check, and C^3 two-ramp energy ratio (delta^-5 + 32)/4 = 25008 at delta=1/10.
+    # Mutant: corrupting T_A^4 to T_A^5 breaks dimensionless N_grav; two-ramp protocol departs from single-scale ratio 1.
     # ------------------------------------------------------------------------
     eq("eq:bw_ngrav", 1449, "N_grav = Delta E_GW / (hbar/T_A) = G Q_A^2 / (hbar c^5 T_A^4) = (Q_A/(m_P D^2))^2 (D/(c T_A))^4")
     dE_gw = G * QA**2 / (c**5 * TA**5)
     N_grav = sp.simplify(dE_gw / (hb / TA))
     N_tgt = (QA / (mP * D**2)) ** 2 * (D / (c * TA)) ** 4
-    symcheck("N_grav exact dimensionless identity", sp.simplify(N_grav / N_tgt - 1))
+    # F17.5 (B2): C^3 rest-to-rest ramp s7 has int_0^1 (s7''')^2 du == 1120; two half-ramps (delta T_A, T_A/2) give energy ratio (delta^-5 + 32)/4 = 25008 at delta=1/10
+    u_b2, del_b2 = sp.symbols("u_b2 del_b2", positive=True)
+    s7_b2 = 1 - 35 * u_b2**4 + 84 * u_b2**5 - 70 * u_b2**6 + 20 * u_b2**7
+    I7_b2 = sp.integrate(sp.diff(s7_b2, u_b2, 3) ** 2, (u_b2, 0, 1))
+    E_ratio_b2 = sp.Rational(1, 4) * (del_b2 ** (-5) + 32)
+    symcheck("N_grav exact dimensionless identity and C^3 two-ramp waveform ratio (25008 at delta=1/10)",
+             [sp.simplify(N_grav / N_tgt - 1), I7_b2 - 1120, E_ratio_b2.subs(del_b2, sp.Rational(1, 10)) - 25008])
     symcheck("SI [N_grav] == 1 (dimensionless)", (D_G + 2 * (D_KG + 2 * D_M) - D_HBAR - 5 * D_C - 4 * D_S))
-    mutant("corrupting T_A^4 to T_A^5 breaks dimensionless N_grav",
-           (D_G + 2 * (D_KG + 2 * D_M) - D_HBAR - 5 * D_C - 5 * D_S))
+    mutant("corrupting T_A^4 to T_A^5 breaks dimensionless N_grav and multi-scale ramp ratio departs from single-scale O(1)",
+           (D_G + 2 * (D_KG + 2 * D_M) - D_HBAR - 5 * D_C - 5 * D_S), E_ratio_b2.subs(del_b2, sp.Rational(1, 10)) - 1)
 
     # ------------------------------------------------------------------------
     # eq:bw_complementarity (sgm_fields.tex L1456)
@@ -4264,8 +4313,8 @@ def part_6():
     eq("eq:bw_complementarity", 1456, "c T_A < D, c T_B < D, SNR >= 1 => N_grav >= (D/(c T_B))^6 (D/(c T_A))^4 > 1")
     xA, xB, snr_s = sp.symbols("x_A x_B SNR", positive=True)
     N_from_snr = sp.simplify((snr_s / xB**3) ** 2 / xA**4)
-    # F16.5: as x_A, x_B -> 1^- (light cone), N_grav(SNR=1) -> 1 (not >> 1), confirming short-protocol scope x_A, x_B << 1
-    N_lc_lim = sp.limit(N_from_snr.subs({snr_s: 1, xB: xA}), xA, 1)
+    # F16.5 & F17.10: as x_A, x_B -> 1^- (light cone), N_grav(SNR=1) -> 1 (not >> 1), confirming short-protocol scope x_A, x_B << 1
+    N_lc_lim = sp.limit(N_from_snr.subs({snr_s: 1, xB: xA}), xA, 1, dir="-")
     symcheck("exact identity N_grav == SNR^2 / (x_B^6 x_A^4) and light-cone boundary limit N_grav(1^-) == 1",
              [N_from_snr - snr_s**2 / (xB**6 * xA**4), N_lc_lim - 1])
     rng = np.random.default_rng(42)
@@ -4341,13 +4390,18 @@ def part_6():
               bool(_cq_schur(D1_outker) >= 0 and _cq_block(D1_outker).det() == -1))
     mutant("dropping ker(2 D_dec) <= ker(D_1) leaves a negative eigenvalue in singular 3x3 CQ block despite pinv Schur >= 0",
            sp.Min(0, min(_cq_block(D1_outker).eigenvals())))
-    dth = sp.Symbol("Delta_theta", real=True)
+    # F17.6 (B5): general pure product inputs (p, q) give tr(rho_1^2) = 1 - 8 p(1-p) q(1-q) sin^2(dth/2); (1/4, 1/2, pi) -> 5/8 != 1/2
+    dth, p_bmv, q_bmv = sp.symbols("Delta_theta p_bmv q_bmv", real=True)
     r01 = sp.Rational(1, 2) * sp.cos(dth / 2)
     rho1 = sp.Matrix([[sp.Rational(1, 2), r01], [r01, sp.Rational(1, 2)]])
-    symcheck("BMV purity tr(rho_1^2) == 1 - (1/2) sin^2(Delta_theta/2)",
-             sp.trigsimp((rho1 * rho1).trace() - (1 - sp.Rational(1, 2) * sp.sin(dth / 2) ** 2)))
-    mutant("missing factor 2 in (2 D_dec)^{-1} fails 4 D_diff D_dec - D_1^2",
-           sp.simplify((2 * Dd - D1**2 / Dc) - (4 * Dd * Dc - D1**2) / (2 * Dc)))
+    rho1_01_sq_pq = sp.expand(p_bmv * (1 - p_bmv) * ((1 - q_bmv + q_bmv * sp.cos(dth)) ** 2 + (q_bmv * sp.sin(dth)) ** 2)).subs(sp.sin(dth) ** 2, 1 - sp.cos(dth) ** 2)
+    pur_pq = sp.expand((1 - p_bmv) ** 2 + p_bmv**2 + 2 * rho1_01_sq_pq)
+    pur_pq_tgt = sp.expand(1 - 8 * p_bmv * (1 - p_bmv) * q_bmv * (1 - q_bmv) * (1 - sp.cos(dth)) / 2)
+    pur_unbal = (1 - 8 * p_bmv * (1 - p_bmv) * q_bmv * (1 - q_bmv) * sp.sin(dth / 2) ** 2).subs({p_bmv: sp.Rational(1, 4), q_bmv: sp.Rational(1, 2), dth: sp.pi})
+    symcheck("BMV purity tr(rho_1^2) == 1 - (1/2) sin^2(Delta_theta/2) for balanced inputs (general 1 - 8 p(1-p)q(1-q) sin^2(dth/2))",
+             [sp.trigsimp((rho1 * rho1).trace() - (1 - sp.Rational(1, 2) * sp.sin(dth / 2) ** 2)), sp.simplify(pur_pq - pur_pq_tgt), pur_unbal - sp.Rational(5, 8)])
+    mutant("missing factor 2 fails Schur complement and unbalanced BMV (p=1/4, q=1/2, delta=pi) gives 5/8 != 1/2",
+           sp.simplify((2 * Dd - D1**2 / Dc) - (4 * Dd * Dc - D1**2) / (2 * Dc)), pur_unbal - sp.Rational(1, 2))
     det_bad = M_cq.det().subs({D1: hb, Dd: hb**2 / (8 * Dc)})
     boolcheck("mutant caught: D_diff = hbar^2/(8 D_dec) makes CQ matrix indefinite (det < 0)",
               bool(sp.simplify(det_bad / hb**2) < 0))

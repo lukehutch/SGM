@@ -35,9 +35,9 @@ Lorentzian backbone of the unified two-scale gravitational derivation:
      `m / m_P ≤ 10⁻²² ⟹ u_self(m) ≤ 2 × 10⁻⁴⁴`, and exact probe-to-source utilization ratio.
 2. **Exact Bekenstein--Holographic Bandwidth Utilization & Horizon Saturation (`eq:bw_utilization`,
    `lem:bandwidth_utilization`(2) & (4))**:
-   - Ratio of enclosed bounding Bekenstein demand `I_Bek(r) = 2π r (M c²) / (ℏ c)` to enclosing
+   - Ratio of enclosed Bekenstein comparison scale `I_Bek(r) = 2π r (M c²) / (ℏ c)` to enclosing
      holographic screen capacity `C_holo(r) = η · 4π r² = π r² / ℓ_P²` equals identically the
-     Schwarzschild compactness `u(r) = 2 G M / (c² r) = R_s / r = 2 (M / m_P) (ℓ_P / r) = 1 - α(r)²`,
+     Schwarzschild compactness `u(r) = R_s / r = 2 (M / m_P) (ℓ_P / r) = 1 - α(r)²` (asymptotic exterior),
      with explicit `ℏ`-cancellation!
    - Exact horizon saturation `u(R_s) = 1 ↔ α(R_s) = 0` and strict separation between quadratic
      available-bandwidth / radial-light-speed scaling `α² = 1 - u` and linear curved-Dirac /
@@ -159,7 +159,7 @@ theorem planck_bandwidth_identities
 noncomputable def holoScreenCapacity (ℏ G c r : ℝ) : ℝ :=
   holoCapacityDensity ℏ G c * (4 * Real.pi * r ^ 2)
 
-/-- Enclosed Bekenstein information demand `I_Bek(M, r) = 2π r (M c²) / (ℏ c)` (in nats). -/
+/-- Enclosed Bekenstein comparison scale `I_Bek(M, r) = 2π r (M c²) / (ℏ c)` (in nats). -/
 noncomputable def bekensteinDemand (ℏ c M r : ℝ) : ℝ :=
   2 * Real.pi * r * (M * c ^ 2) / (ℏ * c)
 
@@ -1988,7 +1988,7 @@ resolution of the sub-Planckian kugelblitz paradox**
    A single boosted photon 4-momentum `P_ph = ![E_ph/c, E_ph nx/c, E_ph ny/c, E_ph nz/c]`
    (`nx² + ny² + nz² = 1`) satisfies `∑_{μ,ν} minkowskiEta μ ν P_ph μ P_ph ν = 0` (`M = 0`);
    any concentration of invariant mass `M > 0` obeys `u_self(M) = 2 (M / m_P)²`, enforcing the
-   canonical Compton-saturation floor `M_min = m_P / √2`, `R_{s,min} = √2 ℓ_P = λ̄_C(M_min)`,
+   canonical Schwarzschild Compton-saturation floor `M_min = m_P / √2`, `R_{s,min} = √2 ℓ_P = λ̄_C(M_min)`,
    `N_pix^hor ≥ 8π`, and `C_holo ≥ 2π = I_Bek(λ̄_C(M_min))`. -/
 theorem unwarped_planck_substrate_and_kugelblitz_floor
     (α₀ m c hbar G M r Wp u₀ : ℝ)

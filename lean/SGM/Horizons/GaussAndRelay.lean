@@ -26,7 +26,7 @@ Formalizes Section II of `papers/sgm_horizons.tex`:
 3. **Discrete Cell-Relay Saturation Uniqueness & PPN `β_PPN = 1` Selection
    (`thm:cell_relay_uniqueness`(i)--(ii), `eq:relay_G_cell`, `eq:ppn_beta_b2`,
    `tab:relay_uniqueness`)**:
-   - Equating relay failure radius `r_⋆ = 2 s M c² Δτ A_cell / (ℏ ℓ_c)` to Bekenstein crossing
+   - Equating extrapolated lapse-zero radius `r_⋆ = 2 s M c² Δτ A_cell / (ℏ ℓ_c)` to Bekenstein crossing
      `r_B = M c A_cell / (2 ℏ)` uniquely fixes `Δτ = ℓ_c / (4 s c)` and
      `G = c³ A_cell / (4 ℏ) ↔ A_cell = 4 ℓ_P²`, canceling `M`, `s`, and cell-shape factor `κ_c`.
    - Exact coordinate-inversion identity `w = U - U² ⟹ β_PPN(b₂) = b₂ + 3/2` and genuine
@@ -287,7 +287,7 @@ theorem four_way_gauss_bekenstein_unification {ℏ G c M r : ℝ}
     field_simp
   exact ⟨h1, h2, h3, h4, h5⟩
 
-/-- **Stored Capacity vs. Transient Causal Aperture Throughput (`thm:holo_gauss_unification`(ii))**:
+/-- **Assigned Holographic Capacity vs. Transient Causal Aperture Throughput (`thm:holo_gauss_unification`(ii))**:
 At one nat per four Planck areas per Planck time `t_P = ℓ_P / c`, the maximum surface information
 flux density `i_max = η / t_P = c / (4 ℓ_P³) = c² / (4 Φ_vac ℓ_P)` (SI units `m⁻² s⁻¹`)
 integrates over `A(r)` to `π c r² / ℓ_P³` (SI units `s⁻¹`). -/
@@ -384,7 +384,7 @@ theorem weak_gravity_accessibility_bounds {ℏ G c m : ℝ} (alpha_int : ℝ)
 
 /-! ### Part 3: Discrete Cell-Relay Saturation Uniqueness & PPN `β_PPN = 1` Selection -/
 
-/-- Discrete cell-relay failure radius `r_⋆ = 2 s M c² Δτ A_cell / (ℏ ℓ_c)` (`eq:relay_profile`). -/
+/-- Discrete cell-relay extrapolated lapse-zero radius `r_⋆ = 2 s M c² Δτ A_cell / (ℏ ℓ_c)` (`eq:relay_profile`). -/
 noncomputable def relayFailureRadius (ℏ c s M dtau A_cell lc : ℝ) : ℝ :=
   2 * s * M * c ^ 2 * dtau * A_cell / (ℏ * lc)
 

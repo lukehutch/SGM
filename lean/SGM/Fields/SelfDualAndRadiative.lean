@@ -441,7 +441,7 @@ theorem sakharov_induced_newton_and_qed_beta
 
 /-- **Belenchia–Wald / Danielson–Satishchandran–Wald Radiative Causality–Complementarity Theorem
 (`thm:rad_complementarity`)**:
-For Alice's quadrupole superposition `Q_A` recombined in time `T_A` and Bob's smoothly
+For Alice's compact slow quadrupole `Q_A` (fixed smooth single-scale profile over `T_A`) and Bob's smoothly
 time-smeared tidal probe over `T_B` at distance `D` (`G, ℏ, c, Q_A, D, T_A, T_B > 0`), with
 `m_P = √(ℏ c / G)` and `ℓ_P = √(ℏ G / c³)` in the normalized short-protocol scaling model:
 1. Normalized tidal SNR: `ΔR_A / ΔR_vac = (Q_A / (m_P D²)) (c T_B / D)³`;

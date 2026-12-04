@@ -1733,7 +1733,7 @@ theorem msw_resonance_minimal_gap (Δω θ ω_CC : ℝ) :
 For an `N_g × N_g` unitary mixing matrix (`dim_ℝ U(N_g) = N_g²`):
 1. Removing `2 N_g - 1` relative Dirac phases leaves `N_phys = (N_g - 1)²` physical parameters;
 2. Subtracting `N_angles = N_g (N_g - 1) / 2` orthogonal angles leaves exact Dirac CP phases
-   `N_CP = (N_g - 1)(N_g - 2) / 2` (and `N_Maj = N_g - 1` extra Majorana phases for nondegenerate nonzero masses);
+   `N_CP = (N_g - 1)(N_g - 2) / 2` (and `N_Maj = N_g - 1` extra Majorana phases for generic mixing with nondegenerate charged leptons and nondegenerate nonzero neutrino masses);
 3. Exact values: `N_CP(1) = 0`, `N_CP(2) = 0`, `N_CP(3) = 1`, `N_angles(3) = 3`, `N_Maj(3) = 2`;
 4. For any integer `n ≥ 1`, `N_CP(n) > 0 ↔ 3 ≤ n` (proving `N_g ≥ 3` is strictly necessary for
    quark-sector CP violation!). -/
