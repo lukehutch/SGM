@@ -13330,7 +13330,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Contexts**:
   - `[sgm_particle.tex, prop:seesaw_neutrino L1820, tab:exp_consistency L2080, tab:discriminating_probes L2101, tab:seven_fronts_resolution L2159; sgm_particle_medium.tex]` Claim: Qualifies the IO $0\nu\beta\beta$ lower floor strictly to dominance of the light-exchange amplitude in the measured rate, showing that heavy-$N$ exchange (extending up to $\bar{M}\sim 20\,\text{GeV}$ in the authors' constrained scan) can destructively interfere with light-neutrino exchange and populate the non-standard IO dead zone.
     - Evidence: `"HNLs with masses M \gg 1 GeV can, as far as 0\nu\beta\beta is concerned, be integrated out, generating the standard Weinberg operator... in case of IH, the entire non-standard T_{1/2}^{0\nu} region can be populated... up to \sim 10 GeV."` (`/papers/arx_2407.10560/content.lines#L14, #L223`).
-    - Verdict: `SUPPORTED for light-exchange dominance; the isotope-dependent coherent amplitude includes heavy-$N$ exchange (arXiv:2407.10560, Sec. 3 Eq. (3.1) and Sec. 4.4, main.tex L386-L391, L719-L739)`.
+    - Verdict: `SUPPORTED for light-exchange dominance; the isotope-dependent coherent amplitude includes heavy-$N$ exchange (arXiv:2407.10560, Sec. 4 Eq. (4.1) and Secs. 6.2-6.3, main.tex L386-L391, L719-L739)`.
 - **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 14`).
 ---
 
