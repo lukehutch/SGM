@@ -8440,9 +8440,9 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
 - **Access and status**: Retrieved arXiv LaTeX source `1103.4498` (`1103.4498.tex`) via `arxiv-source`. Status: **VERIFIED** (full text, arXiv LaTeX).
 - **Contexts**:
   - `[sgm_fields.tex, L1177, Biquaternionic Plebański--Ashtekar action and nonlinear Einstein--Cartan equations (sec:pleb_einstein)]` Claim: In vacuum at $\Lambda\neq 0$ on an invertible self-dual curvature branch with a consistent matrix square root, eliminating $\Sigma^a$ and $\Psi_{ab}$ from the Plebański action yields Krasnov's pure-connection action for gravity (co-cited with `Krasnov2020Formulations`).
-    - Evidence: "$S_{\rm GR}[A] = \frac{1}{16\pi i G\Lambda}\int (\mathrm{Tr}\sqrt{F^i\wedge F^j})^2$" (`1103.4498.tex#L44`); "we present an alternative derivation of the action (4) directly from the Plebanski formulation ... Integrating out the two-form field ... integrate out the Lagrange multiplier field" (`1103.4498.tex#L108-126, L150`).
+    - Evidence: Eq. (3) gives $S_{\rm GR}[A]=(16\pi i G\Lambda)^{-1}\int(\mathrm{Tr}\sqrt{F^i\wedge F^j})^2$ (`1103.4498.tex#L43-L45`). Verbatim derivation steps: "Integrating out the two-form field" (`#L112`), "where it is assumed that the matrix $\left( \Psi^{ij}+ (\Lambda/3)\delta^{ij}\right)$ is invertible" (`#L116`), "we integrate out the Lagrange multiplier field" (`#L126`), and "Taking the (positive branch of the) square root" (`#L138`; see also `#L50` `${\rm det}(\tilde{X})\not=0$`).
     - Verdict: **SUPPORTED**.
-- **Notes**: Exact match; note `1103.4498.tex#L40` explicitly observes that $1/(G\Lambda)$ (in $c=1$, i.e. $c^3/(G\Lambda)$) has dimensions of $\hbar$, consistent with Fields's $S_\Lambda \equiv c^3/(G\Lambda)$ at L691.
+- **Notes**: Exact match; note `1103.4498.tex#L40` explicitly observes that $1/(G\Lambda)$ (in $c=1$, i.e. $c^3/(G\Lambda)$) has dimensions of $\hbar$, consistent with Fields's $S_\Lambda \equiv c^3/(G\Lambda)$ at L693.
 
 ### Lovelock1971Einstein
 - **Metadata and index**: David Lovelock, "The Einstein tensor and its generalizations," *Journal of Mathematical Physics* **12**(3), 498–501 (1971). DOI: `10.1063/1.1665613`. Cross-checked against Crossref, INSPIRE-HEP, and printed title page (`p. 498`). All `.bib` fields match.
@@ -8987,7 +8987,7 @@ Scope note: Full-text citation grounding of all 160 cited keys in `papers/sgm_fi
 - **Access and status**: Official CUP front matter & excerpt (`https://assets.cambridge.org/97811084/81649/frontmatter/...` and `excerpt/...`) read in full; Rung 6 verification-only CUP chapter PDFs Ch. 5 (`.007.pdf`) and Ch. 6 (`.008.pdf`) fetched from `https://sci.bban.top/pdf/10.1017/9781108674652.008.pdf` (born-digital native PDF text; URL for audit only, not `.bib`). Status: **VERIFIED** (minor `.bib` subtitle omission).
 - **Contexts**:
   - `[sgm_fields.tex, Biquaternionic Pleba\'nski--Ashtekar action and nonlinear Einstein--Cartan equations, L1177]` Claim: In vacuum at $\Lambda \neq 0$ on an invertible self-dual curvature branch with a consistent matrix square root, eliminating $\Sigma^a$ and $\Psi_{ab}$ from the Plebański action yields Krasnov's pure-connection action for gravity.
-    - Evidence: "The purpose of this chapter is to derive and develop the chiral pure connection formulation... In the process of integrating out the 2-form fields we have solved their [equations]... for each sign of the cosmological constant." (Ch. 6, pp. 192--194, `Krasnov2020_ch6.txt#L2-L4`, `#L210`, `#L1069`, `#L1096`)
+    - Evidence: "In the process of integrating out the 2-form fields we have solved their field equations" (Ch. 6, p. 195, Eq. (6.13)); also "The purpose of this chapter is to derive and develop the chiral pure connection formulation of general relativity (GR)." (Ch. 6, p. 192) and "for each sign of the cosmological constant, there are in fact just two possible branches that can arise" (Ch. 6, p. 208).
     - Verdict: **SUPPORTED** (jointly with co-cited `Krasnov2011Pure`).
 - **Notes**: Born-digital Cambridge Core chapter PDF; full derivation of integrating out $\Sigma$ at $\Lambda\neq 0$ verified directly in Ch. 6.
 
@@ -10593,9 +10593,9 @@ Channels, in order: (1) paperclip full text; (2) arXiv; (3) OpenAlex GROBID/cach
 - **Metadata and index**: W. H. Zurek, "Decoherence, einselection, and the quantum origins of the classical", Rev. Mod. Phys. 75(3), 715–775 (2003), doi 10.1103/RevModPhys.75.715, arXiv:quant-ph/0105127. Checked against Crossref and INSPIRE-HEP. The `.bib` has no `number = {3}`.
 - **Access and status**: paperclip `/papers/arx_quant-ph0105127/content.lines`. VERIFIED.
 - **Contexts**:
-  - `L1288, L1305 (thm:mott_tracks(ii), eq:decoherence_decay)` Claim: environmental scattering suppresses spatial off-diagonal coherence as exp(−Λ|x₁−x₂|²t).
+  - `L1288, L1305 (thm:mott_tracks(ii), eq:decoherence_decay)` Claim: in the quadratic decoherence regime, environmental scattering suppresses spatial off-diagonal coherence as exp(−Λ|x₁−x₂|²t).
     - Evidence: "\rho_S(x, x', t) = \rho_S(x, x', 0) e^{-\gamma t ( \frac{x - x'}{\lambda_T} )^2}. (5.36)" (#L523); "Quantum coherence decays exponentially at the rate given by the relaxation rate times the square of the distance measured in units of thermal de Broglie wavelength" (#L525)
-    - Verdict: SUPPORTED, jointly with JoosZeh1985Emergence. Here Λ_dec = γ/λ_T².
+    - Verdict: SUPPORTED, jointly with JoosZeh1985Emergence. In this regime Λ_dec = γ/λ_T².
 
 ---
 
@@ -10775,7 +10775,7 @@ Audit of 46 BibKeys from `/tmp/sgm_bib_audit/particle_shard_2.json` (32 `missing
     - Evidence: "where a single generation of standard model fermions is described by the tangent space of the octonionic projective plane, and the existence of three generations is related to $\mathrm{SO}(8)$ triality." (`/papers/arx_2006.16265/content.lines#L5`).
     - Verdict: **SUPPORTED**.
   - `[sgm_particle.tex, L492, sec:algebra_generations / thm:albert_three_gen_bracket(iv)]` Claim: A single complexified Albert space $\mathbb{C}\otimes J_3(\mathbb{O})$ ($\dim_{\mathbb{C}}=27$) decomposes under $(\mathrm{Spin}(10)\times\mathrm{U}(1))/\mathbb{Z}_4\subset E_6$ as $\mathbf{27}=\mathbf{16}_{+1}\oplus\mathbf{10}_{-2}\oplus\mathbf{1}_{+4}$, accommodating only one chiral generation directly.
-    - Evidence: "Under $E_6$, the elements of $h_3^{\mathbb{C}}(\mathbb{O})$ transform as a single complex irrep, the $27$ of $E_6$. When restricted to the subgroup $\tilde{H}_2 = \mathrm{Spin}(10)$, $27$ splits into $\mathbf{1}\oplus\mathbf{10}\oplus\mathbf{16}$ ... just like a single generation of fermions" (`/papers/arx_2006.16265/content.lines#L67-L69`).
+    - Evidence: "When restricted to the subgroup \tilde{H}_2 = Spin(10), 27 splits into \mathbf{1} \oplus \mathbf{10} \oplus \mathbf{16} ... just like a single generation of fermions" (#L67-L69); "where G_{int} = E_6, and H_{int} = [U(1) \times Spin(10)]/\mathbb{Z}_4" (#L85) (`/papers/arx_2006.16265/content.lines`).
     - Verdict: **SUPPORTED** (note: arXiv v1 proves $\mathbf{27}=\mathbf{1}\oplus\mathbf{10}\oplus\mathbf{16}$ under $\mathrm{Spin}(10)\subset E_6$ for a single generation, without printing the standard $\mathrm{U}(1)_\psi$ charge subscripts $+1, -2, +4$).
 - **Notes**: Consulted arXiv v1 (`2006.16265`) while `.bib` cites the July 2026 JMP publication (`10.1063/5.0336175`). Round 1 precision note (Codex B03/N08): Boyle's restricted $\mathbf{27}=\mathbf{1}\oplus\mathbf{10}\oplus\mathbf{16}$ gives one generation; Round 1 clarifies that $J_3(\mathbb{O})$ (27D simple) cannot act as a matrix algebra on $\mathbb{C}^3_\text{gen}$ ($\dim\operatorname{Herm}(3,\mathbb{C})=9$), and that the diagonal Jordan frame $\mathbb{R}^3$ indexes $\mathbb{C}^3_\text{gen}$ conditionally under Axiom P1.
 ### ColemanMandula1967All
@@ -12087,9 +12087,9 @@ Access breakdown (44 keys total): **39 full-text** (14 paperclip full text, 2 Op
 - **Metadata and index**: E. Joos and H. D. Zeh, "The emergence of classical properties through interaction with the environment", *Zeitschrift für Physik B Condensed Matter* 59(2), 223–243 (1985), doi `10.1007/BF01725541`. Checked against Crossref and authors' published offprint. The `.bib` entry agrees.
 - **Access and status**: Open author-hosted published offprint (`https://www.decoherence.de/J+Z.pdf`, 21 pp.; scanned pp. 230–233 read visually). `FULL-TEXT` (`VERIFIED`).
 - **Contexts**:
-  - `L1288, L1305, L1328 (thm:mott_tracks(ii) and proof)` Claim: Environmental decoherence in the recoil-free scattering limit suppresses off-diagonal spatial coherences via local scattering matrices $S_\mathbf{x}$ as $\rho(\mathbf{x},\mathbf{x}') \to \rho(\mathbf{x},\mathbf{x}')\exp(-\Lambda t(\mathbf{x}-\mathbf{x}')^2)$.
+  - `L1288, L1305, L1328 (thm:mott_tracks(ii) and proof)` Claim: Environmental decoherence in the long-wavelength, recoil-free Markov limit suppresses off-diagonal spatial coherences via local scattering matrices $S_\mathbf{x}$ as $\rho(\mathbf{x},\mathbf{x}') \to \rho(\mathbf{x},\mathbf{x}')\exp(-\Lambda t(\mathbf{x}-\mathbf{x}')^2)$.
     - Evidence: "The mass of the macroscopic object is considered as infinite in this treatment (recoil-free collisions)." (p. 231, Sec. III.2.2); "The density matrix thus changes according to $\rho(\mathbf{x},\mathbf{x}')\to\rho(\mathbf{x},\mathbf{x}')\exp\{-\Lambda t(\mathbf{x}-\mathbf{x}')^2\}$ (3.57) ... irreversible damping of interference terms" (p. 232, Eqs. (3.57)–(3.59)).
-    - Verdict: `SUPPORTED` across all three citing contexts.
+    - Verdict: `SUPPORTED` for the quadratic approximation at small separations.
 - **Notes**: Exact formula and physical-limit match.
 
 ### Kayser1982Majorana
@@ -12841,7 +12841,7 @@ Across the five central claim areas, **Particle's core theorems are mathematical
   - At `L1819`, Particle states that IO Majorana neutrinos have a $3\sigma$ oscillation floor $14.4\,\text{meV}$, *"fully testable by next-generation ton-scale $0\nu\beta\beta$ detectors down to $<14\,\text{meV}$ across viable nuclear matrix elements"*.
   - At `L2000`, Particle specifically invokes the low-scale $\nu$MSM / GeV-scale $(N_2, N_3)$ realization to evade Vissani's naturalness ceiling!
   - **Refereed caveat from `deVriesDrewes2025LowScale` (*JHEP* 05 (2025) 090):** When the right-handed neutrinos $(N_2, N_3)$ lie in the **MeV–GeV** $\nu$MSM regime ($\bar{M}\lesssim 1\text{--}10\,\text{GeV}$), heavy-neutrino exchange does NOT decouple into the dim-5 Weinberg operator (`#L14`) and can destructively interfere with light-neutrino exchange, populating the "dead-zone" ($T_{1/2}^{0\nu}$ longer than the standard IO band, `#L218,223-224`)!
-  - **Recommended surgical edit (1 clause at `L1819`):** Specify that the $14.4\,\text{meV}$ IO floor holds strictly in the high-scale / dim-5 Weinberg-operator regime ($M_R c^2 \gg 1\,\text{GeV}$), whereas MeV–GeV low-scale $\nu$MSM realizations admit partial heavy–light interference modifying the IO $0\nu\beta\beta$ rate (`deVriesDrewes2025LowScale`).
+  - **Recommended surgical edit (1 clause at `L1819`):** Specify that the $14.4\,\text{meV}$ IO floor holds strictly in the light-exchange-dominated rate interpretation, whereas heavy-$N$ exchange (including MeV–GeV low-scale $\nu$MSM realizations) admits partial heavy–light interference modifying the IO $0\nu\beta\beta$ rate (`deVriesDrewes2025LowScale`).
 - **Verified verbatim quote** (`arx_2407.10560/content.lines#L14,223`):
   > "HNLs with masses $M \gg 1$ GeV can, as far as $0\nu\beta\beta$ is concerned, be integrated out, generating the standard Weinberg operator... in case of IH, the entire non-standard $T_{1/2}^{0\nu}$ region can be populated... up to $\sim 10$ GeV."
 - **Verified BibTeX:**
@@ -13328,9 +13328,9 @@ Across the five central claim areas, **Particle's core theorems are mathematical
 - **Metadata and index**: J. de Vries, M. Drewes, Y. Georis, J. Klari{\'c}, and V. Plakkot, "Confronting the low-scale seesaw and leptogenesis with neutrinoless double beta decay", *Journal of High Energy Physics* **2025**(5), 090 (2025), DOI `10.1007/JHEP05(2025)090`, `arXiv:2407.10560 [hep-ph]`. Verified via Crossref, DataCite, INSPIRE-HEP, and `paperclip`; matches `papers/references-sgm-particle.bib`.
 - **Access and status**: `paperclip` full text (`/papers/arx_2407.10560/content.lines`, 332 lines). Status: **`VERIFIED` (`FULL-TEXT`)**.
 - **Contexts**:
-  - `[sgm_particle.tex, prop:seesaw_neutrino L1820, tab:exp_consistency L2080, tab:discriminating_probes L2101, tab:seven_fronts_resolution L2159; sgm_particle_medium.tex]` Claim: Qualifies the IO $0\nu\beta\beta$ lower floor strictly to the high-scale dimension-5 Weinberg-operator regime ($M_R c^2 \gg 1\,\text{GeV}$), showing that MeV--GeV low-scale seesaw / $\nu$MSM heavy neutrinos ($\bar{M}\lesssim 1\text{--}10\,\text{GeV}$) can destructively interfere with light-neutrino exchange and populate the non-standard IO dead zone.
+  - `[sgm_particle.tex, prop:seesaw_neutrino L1820, tab:exp_consistency L2080, tab:discriminating_probes L2101, tab:seven_fronts_resolution L2159; sgm_particle_medium.tex]` Claim: Qualifies the IO $0\nu\beta\beta$ lower floor strictly to dominance of the light-exchange amplitude in the measured rate, showing that heavy-$N$ exchange (extending up to $\bar{M}\sim 20\,\text{GeV}$ in the authors' constrained scan) can destructively interfere with light-neutrino exchange and populate the non-standard IO dead zone.
     - Evidence: `"HNLs with masses M \gg 1 GeV can, as far as 0\nu\beta\beta is concerned, be integrated out, generating the standard Weinberg operator... in case of IH, the entire non-standard T_{1/2}^{0\nu} region can be populated... up to \sim 10 GeV."` (`/papers/arx_2407.10560/content.lines#L14, #L223`).
-    - Verdict: `SUPPORTED (integrated in V6; falsifier wording tightened in Round 1)`.
+    - Verdict: `SUPPORTED for light-exchange dominance; the isotope-dependent coherent amplitude includes heavy-$N$ exchange (arXiv:2407.10560, Sec. 3 Eq. (3.1) and Sec. 4.4, main.tex L386-L391, L719-L739)`.
 - **Notes**: Promoted from historical pre-V6 Tier-A sweep (`#### 14`).
 ---
 
