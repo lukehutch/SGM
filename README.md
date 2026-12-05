@@ -1,4 +1,4 @@
-# Quantum Wave Dynamics, Spacetime, Horizons, and Particle Theory
+# Papers on General Relativity, Quantum Mechanics, Cosmology, and Particle Theory
 
 **Five Standalone Research Papers with Independent Symbolic/Numerical Verification and Machine-Checked Lean 4 Formalization**
 
