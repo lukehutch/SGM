@@ -47,9 +47,9 @@
 - **Exact spinor–quaternion bijection & left–right separation (Secs. II.C–II.D, Proposition 1):** Maps $`\mathbb{C}^2 \leftrightarrow \mathbb{H}`$ with $`i\psi \leftrightarrow -\psi e_3`$, $`\sigma_k\psi \leftrightarrow -e_k\psi e_3`$, $`\mathbf{s}\cdot\mathbf{e} = \psi e_3\bar{\psi}`$. Right-acting gauge derivatives $`D_t\psi = \partial_t\psi - (V/\hbar)\psi e_3`$, $`D_k\psi = \partial_k\psi + (q/\hbar)A_k\psi e_3`$ commute identically with left-acting spatial rotations and gravitomagnetic spin connections by quaternion associativity ($`[L_a, R_b] = 0`$). Rescaling the curved spinor by $`\alpha_n^{1/2}W^{3/2}`$ (unique exponent $`\alpha_n^{1/2}`$ canceling derivative shifts in the Obukhov–Silenko–Teryaev Hamiltonian) puts the conserved norm into $`\int |\psi|^2\alpha_n^{-1}d^3x`$ and gives a gauge-covariant Kosmann normal derivative coupling identically to $`\mathbf{L}`$ and $`\mathbf{S}`$ (zero anomalous gravitomagnetic moment).
 - **Single-quaternion curved wave equation & $`4\times 4`$ conjugate table (Secs. III.A–III.C, App. A.2–A.3):** The curved chiral Weyl pair $`(\mathsf{N} + \mathsf{X}_W)\varphi_R = \kappa\varphi_L`$, $`(\mathsf{N} - \mathsf{X}_W)\varphi_L = \kappa\varphi_R`$ collapses for constant $`m > 0`$ into a single equivalent second-order quaternionic equation
 
-  $$
+  ```math
   (\mathsf{N} - \mathsf{X}_W)(\mathsf{N} + \mathsf{X}_W)\psi = \kappa^2\psi,
-  $$
+  ```
 
   organized cleanly across the $`4\times 4`$ conjugate table $`(\bar{e}_\mu e_\nu)`$: 4 diagonal Klein–Gordon/gravitomagnetic entries, 3 border ($`0k`$) electric/lapse/gravitomagnetic pairs, and 3 interior ($`jk`$) magnetic ($`g_s = 2`$), spatial-curvature, and gravitomagnetic pairs. Appendix A.2 proves **uniqueness** of this chiral pair from Klein–Gordon factorization under translation, four $`SO(3)`$ rotations, and $`U(1)`$ phase invariance, proves a single phase-invariant quaternion cannot be massive, and proves a quaternionic Pauli fundamental theorem forcing even $`N \ge 2`$ whenever $`\Gamma^0`$ is invertible (sharpened by the massive Proca $`N = 5`$, rank-6 counterexample). Charge conjugation $`R_{e_2}`$ yields the exact single-quaternion curved Majorana equation breaking $`U(1)`$.
 - **Single-biquaternion Maxwell & Bianchi/Jacobi identity (Sec. III.D):** Operator Jacobi identity on right-acting gauge derivatives directly gives homogeneous Maxwell equations; Riemann–Silberstein biquaternion $`\mathfrak{F} = \mathbf{E}\cdot\mathbf{e} + \mathsf{i}c\mathbf{B}\cdot\mathbf{e}`$ compresses all four flat Maxwell equations with sources into $`(\mathbf{e}\cdot\nabla - (\mathsf{i}/c)\partial_t)\mathfrak{F} = -\rho_q/\varepsilon_0 + \mathsf{i}\mu_0 c\,\mathbf{J}_q\cdot\mathbf{e}`$, matching the massless Weyl operator and enforcing charge conservation.
@@ -60,9 +60,9 @@
   2. *Unbounded self-adjoint $`\mathsf{P}`$ Lyapunov proof:* Removes the bounded-$`\mathsf{P}`$ and $`\alpha_n < 2`$ restrictions completely — whenever $`\alpha_n \ge \alpha_{\min} > 0`$ and $`\|\hat{V} - V_0\| < \alpha_{\min}mc^2`$ (gap $`\delta > 0`$), Kato–Rellich coercivity $`\mathrm{Re}\langle\beta\Psi, (\mathsf{H} - V_0)\Psi\rangle \ge \delta\|\Psi\|^2`$ and a Lyapunov semigroup integral prove a uniform spectral gap $`(-\delta, \delta) \subset \rho(\mathsf{H} - V_0)`$ and strict graph contraction $`\|\mathsf{R}u\| < \|u\|`$ for all $`u \neq 0`$.
 - **Exact Master Frequency Equation & $`O(\hbar^0)`$ rest-frequency derivation (Sec. IV.C):**
 
-  $$
+  ```math
   \hbar\omega\chi = \Big[V + \alpha_n\sqrt{(mc^2)^2 + c^2 W^{-1}(\hat{\boldsymbol{\pi}}^2 - q\hbar\boldsymbol{\sigma}\cdot\mathbf{B})W^{-1}} - \hat{\Pi}_g - \tfrac{1}{4}\hbar\boldsymbol{\sigma}\cdot\mathbf{B}_g + \mathsf{C}\Big]\chi.
-  $$
+  ```
 
   Taking the exact Moyal $`O(\hbar^0)`$ Weyl symbol proves $`\mathsf{C}|_{\hbar^0} \equiv 0`$ and derives Paper I's static frequency $`\hbar\omega = V + mc^2\alpha`$ ($`\alpha = \sqrt{\alpha_n^2 - W^2|\mathbf{A}_g|^2/c^2}`$, with $`V = \alpha V_\text{loc}`$ sitting *outside* $`\alpha_n`$) directly from the Dirac equation to all orders in $`1/c^2`$. (Also documents non-static extensions and Pauli anomalous magnetic moment $`g_s - 2`$ terms explicitly.)
 
@@ -70,9 +70,9 @@
 - **Cauchy analyticity & explicit $`O(c^{-2N-2})`$ truncation bound (Sec. V.A):** Rescaling $`\mathsf{Q} = c\mathsf{R}`$ in $`\lambda = 1/(2mc^2)`$ yields a $`1/2`$-contraction whenever $`\|\mathsf{G}\| + \|\hat{V}\| + \|\mathsf{P}\|^2/m < mc^2/4`$, giving exact Cauchy operator-norm remainder $`2\mathcal{K}(|\lambda|/\lambda_1)^{N+1} = O(c^{-2N-2})`$.
 - **Single dressed product $`\tilde{\mathsf{X}}_W\tilde{\mathsf{X}}_W^\dagger`$ replacing nested Foldy–Wouthuysen commutators (Secs. V.A–V.B, App. A.6):** Defining $`f_W \equiv \hat{V} + \mathsf{G} - V_\text{sc} - 2mc^2\ln W`$ and $`\tilde{\mathsf{X}}_W = W^{-1}e^{-f_W/(4mc^2)}\mathsf{X}e^{f_W/(4mc^2)} + O(c^{-4})`$ folds *all* $`O(c^{-2})`$ Darwin and spin-orbit couplings into one $`3\times 3`$ quaternion-table product:
 
-  $$
+  ```math
   \frac{\hbar^2}{2m}\tilde{\mathsf{X}}_W\tilde{\mathsf{X}}_W^\dagger = W^{-1}\!\left[\frac{(\boldsymbol{\sigma}\cdot\hat{\boldsymbol{\pi}})^2}{2m} + \frac{\hbar^2}{8m^2c^2}\nabla^2 f_W + \frac{1}{2m^2c^2}\mathbf{S}\cdot(\nabla f_W\times\hat{\boldsymbol{\pi}}) + \frac{\hbar^2}{32m^3c^4}|\nabla f_W|^2\right]W^{-1},
-  $$
+  ```
 
   producing electric, gravitational, scalar, and curvature Darwin terms on the diagonal and Pauli, electric Thomas ($`\frac{1}{2}`$), nuclear scalar (opposite sign, reinforcing shell-model spin-orbit when attractive $`V_\text{sc}`$ and repulsive $`V`$ cancel centrally), and Fokker–de Sitter geodetic ($`\gamma_\text{PPN} + \frac{1}{2}`$) spin-orbit terms off the diagonal. Proves two exact Weyl-symbol cancellations through $`O(c^{-2})`$: (i) $`-q^2\hbar^2|\mathbf{B}|^2/(8m_0^3c^2)`$ cancels the symmetric $`\hat{\boldsymbol{\pi}}^4`$ magnetic term, and (ii) gravitational, curvature, and scalar Darwin terms cancel the $`O(\hbar^2)`$ metric/effective-mass kinetic Weyl terms identically, leaving **only electric Darwin** in the Weyl symbol. Also proves $`\mathsf{C}`$ is *not* uniquely determined by $`[\mathsf{N}, \mathsf{X}_W]`$ alone ($`V \mapsto V + \delta\alpha_n`$ counterexample).
 - **Shift-strain Moyal calculus & Painlevé–Gullstrand geodetic precession (Secs. V.B–V.C, App. A.7):** Splitting $`\partial_i A_{g,j} = \Sigma_{ij} + \frac{1}{2}\epsilon_{ijk}B_{g,k}`$ cancels vorticity identically against the spin commutator, leaving only the symmetric shift-strain force $`F_{\Sigma,i} = \Sigma_{ij}p_j`$. On flat Painlevé–Gullstrand Schwarzschild slices ($`W = \alpha_n = 1`$), this reproduces full GR geodetic precession $`\frac{3GM}{2c^2 r^3}(\mathbf{x}\times\mathbf{v})`$ (Gravity Probe B: $`6{,}601.8 \pm 18.3`$ vs. GR $`6{,}606.1\text{ mas/yr}`$) entirely from shift strain (plus an exact total-derivative radial piece averaging to zero over any bound orbit), alongside the exact $`j`$-only hydrogen fine-structure spectrum.
@@ -80,9 +80,9 @@
 ### 4. All-Speeds WKB Dynamics & Four One-to-One $`O(\hbar^2)`$ Relativistic Bohr–Sommerfeld Theorems
 - **Exact $`O(\hbar^2)`$ WKB termination, all-speeds spin precession, & quasimode bound (Sec. VI.A):** Substituting $`\tilde{\psi}_R = a(\mathbf{x})e^{iS/\hbar}`$ into the static curved second-order Dirac equation terminates *identically* at $`O(\hbar^2)`$. Factoring out the local Lorentz boost cancels the non-unitary spin transport term at *every* speed, yielding the exact all-speeds spin precession rate
 
-  $$
+  ```math
   \boldsymbol{\Omega}_\text{spin} = \dot{\mathbf{x}}\times\nabla\ln\!\big[W(\mathcal{E}+mc^2)\big] - \frac{q\alpha_n c^2}{W^2\mathcal{E}}\mathbf{B}
-  $$
+  ```
 
   (unifying Thomas–BMT and all-speeds static gravitational precession) and an exact global $`L^2`$ quasimode spectral distance bound $`\mathrm{dist}(\hbar\omega, \mathrm{spec}\,H) \le (\hbar^2/m)\|\alpha_n^{1/2}\mathfrak{D}^2 a\|/\|\alpha_n^{-1/2}a\|`$.
 - **Four rigorously proved one-to-one $`O(\hbar^2)`$ Bohr–Sommerfeld level theorems (Sec. VI.B, Appendix B Theorems 1–4, Lemmas 1–11, Propositions 7–9):** Combining Olver's uniform Airy approximation (explicit 6-row hypothesis table), Riccati tail invariance, Prüfer/Sturm monotonicity, continuous integer-label transfer, and Hellmann–Feynman strict negativity proves **exact one-to-one $`O(\hbar^2)`$ spectral matching (including simplicity and zero missing/doubled levels, upgrading Hausdorff-distance results)** across four 1D field classes:
