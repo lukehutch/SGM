@@ -1,0 +1,22 @@
+name = "SGMHorizons"
+version = "0.1.0"
+packagesDir = "../../common/lean/.lake/packages"
+defaultTargets = ["SGMHorizons"]
+
+[[require]]
+name = "SGMCommon"
+path = "../../common/lean"
+
+[[require]]
+name = "SGMFields"
+path = "../../03_dynamical_fields/lean"
+
+[[lean_lib]]
+name = "SGMHorizons"
+roots = [
+  "SGM.Horizons",
+  "SGM.Horizons.GaussAndRelay",
+  "SGM.Horizons.HorizonThermodynamics",
+  "SGM.Horizons.CosmologyAndRadiative",
+]
+moreLeanArgs = ["-Dlinter.unusedVariables=true"]

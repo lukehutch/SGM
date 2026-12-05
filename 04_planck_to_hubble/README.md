@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (55 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`../verification/sgm_horizons_check.py`](../verification/sgm_horizons_check.py)** — **`580 / 580`** passing symbolic/numeric checks across all 68 displays with negative-control mutants & empirical dataset reanalyses |
-| **Lean 4 Formalization** | Phase 6 (`lean/SGM/Horizons/`: `GaussAndRelay.lean` [21], `HorizonThermodynamics.lean` [22], `CosmologyAndRadiative.lean` [16]) — **`59`** sorry-free, standard-axiom theorems |
+| **Python Verification** | **[`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py)** — **`580 / 580`** passing symbolic/numeric checks across all 68 displays with negative-control mutants & empirical dataset reanalyses |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMHorizons`: `GaussAndRelay.lean` [21], `HorizonThermodynamics.lean` [22], `CosmologyAndRadiative.lean` [16]) — **`59`** sorry-free, standard-axiom theorems (depends on [`../common/lean/`](../common/lean/) & [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)) |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib), [`../bib/references-sgm-fields.bib`](../bib/references-sgm-fields.bib), [`../bib/references-sgm-horizons.bib`](../bib/references-sgm-horizons.bib) |
 
 <table width="90%">
@@ -104,12 +104,15 @@
 
 ```bash
 # Run backward-DAG & equation-order audit across all 3 editions
-python3 ../verification/dag_check.py --strict sgm_horizons.tex ../verification/sgm_horizons_check.py
-python3 ../verification/dag_check.py sgm_horizons_medium.tex
-python3 ../verification/dag_check.py sgm_horizons_short.tex
+python3 ../common/verification/dag_check.py --strict sgm_horizons.tex verification/sgm_horizons_check.py
+python3 ../common/verification/dag_check.py sgm_horizons_medium.tex
+python3 ../common/verification/dag_check.py sgm_horizons_short.tex
 
 # Run the 580-check SymPy/NumPy/SciPy/mpmath verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 ../verification/sgm_horizons_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 verification/sgm_horizons_check.py
+
+# Build Paper IV Lean 4 package (automatically builds ../common/lean & ../03_dynamical_fields/lean)
+(cd lean && lake build)
 
 # Build PDF from source using the shared bibliography in ../bib/
 mkdir -p /tmp/latex-build

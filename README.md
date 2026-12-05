@@ -5,9 +5,9 @@
 | Dimension | Verified Scope |
 | :--- | :--- |
 | **Manuscripts** | **5 standalone papers × 3 lengths** (Full, Medium 17–19 pp., 4-page PRL) = **15 compiled PDFs** across 5 paper directories + shared [`bib/`](bib/) |
-| **Python Verification** | **`4,583 / 4,583`** passing SymPy/NumPy/SciPy checks across 5 suites with mandatory negative-control mutants ([`verification/`](verification/)) |
-| **Lean 4 + Mathlib** | **`707`** proved theorems and lemmas (**447** public + **260** private) across **28** leaf modules (**22,269** lines; [`lean/`](lean/)) |
-| **Axiom & Citation Audit** | **`0`** `sorry`s, **`0`** custom axioms (**1,784** kernel declarations audited); **100%** full-text citation verification ([`bib.md`](verification/bib.md)) |
+| **Python Verification** | **`4,583 / 4,583`** passing SymPy/NumPy/SciPy checks split by paper (`<paper>/verification/`) + shared tooling in [`common/verification/`](common/verification/) |
+| **Lean 4 + Mathlib** | **`707`** proved theorems and lemmas (**447** public + **260** private) across **28** leaf modules split by paper (`<paper>/lean/`) + shared [`common/lean/`](common/lean/) |
+| **Axiom & Citation Audit** | **`0`** `sorry`s, **`0`** custom axioms (**1,784** kernel declarations audited); **100%** full-text citation verification ([`bib.md`](common/verification/bib.md)) |
 
 ---
 
@@ -61,14 +61,15 @@ Couples associative quaternions $`\mathbb{H}`$ ($`3+1`$D spin/time) to atemporal
 ```text
 SGM/
 ├── README.md                              # Top-level overview, briefs, global audits & build guide
-├── 01_spectral_gradient_mechanics/        # Paper I: README (thumbnails + full summary), .tex, .pdf, _thumb.png
-├── 02_quaternionic_dirac/                 # Paper II: README (thumbnails + full summary), .tex, .pdf, _thumb.png
-├── 03_dynamical_fields/                   # Paper III: README (thumbnails + full summary), .tex, .pdf, _thumb.png
-├── 04_planck_to_hubble/                   # Paper IV: README (thumbnails + full summary), .tex, .pdf, _thumb.png
-├── 05_particle_theory/                    # Paper V: README (thumbnails + full summary), .tex, .pdf, _thumb.png
+├── 01_spectral_gradient_mechanics/        # Paper I: README, .tex/.pdf/thumbs, verification/, lean/ (SGMPaper1)
+├── 02_quaternionic_dirac/                 # Paper II: README, .tex/.pdf/thumbs, verification/, lean/ (SGMPaper2)
+├── 03_dynamical_fields/                   # Paper III: README, .tex/.pdf/thumbs, verification/, lean/ (SGMFields)
+├── 04_planck_to_hubble/                   # Paper IV: README, .tex/.pdf/thumbs, verification/, lean/ (SGMHorizons)
+├── 05_particle_theory/                    # Paper V: README, .tex/.pdf/thumbs, verification/, lean/ (SGMParticle)
 ├── bib/                                   # Shared BibTeX databases (references-sgm*.bib)
-├── verification/                          # 5 Python suites (4,583 checks), worked_example.py, dag_check.py, bib.md
-└── lean/                                  # Lean 4 + Mathlib formalization (28 leaf modules, 707 proofs, 0 sorry)
+└── common/                                # Shared infrastructure used by >1 paper (see common/README.md)
+    ├── verification/                      # dag_check.py, bib.md (14,086 lines), primary-source archives
+    └── lean/                              # SGMCommon (8 shared Lean 4 modules + shared Mathlib4 cache)
 ```
 
 ---
@@ -95,103 +96,93 @@ SGM/
 
 ---
 
-## Symbolic & Numerical Verification Suite (`verification/`)
+## Symbolic & Numerical Verification Suites
 
-Every displayed equation, numerical estimate, and spectral bound across all five papers is checked independently in standalone Python (SymPy, NumPy, SciPy, mpmath) suites paired with **mandatory negative-control mutants** (`mutant` / `numutant` deliberately corrupt a sign, factor, or operator order; the test fails unless the corruption is caught):
+Every displayed equation, numerical estimate, and spectral bound across all five papers is checked independently in per-paper Python (SymPy, NumPy, SciPy, mpmath) suites paired with **mandatory negative-control mutants** (`mutant` / `numutant` deliberately corrupt a sign, factor, or operator order; the test fails unless the corruption is caught), with cross-paper linting and citation audits in [`common/verification/`](common/verification/):
 
 | Script / Audit | Size | Checks | Coverage |
 | :--- | ---: | ---: | :--- |
-| [`verification/sgm_check.py`](verification/sgm_check.py) | 6,501 lines / 203 blocks | **1,015 / 1,015** | [`01_spectral_gradient_mechanics/sgm_full.tex`](01_spectral_gradient_mechanics/sgm_full.tex) in manuscript order: four force routes, trace distance, strong-field Schwarzschild triad, CODATA/experimental benchmarks, Compton–Planck ratios, BMV purity, SN & radiative mean-field exclusions, 1PN EIH operator, and Supplements S1–S8. |
-| [`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py) | 11,323 lines / 402 blocks | **1,680 / 1,680** | [`02_quaternionic_dirac/sgm_wavefn_full.tex`](02_quaternionic_dirac/sgm_wavefn_full.tex) in manuscript order: quaternionic Weyl/Dirac & Maxwell biquaternions, Riccati/Eriksen decoupling, unbounded Lyapunov gap, $`c^{-2}`$ operators, WKB & Bohr–Sommerfeld Theorems 1–4, Fano octonion obstructions, and horizon Zitterbewegung limits. |
-| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 4,946 lines / 115 blocks | **722 / 722** | [`03_dynamical_fields/sgm_fields.tex`](03_dynamical_fields/sgm_fields.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
-| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 3,088 lines / 68 blocks | **580 / 580** | [`04_planck_to_hubble/sgm_horizons.tex`](04_planck_to_hubble/sgm_horizons.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
-| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 6,447 lines / 70 blocks | **586 / 586** | [`05_particle_theory/sgm_particle.tex`](05_particle_theory/sgm_particle.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
-| [`verification/worked_example.py`](verification/worked_example.py) | 296 lines | Spectral bench | Fourier-grid diagonalization testbench for Paper II Theorems 1, 2, and 4 across inhomogeneous magnetic, electric, and curved static gravitational profiles. |
-| [`verification/dag_check.py`](verification/dag_check.py) | 561 lines | 15 manuscripts | Enforces manuscript-order equation alignment, acyclic backward `Derived from` DAGs (incl. self-dependency & empty-derivation rejection and `--strict` coverage), and zero unresolved `\label`/`\ref` chains across all 15 `.tex` files (`0` violations). |
-| [`verification/bib.md`](verification/bib.md) | 14,086 lines | **100%** verified | Full-text literature verification grounding citations directly against primary texts across all five papers. |
+| [`01_spectral_gradient_mechanics/verification/sgm_check.py`](01_spectral_gradient_mechanics/verification/sgm_check.py) | 6,501 lines / 203 blocks | **1,015 / 1,015** | [`01_spectral_gradient_mechanics/sgm_full.tex`](01_spectral_gradient_mechanics/sgm_full.tex) in manuscript order: four force routes, trace distance, strong-field Schwarzschild triad, CODATA/experimental benchmarks, Compton–Planck ratios, BMV purity, SN & radiative mean-field exclusions, 1PN EIH operator, and Supplements S1–S8. |
+| [`02_quaternionic_dirac/verification/sgm_wavefn_check.py`](02_quaternionic_dirac/verification/sgm_wavefn_check.py) | 11,323 lines / 402 blocks | **1,680 / 1,680** | [`02_quaternionic_dirac/sgm_wavefn_full.tex`](02_quaternionic_dirac/sgm_wavefn_full.tex) in manuscript order: quaternionic Weyl/Dirac & Maxwell biquaternions, Riccati/Eriksen decoupling, unbounded Lyapunov gap, $`c^{-2}`$ operators, WKB & Bohr–Sommerfeld Theorems 1–4, Fano octonion obstructions, and horizon Zitterbewegung limits. |
+| [`02_quaternionic_dirac/verification/worked_example.py`](02_quaternionic_dirac/verification/worked_example.py) | 296 lines | Spectral bench | Fourier-grid diagonalization testbench for Paper II Theorems 1, 2, and 4 across inhomogeneous magnetic, electric, and curved static gravitational profiles. |
+| [`03_dynamical_fields/verification/sgm_fields_check.py`](03_dynamical_fields/verification/sgm_fields_check.py) | 4,946 lines / 115 blocks | **722 / 722** | [`03_dynamical_fields/sgm_fields.tex`](03_dynamical_fields/sgm_fields.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
+| [`04_planck_to_hubble/verification/sgm_horizons_check.py`](04_planck_to_hubble/verification/sgm_horizons_check.py) | 3,088 lines / 68 blocks | **580 / 580** | [`04_planck_to_hubble/sgm_horizons.tex`](04_planck_to_hubble/sgm_horizons.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
+| [`05_particle_theory/verification/sgm_particle_check.py`](05_particle_theory/verification/sgm_particle_check.py) | 6,447 lines / 70 blocks | **586 / 586** | [`05_particle_theory/sgm_particle.tex`](05_particle_theory/sgm_particle.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
+| [`common/verification/dag_check.py`](common/verification/dag_check.py) | 561 lines | 15 manuscripts | Enforces manuscript-order equation alignment, acyclic backward `Derived from` DAGs (incl. self-dependency & empty-derivation rejection and `--strict` coverage), and zero unresolved `\label`/`\ref` chains across all 15 `.tex` files (`0` violations). |
+| [`common/verification/bib.md`](common/verification/bib.md) | 14,086 lines | **100%** verified | Full-text literature verification grounding citations directly against primary texts across all five papers (with 32 archived source packages in [`common/verification/source/`](common/verification/source/)). |
 
 ---
 
-## Lean 4 Formalization (`lean/`)
+## Lean 4 Formalization (Per-Paper Packages + [`common/lean/`](common/lean/))
 
-The entire Lean 4 formalization across all five papers compiles cleanly with zero errors, zero unused-variable warnings, zero `sorry`s, and zero custom axioms.
+The entire Lean 4 formalization across all five papers compiles cleanly across six Lake packages (sharing one Mathlib4 checkout in `common/lean/.lake/packages` via `packagesDir`) with zero errors, zero unused-variable warnings, zero `sorry`s, and zero custom axioms.
 
 | Metric | Verified Result |
 | :--- | :--- |
 | **Toolchain** | `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) |
-| **Build command & status** | `cd lean && lake build` (`-Dlinter.unusedVariables=true`) — **PASS** (`7246 jobs`, `0` errors, `0` source/tactic warnings; Lean 4.36 prints Mathlib `module`-system import advisories) |
-| **Codebase size** | **28** leaf modules (+ 4 umbrella modules: `SGM.lean`, `Fields.lean`, `Horizons.lean`, `Particle.lean`), **22,269** lines |
+| **Packages** | [`common/lean/`](common/lean/) (`SGMCommon`, 8 shared modules) + [`01_spectral_gradient_mechanics/lean/`](01_spectral_gradient_mechanics/lean/) (`SGMPaper1`, 2) + [`02_quaternionic_dirac/lean/`](02_quaternionic_dirac/lean/) (`SGMPaper2`, 6) + [`03_dynamical_fields/lean/`](03_dynamical_fields/lean/) (`SGMFields`, 3) + [`04_planck_to_hubble/lean/`](04_planck_to_hubble/lean/) (`SGMHorizons`, 3) + [`05_particle_theory/lean/`](05_particle_theory/lean/) (`SGMParticle`, 6) |
+| **Build command & status** | `lake build` in each package (`-Dlinter.unusedVariables=true`) — **PASS** (`0` errors, `0` source/tactic warnings; Lean 4.36 prints Mathlib `module`-system import advisories) |
+| **Codebase size** | **28** leaf modules (+ 6 package umbrellas), **22,269** lines |
 | **Proved declarations** | **447** public `theorem` / `lemma` proofs + **260** private helpers = **707** total |
 | **Axiom audit (`Lean.collectAxioms`)** | **`1,784`** `SGM.*` kernel declarations audited: **`0`** `sorry`, **`0`** `admit`, **`0`** custom `axiom` — strictly `propext`, `Classical.choice`, `Quot.sound` only |
 
-External classical-analysis inputs (such as Olver's uniform Airy matching in the Bohr–Sommerfeld assembly) are never declared as global axioms; they are passed explicitly as typed hypothesis structures (`MonotoneScalarMatchingData` in `SGM/Semiclassical/LevelTheorems.lean`) so every assumption stays visible in each theorem's type signature.
+External classical-analysis inputs (such as Olver's uniform Airy matching in the Bohr–Sommerfeld assembly) are never declared as global axioms; they are passed explicitly as typed hypothesis structures (`MonotoneScalarMatchingData` in `02_quaternionic_dirac/lean/SGM/Semiclassical/LevelTheorems.lean`) so every assumption stays visible in each theorem's type signature.
 
 ```text
-Phase 1: Basic & Algebra             (SGM/Basic/*, SGM/Algebra/*)
-   │
-   ▼
-Phase 2: Differential & Gravity      (SGM/Differential/*)
-   │
-   ├──▶ Phase 5: Dynamical Fields    (SGM/Fields/*)       [Paper III]
-   ├──▶ Phase 6: Horizons & Hubble   (SGM/Horizons/*)     [Paper IV]
-   ├──▶ Phase 7: Particle Theory     (SGM/Particle/*)     [Paper V]
-   ▼
-Phase 3: Operators & Decoupling      (SGM/Operators/*)
-   │
-   ▼
-Phase 4: Semiclassical & Levels      (SGM/Semiclassical/*)
+common/lean/ (SGMCommon — 8 shared modules + Mathlib4 cache)
+  ├──▶ 01_spectral_gradient_mechanics/lean/ (SGMPaper1 — 2 Paper I modules)
+  ├──▶ 02_quaternionic_dirac/lean/          (SGMPaper2 — 6 Paper II modules)
+  └──▶ 03_dynamical_fields/lean/            (SGMFields — 3 Paper III modules)
+         ├──▶ 04_planck_to_hubble/lean/     (SGMHorizons — 3 Paper IV modules)
+         └──▶ 05_particle_theory/lean/      (SGMParticle — 6 Paper V modules)
 ```
 
 <details>
-<summary><strong>Browse All 28 Lean 4 Modules Across All 7 Phases (22,269 lines, 707 proofs)</strong></summary>
+<summary><strong>Browse All 28 Lean 4 Modules Across All 6 Packages (22,269 lines, 707 proofs)</strong></summary>
 
-#### Phase 1 — Foundations, Dimensional Analysis & Quaternionic/Octonionic Algebra
+#### Shared Foundational Package — [`common/lean/`](common/lean/) (`SGMCommon`, 8 modules used by > 1 paper)
 | Module | Lines | Core Theorems Formalized |
 | :--- | ---: | :--- |
 | `SGM/Basic/Dimensions.lean` | 138 | `no_grav_action_constant`, `dimMatrix_det` ($`\det = 2`$), `dimMatrix_mul_inv`, `planck_force_cancel_hbar`, `hbar_cancels_grav_force`, `radians_per_crossing_scale_invariant` |
-| `SGM/Basic/TraceDistance.lean` | 339 | `tail_phase_trace_distance`, `box_truncation_trace_distance` ($`d_\text{tr} = \sqrt{P_\text{tail}}`$), `pure_state_measurement_prob_diff_le_trace_distance` |
-| `SGM/Basic/PhaseSpace.lean` | 101 | `route_I_force_frequency`, `route_II_convective_cancellation`, `legendre_bridge`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law` |
 | `SGM/Algebra/QuaternionSpinor.lean` | 179 | `e1_sq`..`e1_mul_e3`, `vector_quaternion_product`, `quatToSpinor_spinorToQuat`, `sigma1_eq_quat`..`neg_i_sigma3_eq_left_e3`, `spinQuat_matches_pauli`, `spinQuat_right_phase_invariant`, `spinQuat_left_rotor` |
 | `SGM/Algebra/BimoduleOctonions.lean` | 482 | `quat_bimodule_commutator`, `linearMap_jacobi`, `single_elem_closure_iff_assoc`, Fano `Oct` (`normSq_mul`, `left_alternative`, `right_alternative`, `commutant_collapse`, `no_commuting_complex_structure`, `oct_element_jacobi_failure`, `oct_clifford_anticomm`, `d7_real_symbol_elliptic`), `bimoduleFlow_ode`, `bimoduleFlow_norm_blowup` |
 | `SGM/Algebra/WeylUniqueness.lean` | 124 | `twoSidedOp_linearIndependent` (16-element basis), `scalar_op_uniqueness`, `majoranaConj`, `majoranaConj_sq`, `majoranaConj_anticomm_e3`, `majoranaConj_comm_left`, `majoranaConj_normSq` |
+| `SGM/Differential/MaxwellBiquat.lean` | 170 | `div_curl_zero`, `faraday_from_potentials`, `charge_conservation_from_maxwell`, `rs_vector_energy_density`, `optical_maxwell_factorization`, `congruence_symmetric` |
+| `SGM/Differential/CurvedKinematics.lean` | 393 | `schwarzschild_strong_field_triad`, `isotropic_schwarzschild_proper_accel`, `general_static_slice_proper_accel_norm`, `equivalence_principle_freefall`, `grav_pair_counting_3`, `bmv_entanglement_purity`, `sn_two_site_orthogonalization`, `eih_sandwich_symmetric`, `radiative_meanfield_gw_power_bias`, `bekenstein_bh_saturation`, `horizon_zitter_and_tolman_gap` |
+| `SGM/Operators/WeightedHilbert.lean` | 147 | `weighted_norm_equiv_integral`, `lapse_rescaling_isometry`, `weighted_to_unweighted_symmetric`, `ehrenfest_commutator_derivative`, `sgm_ehrenfest_force_law` |
+| `SGM/Operators/CInverseSeries.lean` | 330 | `riccatiQ_contraction`, `W_binomial_ball_bound`, `cauchy_truncation_remainder`, `lapse_kinetic_identity`, `dressed_square_first_order`, `lorentz_scalar_dressing_split`, `geodetic_ppn_coefficient`, `app_a6_shift_counterexample` |
 
-#### Phase 2 — Covariant Derivations, Maxwell & Curved-Spacetime Gravity
+#### Paper I — [`01_spectral_gradient_mechanics/lean/`](01_spectral_gradient_mechanics/lean/) (`SGMPaper1`, 2 exclusive modules)
+| Module | Lines | Core Theorems Formalized |
+| :--- | ---: | :--- |
+| `SGM/Basic/TraceDistance.lean` | 339 | `tail_phase_trace_distance`, `box_truncation_trace_distance` ($`d_\text{tr} = \sqrt{P_\text{tail}}`$), `pure_state_measurement_prob_diff_le_trace_distance` |
+| `SGM/Basic/PhaseSpace.lean` | 101 | `route_I_force_frequency`, `route_II_convective_cancellation`, `legendre_bridge`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law` |
+
+#### Paper II — [`02_quaternionic_dirac/lean/`](02_quaternionic_dirac/lean/) (`SGMPaper2`, 6 exclusive modules)
 | Module | Lines | Core Theorems Formalized |
 | :--- | ---: | :--- |
 | `SGM/Differential/AbstractDerivations.lean` | 115 | `operator_jacobi`, `deriv_right_fe3_commutator`, `four_by_four_operator_table` |
-| `SGM/Differential/MaxwellBiquat.lean` | 170 | `div_curl_zero`, `faraday_from_potentials`, `charge_conservation_from_maxwell`, `rs_vector_energy_density`, `optical_maxwell_factorization`, `congruence_symmetric` |
-| `SGM/Differential/CurvedKinematics.lean` | 393 | `schwarzschild_strong_field_triad`, `isotropic_schwarzschild_proper_accel`, `general_static_slice_proper_accel_norm`, `equivalence_principle_freefall`, `grav_pair_counting_3`, `bmv_entanglement_purity`, `sn_two_site_orthogonalization`, `eih_sandwich_symmetric`, `radiative_meanfield_gw_power_bias`, `bekenstein_bh_saturation`, `horizon_zitter_and_tolman_gap` |
-
-#### Phase 3 — Operator Riccati Decoupling, Lyapunov Gap & $`c^{-2}`$ Convergence
-| Module | Lines | Core Theorems Formalized |
-| :--- | ---: | :--- |
 | `SGM/Operators/RiccatiDecoupling.lean` | 557 | `riccatiMap_norm_le`, `riccatiMap_lipschitz`, `riccati_exists_unique_fixed_point`, `eriksen_block_decoupling` (full 2×2 matrix unitarity & off-diagonal annihilation), `unbounded_P_lyapunov_coercivity`, `unbounded_P_spectral_gap`, `unbounded_P_graph_contraction` |
-| `SGM/Operators/CInverseSeries.lean` | 330 | `riccatiQ_contraction`, `W_binomial_ball_bound`, `cauchy_truncation_remainder`, `lapse_kinetic_identity`, `dressed_square_first_order`, `lorentz_scalar_dressing_split`, `geodetic_ppn_coefficient`, `app_a6_shift_counterexample` |
-| `SGM/Operators/WeightedHilbert.lean` | 147 | `weighted_norm_equiv_integral`, `lapse_rescaling_isometry`, `weighted_to_unweighted_symmetric`, `ehrenfest_commutator_derivative`, `sgm_ehrenfest_force_law` |
-
-#### Phase 4 — All-Speeds WKB, Sturm Comparison & Relativistic Bohr–Sommerfeld Theorems 1–4
-| Module | Lines | Core Theorems Formalized |
-| :--- | ---: | :--- |
 | `SGM/Semiclassical/WKBPrecession.lean` | 280 | `wkb_square_terminates_hbar2`, `quasimode_spectral_distance_sq`, `lem_grav_spin_identities`, `crossed_field_ellipse_and_spin_angle`, `crossed_tanh_shape_invariance`, `crossed_tanh_zero_remainder`, `crossed_tanh_termination_positivity` |
 | `SGM/Semiclassical/ActionAndLabels.lean` | 602 | `lem_levels_action_one_to_one`, `mod_pi_unique_continuous_rep`, `lem_phase_action`, `continuous_int_valued_const_on_Icc`, `lem_labels_part_b`, `lem_labels_part_c`, `lem_monotone_quadratic_bound` |
 | `SGM/Semiclassical/SturmComparison.lean` | 182 | `prufer_angle_ode`, `sturm_comparison_source_positivity`, `riccati_tail_band_invariance`, `wronskian_vanish_iff_angle_diff` |
 | `SGM/Semiclassical/LevelTheorems.lean` | 535 | `crossed_field_boost_congruence`, `hellmann_feynman_strict_negativity`, `strictly_neg_deriv_at_zeros_at_most_one_zero`, `thm_levels_crossed_one_to_one`, `grav_unweighted_weyl_form_identity`, `thm_levels_monotone_one_to_one` |
 
-#### Phase 5 — Dynamical Field Equations, Vacuum Bandwidth & Radiative Graviton Sector (`lean/SGM/Fields/`)
+#### Paper III — [`03_dynamical_fields/lean/`](03_dynamical_fields/lean/) (`SGMFields`, 3 modules, 88 proofs)
 | Module | Lines | Core Theorems Formalized |
 | :--- | ---: | :--- |
 | `SGM/Fields/ScalarNoGoAndLovelock.lean` | 1,001 | 28 public proofs: `nordstrom_scalar_gravity_obstruction`, `static_lapse_only_obstruction`, `ppn_1pn_uniqueness`, `matter_only_variation_obstruction`, `lovelock_4d_uniqueness_and_higher_vanishing`, `schwarzschild_exact_nonlinear_vacuum_and_komar`, `biquat_sl2c_lorentz_invariance`, `rindler_unruh_clausius_einstein_coupling`, `null_cone_symmetric_tensor_uniqueness`, `bianchi_fixes_cosmological_constant` |
 | `SGM/Fields/SelfDualAndRadiative.lean` | 1,191 | 31 public proofs: `quaternionic_dirac_self_adjoint_and_interaction`, `simplicity_hodge_and_maxwell_unification`, `plebanski_scalar_curvature_and_holst_bianchi`, `weyl_rs_tt_wave_equation`, `euclidean_clifford_4x4_identities`, `sm_sakharov_sign_and_kabat_audit`, `einstein_cartan_axial_torsion_and_static_weyl`, `locc_preserves_separability` (with `PosSemidef`, Peres–Horodecki PPT & `bellPhiPlus_not_separable`), `radiative_trichotomy_branch0_and_branch1`, `belenchia_wald_complementarity_bound`, `postquantum_cq_diffusion_decoherence_tradeoff` |
 | `SGM/Fields/BandwidthGravity.lean` | 2,475 | 29 public proofs: `planck_bandwidth_identities`, `bandwidth_balance_uniquely_fixes_einstein_tensor`, `plebanski_perfect_square_zero_birefringence`, `stationary_plebanski_perfect_square_zero_birefringence`, `tt_wave_fermi_sgm_and_spin2_necessity`, `spin0_breathing_wave_michelson_null`, `vacuum_energy_null_horizon_decoupling`, `horizon_entropy_lambda_identity`, `casimir_gw_reciprocity_vs_bulk_vacuum`, `two_scale_acyclicity_theorem`, `flat_space_hessian_and_schwarzschild_harmonic`, `jacobi_maupertuis_all_orders_flat_geodesics`, `unwarped_planck_substrate_and_kugelblitz_floor` |
 
-#### Phase 6 — Holographic Horizons, Gauss's Law, Cosmology & Radiative Boundary (`lean/SGM/Horizons/`)
+#### Paper IV — [`04_planck_to_hubble/lean/`](04_planck_to_hubble/lean/) (`SGMHorizons`, 3 modules, 59 proofs)
 | Module | Lines | Core Theorems Formalized |
 | :--- | ---: | :--- |
 | `SGM/Horizons/GaussAndRelay.lean` | 919 | 21 public proofs: `kugelblitz_floor_identities`, `four_way_gauss_bekenstein_unification`, `weak_gravity_accessibility_bounds`, `cell_relay_planck_area_uniqueness`, `komar_gauss_uniquely_selects_profile1`, `stretched_horizon_root_exists_unique_and_enclosed`, `stretched_horizon_tolman_temperature_identity`, `canonical_uncertainty_invariance_and_mixed_frame_bound` |
 | `SGM/Horizons/HorizonThermodynamics.lean` | 1,364 | 22 public proofs: `hasDerivAt_raychaudhuriExpansion_ode`, `fubini_leading_raychaudhuri_and_clausius_mismatch`, `mveh_quadruple_cancellation_einstein`, `hubble_dual_saturation_and_landauer_bridge`, `hubble_planck_power_and_potential_census`, `horizon_average_marginal_equipartition_and_tperp`, `finset_holder_quarter_three_quarters`, `ckn_multiscale_subadditivity`, `conditional_em_bridge_closure`, `qci_and_fine_structure_geometric_bridge`, `qci_four_partitions_zitterbewegung_and_action_scale`, `large_numbers_and_vacuum_catastrophe_bridge` |
 | `SGM/Horizons/CosmologyAndRadiative.lean` | 905 | 16 public proofs: `hasDerivAt_weylHubble_and_deceleration`, `weyl_deSitter_kinematics`, `weyl_propagation_deceleration_and_unruh_gh`, `weyl_period_dilation_and_disk_skew`, `temporal_accel_drift_conformal_friedmann_bl_and_relaxation`, `hasDerivAt_weyl_isentropic_and_etherington`, `rad_erasure_to_ckn_three_quarters_rpow`, `photon_sphere_strong_field_radiative_factor`, `asymptotic_reversibility_bound`, `merged_bijection_coproduct_sbni`, `reeb_wolf_decoherence_vs_erasure_split`, `grav_backpressure_shell_test_central_and_hawking_budget`, `huygens_spherical_shell_flux_conservation`, `deterministic_local_chsh_bound_and_tsirelson_gap` |
 
-#### Phase 7 — Quaternionic–Octonionic Particle Theory & Seven Frontiers (`lean/SGM/Particle/`)
+#### Paper V — [`05_particle_theory/lean/`](05_particle_theory/lean/) (`SGMParticle`, 6 modules, 95 public + 259 private proofs)
 | Module | Lines | Core Theorems Formalized |
 | :--- | ---: | :--- |
 | `SGM/Particle/ChiralRotor.lean` | 653 | 26 public proofs: `polar_quat_factorization`, `chiral_rotor_double_frequency`, `dirac_bilinears_match_complex_spinor`, `yvon_takabayasi_fierz_identities`, `majorana_forbids_u1_charge`, `majorana_weyl_dirac_compatibility_and_zero_moments`, `composite_dirac_coulomb_virial_equivalence` |
@@ -211,22 +202,22 @@ Phase 4: Semiclassical & Levels      (SGM/Semiclassical/*)
 
 ```bash
 # Check equation ordering, labels, references, and derivation DAGs across all 15 manuscripts
-python3 verification/dag_check.py 01_spectral_gradient_mechanics/sgm_full.tex
-python3 verification/dag_check.py 02_quaternionic_dirac/sgm_wavefn_full.tex
-python3 verification/dag_check.py --strict 03_dynamical_fields/sgm_fields.tex verification/sgm_fields_check.py
-python3 verification/dag_check.py --strict 04_planck_to_hubble/sgm_horizons.tex verification/sgm_horizons_check.py
-python3 verification/dag_check.py 05_particle_theory/sgm_particle.tex verification/sgm_particle_check.py
-for f in 0*_*/*_{medium,short}.tex; do python3 verification/dag_check.py "$f"; done
+python3 common/verification/dag_check.py 01_spectral_gradient_mechanics/sgm_full.tex
+python3 common/verification/dag_check.py 02_quaternionic_dirac/sgm_wavefn_full.tex
+python3 common/verification/dag_check.py --strict 03_dynamical_fields/sgm_fields.tex 03_dynamical_fields/verification/sgm_fields_check.py
+python3 common/verification/dag_check.py --strict 04_planck_to_hubble/sgm_horizons.tex 04_planck_to_hubble/verification/sgm_horizons_check.py
+python3 common/verification/dag_check.py 05_particle_theory/sgm_particle.tex 05_particle_theory/verification/sgm_particle_check.py
+for f in 0*_*/*_{medium,short}.tex; do python3 common/verification/dag_check.py "$f"; done
 
 # Run all 5 SymPy/NumPy/SciPy verification suites (4,583/4,583 checks with negative-control mutants)
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_check.py
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_wavefn_check.py
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_fields_check.py
-uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 verification/sgm_horizons_check.py
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_particle_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 01_spectral_gradient_mechanics/verification/sgm_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 02_quaternionic_dirac/verification/sgm_wavefn_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 03_dynamical_fields/verification/sgm_fields_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 04_planck_to_hubble/verification/sgm_horizons_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 05_particle_theory/verification/sgm_particle_check.py
 
 # Run numerical Fourier-grid spectral testbench for Paper II Theorems 1, 2, and 4
-uv run --python 3.12 --with numpy --with scipy python3 verification/worked_example.py
+uv run --python 3.12 --with numpy --with scipy python3 02_quaternionic_dirac/verification/worked_example.py
 ```
 
 ### 2. Building Any Manuscript from Source
@@ -245,43 +236,62 @@ pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fiel
 
 ### 3. Lean 4 Build & Axiom Audit
 
+Build `common/lean` first (downloads/caches Mathlib4 once into `common/lean/.lake/packages`), then any or all per-paper packages:
+
 ```bash
-cd lean
-lake build
+for pkg in \
+  common/lean \
+  01_spectral_gradient_mechanics/lean \
+  02_quaternionic_dirac/lean \
+  03_dynamical_fields/lean \
+  04_planck_to_hubble/lean \
+  05_particle_theory/lean; do
+  (cd "$pkg" && lake build)
+done
 
-# Verify zero sorry / admit / custom axiom declarations
-! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" SGM/ SGM.lean
+# Verify zero sorry / admit / custom axiom declarations across all 6 packages
+! grep -rnE "\b(sorry|admit)\b|^\s*axiom\b" common/lean/SGM 0*_*/lean/SGM
 
-# Inspect axioms of flagship theorems across all five papers via Lean's kernel
-lake env lean --stdin <<'EOF'
-import SGM
+# Inspect kernel axioms for flagship theorems in each paper package
+# (Use `lake lean <file>` rather than bare `lake env lean` so Lake supplies
+# the multi-package module setup map across `common/lean` and paper packages.)
+audit_axioms() {
+  local pkg="$1" tmp
+  tmp="$(mktemp /tmp/sgm_axioms_XXXXXX.lean)"
+  cat > "$tmp"
+  (cd "$pkg" && lake lean "$tmp")
+  rm -f "$tmp"
+}
+audit_axioms 01_spectral_gradient_mechanics/lean <<'EOF'
+import SGMPaper1
+#print axioms SGM.Basic.no_grav_action_constant
+#print axioms SGM.Basic.box_truncation_trace_distance
+#print axioms SGM.Basic.route_I_force_frequency
+EOF
+audit_axioms 02_quaternionic_dirac/lean <<'EOF'
+import SGMPaper2
 #print axioms SGM.Operators.riccati_exists_unique_fixed_point
 #print axioms SGM.Operators.eriksen_block_decoupling
 #print axioms SGM.Operators.unbounded_P_graph_contraction
 #print axioms SGM.Semiclassical.thm_levels_crossed_one_to_one
 #print axioms SGM.Semiclassical.thm_levels_monotone_one_to_one
+EOF
+audit_axioms 03_dynamical_fields/lean <<'EOF'
+import SGM.Fields
 #print axioms SGM.Fields.bandwidth_balance_uniquely_fixes_einstein_tensor
-#print axioms SGM.Fields.flat_space_hessian_and_schwarzschild_harmonic
-#print axioms SGM.Fields.jacobi_maupertuis_all_orders_flat_geodesics
 #print axioms SGM.Fields.unwarped_planck_substrate_and_kugelblitz_floor
 #print axioms SGM.Fields.radiative_trichotomy_branch0_and_branch1
+EOF
+audit_axioms 04_planck_to_hubble/lean <<'EOF'
+import SGM.Horizons
 #print axioms SGM.Horizons.four_way_gauss_bekenstein_unification
-#print axioms SGM.Horizons.komar_gauss_uniquely_selects_profile1
-#print axioms SGM.Horizons.stretched_horizon_root_exists_unique_and_enclosed
-#print axioms SGM.Horizons.canonical_uncertainty_invariance_and_mixed_frame_bound
 #print axioms SGM.Horizons.mveh_quadruple_cancellation_einstein
-#print axioms SGM.Horizons.horizon_average_marginal_equipartition_and_tperp
-#print axioms SGM.Horizons.ckn_multiscale_subadditivity
-#print axioms SGM.Horizons.qci_and_fine_structure_geometric_bridge
-#print axioms SGM.Horizons.qci_four_partitions_zitterbewegung_and_action_scale
-#print axioms SGM.Horizons.large_numbers_and_vacuum_catastrophe_bridge
-#print axioms SGM.Horizons.weyl_period_dilation_and_disk_skew
-#print axioms SGM.Horizons.temporal_accel_drift_conformal_friedmann_bl_and_relaxation
-#print axioms SGM.Horizons.merged_bijection_coproduct_sbni
-#print axioms SGM.Horizons.reeb_wolf_decoherence_vs_erasure_split
 #print axioms SGM.Horizons.grav_backpressure_shell_test_central_and_hawking_budget
+EOF
+audit_axioms 05_particle_theory/lean <<'EOF'
+import SGM.Particle
 #print axioms SGM.Particle.cl6_one_generation_16d_module
 #print axioms SGM.Particle.stochastic_j3o_born_martingale_instrument
-#print axioms SGM.Particle.koide_frobenius_and_f4_stationarity
+#print axioms SGM.Particle.koide_f4_deg_lt_6_slice_obstruction_and_cone_equiv
 EOF
 ```

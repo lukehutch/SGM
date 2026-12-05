@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (94 pp.) · Medium Journal Edition (17 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`../verification/sgm_wavefn_check.py`](../verification/sgm_wavefn_check.py)** — **`1,680 / 1,680`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`../verification/worked_example.py`](../verification/worked_example.py) |
-| **Lean 4 Formalization** | Phases 1–4 (`SGM/Algebra/*`, `SGM/Differential/AbstractDerivations.lean`, `SGM/Operators/*`, `SGM/Semiclassical/*`) — sorry-free, standard axioms only |
+| **Python Verification** | **[`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)** — **`1,680 / 1,680`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`verification/worked_example.py`](verification/worked_example.py) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper2`: `AbstractDerivations`, `RiccatiDecoupling`, `WKBPrecession`, `ActionAndLabels`, `SturmComparison`, `LevelTheorems`) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: `QuaternionSpinor`, `BimoduleOctonions`, `WeylUniqueness`, `MaxwellBiquat`, `CurvedKinematics`, `WeightedHilbert`, `CInverseSeries`) — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib) |
 
 <table width="90%">
@@ -90,13 +90,16 @@
 
 ```bash
 # Run backward-DAG & reference audit across all 3 editions
-python3 ../verification/dag_check.py sgm_wavefn_full.tex
-python3 ../verification/dag_check.py sgm_wavefn_medium.tex
-python3 ../verification/dag_check.py sgm_wavefn_short.tex
+python3 ../common/verification/dag_check.py sgm_wavefn_full.tex
+python3 ../common/verification/dag_check.py sgm_wavefn_medium.tex
+python3 ../common/verification/dag_check.py sgm_wavefn_short.tex
 
 # Run the 1,680-check SymPy/NumPy/SciPy verification suite and Fourier spectral testbench
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 ../verification/sgm_wavefn_check.py
-uv run --python 3.12 --with numpy --with scipy python3 ../verification/worked_example.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_wavefn_check.py
+uv run --python 3.12 --with numpy --with scipy python3 verification/worked_example.py
+
+# Build Paper II Lean 4 package (automatically builds shared ../common/lean)
+(cd lean && lake build)
 
 # Build PDF from source using the shared bibliography in ../bib/
 mkdir -p /tmp/latex-build

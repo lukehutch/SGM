@@ -1,3 +1,6 @@
 cover_letter_*
 submission_*
 submissions/
+.lake/
+__pycache__/
+.ruff_cache/

@@ -1,0 +1,21 @@
+name = "SGMPaper2"
+version = "0.1.0"
+packagesDir = "../../common/lean/.lake/packages"
+defaultTargets = ["SGMPaper2"]
+
+[[require]]
+name = "SGMCommon"
+path = "../../common/lean"
+
+[[lean_lib]]
+name = "SGMPaper2"
+roots = [
+  "SGMPaper2",
+  "SGM.Differential.AbstractDerivations",
+  "SGM.Operators.RiccatiDecoupling",
+  "SGM.Semiclassical.WKBPrecession",
+  "SGM.Semiclassical.ActionAndLabels",
+  "SGM.Semiclassical.SturmComparison",
+  "SGM.Semiclassical.LevelTheorems",
+]
+moreLeanArgs = ["-Dlinter.unusedVariables=true"]

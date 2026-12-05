@@ -1,0 +1,17 @@
+name = "SGMPaper1"
+version = "0.1.0"
+packagesDir = "../../common/lean/.lake/packages"
+defaultTargets = ["SGMPaper1"]
+
+[[require]]
+name = "SGMCommon"
+path = "../../common/lean"
+
+[[lean_lib]]
+name = "SGMPaper1"
+roots = [
+  "SGMPaper1",
+  "SGM.Basic.TraceDistance",
+  "SGM.Basic.PhaseSpace",
+]
+moreLeanArgs = ["-Dlinter.unusedVariables=true"]

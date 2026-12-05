@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (94 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`../verification/sgm_particle_check.py`](../verification/sgm_particle_check.py)** — **`586 / 586`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits |
-| **Lean 4 Formalization** | Phase 7 (`lean/SGM/Particle/`: `ChiralRotor` [26], `GordonAndCloud` [18], `FourForcesAndSM` [22], `SevenFrontiers` [15], `Octonionic7D` [9], `PhotonAndLocalization` [5]) — **`95`** public theorems + **`259`** private lemmas (sorry-free, standard axioms only) |
+| **Python Verification** | **[`verification/sgm_particle_check.py`](verification/sgm_particle_check.py)** — **`586 / 586`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMParticle`: `ChiralRotor` [26], `GordonAndCloud` [18], `FourForcesAndSM` [22], `SevenFrontiers` [15], `Octonionic7D` [9], `PhotonAndLocalization` [5]) — **`95`** public theorems + **`259`** private lemmas (sorry-free, standard axioms only; depends on [`../common/lean/`](../common/lean/) & [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)) |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib), [`../bib/references-sgm-particle.bib`](../bib/references-sgm-particle.bib) |
 
 <table width="90%">
@@ -97,12 +97,15 @@
 
 ```bash
 # Run backward-DAG & equation-order audit across all 3 editions
-python3 ../verification/dag_check.py sgm_particle.tex ../verification/sgm_particle_check.py
-python3 ../verification/dag_check.py sgm_particle_medium.tex
-python3 ../verification/dag_check.py sgm_particle_short.tex
+python3 ../common/verification/dag_check.py sgm_particle.tex verification/sgm_particle_check.py
+python3 ../common/verification/dag_check.py sgm_particle_medium.tex
+python3 ../common/verification/dag_check.py sgm_particle_short.tex
 
 # Run the 586-check SymPy/NumPy verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 ../verification/sgm_particle_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_particle_check.py
+
+# Build Paper V Lean 4 package (automatically builds ../common/lean & ../03_dynamical_fields/lean)
+(cd lean && lake build)
 
 # Build PDF from source using the shared bibliography in ../bib/
 mkdir -p /tmp/latex-build

@@ -1,0 +1,18 @@
+name = "SGMFields"
+version = "0.1.0"
+packagesDir = "../../common/lean/.lake/packages"
+defaultTargets = ["SGMFields"]
+
+[[require]]
+name = "SGMCommon"
+path = "../../common/lean"
+
+[[lean_lib]]
+name = "SGMFields"
+roots = [
+  "SGM.Fields",
+  "SGM.Fields.ScalarNoGoAndLovelock",
+  "SGM.Fields.SelfDualAndRadiative",
+  "SGM.Fields.BandwidthGravity",
+]
+moreLeanArgs = ["-Dlinter.unusedVariables=true"]

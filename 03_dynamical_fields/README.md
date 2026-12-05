@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (69 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`../verification/sgm_fields_check.py`](../verification/sgm_fields_check.py)** — **`722 / 722`** passing SymPy/NumPy checks across all 115 numbered equations with negative-control mutants |
-| **Lean 4 Formalization** | Phase 5 (`lean/SGM/Fields/`: `ScalarNoGoAndLovelock.lean` [28], `SelfDualAndRadiative.lean` [31], `BandwidthGravity.lean` [29]) — **`88`** sorry-free, standard-axiom theorems |
+| **Python Verification** | **[`verification/sgm_fields_check.py`](verification/sgm_fields_check.py)** — **`722 / 722`** passing SymPy/NumPy checks across all 115 numbered equations with negative-control mutants |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMFields`: `ScalarNoGoAndLovelock.lean` [28], `SelfDualAndRadiative.lean` [31], `BandwidthGravity.lean` [29]) — **`88`** sorry-free, standard-axiom theorems (depends on [`../common/lean/`](../common/lean/)) |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib), [`../bib/references-sgm-fields.bib`](../bib/references-sgm-fields.bib) |
 
 <table width="90%">
@@ -112,12 +112,15 @@
 
 ```bash
 # Run backward-DAG & equation-order audit across all 3 editions
-python3 ../verification/dag_check.py --strict sgm_fields.tex ../verification/sgm_fields_check.py
-python3 ../verification/dag_check.py sgm_fields_medium.tex
-python3 ../verification/dag_check.py sgm_fields_short.tex
+python3 ../common/verification/dag_check.py --strict sgm_fields.tex verification/sgm_fields_check.py
+python3 ../common/verification/dag_check.py sgm_fields_medium.tex
+python3 ../common/verification/dag_check.py sgm_fields_short.tex
 
 # Run the 722-check SymPy/NumPy verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 ../verification/sgm_fields_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_fields_check.py
+
+# Build Paper III Lean 4 package (automatically builds shared ../common/lean)
+(cd lean && lake build)
 
 # Build PDF from source using the shared bibliography in ../bib/
 mkdir -p /tmp/latex-build

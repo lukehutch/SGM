@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (84 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`../verification/sgm_check.py`](../verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants |
-| **Lean 4 Formalization** | Phases 1–2 (`SGM/Basic/*`, `SGM/Differential/MaxwellBiquat.lean`, `SGM/Differential/CurvedKinematics.lean`) — sorry-free, standard axioms only |
+| **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: `TraceDistance.lean`, `PhaseSpace.lean`) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: `Dimensions`, `CurvedKinematics`, `WeightedHilbert`, `MaxwellBiquat`, `QuaternionSpinor`) — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib) |
 
 <table width="90%">
@@ -86,12 +86,15 @@ by four independent routes, shows that static Newtonian/strong-field gravity and
 
 ```bash
 # Run backward-DAG & reference audit across all 3 editions
-python3 ../verification/dag_check.py sgm_full.tex
-python3 ../verification/dag_check.py sgm_medium.tex
-python3 ../verification/dag_check.py sgm_short.tex
+python3 ../common/verification/dag_check.py sgm_full.tex
+python3 ../common/verification/dag_check.py sgm_medium.tex
+python3 ../common/verification/dag_check.py sgm_short.tex
 
 # Run the 1,015-check SymPy/NumPy/SciPy verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 ../verification/sgm_check.py
+uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_check.py
+
+# Build Paper I Lean 4 package (automatically builds shared ../common/lean)
+(cd lean && lake build)
 
 # Build PDF from source using the shared bibliography in ../bib/
 mkdir -p /tmp/latex-build

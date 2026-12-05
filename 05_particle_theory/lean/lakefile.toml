@@ -1,0 +1,25 @@
+name = "SGMParticle"
+version = "0.1.0"
+packagesDir = "../../common/lean/.lake/packages"
+defaultTargets = ["SGMParticle"]
+
+[[require]]
+name = "SGMCommon"
+path = "../../common/lean"
+
+[[require]]
+name = "SGMFields"
+path = "../../03_dynamical_fields/lean"
+
+[[lean_lib]]
+name = "SGMParticle"
+roots = [
+  "SGM.Particle",
+  "SGM.Particle.ChiralRotor",
+  "SGM.Particle.GordonAndCloud",
+  "SGM.Particle.FourForcesAndSM",
+  "SGM.Particle.PhotonAndLocalization",
+  "SGM.Particle.Octonionic7D",
+  "SGM.Particle.SevenFrontiers",
+]
+moreLeanArgs = ["-Dlinter.unusedVariables=true"]
