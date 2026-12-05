@@ -1,4 +1,4 @@
-[← Back to SGM Overview](../README.md) · Previous: [← Paper III](../03_dynamical_fields/) · Next: [Paper V — Particle Theory →](../05_particle_theory/)
+[← Back to Repository Overview](../README.md) · Previous: [← Paper III](../03_dynamical_fields/) · Next: [Paper V — Particle Theory →](../05_particle_theory/)
 
 # Paper IV: Planck to Hubble
 
@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (55 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py)** — **`580 / 580`** passing symbolic/numeric checks across all 68 displays with negative-control mutants & empirical dataset reanalyses |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMHorizons`: `GaussAndRelay.lean` [21], `HorizonThermodynamics.lean` [22], `CosmologyAndRadiative.lean` [16]) — **`59`** sorry-free, standard-axiom theorems (depends on [`../common/lean/`](../common/lean/) & [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)) |
+| **Python Verification** | **[`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py)** — **`580 / 580`** passing symbolic/numeric checks across all 68 displays with negative-control mutants & empirical dataset reanalyses ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMHorizons`: 3 modules, **59** public theorems) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib), [`../bib/references-sgm-fields.bib`](../bib/references-sgm-fields.bib), [`../bib/references-sgm-horizons.bib`](../bib/references-sgm-horizons.bib) |
 
 <table width="90%">
@@ -96,29 +96,41 @@
   - Renormalized gravitational horizon entropy is already counted *once* inside $`S_\text{BH} = k_B A/(4\ell_P^2)`$ (via Euclidean GHY, Wald Noether charge, and 1-loop replica renormalization), forbidding double-counting bulk gravitons in horizon censuses while consistently allowing $`g_* = 2`$ TT gravitons in transient outgoing radiative flux.
   - Massless retarded carriers obey exact Huygens spherical-shell conservation ($`4\pi r^2|\Psi|^2 = \text{const}`$ on $`t - r/c`$), whereas massive carriers add an interior timelike Bessel-$`J_1`$ wake.
   - Any Bell-local separable 3D multi-field model on direct sum $`\bigoplus_{a=1}^N \mathcal{V}_1`$ is bounded by $`|S_\text{CHSH}| \le 2`$ and classically simulable in $`\mathsf{P}`$ for sparse orthogonal evolution; reproducing Tsirelson $`2\sqrt{2}`$ and unitary BMV entanglement purity $`1 - \frac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$ forces lifting multi-particle states to shared-phase tensor configuration space $`\mathcal{H}_\text{mat}^{(N)} = \bigotimes_{a=1}^N{}_{\mathbb{C}_{e_3}}\mathcal{H}_a`$ ([Paper V](../05_particle_theory/)).
-- **Six falsifiable tests (Proposition 10):** (1) $`\beta_\text{PPN} = 1`$ and $`\dot{G} = 0`$ (planetary/lunar/pulsar ranging); (2) secular clock universality ($`^{27}\text{Al}^+`$, $`^{229\text{m}}\text{Th}/^{87}\text{Sr}`$ at $`< 10^{-19}\,\mathrm{yr}^{-1}`$); (3) Etherington distance duality & vacuum EM/GW speed equality; (4) CMB Compton-$`y`$ distortions (PIXIE $`\sim 10^{-8}`$); (5) **[H1 ONLY]** sub-percent $`H_0`$ convergence around $`68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}`$ (falsifying H1 leaves all unconditional theorems intact); (6) screened BMV gravitational entanglement ($`S_\text{CHSH} > 2`$ excludes all separable local 3D field models).
+
+---
+
+## Core Horizon & Cosmological Discriminants (Proposition 10)
+
+- **$`\beta_\text{PPN} = 1`$ & constant $`G`$:** Discrete cell-relay rules uniquely select $`\beta_\text{PPN} = 1`$ (all three rivals excluded by $`> 3\times 10^3\times`$ via INPOP10a planetary ranging) while maintaining $`\chi_\text{cosmo} = 3/4`$ at strictly constant $`\dot{G} = 0`$ (LLR, Mars, and pulsar ranging).
+- **Cosmological duality, flatness, clock universality, & CMB distortions:** Enforces Etherington distance duality $`D_L = (1+z)^2 D_A`$ (for conserved photons), common vacuum GW/EM null rays in geometric optics, strict spatial flatness ($`k = 0`$) without a dynamical dark-energy field under homogeneous constant-$`\Lambda`$ temporal acceleration, secular clock universality ($`^{27}\text{Al}^+`$, $`^{229\text{m}}\text{Th}/^{87}\text{Sr}`$ at $`< 10^{-19}\,\mathrm{yr}^{-1}`$), and strict redshift isentropicity ($`\dot{S}_{\gamma,\text{redshift}} \equiv 0`$, bounded by COBE/FIRAS $`|y| < 1.5\times 10^{-5}`$ and testable by PIXIE to $`\sim 10^{-8}`$).
+- **Screened BMV gravitational entanglement:** $`S_\text{CHSH} > 2`$ excludes all Bell-local separable 3D multi-field models on $`\bigoplus \mathcal{V}_1`$, forcing configuration-space lifting $`\mathcal{H}_\text{mat}^{(N)}`$.
+- **Conditional holographic-bridge precision $`H_0^*`$ test (Hypothesis H1 ONLY):** Cleanly separated from all unconditional theorems, Hypothesis H1 predicts $`H_0^* = 68.7505 \pm 0.0015\,\mathrm{km\,s^{-1}\,Mpc^{-1}}`$ (uncertainty dominated by $`\delta G/G = 2.25\times 10^{-5}`$), testable by sub-percent convergence across CMB, BAO, TRGB, and Cepheid measurements (falsifying H1 leaves Theorems 1–10 and Propositions 1–2, 6–10 intact).
+
+---
+
+## Symbolic & Numerical Verification Suite
+
+Every one of the 68 numbered displays, empirical dataset reanalyses, and 220-digit stretched-horizon root calculations in [`sgm_horizons.tex`](sgm_horizons.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
+
+| Script / Audit | Size | Checks | Coverage |
+| :--- | ---: | ---: | :--- |
+| [`verification/sgm_horizons_check.py`](verification/sgm_horizons_check.py) | 3,088 lines / 68 blocks | **580 / 580** | [`sgm_horizons.tex`](sgm_horizons.tex) in manuscript order: Gauss–Komar–Bekenstein unification, cell-relay $`\beta_\text{PPN} = 1`$ & 220-digit `mpmath` stretched horizon, Fubini & MVEH closure, 7 Planck-to-Hubble identities, Hölder CKN consistency, conditional $`H_0^*`$/QCI/$`\alpha_\text{fs}`$/$`N_\text{holo}^k`$ audit, temporal-acceleration flatness/drift/conformal Friedmann/BL/FIRAS audit, SBNI & Reeb–Wolf erasure, GR back-pressure & Hawking ML budget, and CHSH/BMV lifting. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 68-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_horizons.tex` + reference checks on `sgm_horizons_medium.tex` and `sgm_horizons_short.tex` (`0` violations). |
+
+---
+
+## Lean 4 Formalization (`SGMHorizons` + `SGMFields` + `SGMCommon`)
+
+Paper IV's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMHorizons`) contains **3 leaf modules** (`3,188` leaf lines, **59** public theorems) and depends on [`../common/lean/`](../common/lean/) (`SGMCommon`) and Paper III's [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/) (`SGMFields`):
+
+| Module | Lines | Proofs | Core Theorems Formalized |
+| :--- | ---: | ---: | :--- |
+| [`lean/SGM/Horizons/GaussAndRelay.lean`](lean/SGM/Horizons/GaussAndRelay.lean) | 919 | 21 pub | `kugelblitz_floor_identities`, `four_way_gauss_bekenstein_unification`, `weak_gravity_accessibility_bounds`, `cell_relay_planck_area_uniqueness`, `komar_gauss_uniquely_selects_profile1`, `stretched_horizon_root_exists_unique_and_enclosed`, `stretched_horizon_tolman_temperature_identity`, `canonical_uncertainty_invariance_and_mixed_frame_bound` |
+| [`lean/SGM/Horizons/HorizonThermodynamics.lean`](lean/SGM/Horizons/HorizonThermodynamics.lean) | 1,364 | 22 pub | `hasDerivAt_raychaudhuriExpansion_ode`, `fubini_leading_raychaudhuri_and_clausius_mismatch`, `mveh_quadruple_cancellation_einstein`, `hubble_dual_saturation_and_landauer_bridge`, `hubble_planck_power_and_potential_census`, `horizon_average_marginal_equipartition_and_tperp`, `finset_holder_quarter_three_quarters`, `ckn_multiscale_subadditivity`, `conditional_em_bridge_closure`, `qci_and_fine_structure_geometric_bridge`, `qci_four_partitions_zitterbewegung_and_action_scale`, `large_numbers_and_vacuum_catastrophe_bridge` |
+| [`lean/SGM/Horizons/CosmologyAndRadiative.lean`](lean/SGM/Horizons/CosmologyAndRadiative.lean) | 905 | 16 pub | `hasDerivAt_weylHubble_and_deceleration`, `weyl_deSitter_kinematics`, `weyl_propagation_deceleration_and_unruh_gh`, `weyl_period_dilation_and_disk_skew`, `temporal_accel_drift_conformal_friedmann_bl_and_relaxation`, `hasDerivAt_weyl_isentropic_and_etherington`, `rad_erasure_to_ckn_three_quarters_rpow`, `photon_sphere_strong_field_radiative_factor`, `asymptotic_reversibility_bound`, `merged_bijection_coproduct_sbni`, `reeb_wolf_decoherence_vs_erasure_split`, `grav_backpressure_shell_test_central_and_hawking_budget`, `huygens_spherical_shell_flux_conservation`, `deterministic_local_chsh_bound_and_tsirelson_gap` |
 
 ---
 
 ## Reproducing Checks & Building from Source
 
-```bash
-# Run backward-DAG & equation-order audit across all 3 editions
-python3 ../common/verification/dag_check.py --strict sgm_horizons.tex verification/sgm_horizons_check.py
-python3 ../common/verification/dag_check.py sgm_horizons_medium.tex
-python3 ../common/verification/dag_check.py sgm_horizons_short.tex
-
-# Run the 580-check SymPy/NumPy/SciPy/mpmath verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy --with mpmath python3 verification/sgm_horizons_check.py
-
-# Build Paper IV Lean 4 package (automatically builds ../common/lean & ../03_dynamical_fields/lean)
-(cd lean && lake build)
-
-# Build PDF from source using the shared bibliography in ../bib/
-mkdir -p /tmp/latex-build
-BIB="$(realpath ../bib)"
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons.tex
-(cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_horizons)
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons.tex
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_horizons.tex
-```
+For exact commands to run the 580-check Python suite, `--strict` DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.

@@ -1,4 +1,4 @@
-[← Back to SGM Overview](../README.md) · Previous: [← Paper I](../01_spectral_gradient_mechanics/) · Next: [Paper III — Dynamical Fields →](../03_dynamical_fields/)
+[← Back to Repository Overview](../README.md) · Previous: [← Paper I](../01_spectral_gradient_mechanics/) · Next: [Paper III — Dynamical Fields →](../03_dynamical_fields/)
 
 # Paper II: Quaternionic Reformulation of the Dirac Equation
 
@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (94 pp.) · Medium Journal Edition (17 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)** — **`1,680 / 1,680`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`verification/worked_example.py`](verification/worked_example.py) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper2`: `AbstractDerivations`, `RiccatiDecoupling`, `WKBPrecession`, `ActionAndLabels`, `SturmComparison`, `LevelTheorems`) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: `QuaternionSpinor`, `BimoduleOctonions`, `WeylUniqueness`, `MaxwellBiquat`, `CurvedKinematics`, `WeightedHilbert`, `CInverseSeries`) — sorry-free, standard axioms only |
+| **Python Verification** | **[`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py)** — **`1,680 / 1,680`** passing SymPy/NumPy/SciPy checks across 402 blocks + spectral testbench [`verification/worked_example.py`](verification/worked_example.py) ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper2`: 6 exclusive modules, **43** proofs) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: 7 modules used by Paper II) — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib) |
 
 <table width="90%">
@@ -86,26 +86,44 @@
 
 ---
 
+## Core Experimental Discriminants
+
+- **Nonperturbative Dirac–Landau breakdown in Bismuth ($`B_c = 0.30\,\mathrm{T}`$):** The $`1/c^2`$ Pauli expansion breaks down whenever $`B > m^2 c^2/(2q\hbar)`$ ($`2.2\times 10^9\,\mathrm{T}`$ for free electrons, dropping to $`0.30\,\mathrm{T}`$ in Bismuth $`L`$-point carriers with $`\Delta_\text{gap} = 7\,\mathrm{meV}`$, $`m_c = 0.01 m_e`$), separating the exact square-root/SUSY Dirac–Landau spectrum (Theorem 1) from truncated $`1/c^2`$ approximations.
+- **Strained gapped-graphene & static-gravity $`O(\hbar)`$ commutator shift:** Theorem 4 predicts the exact leading discrepancy $`E_\text{root} - E_\text{full} = -s\hbar\Theta_W/(2T) + O(\hbar^2)`$ between the full Dirac quantization rule (including $`\mathsf{C}`$) and naive square-root quantization in gapped 2D Dirac materials with spatially varying Fermi velocity $`v_\text{F}(x) = c/W(x)`$.
+- **Geodetic & fine-structure precision:** Reproduces Gravity Probe B geodetic precession ($`6{,}601.8 \pm 18.3`$ vs. GR $`6{,}606.1\,\mathrm{mas/yr}`$) across both isotropic and flat Painlevé–Gullstrand slices, plus the exact $`j`$-only hydrogen fine-structure spectrum and electric-only Darwin Weyl symbol.
+
+---
+
+## Symbolic & Numerical Verification Suite
+
+Every displayed equation, operator identity, asymptotic bound, and spectral theorem in [`sgm_wavefn_full.tex`](sgm_wavefn_full.tex) is verified in manuscript order with mandatory negative-control mutants, paired with an independent numerical Fourier-grid spectral diagonalization testbench:
+
+| Script / Audit | Size | Checks | Coverage |
+| :--- | ---: | ---: | :--- |
+| [`verification/sgm_wavefn_check.py`](verification/sgm_wavefn_check.py) | 11,323 lines / 402 blocks | **1,680 / 1,680** | [`sgm_wavefn_full.tex`](sgm_wavefn_full.tex) in manuscript order: quaternionic Weyl/Dirac & Maxwell biquaternions, Riccati/Eriksen decoupling, unbounded Lyapunov gap, $`c^{-2}`$ operators, WKB & Bohr–Sommerfeld Theorems 1–4, Fano octonion obstructions, and horizon Zitterbewegung limits. |
+| [`verification/worked_example.py`](verification/worked_example.py) | 296 lines | Spectral bench | Fourier-grid diagonalization testbench for Paper II Theorems 1, 2, and 4 across inhomogeneous magnetic, electric, and curved static gravitational profiles. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 3 editions | Verifies acyclic `\label`/`\ref` cross-references across `sgm_wavefn_full.tex`, `sgm_wavefn_medium.tex`, and `sgm_wavefn_short.tex` (`0` violations). |
+
+---
+
+## Lean 4 Formalization (`SGMPaper2` + `SGMCommon`)
+
+Paper II's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). External classical-analysis inputs (such as Olver's uniform Airy matching in the Bohr–Sommerfeld assembly) are never declared as global axioms; they are passed explicitly as typed hypothesis structures (`MonotoneScalarMatchingData` in [`lean/SGM/Semiclassical/LevelTheorems.lean`](lean/SGM/Semiclassical/LevelTheorems.lean)) so every assumption remains visible in each theorem's signature.
+
+Package [`lean/`](lean/) (`SGMPaper2`) contains Paper II's **6 exclusive modules** (`2,271` leaf lines, **43** public proofs) and depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`, 7 modules co-used with Papers I, III, and V):
+
+| Module | Lines | Proofs | Core Theorems Formalized |
+| :--- | ---: | ---: | :--- |
+| [`lean/SGM/Differential/AbstractDerivations.lean`](lean/SGM/Differential/AbstractDerivations.lean) | 115 | 3 pub | `operator_jacobi`, `deriv_right_fe3_commutator`, `four_by_four_operator_table` |
+| [`lean/SGM/Operators/RiccatiDecoupling.lean`](lean/SGM/Operators/RiccatiDecoupling.lean) | 557 | 11 pub | `riccatiMap_norm_le`, `riccatiMap_lipschitz`, `riccati_exists_unique_fixed_point`, `eriksen_block_decoupling` (full 2×2 matrix unitarity & off-diagonal annihilation), `unbounded_P_lyapunov_coercivity`, `unbounded_P_spectral_gap`, `unbounded_P_graph_contraction` |
+| [`lean/SGM/Semiclassical/WKBPrecession.lean`](lean/SGM/Semiclassical/WKBPrecession.lean) | 280 | 9 pub | `wkb_square_terminates_hbar2`, `quasimode_spectral_distance_sq`, `lem_grav_spin_identities`, `crossed_field_ellipse_and_spin_angle`, `crossed_tanh_shape_invariance`, `crossed_tanh_zero_remainder`, `crossed_tanh_termination_positivity` |
+| [`lean/SGM/Semiclassical/ActionAndLabels.lean`](lean/SGM/Semiclassical/ActionAndLabels.lean) | 602 | 10 pub | `lem_levels_action_one_to_one`, `mod_pi_unique_continuous_rep`, `lem_phase_action`, `continuous_int_valued_const_on_Icc`, `lem_labels_part_b`, `lem_labels_part_c`, `lem_monotone_quadratic_bound` |
+| [`lean/SGM/Semiclassical/SturmComparison.lean`](lean/SGM/Semiclassical/SturmComparison.lean) | 182 | 4 pub | `prufer_angle_ode`, `sturm_comparison_source_positivity`, `riccati_tail_band_invariance`, `wronskian_vanish_iff_angle_diff` |
+| [`lean/SGM/Semiclassical/LevelTheorems.lean`](lean/SGM/Semiclassical/LevelTheorems.lean) | 535 | 6 pub | `crossed_field_boost_congruence`, `hellmann_feynman_strict_negativity`, `strictly_neg_deriv_at_zeros_at_most_one_zero`, `thm_levels_crossed_one_to_one`, `grav_unweighted_weyl_form_identity`, `thm_levels_monotone_one_to_one` |
+| *Shared via [`../common/lean/`](../common/lean/) (`SGMCommon`)* | 1,825 | 142 pub | `QuaternionSpinor` (25), `BimoduleOctonions` (79), `WeylUniqueness` (6), `MaxwellBiquat` (6), `CurvedKinematics` (13), `WeightedHilbert` (5), `CInverseSeries` (8) — see [`../common/README.md`](../common/README.md) |
+
+---
+
 ## Reproducing Checks & Building from Source
 
-```bash
-# Run backward-DAG & reference audit across all 3 editions
-python3 ../common/verification/dag_check.py sgm_wavefn_full.tex
-python3 ../common/verification/dag_check.py sgm_wavefn_medium.tex
-python3 ../common/verification/dag_check.py sgm_wavefn_short.tex
-
-# Run the 1,680-check SymPy/NumPy/SciPy verification suite and Fourier spectral testbench
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_wavefn_check.py
-uv run --python 3.12 --with numpy --with scipy python3 verification/worked_example.py
-
-# Build Paper II Lean 4 package (automatically builds shared ../common/lean)
-(cd lean && lake build)
-
-# Build PDF from source using the shared bibliography in ../bib/
-mkdir -p /tmp/latex-build
-BIB="$(realpath ../bib)"
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_wavefn_full.tex
-(cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_wavefn_full)
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_wavefn_full.tex
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_wavefn_full.tex
-```
+For exact commands to run the 1,680-check Python suite, Fourier spectral testbench, DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.

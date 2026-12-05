@@ -1,4 +1,4 @@
-[← Back to SGM Overview](../README.md) · Previous: [← Paper IV — Planck to Hubble](../04_planck_to_hubble/)
+[← Back to Repository Overview](../README.md) · Previous: [← Paper IV — Planck to Hubble](../04_planck_to_hubble/)
 
 # Paper V: Quaternionic–Octonionic Particle Theory
 
@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (94 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_particle_check.py`](verification/sgm_particle_check.py)** — **`586 / 586`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMParticle`: `ChiralRotor` [26], `GordonAndCloud` [18], `FourForcesAndSM` [22], `SevenFrontiers` [15], `Octonionic7D` [9], `PhotonAndLocalization` [5]) — **`95`** public theorems + **`259`** private lemmas (sorry-free, standard axioms only; depends on [`../common/lean/`](../common/lean/) & [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)) |
+| **Python Verification** | **[`verification/sgm_particle_check.py`](verification/sgm_particle_check.py)** — **`586 / 586`** passing checks across 70 equation blocks with negative-control mutants & CODATA 2022 / PDG 2024 / Bell / Sorkin audits ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMParticle`: 6 modules, **95** public theorems + **259** private lemmas = **354** proofs) + shared **[`../common/lean/`](../common/lean/)** & **[`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/)** — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib), [`../bib/references-sgm-particle.bib`](../bib/references-sgm-particle.bib) |
 
 <table width="90%">
@@ -76,7 +76,7 @@
   - By Barnum–Graydon–Wilce (BGW), non-Desarguesian $`J_3(\mathbb{O})`$ admits **no EJA composite with any nonclassical factor**; transverse associators $`[a,b,w] = [a,b]w`$ add no new indeterminacy.
   - Deterministic biased $`E_{6(-26)}`$ boosts produce Gisin signaling $`\Delta P(\lambda) = \frac{1}{2}\tanh(2\lambda)`$; direct reanalysis of Storz et al. (2023) superconducting Bell data ($`\hat{\Delta}_\text{NS} = 0.00321`$) bounds ideal in-plane $`|\lambda| \le 0.0059\text{--}0.0094`$ (95% CL), **excluding the 8:1 boost benchmark $`\lambda_1 = \frac{3}{4}\ln 2`$ by 55–88×** (115–162× sample ratio; large $`|\lambda|`$ independently rejected via single marginals $`|P - \frac{1}{2}| < 0.025`$). Stochastic Born-martingale homothetic $`\mathbb{R}^+ \times E_{6(-26)}`$ instruments eliminate signaling but remain strictly closed for multi-particle systems by BGW and $`J_{n\ge 4}(\mathbb{O})`$.
 
-### 5. Beyond-Minimal Standard Model Completions, Excluded Classes, and Falsifiable Tests
+### 5. Beyond-Minimal Standard Model Completions, Excluded Classes, and Open Boundaries
 - **BSM Sector 1 (Structurally REQUIRED by $`S_{16}`$ + $`N_g = 3`$ + anomaly neutrality): Three sterile Majorana neutrinos $`(N_1, N_2, N_3) \in (\mathbf{1}, \mathbf{1}, 0)`$ (Propositions 2, 4, 5):**
   - *Type-I seesaw & $`0\nu\beta\beta`$ floors:* Gauge-allowed Majorana mass $`M_R`$ locks $`Q_n = -Q_\nu = 0`$ and yields light Majorana masses $`M_\nu^\text{light} \simeq -M_D M_R^{-1} M_D^T`$. From PDG 2024 parameters, light-exchange dominance ($`M_R c^2 \gg 1\,\mathrm{GeV}`$) predicts: **Inverted Ordering** central band **$`[18.48, 48.68]\,\mathrm{meV}`$** at $`m_3 = 0`$ (global min $`18.44\,\mathrm{meV}`$, Gaussian $`3\sigma`$ floor **$`14.61\,\mathrm{meV}`$** [$`14.65\,\mathrm{meV}`$ at $`m_3 = 0`$], 4-parameter $`3\sigma`$-box floor **$`14.28\,\mathrm{meV}`$**; noting heavy-$`N`$ interference can lower $`m_{\beta\beta}`$ below $`14\,\mathrm{meV}`$); **Normal Ordering** ($`m_1 = 0`$) central band **$`[1.50, 3.71]\,\mathrm{meV}`$** — directly testable by LEGEND-1000 and nEXO.
   - *Higgs naturalness (Vissani bound) vs. $`\frac{28}{79}`$ sphaleron leptogenesis:* Two-scale bandwidth gravity avoids naive $`O(M_P^2)`$ graviton loops in $`\mu_H^2`$, shifting naturalness to physical heavy thresholds: for an atmospheric-coupled singlet ($`m_\nu c^2 \approx 0.05\,\mathrm{eV}`$), strict no-tuning requires **$`M_R c^2 \le 7.21\times 10^6\,\mathrm{GeV}`$** and Vissani's $`1\,\mathrm{TeV}`$ RGE criterion requires **$`M_R c^2 \le 2.88\times 10^7\,\mathrm{GeV}`$** (Veltman supertrace $`\Sigma_V \approx -2.47\times 10^5\,\mathrm{GeV}^2`$). This clashes with vanilla hierarchical leptogenesis (Davidson–Ibarra $`M_1 c^2 \gtrsim 5\times 10^8\text{--}10^9\,\mathrm{GeV}`$) under the exact sphaleron ratio **$`B = \frac{28}{79}(B - L)`$** ($`N_H = 1`$; $`\frac{8}{23}`$ for two equilibrated doublets), resolving cleanly inside $`(N_1, N_2, N_3)`$ via GeV-scale $`\nu`$MSM oscillation baryogenesis ($`1\text{--}100\,\mathrm{GeV}`$ quasi-degenerate $`N_2, N_3`$), TeV-scale resonant leptogenesis, or intermediate-scale technically natural $`\nu`$DFSZ.
@@ -86,32 +86,49 @@
   - Promoting $`\theta_q`$ to an effective Class III right-$`e_3`$ field $`\Phi_\text{PQ} = \frac{f_a}{\sqrt{2}}e^{e_3 a/f_a}`$ (requiring UV KSVZ vector-like quarks or DFSZ/$`\nu`$DFSZ two-Higgs mediator) relaxes $`\theta_\text{eff} \to 0`$ at the unique Vafa–Witten minimum, predicting exact NLO mass **$`m_a c^2 = (75.5\,\mathrm{MeV})^2/f_a \approx 5.70\,\mu\mathrm{eV}\,(10^{12}\,\mathrm{GeV}/f_a)`$** across $`f_a \sim 10^9\text{--}10^{12}\,\mathrm{GeV}`$ (cold-DM window $`6\,\mu\mathrm{eV}\text{--}6\,\mathrm{meV}`$; coherent misalignment saturates $`\Omega_\text{DM}h^2 \approx 0.120`$ at $`f_a \sim 10^{11}\text{--}10^{12}\,\mathrm{GeV}`$; targeted by ADMX, HAYSTAC, MADMAX, DMRadio, IAXO).
   - *Gravitational PQ quality boundary:* Preserving $`|\langle\theta_\text{eff}\rangle| < 10^{-10}`$ forbids Planck-suppressed PQ-violating operators up to $`d \le 8\text{--}12`$ (unreduced $`M_P`$) / $`9\text{--}13`$ (reduced $`\bar{M}_P`$) for $`N_\text{DW} = 1`$, tightening via $`N_\text{DW}^{d-1}`$ to $`d \le 9\text{--}14`$ / $`10\text{--}15`$ for DFSZ ($`N_\text{DW} = 6`$).
 - **Vacuum-energy decoupling & realist measurement completions (Theorem 28):** Reconfirms exact null-horizon decoupling of constant QFT $`\rho_\Lambda`$ while leaving $`\rho_\Lambda^\text{obs} \approx 5.25\times 10^{-10}\,\mathrm{J\,m^{-3}}`$ open, and identifies three consistent realist single-shot measurement completions: (M1) unitary Everettian branching on $`\mathcal{H}_\text{mat}^{(N)}`$, (M2) Bohmian/Madelung guidance $`\dot{\mathbf{X}}_a = \mathbf{J}_a/\rho`$ from the quaternionic current, and (M3) falsifiable postquantum CQ collapse obeying $`4 D_\text{diff} D_\text{dec} \ge \hbar^2`$.
-- **Five explicitly excluded hypothetical classes & seven falsifiable experimental predictions:**
-  - *Excluded:* (1) any 4th sequential chiral fermion generation (under P1); (2) independent static/1PN radiative scalar graviton modes in the reduced constraint Hamiltonian; (3) scalar gravitational-wave breathing bosons; (4) nonlinear 3D classical soliton particle states; (5) super-Tsirelson ($`|S_\text{CHSH}| > 2\sqrt{2}`$), single-filter $`I_3 \neq 0`$, or dynamical $`J_3(\mathbb{O})/E_{6(-26)}`$ collapse states.
-  - *Seven falsifiable tests:* (1) $`0\nu\beta\beta`$ IO floor ($`< 14\,\mathrm{meV}`$ excludes light-exchange dominance); (2) strict $`N_g = 3`$ ceiling (FCC-hh / precision EW); (3) Tsirelson / Sorkin / no-signaling ceilings; (4) QCD axion mass–coupling line (ADMX/MADMAX/IAXO); (5) low-scale sterile Majorana window (SHiP/DUNE/LHC displaced vertices, XRISM/Athena X-ray lines); (6) $`^{229}\text{Th}`$ vs. $`^{87}\text{Sr}`$ clock WEP at $`10^{-19}`$ + Bismuth Dirac–Landau ($`B_c = 0.302\,\mathrm{T}`$) & gapped-graphene quantization shifts; (7) BMV entanglement purity ($`\mathrm{tr}(\hat{\rho}_1^2) = 0.988`$ for Bose et al. benchmark) + electron Zitterbewegung cloud ($`3.344\times 10^{-13}\,\mathrm{m}`$, $`^{1}\text{H}`$ $`2S_{1/2}`$ Darwin $`21.863\,\mathrm{GHz}`$).
 - **Six declared open empirical/UV boundaries (Remark 4):** Chiral $`\mathrm{SU}(2)_L \times \mathrm{U}(1)_Y`$ selection inside the 24D $`\mathrm{SU}(3)_c`$ commutant; 13 charged (31 UV / 22 IR seesaw) flavor parameters and intermediate unification thresholds; $`f_a`$, UV PQ mediator, and gravitational PQ quality suppression; UV Higgs stabilization if coupled thresholds exceed $`\sim 10^7\,\mathrm{GeV}`$; direct DM detection and $`\rho_\Lambda^\text{obs}`$; experimental decision between quantized EFT gravitons vs. CQ gravity and single-shot outcome selection.
+
+---
+
+## Complete Particle Census & Core Experimental Discriminants
+
+| Category | Species & Deductive Status | Key Properties & Energy / Mass Scales | Primary Experimental Tests & Falsifiers |
+| :--- | :--- | :--- | :--- |
+| **Accounted SM Core (17 species)** | 12 spin-1/2 fermions (3 generations), 4 spin-1 gauge species ($`\gamma`$, 8 gluons, $`W^\pm, Z^0`$), 1 spin-0 Higgs ($`H`$) | Unified via 3 coupling classes & 4-spin tower ($`s=0,\tfrac{1}{2},1,2`$); $`Q_p + Q_e = 0`$, $`\rho_0 = 1`$, $`g_s = 2`$, $`N_g = 3`$, $`M_g = M_i`$ for 91–99% QCD proton mass | PDG 2024 EW/QCD precision, MICROSCOPE ($`10^{-15}`$), $`^{229}\text{Th}`$/$`^{87}\text{Sr}`$ clocks ($`10^{-19}`$), $`^{1}\text{H}`$ $`2S_{1/2}`$ Darwin shift (21.863 GHz) |
+| **New Sector 1: Sterile Majorana Neutrinos** ($`N_1, N_2, N_3`$) | **Structurally required** as the 16th slot of each $`\mathrm{Cl}(6)`$ generation; $`Y_{\nu_R} = 0`$ locks $`Q_n = -Q_\nu = 0`$ alongside $`\mathcal{A}_{22Y}=0`$ ($`Q_p + Q_e = 0`$) | Spin-1/2 gauge singlets $`(\mathbf{1},\mathbf{1},0)`$, $`q = \mu_M = d_M = 0`$, $`\Delta L = 2`$. Type-I seesaw $`0\nu\beta\beta`$ IO $`m_3=0`$ band [18.48, 48.68] meV (global 18.44, $`3\sigma`$ quad 14.65 meV [14.61 global], box 14.28 meV; NO [1.50, 3.71] meV); Vissani naturalness ceiling $`M_R c^2 \le 7.21\times 10^6\text{--}2.88\times 10^7\,\mathrm{GeV}`$; leptogenesis $`B = \tfrac{28}{79}(B-L)`$; resonant/subdominant keV $`N_1`$ warm dark matter | **LEGEND-1000** ($`^{76}\text{Ge}`$) & **nEXO** ($`^{136}\text{Xe}`$); **SHiP / DUNE / LHC** displaced vertices; **XRISM / Athena** monochromatic X-ray line at 1–25 keV |
+| **New Sector 2: Chiral-Phase QCD Axion** ($`a`$) | **Optional** Class III extension promoting static chiral rest-mass twist $`\theta_q`$ to a dynamical right-$`e_3`$ Peccei–Quinn phase below UV KSVZ/DFSZ mediator thresholds (decay constant $`f_a`$) | Spin-0 neutral pseudoscalar Goldstone boson; Vafa–Witten torque relaxes generic misalignment to $`\theta_\text{eff} \to 0`$ (suppressing $`d_n^{(\bar{\theta})}`$, with $`|\langle\theta_\text{eff}\rangle| \lesssim 10^{-10}`$ from $`|d_n| < 1.8\times 10^{-26}\,e\cdot\mathrm{cm}`$). Mass law $`(m_a c^2) f_a \approx (75.5\,\mathrm{MeV})^2`$; cold-DM window $`f_a \sim 10^9\text{--}10^{12}\,\mathrm{GeV}`$, $`m_a c^2 \sim 6\,\mu\mathrm{eV}\text{--}6\,\mathrm{meV}`$ | **ADMX, HAYSTAC, MADMAX, DMRadio** microwave haloscopes along the KSVZ/DFSZ band; **IAXO** solar helioscope (1–10 keV) |
+| **Explicitly Excluded (5 classes)** | Deductively ruled out by the division-algebra axioms and vacuum-bandwidth gravitational closure | (1) 4th sequential chiral fermion generation under Axiom P1 ($`N_g \le 3`$); (2) independent particle-scale static/1PN gravitons ($`F_\text{grav}/F_\text{em} = 2.40\times 10^{-43}`$); (3) scalar GW breathing bosons ($`h_b = 0`$); (4) 3D nonlinear classical solitons; (5) super-Tsirelson ($`|S_\text{CHSH}| > 2\sqrt{2}`$), single-filter Sorkin violations ($`I_3 \neq 0`$), and dynamical $`J_3(\mathbb{O})/E_{6(-26)}`$ collapse states | FCC-hh & precision EW; LVK / ET / PTA polarizations; BMV interferometry ($`|\Phi_\text{ent}| = 0.314\,\mathrm{rad}`$); Bell no-signaling (Storz $`\hat{\Delta}_\text{NS} = 0.00321`$, excluding $`\lambda_1`$ by 55–88× at 95% CL); NV Sorkin ($`|\hat{\kappa}_3| + 1.96\sigma \approx 0.0105`$) |
+
+- **Seven falsifiable tests summary:** (1) $`0\nu\beta\beta`$ IO floor ($`< 14\,\mathrm{meV}`$ excludes light-exchange dominance); (2) strict $`N_g = 3`$ ceiling (FCC-hh / precision EW); (3) Tsirelson / Sorkin / no-signaling ceilings; (4) QCD axion mass–coupling line (ADMX/MADMAX/IAXO); (5) low-scale sterile Majorana window (SHiP/DUNE/LHC displaced vertices, XRISM/Athena X-ray lines); (6) $`^{229}\text{Th}`$ vs. $`^{87}\text{Sr}`$ clock WEP at $`10^{-19}`$ + Bismuth Dirac–Landau ($`B_c = 0.302\,\mathrm{T}`$) & gapped-graphene quantization shifts; (7) BMV entanglement purity ($`\mathrm{tr}(\hat{\rho}_1^2) = 0.988`$ for Bose et al. benchmark) + electron Zitterbewegung cloud ($`3.344\times 10^{-13}\,\mathrm{m}`$, $`^{1}\text{H}`$ $`2S_{1/2}`$ Darwin $`21.863\,\mathrm{GHz}`$).
+
+---
+
+## Symbolic & Numerical Verification Suite
+
+Every one of the 70 equation blocks, CODATA 2022 / PDG 2024 flavor and RGE audits, and Bell/Sorkin data reanalyses in [`sgm_particle.tex`](sgm_particle.tex) is verified in manuscript order with mandatory negative-control mutants:
+
+| Script / Audit | Size | Checks | Coverage |
+| :--- | ---: | ---: | :--- |
+| [`verification/sgm_particle_check.py`](verification/sgm_particle_check.py) | 6,447 lines / 70 blocks | **586 / 586** | [`sgm_particle.tex`](sgm_particle.tex) in manuscript order: chiral rotors, Gordon/Eriksen Zitterbewegung cloud, biquaternionic photons, QCD Casimirs & trace-anomaly equivalence, $`\mathrm{Cl}(6)`$ 16-state generation with $`\mathbb{Z}_2`$-graded $`\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y`$ intertwiners & Majorana neutrality, seesaw/leptogenesis/$`0\nu\beta\beta`$, axion Strong CP, $`J_3(\mathbb{O})`$ Gisin vs. stochastic martingale audits, and Koide/fixed-slice $`F_4`$ stationarity. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 70 blocks + 3 editions | Enforces 70-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_particle.tex` + reference checks on `sgm_particle_medium.tex` and `sgm_particle_short.tex` (`0` violations). |
+
+---
+
+## Lean 4 Formalization (`SGMParticle` + `SGMFields` + `SGMCommon`)
+
+Paper V's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMParticle`) contains **6 leaf modules** (`9,688` leaf lines, **95** public theorems + **259** private lemmas = **354** proofs) and depends on [`../common/lean/`](../common/lean/) (`SGMCommon`) and Paper III's [`../03_dynamical_fields/lean/`](../03_dynamical_fields/lean/) (`SGMFields`):
+
+| Module | Lines | Proofs | Core Theorems Formalized |
+| :--- | ---: | ---: | :--- |
+| [`lean/SGM/Particle/ChiralRotor.lean`](lean/SGM/Particle/ChiralRotor.lean) | 653 | 26 pub | `polar_quat_factorization`, `chiral_rotor_double_frequency`, `dirac_bilinears_match_complex_spinor`, `yvon_takabayasi_fierz_identities`, `majorana_forbids_u1_charge`, `majorana_weyl_dirac_compatibility_and_zero_moments`, `composite_dirac_coulomb_virial_equivalence` |
+| [`lean/SGM/Particle/GordonAndCloud.lean`](lean/SGM/Particle/GordonAndCloud.lean) | 885 | 18 pub + 5 priv | `gordon_rest_gs_two_and_zero_edm`, `gordon_spin_current_conserved`, `eriksen_zitterbewegung_cloud_and_darwin`, `eriksen_berry_shift_and_thomas_half`, `majorana_16_bilinear_symmetry_audit`, `n_particle_pauli_exclusion`, `bell_chsh_singlet_tsirelson`, `povm_no_signaling` |
+| [`lean/SGM/Particle/FourForcesAndSM.lean`](lean/SGM/Particle/FourForcesAndSM.lean) | 2,897 | 22 pub + 98 priv | `su3_witt_generators_casimir_and_lie_algebra`, `cl6_s16_chiral_electroweak_action`, `sm_16state_b_minus_l_neutrality_split`, `qcd_color_singlet_casimirs`, `qcd_beta0_asymptotic_freedom`, `qcd_meson_singlet_wong_and_cornell_force`, `laue_trace_anomaly_grav_equivalence`, `electroweak_higgs_mass_matrix_and_rho`, `sm_16state_majorana_fixes_charge_quantization`, `seesaw_det_trace_and_product`, `cl6_one_generation_16d_module`, `chiral_su2_forbids_bare_mass`, `jarlskog_rephasing_invariant` |
+| [`lean/SGM/Particle/PhotonAndLocalization.lean`](lean/SGM/Particle/PhotonAndLocalization.lean) | 959 | 5 pub + 6 priv | `biquat_photon_helicity_energy_poynting`, `photon_berry_monopole_curvature` (direct `HasDerivAt` of spherical polarization basis), `pure_state_box_truncation_trace_distance`, `eriksen_unitary_diagonalization`, `zych_clock_visibility_and_mott_decay` |
+| [`lean/SGM/Particle/Octonionic7D.lean`](lean/SGM/Particle/Octonionic7D.lean) | 1,920 | 9 pub + 70 priv | `oct_7d_baccab_jacobi_and_malcev`, `oct_k3_trotter_moufang_defect`, `oct_transverse_associator_eq_commutator`, `gisin_signaling_and_j3o_peirce_sorkin`, `g2_derivation_stabilizer_chain`, `stochastic_j3o_born_martingale_instrument`, `oct_left_commutant_collapse`, `spin8_hopf_characteristic_classes` |
+| [`lean/SGM/Particle/SevenFrontiers.lean`](lean/SGM/Particle/SevenFrontiers.lean) | 2,374 | 15 pub + 80 priv | `albert_j3_oct_freudenthal_cubic`, `albert_j3_oct_jordan_identity`, `albert_jn_oct_jordan_obstruction` (constructive `∀ n ≥ 4`), `three_generation_bracket`, `quaternionic_axion_vafa_witten_minimum`, `vissani_seesaw_hierarchy_scaling`, `ew_sphaleron_baryon_conversion_ratio`, `mirror_free_3gen_and_cl6_weinberg`, `koide_f4_deg_lt_6_slice_obstruction_and_cone_equiv`, `u3_6_flavor_count_and_singh_koide` |
 
 ---
 
 ## Reproducing Checks & Building from Source
 
-```bash
-# Run backward-DAG & equation-order audit across all 3 editions
-python3 ../common/verification/dag_check.py sgm_particle.tex verification/sgm_particle_check.py
-python3 ../common/verification/dag_check.py sgm_particle_medium.tex
-python3 ../common/verification/dag_check.py sgm_particle_short.tex
-
-# Run the 586-check SymPy/NumPy verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_particle_check.py
-
-# Build Paper V Lean 4 package (automatically builds ../common/lean & ../03_dynamical_fields/lean)
-(cd lean && lake build)
-
-# Build PDF from source using the shared bibliography in ../bib/
-mkdir -p /tmp/latex-build
-BIB="$(realpath ../bib)"
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle.tex
-(cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_particle)
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle.tex
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_particle.tex
-```
+For exact commands to run the 586-check Python suite, DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.

@@ -1,4 +1,4 @@
-[← Back to SGM Overview](../README.md) · Next: [Paper II — Quaternionic Dirac →](../02_quaternionic_dirac/)
+[← Back to Repository Overview](../README.md) · Next: [Paper II — Quaternionic Dirac →](../02_quaternionic_dirac/)
 
 # Paper I: Spectral Gradient Mechanics
 
@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (84 pp.) · Medium Journal Edition (19 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: `TraceDistance.lean`, `PhaseSpace.lean`) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: `Dimensions`, `CurvedKinematics`, `WeightedHilbert`, `MaxwellBiquat`, `QuaternionSpinor`) — sorry-free, standard axioms only |
+| **Python Verification** | **[`verification/sgm_check.py`](verification/sgm_check.py)** — **`1,015 / 1,015`** passing SymPy/NumPy/SciPy checks across 203 blocks with negative-control mutants ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMPaper1`: 2 exclusive modules, **10** proofs) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`: 5 modules used by Paper I) — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib) |
 
 <table width="90%">
@@ -82,25 +82,37 @@ by four independent routes, shows that static Newtonian/strong-field gravity and
 
 ---
 
+## Core Experimental Discriminants
+
+- **BMV entanglement & mean-field exclusions:** Screened superposition interferometry separates unitary configuration-space pair gravity ($`\operatorname{tr}(\hat{\rho}_1(\tau)^2) = 1 - \frac{1}{2}\sin^2(\Delta\theta_\text{grav}/2)`$, $`S_\text{CHSH} \le 2\sqrt{2}`$) from strictly classical–quantum gravity (zero BMV entanglement) and deterministic nonlinear mean-field gravity (both static Schrödinger–Newton and radiative $`h_{ij}^\text{TT}[\langle\hat{T}_{\mu\nu}\rangle]`$, excluded via finite-time orthogonalization and superluminal Bell signaling).
+- **Weak Equivalence Principle & nuclear vs. optical clock universality:** Predicts exact $`m_g = m_i`$ (consistent with MICROSCOPE $`10^{-15}`$ and ALPHA-g) and zero differential gravitational redshift between $`^{229}\text{Th}`$ nuclear clocks and $`^{87}\text{Sr}`$/$`^{27}\text{Al}^+`$ optical clocks to $`10^{-19}`$.
+- **Interferometric & gravitomagnetic phase benchmarks:** Reproduces COW neutron interferometry, Peters–Chung–Chu Cs fountain ($`3\times 10^{-9}`$), Dobkowski $`^{87}\text{Rb}`$ cubic $`T_\text{fall}^3`$ phase, Bothwell $`1\,\mathrm{mm}`$ optical-clock redshift, Aharonov–Bohm zero arrival-time shift vs. Sagnac rotation, LAGEOS, and Gravity Probe B frame dragging.
+
+---
+
+## Symbolic & Numerical Verification Suite
+
+Every displayed equation, numerical estimate, and supplement in [`sgm_full.tex`](sgm_full.tex) is verified in manuscript order with mandatory negative-control mutants (`mutant` / `numutant` deliberately corrupt a sign, coefficient, or factor and fail the suite unless caught):
+
+| Script / Audit | Size | Checks | Coverage |
+| :--- | ---: | ---: | :--- |
+| [`verification/sgm_check.py`](verification/sgm_check.py) | 6,501 lines / 203 blocks | **1,015 / 1,015** | [`sgm_full.tex`](sgm_full.tex) in manuscript order: four force routes, trace distance, strong-field Schwarzschild triad, CODATA/experimental benchmarks, Compton–Planck ratios, BMV purity, SN & radiative mean-field exclusions, 1PN EIH operator, and Supplements S1–S8. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | 3 editions | Verifies acyclic `\label`/`\ref` cross-references across `sgm_full.tex`, `sgm_medium.tex`, and `sgm_short.tex` (`0` violations). |
+
+---
+
+## Lean 4 Formalization (`SGMPaper1` + `SGMCommon`)
+
+Paper I's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMPaper1`) contains Paper I's **2 exclusive modules** (`440` leaf lines, **9** public + **1** private = **10** proofs) and depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`, which holds the 5 shared modules co-used with Papers II–V):
+
+| Module | Lines | Proofs | Core Theorems Formalized |
+| :--- | ---: | ---: | :--- |
+| [`lean/SGM/Basic/TraceDistance.lean`](lean/SGM/Basic/TraceDistance.lean) | 339 | 3 pub + 1 priv | `tail_phase_trace_distance`, `box_truncation_trace_distance` ($`d_\text{tr} = \sqrt{P_\text{tail}}`$), `pure_state_measurement_prob_diff_le_trace_distance` |
+| [`lean/SGM/Basic/PhaseSpace.lean`](lean/SGM/Basic/PhaseSpace.lean) | 101 | 6 pub | `route_I_force_frequency`, `route_II_convective_cancellation`, `legendre_bridge`, `isotropic_refractive_index_expansion`, `magnetic_lorentz_zero_work`, `spectral_third_law` |
+| *Shared via [`../common/lean/`](../common/lean/) (`SGMCommon`)* | 1,027 | 60 pub | `Dimensions.lean` (11), `QuaternionSpinor.lean` (25), `MaxwellBiquat.lean` (6), `CurvedKinematics.lean` (13), `WeightedHilbert.lean` (5) — see [`../common/README.md`](../common/README.md) |
+
+---
+
 ## Reproducing Checks & Building from Source
 
-```bash
-# Run backward-DAG & reference audit across all 3 editions
-python3 ../common/verification/dag_check.py sgm_full.tex
-python3 ../common/verification/dag_check.py sgm_medium.tex
-python3 ../common/verification/dag_check.py sgm_short.tex
-
-# Run the 1,015-check SymPy/NumPy/SciPy verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_check.py
-
-# Build Paper I Lean 4 package (automatically builds shared ../common/lean)
-(cd lean && lake build)
-
-# Build PDF from source using the shared bibliography in ../bib/
-mkdir -p /tmp/latex-build
-BIB="$(realpath ../bib)"
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_full.tex
-(cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_full)
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_full.tex
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_full.tex
-```
+For exact commands to run the 1,015-check Python suite, DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.

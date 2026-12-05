@@ -1,4 +1,4 @@
-[← Back to SGM Overview](../README.md) · Previous: [← Paper II](../02_quaternionic_dirac/) · Next: [Paper IV — Planck to Hubble →](../04_planck_to_hubble/)
+[← Back to Repository Overview](../README.md) · Previous: [← Paper II](../02_quaternionic_dirac/) · Next: [Paper IV — Planck to Hubble →](../04_planck_to_hubble/)
 
 # Paper III: Dynamical Field Equations from Vacuum Bandwidth
 
@@ -7,8 +7,8 @@
 | Dimension | Scope |
 | :--- | :--- |
 | **Editions** | Full Reference (69 pp.) · Medium Journal Edition (18 pp.) · 4-Page PRL Summary |
-| **Python Verification** | **[`verification/sgm_fields_check.py`](verification/sgm_fields_check.py)** — **`722 / 722`** passing SymPy/NumPy checks across all 115 numbered equations with negative-control mutants |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMFields`: `ScalarNoGoAndLovelock.lean` [28], `SelfDualAndRadiative.lean` [31], `BandwidthGravity.lean` [29]) — **`88`** sorry-free, standard-axiom theorems (depends on [`../common/lean/`](../common/lean/)) |
+| **Python Verification** | **[`verification/sgm_fields_check.py`](verification/sgm_fields_check.py)** — **`722 / 722`** passing SymPy/NumPy checks across all 115 numbered equations with negative-control mutants ([reproduction guide](verification/README.md)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (`SGMFields`: 3 modules, **88** public theorems) + shared **[`../common/lean/`](../common/lean/)** (`SGMCommon`) — sorry-free, standard axioms only |
 | **Shared Bibliography** | [`../bib/references-sgm.bib`](../bib/references-sgm.bib), [`../bib/references-sgm-fields.bib`](../bib/references-sgm-fields.bib) |
 
 <table width="90%">
@@ -97,36 +97,49 @@
   - Substituting $`G_\text{ind}`$ into Axiom B1's capacity $`\eta = c^3/(4\hbar G)`$ **cancels both $`\hbar`$ and $`c`$ identically** at leading cutoff order: $`\eta_\text{ind} = \frac{\Lambda_\text{UV}^2}{48\pi}[N_W + \sum_s(1 - 6\xi_s) - 4N_V]`$ (vanishing identically for conformally coupled $`\mathcal{N} = 4`$ SYM).
   - *Honest UV/SM audit:* In the 3-generation SM ($`N_V = 12, N_S = 4`$), the 1-loop bracket is $`-3`$ (no $`\nu_R`$) or $`0`$ ($`3\nu_R`$) for conformal Higgs ($`\xi_H = 1/6`$) and $`+1`$ (no $`\nu_R`$) or $`+4`$ ($`3\nu_R`$) for minimal Higgs ($`\xi_H = 0`$); gauge vectors' $`-4N_V = +2N_V - 6N_V`$ contains regulator-dependent Kabat/Donnelly–Wall horizon edge-mode terms, and the $`a_4`$ Weyl-squared term introduces a spacelike ghost pole if resummed beyond EFT validity ($`|k^2| \ll 4\kappa_f^2`$, $`|k^2|\ln(\Lambda_\text{UV}^2/\kappa_f^2) \ll \frac{10}{3}\Lambda_\text{UV}^2`$).
 
-### 7. The Radiative Sector $`h_{ij}^\text{TT}`$: Complementarity, Trichotomy, and Six Experimental Tests
+### 7. The Radiative Sector $`h_{ij}^\text{TT}`$: Complementarity, Trichotomy, and Open Inputs
 - **Radiative causality-complementarity bound (Theorem 14):** In the Belenchia–Wald / Danielson–Satishchandran–Wald protocol (Alice superposes quadrupole $`Q_A`$ in time $`T_A`$; spacelike Bob probes tidal curvature in $`T_B`$ at distance $`D \gg cT_{A,B}`$), Bob's tidal SNR exceeds smeared vacuum curvature noise ($`\Delta R_A/\Delta R_\text{vac} \ge 1`$) only if Alice emits $`N_\text{grav} \ge (D/cT_B)^6(D/cT_A)^4 > 1`$ entangling gravitons that decohere her branch; conversely, $`N_\text{grav} \ll 1`$ guarantees vacuum noise hides her branch.
 - **Exhaustive three-branch radiative trichotomy (Theorem 15):** Every locally mediated Markovian coupling of quantum matter to radiative $`h_{ij}^\text{TT}`$ falls into one of three mutually exclusive branches:
   - *Branch 0 (State-nonlinear feedback $`h_{ij}^\text{TT}[\langle\hat{T}_{\mu\nu}\rangle]`$ — EXCLUDED):* Causes finite-time pure-state orthogonalization at $`t_*^\text{rad} = \pi\hbar/\kappa_\text{rad}`$, enables superluminal Bell GW-power signaling $`\Delta P_\text{GW} = G\mathcal{Q}_0^2\Omega_\text{quad}^6/(10c^5)`$, and static mean-field is refuted by Page–Geilker (without relying on Eppley–Hannah).
   - *Branch I (Constrained non-radiative ADM sector + quantized collective radiative EFT):* $`(\alpha_n, \mathbf{A}_g)`$ are unquantized gauge multipliers and $`(W, \pi_L^i)`$ are matter-slaved constrained operators generating unitary BMV entanglement ($`H_\text{grav,pair}`$) and 1PN EIH frame dragging without independent virtual-graviton Fock states; only the two propagating TT polarizations $`h_{ij}^\text{TT}`$ are quantized with matter's $`\hbar`$, giving the universal 1-loop scattering potential $`V_\text{EFT}(r) = -\frac{Gm_1 m_2}{r}[1 + \frac{3G(m_1+m_2)}{c^2 r} + \frac{41}{10\pi}\frac{\ell_P^2}{r^2}]`$.
   - *Branch II (Linear postquantum stochastic classical–quantum gravity — strictly zero gravitons):* CPTP hybrid dynamics obeying the diffusion–decoherence trade-off $`4 D_\text{diff} D_\text{dec} \ge \hbar^2`$ (for matched modes $`|D_1| = \hbar`$). Strictly generates zero BMV entanglement (LOCC) and faces severe metrology compression (ultra-local continuous CQ excluded; single-mass sensors, LISA Pathfinder, and atom interferometry cut $`D_\text{diff}`$ by 15, 19, and 25 orders of magnitude below the original Cavendish benchmark for the kernels of Janse et al. 2024).
-- **Six low-energy falsifiable tests (Proposition 5):** (1) BMV entanglement purity + CQ $`4 D_\text{diff} D_\text{dec} \ge \hbar^2`$ exclusion; (2) zero $`O(\lambda^0)`$ eikonal gravitational birefringence in strongly lensed pulsar / EHT photon-ring polarimetry; (3) 2PN light deflection, ngEHT/BHEX shadow radius ($`3\sqrt{3}\,r_g`$), and LISA EMRIs ($`r_\text{ISCO} = 6\,r_g`$) separating GR from Puthoff PV / scalar optical models; (4) Casimir WEP weight & GW coupling vs. uniform vacuum decoupling; (5) pure $`+/\times`$ spin-2 GW polarizations (zero breathing/longitudinal modes); (6) nuclear ($`^{229}\text{Th}`$) vs. optical ($`^{87}\text{Sr}, {}^{27}\text{Al}^+`$) gravitational redshift universality at $`10^{-19}`$.
 - **Declared open inputs (Proposition 2):** Empirical value of $`\ell_P`$, cosmological boundary value of $`\Lambda`$ and phase-transition initial conditions, nonperturbative UV microstate counting, and the experimental choice between Branch I and Branch II for $`h_{ij}^\text{TT}`$.
+
+---
+
+## Core Gravitational Discriminants (Proposition 5)
+
+- **BMV entanglement & classical–quantum metrology:** Screened superposition interferometry separates unitary configuration-space + quantized TT EFT gravity (Branch I, $`S_\text{CHSH} \le 2\sqrt{2}`$) from strictly classical–quantum gravity (Branch II, zero BMV entanglement, already compressed 15–25 orders of magnitude by $`4 D_\text{diff} D_\text{dec} \ge \hbar^2`$ bounds).
+- **Zero gravitational birefringence & 2PN strong-field shadow:** Predicts identically zero $`O(\lambda^0)`$ gravitational polarization splitting ($`\Delta c_\text{pol}/c = 0`$) in strongly lensed pulsar / EHT photon-ring polarimetry and exact GR photon-ring/ISCO parameters ($`b_\text{crit} = 3\sqrt{3}\,r_g`$, $`r_\text{ISCO} = 6r_g`$), separating GR from Puthoff PV and scalar optical metrics at ngEHT/BHEX and LISA EMRIs.
+- **Confined Casimir weight vs. bulk vacuum decoupling:** Confined Casimir energy gravitates at $`1\times E_\text{Cas}/c^2`$ (Archimedes-class tests) and couples to TT gravitational waves ($`+2\rho_\text{Cas} h_+`$), whereas uniform Lorentz-invariant QFT zero-point energy decouples identically.
+- **Pure $`+/\times`$ spin-2 GW polarizations:** Predicts strictly zero scalar breathing or longitudinal gravitational-wave modes (LVK, Einstein Telescope, PTAs).
+- **Nuclear vs. optical clock universality:** Predicts zero differential gravitational redshift and zero secular drift between $`^{229}\text{Th}`$ nuclear clocks and $`^{87}\text{Sr}`$/$`^{27}\text{Al}^+`$ optical clocks to $`10^{-19}`$.
+
+---
+
+## Symbolic & Numerical Verification Suite
+
+Every one of the 115 numbered equations and bounds in [`sgm_fields.tex`](sgm_fields.tex) is verified in manuscript order with mandatory negative-control mutants and strict backward-DAG coverage:
+
+| Script / Audit | Size | Checks | Coverage |
+| :--- | ---: | ---: | :--- |
+| [`verification/sgm_fields_check.py`](verification/sgm_fields_check.py) | 4,946 lines / 115 blocks | **722 / 722** | [`sgm_fields.tex`](sgm_fields.tex) in manuscript order: scalar no-go & Lovelock uniqueness, vacuum bandwidth Einstein derivation, vacuum decoupling & Casimir–GW reciprocity, flat-space Hessian Riemann reduction & Jacobi–Maupertuis geodesics, proper Planck LPI & kugelblitz floor, self-dual unification, torsion, and radiative trichotomy. |
+| [`../common/verification/dag_check.py`](../common/verification/dag_check.py) | 561 lines | `--strict` + 3 editions | Enforces strict 115-block manuscript-order alignment & acyclic backward `Derived from` DAG on `sgm_fields.tex` + reference checks on `sgm_fields_medium.tex` and `sgm_fields_short.tex` (`0` violations). |
+
+---
+
+## Lean 4 Formalization (`SGMFields` + `SGMCommon`)
+
+Paper III's formalization compiles on `leanprover/lean4:v4.36.0` + Mathlib4 (`fc4f59e5`) with `0` errors, `0` `sorry`s, and `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` only). Package [`lean/`](lean/) (`SGMFields`) contains **3 leaf modules** (`4,667` leaf lines, **88** public theorems), depends on shared [`../common/lean/`](../common/lean/) (`SGMCommon`), and is itself imported by Papers IV and V:
+
+| Module | Lines | Proofs | Core Theorems Formalized |
+| :--- | ---: | ---: | :--- |
+| [`lean/SGM/Fields/ScalarNoGoAndLovelock.lean`](lean/SGM/Fields/ScalarNoGoAndLovelock.lean) | 1,001 | 28 pub | `nordstrom_scalar_gravity_obstruction`, `static_lapse_only_obstruction`, `ppn_1pn_uniqueness`, `matter_only_variation_obstruction`, `lovelock_4d_uniqueness_and_higher_vanishing`, `schwarzschild_exact_nonlinear_vacuum_and_komar`, `biquat_sl2c_lorentz_invariance`, `rindler_unruh_clausius_einstein_coupling`, `null_cone_symmetric_tensor_uniqueness`, `bianchi_fixes_cosmological_constant` |
+| [`lean/SGM/Fields/SelfDualAndRadiative.lean`](lean/SGM/Fields/SelfDualAndRadiative.lean) | 1,191 | 31 pub | `quaternionic_dirac_self_adjoint_and_interaction`, `simplicity_hodge_and_maxwell_unification`, `plebanski_scalar_curvature_and_holst_bianchi`, `weyl_rs_tt_wave_equation`, `euclidean_clifford_4x4_identities`, `sm_sakharov_sign_and_kabat_audit`, `einstein_cartan_axial_torsion_and_static_weyl`, `locc_preserves_separability` (with `PosSemidef`, Peres–Horodecki PPT & `bellPhiPlus_not_separable`), `radiative_trichotomy_branch0_and_branch1`, `belenchia_wald_complementarity_bound`, `postquantum_cq_diffusion_decoherence_tradeoff` |
+| [`lean/SGM/Fields/BandwidthGravity.lean`](lean/SGM/Fields/BandwidthGravity.lean) | 2,475 | 29 pub | `planck_bandwidth_identities`, `bandwidth_balance_uniquely_fixes_einstein_tensor`, `plebanski_perfect_square_zero_birefringence`, `stationary_plebanski_perfect_square_zero_birefringence`, `tt_wave_fermi_sgm_and_spin2_necessity`, `spin0_breathing_wave_michelson_null`, `vacuum_energy_null_horizon_decoupling`, `horizon_entropy_lambda_identity`, `casimir_gw_reciprocity_vs_bulk_vacuum`, `two_scale_acyclicity_theorem`, `flat_space_hessian_and_schwarzschild_harmonic`, `jacobi_maupertuis_all_orders_flat_geodesics`, `unwarped_planck_substrate_and_kugelblitz_floor` |
 
 ---
 
 ## Reproducing Checks & Building from Source
 
-```bash
-# Run backward-DAG & equation-order audit across all 3 editions
-python3 ../common/verification/dag_check.py --strict sgm_fields.tex verification/sgm_fields_check.py
-python3 ../common/verification/dag_check.py sgm_fields_medium.tex
-python3 ../common/verification/dag_check.py sgm_fields_short.tex
-
-# Run the 722-check SymPy/NumPy verification suite
-uv run --python 3.12 --with sympy --with scipy --with numpy python3 verification/sgm_fields_check.py
-
-# Build Paper III Lean 4 package (automatically builds shared ../common/lean)
-(cd lean && lake build)
-
-# Build PDF from source using the shared bibliography in ../bib/
-mkdir -p /tmp/latex-build
-BIB="$(realpath ../bib)"
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields.tex
-(cd /tmp/latex-build && BIBINPUTS="$BIB:" bibtex sgm_fields)
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields.tex
-pdflatex -file-line-error -synctex=1 -output-directory=/tmp/latex-build sgm_fields.tex
-```
+For exact commands to run the 722-check Python suite, `--strict` DAG audits across all three editions, Lean 4 build & kernel axiom audit, and LaTeX PDF compilation, see **[`verification/README.md`](verification/README.md)**.
